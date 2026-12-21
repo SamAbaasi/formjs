@@ -4,6 +4,7 @@ title: "Overriding Default Properties Panel Entries: How to Replace What Form-JS
 kind: article
 status: article-differs-source-wins
 order: 6
+topic: "Properties Panel"
 summary: "Finding, removing and replacing the default properties-panel entries; entry ids match the source, only the priority explanation and two side effects are corrected."
 keywords: ["article 6", "override", "default entries", "entry id", "disabled", "readonly", "required", "condition group", "getGroups"]
 sources:

@@ -2,6 +2,8 @@
 id: reference/evaluator-required
 title: Required evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 1
 status: verified-against-source
 summary: "RequiredEvaluator evaluates requiredExpression (or legacy required \"=…\", validate.required, legacy required: true), writes validate.required back into the runtime schema, re-renders through form._setState({schema}), patches DOM attributes and fires required.states.changed."
 keywords: [requiredExpression, validate.required, required, RequiredEvaluator, required.states.changed, schema mutation, aria-required, fjs-required, drag.start, submit]

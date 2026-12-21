@@ -4,6 +4,7 @@ title: "Building a Searchable Select Component for the bpmn-io Properties Panel"
 kind: article
 status: article-differs-source-wins
 order: 14
+topic: "Properties Panel"
 summary: "A searchable combobox for the properties panel (keyboard, Preact onInput), with the correction that it was never extracted: three copies remain."
 keywords: ["article 14", "SearchableSelect", "combobox", "properties panel", "Preact", "keyboard navigation"]
 sources:

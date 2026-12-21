@@ -2,6 +2,8 @@
 id: reference/modules-and-di
 title: Modules and dependency injection (didi)
 kind: reference
+group: "Architecture"
+group_order: 0
 status: verified-against-source
 summary: How the extension plugs into form-js through didi modules — $inject, __init__, module order in CustomForm and CustomFormEditor, the evaluator start order, why FieldLock loads last, the imageViewPropertiesProvider name collision, and which module files are never loaded.
 keywords: [didi, dependency injection, module, $inject, __init__, additionalModules, CustomForm, CustomFormEditor, service name collision, imageViewPropertiesProvider, orphan modules, load order, registerProvider priority]

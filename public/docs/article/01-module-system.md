@@ -4,6 +4,7 @@ title: "The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains"
 kind: article
 status: article-differs-source-wins
 order: 1
+topic: "Architecture"
 summary: "How didi wires services, modules, $inject and __init__ in form-js, with the original text and corrections on panel priority, missing $inject and name collisions."
 keywords: ["article 1", "didi", "dependency injection", "$inject", "__init__", "module", "additionalModules", "registerProvider", "priority"]
 sources:

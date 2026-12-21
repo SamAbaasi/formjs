@@ -4,6 +4,7 @@ title: "Subclassing Form and FormEditor: Building a Custom Runtime Foundation"
 kind: article
 status: article-differs-source-wins
 order: 21
+topic: "Architecture"
 summary: "CustomForm and CustomFormEditor as the runtime foundation, with corrections: evaluators run only in the viewer, the builder preview is a separate read-only CustomForm, and FieldLock must load last."
 keywords: ["article 21", "CustomForm", "CustomFormEditor", "subclass", "additionalModules", "form.rendered", "FieldLock", "preview"]
 sources:

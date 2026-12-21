@@ -2,6 +2,8 @@
 id: reference/components
 title: Components (12 field types)
 kind: reference
+group: "Architecture"
+group_order: 2
 status: verified-against-source
 summary: The 12 field types the source registers (4 new, 8 overrides of form-js 1.21.2 built-ins), the image provider, each config, data sources, value shapes, the React island and wrapper-service bridges, and the orphaned folders.
 keywords: [components, field types, dropdown, gridfield, fileupload, newImageView, select, taglist, radio, checklist, html, dynamiclist, datetime, table, image, react island, createRoot, wrapper service, formFields.register, config, emptyValue, keyed, orphan]

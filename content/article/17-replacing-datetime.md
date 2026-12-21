@@ -4,6 +4,7 @@ title: "Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite D
 kind: article
 status: original-article
 order: 17
+topic: "Components & data"
 summary: "Overriding the built-in datetime type with a React date picker and string storage; matches the source."
 keywords: ["article 17", "datetime", "override", "date picker", "rsuite", "React", "value format"]
 sources:

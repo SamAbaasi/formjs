@@ -824,7 +824,9 @@
     "article/20-async-autofill-caching",
     "article/12-cascading-configuration-ui",
     "article/19-form-logics-group"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 10
   },
   {
    "id": "reference/components",
@@ -972,7 +974,9 @@
     "article/17-replacing-datetime",
     "article/18-file-handling-lifecycle",
     "article/13-conditional-options-algorithm"
-   ]
+   ],
+   "group": "Architecture",
+   "groupOrder": 2
   },
   {
    "id": "reference/evaluator-binding",
@@ -1082,7 +1086,9 @@
     "article/08-five-evaluators-one-pattern",
     "article/13-conditional-options-algorithm",
     "article/03-feel-at-runtime"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 6
   },
   {
    "id": "reference/evaluator-disabled",
@@ -1170,7 +1176,9 @@
     "reference/known-risks",
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 3
   },
   {
    "id": "reference/evaluator-hide",
@@ -1254,7 +1262,9 @@
     "reference/feel-traps",
     "article/08-five-evaluators-one-pattern",
     "article/19-form-logics-group"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 4
   },
   {
    "id": "reference/evaluator-latest-binding",
@@ -1342,7 +1352,9 @@
     "reference/feel-examples",
     "article/08-five-evaluators-one-pattern",
     "article/15-event-bus-communication-layer"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 7
   },
   {
    "id": "reference/evaluator-persistent",
@@ -1412,7 +1424,9 @@
     "reference/feel-examples",
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 5
   },
   {
    "id": "reference/evaluator-readonly",
@@ -1484,7 +1498,9 @@
     "reference/known-risks",
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 2
   },
   {
    "id": "reference/evaluator-record-autofill",
@@ -1566,7 +1582,9 @@
     "article/20-async-autofill-caching",
     "article/19-form-logics-group",
     "article/15-event-bus-communication-layer"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 9
   },
   {
    "id": "reference/evaluator-required",
@@ -1645,7 +1663,9 @@
     "reference/known-risks",
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 1
   },
   {
    "id": "reference/evaluator-show-latest-value",
@@ -1708,7 +1728,9 @@
     "reference/events",
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 8
   },
   {
    "id": "reference/events",
@@ -1838,7 +1860,9 @@
     "reference/evaluator-record-autofill",
     "reference/known-risks",
     "article/15-event-bus-communication-layer"
-   ]
+   ],
+   "group": "Architecture",
+   "groupOrder": 1
   },
   {
    "id": "reference/feel-context",
@@ -1928,7 +1952,9 @@
     "reference/feel-traps",
     "reference/feel-examples",
     "article/04-feel-context-type-coercion"
-   ]
+   ],
+   "group": "FEEL",
+   "groupOrder": 0
   },
   {
    "id": "reference/feel-engine-and-fallbacks",
@@ -2051,7 +2077,9 @@
     "reference/evaluator-latest-binding",
     "reference/feel-traps",
     "article/03-feel-at-runtime"
-   ]
+   ],
+   "group": "FEEL",
+   "groupOrder": 1
   },
   {
    "id": "reference/feel-examples",
@@ -2151,7 +2179,9 @@
     "sample/incident-work-step",
     "sample/change-request-scoping",
     "sample/notification-recipients"
-   ]
+   ],
+   "group": "FEEL",
+   "groupOrder": 2
   },
   {
    "id": "reference/feel-traps",
@@ -2232,7 +2262,9 @@
     "reference/validation",
     "sample/field-visit-accept",
     "sample/incident-work-step"
-   ]
+   ],
+   "group": "FEEL",
+   "groupOrder": 3
   },
   {
    "id": "reference/field-lock",
@@ -2313,7 +2345,9 @@
     "reference/events",
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
-   ]
+   ],
+   "group": "Runtime evaluators",
+   "groupOrder": 0
   },
   {
    "id": "reference/fx-toggle-pattern",
@@ -2432,7 +2466,9 @@
     "reference/properties-panel-providers",
     "reference/field-lock",
     "article/07-toggle-or-feel"
-   ]
+   ],
+   "group": "Properties Panel",
+   "groupOrder": 1
   },
   {
    "id": "reference/known-risks",
@@ -2549,7 +2585,9 @@
     "reference/events",
     "decision/not-in-v1",
     "decision/licence"
-   ]
+   ],
+   "group": "Architecture",
+   "groupOrder": 4
   },
   {
    "id": "reference/modules-and-di",
@@ -2664,7 +2702,9 @@
     "article/01-module-system",
     "article/21-subclassing-form-and-editor",
     "article/23-full-architecture"
-   ]
+   ],
+   "group": "Architecture",
+   "groupOrder": 0
   },
   {
    "id": "reference/properties-panel-providers",
@@ -2804,7 +2844,9 @@
     "article/14-searchable-select",
     "article/16-excel-import-export",
     "article/19-form-logics-group"
-   ]
+   ],
+   "group": "Properties Panel",
+   "groupOrder": 0
   },
   {
    "id": "reference/schema-keys",
@@ -2915,7 +2957,9 @@
     "reference/validation",
     "reference/components",
     "reference/properties-panel-providers"
-   ]
+   ],
+   "group": "Properties Panel",
+   "groupOrder": 2
   },
   {
    "id": "reference/validation",
@@ -3039,7 +3083,9 @@
     "reference/feel-traps",
     "article/10-hooking-into-validation",
     "article/17-replacing-datetime"
-   ]
+   ],
+   "group": "Architecture",
+   "groupOrder": 3
   },
   {
    "id": "lesson/26-feel-in-ten-minutes",
@@ -4920,7 +4966,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "How didi wires services, modules, $inject and __init__ in form-js, with the original text and corrections on panel priority, missing $inject and name collisions.",
-   "url": "/docs/article/01-module-system",
+   "url": "/articles/01-module-system",
    "md": "/docs/article/01-module-system.md",
    "headings": [
     "The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains",
@@ -4990,6 +5036,15 @@
     "reference/modules-and-di",
     "reference/properties-panel-providers",
     "reference/events"
+   ],
+   "order": 1,
+   "topic": "Architecture",
+   "minutes": 11,
+   "corrections": 4,
+   "lessons": [
+    4,
+    5,
+    16
    ]
   },
   {
@@ -4998,7 +5053,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Building a custom field in four layers (renderer, properties provider, evaluator and validator, module), with corrections on where grid validation lives and how the grid config is built.",
-   "url": "/docs/article/02-custom-field-four-layers",
+   "url": "/articles/02-custom-field-four-layers",
    "md": "/docs/article/02-custom-field-four-layers.md",
    "headings": [
     "Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture",
@@ -5073,6 +5128,18 @@
     "reference/validation",
     "reference/modules-and-di",
     "reference/properties-panel-providers"
+   ],
+   "order": 2,
+   "topic": "Components & data",
+   "minutes": 10,
+   "corrections": 3,
+   "lessons": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    52
    ]
   },
   {
@@ -5081,7 +5148,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Running FEEL with feelin at runtime: clean, build a context, evaluate; with corrections on the missing base class, the JavaScript fallback on null and unknown variables.",
-   "url": "/docs/article/03-feel-at-runtime",
+   "url": "/articles/03-feel-at-runtime",
    "md": "/docs/article/03-feel-at-runtime.md",
    "headings": [
     "FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch",
@@ -5155,6 +5222,14 @@
     "reference/feel-context",
     "reference/evaluator-binding",
     "reference/evaluator-disabled"
+   ],
+   "order": 3,
+   "topic": "FEEL & runtime",
+   "minutes": 13,
+   "corrections": 4,
+   "lessons": [
+    26,
+    31
    ]
   },
   {
@@ -5163,7 +5238,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Turning raw form data into a FEEL-safe context, with corrections: one central FeelContextProvider, dates as feelin temporals, no boolean or empty-string coercion, and \"007\" becoming 7.",
-   "url": "/docs/article/04-feel-context-type-coercion",
+   "url": "/articles/04-feel-context-type-coercion",
    "md": "/docs/article/04-feel-context-type-coercion.md",
    "headings": [
     "Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About",
@@ -5222,6 +5297,14 @@
     "reference/feel-context",
     "reference/feel-traps",
     "reference/feel-engine-and-fallbacks"
+   ],
+   "order": 4,
+   "topic": "FEEL & runtime",
+   "minutes": 14,
+   "corrections": 4,
+   "lessons": [
+    27,
+    28
    ]
   },
   {
@@ -5230,7 +5313,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "The properties-panel provider contract (getGroups middleware, entry ids, isEdited, isDefaultVisible), with corrections on priority direction and on isDefaultVisible for custom entries.",
-   "url": "/docs/article/05-properties-panel-contract",
+   "url": "/articles/05-properties-panel-contract",
    "md": "/docs/article/05-properties-panel-contract.md",
    "headings": [
     "The Properties Panel Provider Contract: What the Official Docs Leave Out",
@@ -5298,6 +5381,17 @@
     "reference/properties-panel-providers",
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
+   ],
+   "order": 5,
+   "topic": "Properties Panel",
+   "minutes": 17,
+   "corrections": 2,
+   "lessons": [
+    11,
+    15,
+    16,
+    17,
+    20
    ]
   },
   {
@@ -5306,7 +5400,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Finding, removing and replacing the default properties-panel entries; entry ids match the source, only the priority explanation and two side effects are corrected.",
-   "url": "/docs/article/06-overriding-default-entries",
+   "url": "/articles/06-overriding-default-entries",
    "md": "/docs/article/06-overriding-default-entries.md",
    "headings": [
     "Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With",
@@ -5370,6 +5464,15 @@
    "related": [
     "reference/properties-panel-providers",
     "reference/fx-toggle-pattern"
+   ],
+   "order": 6,
+   "topic": "Properties Panel",
+   "minutes": 12,
+   "corrections": 3,
+   "lessons": [
+    16,
+    17,
+    18
    ]
   },
   {
@@ -5378,7 +5481,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Properties that are either a static toggle or a FEEL expression (fx), with corrections: five dual-path properties, readonly has its own expression key, no shared factory, and the =false edge case.",
-   "url": "/docs/article/07-toggle-or-feel",
+   "url": "/articles/07-toggle-or-feel",
    "md": "/docs/article/07-toggle-or-feel.md",
    "headings": [
     "The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic",
@@ -5459,6 +5562,15 @@
     "reference/schema-keys",
     "reference/evaluator-readonly",
     "reference/evaluator-show-latest-value"
+   ],
+   "order": 7,
+   "topic": "Properties Panel",
+   "minutes": 13,
+   "corrections": 4,
+   "lessons": [
+    32,
+    33,
+    34
    ]
   },
   {
@@ -5467,7 +5579,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "The shared shape of runtime evaluators (listen, walk, evaluate, keep state, fire an event), with corrections: nine evaluators plus FieldLock, no DOM writes for disabled, unregistered RequiredValidator, deferral not debounce.",
-   "url": "/docs/article/08-five-evaluators-one-pattern",
+   "url": "/articles/08-five-evaluators-one-pattern",
    "md": "/docs/article/08-five-evaluators-one-pattern.md",
    "headings": [
     "Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form",
@@ -5557,6 +5669,19 @@
     "reference/evaluator-persistent",
     "reference/field-lock",
     "reference/events"
+   ],
+   "order": 8,
+   "topic": "FEEL & runtime",
+   "minutes": 13,
+   "corrections": 4,
+   "lessons": [
+    35,
+    36,
+    38,
+    39,
+    41,
+    43,
+    45
    ]
   },
   {
@@ -5565,7 +5690,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Mounting React components inside Preact form-js renderers, with corrections: no generation counter; unmount is deferred and checks the container, and select uses one root per instance.",
-   "url": "/docs/article/09-react-inside-preact",
+   "url": "/articles/09-react-inside-preact",
    "md": "/docs/article/09-react-inside-preact.md",
    "headings": [
     "React Inside Preact: Mounting React Components in a Form-JS Renderer",
@@ -5625,6 +5750,13 @@
    ],
    "related": [
     "reference/components"
+   ],
+   "order": 9,
+   "topic": "Components & data",
+   "minutes": 10,
+   "corrections": 2,
+   "lessons": [
+    14
    ]
   },
   {
@@ -5633,7 +5765,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Wrapping form.validate to merge custom errors, with corrections: the named validator modules do not exist; the registered pairs are date/time and grid validation.",
-   "url": "/docs/article/10-hooking-into-validation",
+   "url": "/articles/10-hooking-into-validation",
    "md": "/docs/article/10-hooking-into-validation.md",
    "headings": [
     "Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern",
@@ -5707,6 +5839,15 @@
     "reference/validation",
     "reference/modules-and-di",
     "reference/evaluator-required"
+   ],
+   "order": 10,
+   "topic": "FEEL & runtime",
+   "minutes": 13,
+   "corrections": 4,
+   "lessons": [
+    5,
+    49,
+    50
    ]
   },
   {
@@ -5715,7 +5856,7 @@
    "kind": "article",
    "status": "original-article",
    "summary": "Three patterns for conditional entries in the properties panel (build-time condition, entry-level condition, component returns null); matches the source.",
-   "url": "/docs/article/11-dynamic-properties-panels",
+   "url": "/articles/11-dynamic-properties-panels",
    "md": "/docs/article/11-dynamic-properties-panels.md",
    "headings": [
     "Dynamic Properties Panels: Three Patterns for Conditional Entry Display",
@@ -5772,6 +5913,14 @@
     "reference/properties-panel-providers",
     "reference/components",
     "reference/schema-keys"
+   ],
+   "order": 11,
+   "topic": "Properties Panel",
+   "minutes": 11,
+   "corrections": 0,
+   "lessons": [
+    19,
+    58
    ]
   },
   {
@@ -5780,7 +5929,7 @@
    "kind": "article",
    "status": "original-article",
    "summary": "Dependent async selects in the properties panel (behaviour → type → phase → field) for record autofill; matches the source, with real endpoints replaced by a mock on the site.",
-   "url": "/docs/article/12-cascading-configuration-ui",
+   "url": "/articles/12-cascading-configuration-ui",
    "md": "/docs/article/12-cascading-configuration-ui.md",
    "headings": [
     "Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel",
@@ -5827,6 +5976,14 @@
     "reference/autofill",
     "reference/properties-panel-providers",
     "reference/evaluator-record-autofill"
+   ],
+   "order": 12,
+   "topic": "Properties Panel",
+   "minutes": 10,
+   "corrections": 0,
+   "lessons": [
+    22,
+    58
    ]
   },
   {
@@ -5835,7 +5992,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "FEEL-conditioned option visibility for dropdown, radio and checklist (priority vs merge), with the correction that at runtime all matching rules are merged, so priority mode is ignored.",
-   "url": "/docs/article/13-conditional-options-algorithm",
+   "url": "/articles/13-conditional-options-algorithm",
    "md": "/docs/article/13-conditional-options-algorithm.md",
    "headings": [
     "The Conditional Options Algorithm: Priority Mode vs Merge Mode",
@@ -5904,6 +6061,14 @@
     "reference/components",
     "reference/schema-keys",
     "reference/known-risks"
+   ],
+   "order": 13,
+   "topic": "Components & data",
+   "minutes": 13,
+   "corrections": 3,
+   "lessons": [
+    44,
+    54
    ]
   },
   {
@@ -5912,7 +6077,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "A searchable combobox for the properties panel (keyboard, Preact onInput), with the correction that it was never extracted: three copies remain.",
-   "url": "/docs/article/14-searchable-select",
+   "url": "/articles/14-searchable-select",
    "md": "/docs/article/14-searchable-select.md",
    "headings": [
     "Building a Searchable Select Component for the bpmn-io Properties Panel",
@@ -5975,6 +6140,13 @@
    "related": [
     "reference/properties-panel-providers",
     "reference/autofill"
+   ],
+   "order": 14,
+   "topic": "Properties Panel",
+   "minutes": 13,
+   "corrections": 1,
+   "lessons": [
+    23
    ]
   },
   {
@@ -5983,7 +6155,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Using the form-js event bus as an application layer (custom lifecycle events, host context, label sync), with corrections on the missing registry, missing events and the global DOM event.",
-   "url": "/docs/article/15-event-bus-communication-layer",
+   "url": "/articles/15-event-bus-communication-layer",
    "md": "/docs/article/15-event-bus-communication-layer.md",
    "headings": [
     "Using the Form-JS Event Bus as an Application Communication Layer",
@@ -6053,6 +6225,15 @@
     "reference/events",
     "reference/field-lock",
     "reference/feel-context"
+   ],
+   "order": 15,
+   "topic": "Architecture",
+   "minutes": 16,
+   "corrections": 4,
+   "lessons": [
+    6,
+    54,
+    64
    ]
   },
   {
@@ -6061,7 +6242,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Importing and exporting option lists with Excel in the properties panel, with the correction that there is no shared helper: exceljs code is inlined in several files.",
-   "url": "/docs/article/16-excel-import-export",
+   "url": "/articles/16-excel-import-export",
    "md": "/docs/article/16-excel-import-export.md",
    "headings": [
     "Excel Import and Export in the bpmn-io Properties Panel",
@@ -6127,6 +6308,13 @@
    "related": [
     "reference/components",
     "reference/properties-panel-providers"
+   ],
+   "order": 16,
+   "topic": "Properties Panel",
+   "minutes": 13,
+   "corrections": 1,
+   "lessons": [
+    25
    ]
   },
   {
@@ -6135,7 +6323,7 @@
    "kind": "article",
    "status": "original-article",
    "summary": "Overriding the built-in datetime type with a React date picker and string storage; matches the source.",
-   "url": "/docs/article/17-replacing-datetime",
+   "url": "/articles/17-replacing-datetime",
    "md": "/docs/article/17-replacing-datetime.md",
    "headings": [
     "Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker",
@@ -6193,6 +6381,15 @@
     "reference/components",
     "reference/validation",
     "reference/feel-context"
+   ],
+   "order": 17,
+   "topic": "Components & data",
+   "minutes": 12,
+   "corrections": 0,
+   "lessons": [
+    13,
+    28,
+    51
    ]
   },
   {
@@ -6201,7 +6398,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Files from selection to upload: local state, the pending-files map on the event bus, upload on submit; with corrections on the upload function and the legacy handler.",
-   "url": "/docs/article/18-file-handling-lifecycle",
+   "url": "/articles/18-file-handling-lifecycle",
    "md": "/docs/article/18-file-handling-lifecycle.md",
    "headings": [
     "File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment",
@@ -6265,6 +6462,13 @@
    "related": [
     "reference/components",
     "reference/events"
+   ],
+   "order": 18,
+   "topic": "Components & data",
+   "minutes": 13,
+   "corrections": 2,
+   "lessons": [
+    57
    ]
   },
   {
@@ -6273,7 +6477,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Several providers sharing one \"Form Logics\" group, with corrections: nine contributors, no shared helper or constants, drifting type lists, and the real entry order.",
-   "url": "/docs/article/19-form-logics-group",
+   "url": "/articles/19-form-logics-group",
    "md": "/docs/article/19-form-logics-group.md",
    "headings": [
     "The Form Logics Group: Building a Cross-Provider Panel Section",
@@ -6362,6 +6566,14 @@
     "reference/properties-panel-providers",
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
+   ],
+   "order": 19,
+   "topic": "Properties Panel",
+   "minutes": 14,
+   "corrections": 3,
+   "lessons": [
+    21,
+    35
    ]
   },
   {
@@ -6370,7 +6582,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Async record autofill (watch a source field, reset dependents, fetch, cache, condition, populate options), with corrections on the cache, stale responses, the changed handler and the separate API autofill hook.",
-   "url": "/docs/article/20-async-autofill-caching",
+   "url": "/articles/20-async-autofill-caching",
    "md": "/docs/article/20-async-autofill-caching.md",
    "headings": [
     "Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime",
@@ -6433,6 +6645,14 @@
     "reference/autofill",
     "reference/evaluator-record-autofill",
     "reference/events"
+   ],
+   "order": 20,
+   "topic": "Components & data",
+   "minutes": 13,
+   "corrections": 4,
+   "lessons": [
+    55,
+    56
    ]
   },
   {
@@ -6441,7 +6661,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "CustomForm and CustomFormEditor as the runtime foundation, with corrections: evaluators run only in the viewer, the builder preview is a separate read-only CustomForm, and FieldLock must load last.",
-   "url": "/docs/article/21-subclassing-form-and-editor",
+   "url": "/articles/21-subclassing-form-and-editor",
    "md": "/docs/article/21-subclassing-form-and-editor.md",
    "headings": [
     "Subclassing Form and FormEditor: Building a Custom Runtime Foundation",
@@ -6501,6 +6721,14 @@
     "reference/modules-and-di",
     "reference/field-lock",
     "reference/events"
+   ],
+   "order": 21,
+   "topic": "Architecture",
+   "minutes": 11,
+   "corrections": 4,
+   "lessons": [
+    1,
+    68
    ]
   },
   {
@@ -6509,7 +6737,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "Scoped re-evaluation for large forms, using the date/time validation evaluator as the case study; the source does not implement the described gate and registry, so the lesson measures it.",
-   "url": "/docs/article/22-scoped-re-evaluation",
+   "url": "/articles/22-scoped-re-evaluation",
    "md": "/docs/article/22-scoped-re-evaluation.md",
    "headings": [
     "Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation in Large Forms",
@@ -6561,6 +6789,14 @@
     "reference/validation",
     "reference/events",
     "reference/known-risks"
+   ],
+   "order": 22,
+   "topic": "FEEL & runtime",
+   "minutes": 12,
+   "corrections": 5,
+   "lessons": [
+    46,
+    51
    ]
   },
   {
@@ -6569,7 +6805,7 @@
    "kind": "article",
    "status": "article-differs-source-wins",
    "summary": "The whole extension system on one page (evaluators, providers, validators, renderers, infrastructure); corrected inventory: FieldLock, Latest Binding, Readonly, Show Latest Value and the context provider are missing, and several named pieces do not exist.",
-   "url": "/docs/article/23-full-architecture",
+   "url": "/articles/23-full-architecture",
    "md": "/docs/article/23-full-architecture.md",
    "headings": [
     "The Full Architecture: How a Form-JS Extension System Fits Together",
@@ -6642,6 +6878,15 @@
     "reference/known-risks",
     "reference/events",
     "reference/field-lock"
+   ],
+   "order": 23,
+   "topic": "Architecture",
+   "minutes": 15,
+   "corrections": 6,
+   "lessons": [
+    39,
+    64,
+    68
    ]
   }
  ]

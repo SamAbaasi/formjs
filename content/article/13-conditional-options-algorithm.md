@@ -4,6 +4,7 @@ title: "The Conditional Options Algorithm: Priority Mode vs Merge Mode"
 kind: article
 status: article-differs-source-wins
 order: 13
+topic: "Components & data"
 summary: "FEEL-conditioned option visibility for dropdown, radio and checklist (priority vs merge), with the correction that at runtime all matching rules are merged, so priority mode is ignored."
 keywords: ["article 13", "conditional options", "conditional_rules", "priority_mode", "merge", "applyConditionalRules", "radio", "checklist", "dropdown"]
 sources:

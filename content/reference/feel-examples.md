@@ -2,6 +2,8 @@
 id: reference/feel-examples
 title: "FEEL examples from real forms (20, neutral)"
 kind: reference
+group: "FEEL"
+group_order: 2
 status: verified-against-source
 summary: "Twenty FEEL conditions taken from production forms and renamed: expression, property, plain English and a truth table run on feelin, from simple hide rules to history-aware bindings."
 keywords: ["FEEL", "examples", "conditional.hide", "requiredExpression", "readonly", "binding", "persistentExpression", "latestBindingExpression", "conditional_rules", "validation_rules", "truth table", "list contains", "some satisfies", "date and time", "duration"]

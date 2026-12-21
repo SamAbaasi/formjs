@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, layoutInvariants, expectOnlyChanged, useLessonFixtures } from './helpers';
 
-const PAGES = ['/', '/docs', '/agents', '/logic', '/feel', '/learn'];
+const PAGES = ['/', '/docs', '/agents', '/logic', '/feel', '/learn', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context'];
 
 for (const path of PAGES) {
   test(`page ${path} renders with footer and no layout problems @mobile`, async ({ page }) => {
@@ -17,11 +17,15 @@ for (const path of PAGES) {
 test('main navigation moves between pages without reloading the app', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => ((window as any).__spaMarker = 1));
-  for (const [name, testid] of [['Docs', 'docs-index'], ['For agents', 'doc-page'], ['Logic', 'logic'], ['Studio', 'studio']]) {
+  for (const [name, testid] of [['Reference', 'docs-index'], ['Articles', 'articles-index'], ['Learn', 'learn'], ['Logic', 'logic'], ['Studio', 'studio']]) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
     await expect(page.getByTestId(testid)).toBeVisible();
   }
+  await page.getByTestId('agent-link').click();
+  await expect(page.getByTestId('doc-page')).toBeVisible();
+  await page.goBack();
   expect(await page.evaluate(() => (window as any).__spaMarker)).toBe(1);
+  await expect(page.getByTestId('studio')).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId('logic')).toBeVisible();
 });
@@ -70,7 +74,7 @@ test('docs index links open docs; clicking one changes only the page body', asyn
   await expect(page.getByTestId('doc-page')).toBeVisible();
 });
 
-for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/learn', '/book/91-fixture-feel', '/book/92-fixture-inspector']) {
+for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/learn', '/book/91-fixture-feel', '/book/92-fixture-inspector', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context']) {
   test(`accessibility: no serious or critical issues on ${path}`, async ({ page }) => {
     await useLessonFixtures(page);
     await page.goto(path);

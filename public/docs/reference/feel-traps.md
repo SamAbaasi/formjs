@@ -2,6 +2,8 @@
 id: reference/feel-traps
 title: "FEEL traps found in real forms"
 kind: reference
+group: "FEEL"
+group_order: 3
 status: verified-against-source
 summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =."
 keywords: ["FEEL", "traps", "not in", "list equality", "list contains", "contains", "date()", "date and time", "case-sensitive", "option value", "duration", "JavaScript binding", "IIFE", "digit key", "unary test"]

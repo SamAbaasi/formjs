@@ -4,6 +4,7 @@ title: "Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation 
 kind: article
 status: article-differs-source-wins
 order: 22
+topic: "FEEL & runtime"
 summary: "Scoped re-evaluation for large forms, using the date/time validation evaluator as the case study; the source does not implement the described gate and registry, so the lesson measures it."
 keywords: ["article 22", "scoped re-evaluation", "performance", "changed", "field.updated", "DateTimeValidationEvaluator", "_lastEvaluatedValues", "large forms"]
 sources:

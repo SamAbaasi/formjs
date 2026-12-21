@@ -2,6 +2,8 @@
 id: reference/feel-engine-and-fallbacks
 title: FEEL engine and the JavaScript fallbacks
 kind: reference
+group: "FEEL"
+group_order: 1
 status: verified-against-source
 summary: The source evaluates FEEL with feelin through a small FeelEngine wrapper, but 12 live code paths (plus 2 orphans) re-run the same text as JavaScript with new Function or eval when FEEL throws or returns null; this doc lists every site, the null-versus-error rule of each, why FEEL text breaks as JavaScript, and why the Field Guide is FEEL-only.
 keywords: [FeelEngine, feelin, new Function, eval, JavaScript fallback, FEEL null, SyntaxError, CSP, unsafe-eval, XSS, FEEL only, _looksLikeJavaScript, truthiness]

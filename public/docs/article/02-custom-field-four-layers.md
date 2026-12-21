@@ -4,6 +4,7 @@ title: "Building Your First Custom Field in Form-JS: The Complete Four-Layer Arc
 kind: article
 status: article-differs-source-wins
 order: 2
+topic: "Components & data"
 summary: "Building a custom field in four layers (renderer, properties provider, evaluator and validator, module), with corrections on where grid validation lives and how the grid config is built."
 keywords: ["article 2", "custom field", "renderer", "formFields.register", "field config", "gridfield", "properties provider", "validator"]
 sources:

@@ -4,6 +4,7 @@ title: "React Inside Preact: Mounting React Components in a Form-JS Renderer"
 kind: article
 status: article-differs-source-wins
 order: 9
+topic: "Components & data"
 summary: "Mounting React components inside Preact form-js renderers, with corrections: no generation counter; unmount is deferred and checks the container, and select uses one root per instance."
 keywords: ["article 9", "React", "Preact", "createRoot", "bridge", "island", "unmount", "race", "dropdown renderer"]
 sources:

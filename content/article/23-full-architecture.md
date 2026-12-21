@@ -4,6 +4,7 @@ title: "The Full Architecture: How a Form-JS Extension System Fits Together"
 kind: article
 status: article-differs-source-wins
 order: 23
+topic: "Architecture"
 summary: "The whole extension system on one page (evaluators, providers, validators, renderers, infrastructure); corrected inventory: FieldLock, Latest Binding, Readonly, Show Latest Value and the context provider are missing, and several named pieces do not exist."
 keywords: ["article 23", "architecture", "inventory", "evaluators", "providers", "validators", "renderers", "refactor", "dead code"]
 sources:

@@ -4,6 +4,7 @@ title: "File Handling Across the Form Lifecycle: From Selection to Camunda Task 
 kind: article
 status: article-differs-source-wins
 order: 18
+topic: "Components & data"
 summary: "Files from selection to upload: local state, the pending-files map on the event bus, upload on submit; with corrections on the upload function and the legacy handler."
 keywords: ["article 18", "files", "attachment", "upload", "_pendingFilesRef", "fileupload", "submit"]
 sources:

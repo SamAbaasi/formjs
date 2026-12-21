@@ -4,6 +4,7 @@ title: "Hooking Into Form Validation Without Breaking It: The Merge-Errors Patte
 kind: article
 status: article-differs-source-wins
 order: 10
+topic: "FEEL & runtime"
 summary: "Wrapping form.validate to merge custom errors, with corrections: the named validator modules do not exist; the registered pairs are date/time and grid validation."
 keywords: ["article 10", "validation", "form.validate", "merge errors", "validator", "DateTimeValidationValidator", "GridFieldValidationValidator"]
 sources:

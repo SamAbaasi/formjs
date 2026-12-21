@@ -1,0 +1,680 @@
+{
+ "parts": [
+  {
+   "part": 1,
+   "title": "Start here",
+   "lessons": [
+    {
+     "order": 1,
+     "title": "Editor, viewer and why we extend them",
+     "articles": [
+      "article/21-subclassing-form-and-editor"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 2,
+     "title": "Embed a form: import, data, submit",
+     "articles": [],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 3,
+     "title": "What the editor writes: schema round-trip",
+     "articles": [],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 4,
+     "title": "Modules and dependency injection",
+     "articles": [
+      "article/01-module-system"
+     ],
+     "lab": "DI",
+     "optional": false
+    },
+    {
+     "order": 5,
+     "title": "Start-up order and service name collisions",
+     "articles": [
+      "article/01-module-system",
+      "article/10-hooking-into-validation"
+     ],
+     "lab": "DI",
+     "optional": true
+    },
+    {
+     "order": 6,
+     "title": "Lifecycle events",
+     "articles": [
+      "article/15-event-bus-communication-layer"
+     ],
+     "lab": "Trace",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "title": "Build a component",
+   "lessons": [
+    {
+     "order": 7,
+     "title": "Anatomy of a field config",
+     "articles": [
+      "article/02-custom-field-four-layers"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 8,
+     "title": "Write a Preact renderer",
+     "articles": [
+      "article/02-custom-field-four-layers"
+     ],
+     "lab": "Build",
+     "optional": false
+    },
+    {
+     "order": 9,
+     "title": "Register it, see it in the Palette",
+     "articles": [
+      "article/02-custom-field-four-layers"
+     ],
+     "lab": "Build",
+     "optional": false
+    },
+    {
+     "order": 10,
+     "title": "Values, onChange and value shape",
+     "articles": [
+      "article/02-custom-field-four-layers"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 11,
+     "title": "Give it its own properties group",
+     "articles": [
+      "article/02-custom-field-four-layers",
+      "article/05-properties-panel-contract"
+     ],
+     "lab": "Build",
+     "optional": false
+    },
+    {
+     "order": 12,
+     "title": "Wrap, don't replace: extend a built-in",
+     "articles": [],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 13,
+     "title": "Replace a built-in type: date & time",
+     "articles": [
+      "article/17-replacing-datetime"
+     ],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 14,
+     "title": "React inside Preact, one root per field",
+     "articles": [
+      "article/09-react-inside-preact"
+     ],
+     "lab": "Timeline",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "title": "The Properties Panel",
+   "lessons": [
+    {
+     "order": 15,
+     "title": "The provider contract",
+     "articles": [
+      "article/05-properties-panel-contract"
+     ],
+     "lab": "Chain",
+     "optional": false
+    },
+    {
+     "order": 16,
+     "title": "Priority and ordering (corrected)",
+     "articles": [
+      "article/01-module-system",
+      "article/05-properties-panel-contract",
+      "article/06-overriding-default-entries"
+     ],
+     "lab": "Chain",
+     "optional": false
+    },
+    {
+     "order": 17,
+     "title": "Add an entry to a built-in group",
+     "articles": [
+      "article/05-properties-panel-contract",
+      "article/06-overriding-default-entries"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 18,
+     "title": "Replace or remove a default entry",
+     "articles": [
+      "article/06-overriding-default-entries"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 19,
+     "title": "Show entries conditionally: 3 patterns",
+     "articles": [
+      "article/11-dynamic-properties-panels"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 20,
+     "title": "The entry toolkit",
+     "articles": [
+      "article/05-properties-panel-contract"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 21,
+     "title": "One shared \"Form Logics\" group",
+     "articles": [
+      "article/19-form-logics-group"
+     ],
+     "lab": "Chain",
+     "optional": false
+    },
+    {
+     "order": 22,
+     "title": "Cascading config with async data",
+     "articles": [
+      "article/12-cascading-configuration-ui"
+     ],
+     "lab": "Timeline",
+     "optional": true
+    },
+    {
+     "order": 23,
+     "title": "A searchable select in the panel",
+     "articles": [
+      "article/14-searchable-select"
+     ],
+     "lab": "Build",
+     "optional": true
+    },
+    {
+     "order": 24,
+     "title": "List editors: rules you add and remove",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 25,
+     "title": "Excel import & export of options",
+     "articles": [
+      "article/16-excel-import-export"
+     ],
+     "lab": "Studio",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "title": "FEEL",
+   "lessons": [
+    {
+     "order": 26,
+     "title": "FEEL in ten minutes (feelin)",
+     "articles": [
+      "article/03-feel-at-runtime"
+     ],
+     "lab": "FEEL",
+     "optional": false,
+     "url": "/book/26-feel-in-ten-minutes"
+    },
+    {
+     "order": 27,
+     "title": "Building the context",
+     "articles": [
+      "article/04-feel-context-type-coercion"
+     ],
+     "lab": "Context",
+     "optional": false,
+     "url": "/book/27-building-the-context"
+    },
+    {
+     "order": 28,
+     "title": "Types: numbers, IDs, null, dates",
+     "articles": [
+      "article/04-feel-context-type-coercion",
+      "article/17-replacing-datetime"
+     ],
+     "lab": "B/A",
+     "optional": false,
+     "url": "/book/28-types-numbers-ids-null-dates"
+    },
+    {
+     "order": 29,
+     "title": "Real conditions from real forms",
+     "articles": [],
+     "lab": "FEEL",
+     "optional": false,
+     "url": "/book/29-real-conditions-from-real-forms"
+    },
+    {
+     "order": 30,
+     "title": "What Form.js does natively with FEEL",
+     "articles": [],
+     "lab": "Studio",
+     "optional": false,
+     "url": "/book/30-what-formjs-does-natively-with-feel"
+    },
+    {
+     "order": 31,
+     "title": "FEEL only: the JavaScript fallback story",
+     "articles": [
+      "article/03-feel-at-runtime"
+     ],
+     "lab": "B/A",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "title": "fx properties",
+   "lessons": [
+    {
+     "order": 32,
+     "title": "The fx toggle: static or expression",
+     "articles": [
+      "article/07-toggle-or-feel"
+     ],
+     "lab": "Studio",
+     "optional": false,
+     "url": "/book/32-fx-toggle-static-or-expression"
+    },
+    {
+     "order": 33,
+     "title": "Required: from static to fx",
+     "articles": [
+      "article/07-toggle-or-feel"
+     ],
+     "lab": "Studio",
+     "optional": false,
+     "url": "/book/33-required-static-to-fx"
+    },
+    {
+     "order": 34,
+     "title": "Disabled vs read-only",
+     "articles": [
+      "article/07-toggle-or-feel"
+     ],
+     "lab": "Inspector",
+     "optional": false,
+     "url": "/book/34-disabled-vs-read-only"
+    },
+    {
+     "order": 35,
+     "title": "Hide: native condition vs custom rule",
+     "articles": [
+      "article/08-five-evaluators-one-pattern",
+      "article/19-form-logics-group"
+     ],
+     "lab": "B/A",
+     "optional": false,
+     "url": "/book/35-hide-native-vs-custom-rule"
+    },
+    {
+     "order": 36,
+     "title": "Binding: computed values",
+     "articles": [
+      "article/08-five-evaluators-one-pattern"
+     ],
+     "lab": "Studio",
+     "optional": false,
+     "url": "/book/36-binding-computed-values"
+    },
+    {
+     "order": 37,
+     "title": "Variable hints in fx fields",
+     "articles": [],
+     "lab": "Studio",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 6,
+   "title": "Runtime evaluators",
+   "lessons": [
+    {
+     "order": 38,
+     "title": "Anatomy of an evaluator",
+     "articles": [
+      "article/08-five-evaluators-one-pattern"
+     ],
+     "lab": "Inspector",
+     "optional": false
+    },
+    {
+     "order": 39,
+     "title": "One pattern, nine evaluators",
+     "articles": [
+      "article/08-five-evaluators-one-pattern",
+      "article/23-full-architecture"
+     ],
+     "lab": "Inspector",
+     "optional": false
+    },
+    {
+     "order": 40,
+     "title": "FieldLock: form, static and rule locks",
+     "articles": [],
+     "lab": "Inspector",
+     "optional": false
+    },
+    {
+     "order": 41,
+     "title": "Required at runtime and validation",
+     "articles": [
+      "article/08-five-evaluators-one-pattern"
+     ],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 42,
+     "title": "Latest Binding: values from history",
+     "articles": [],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 43,
+     "title": "Persistent and Show latest value",
+     "articles": [
+      "article/08-five-evaluators-one-pattern"
+     ],
+     "lab": "Trace",
+     "optional": false
+    },
+    {
+     "order": 44,
+     "title": "Conditional options: priority vs merge",
+     "articles": [
+      "article/13-conditional-options-algorithm"
+     ],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 45,
+     "title": "Scheduling, guards and loops",
+     "articles": [
+      "article/08-five-evaluators-one-pattern"
+     ],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 46,
+     "title": "Scoped re-evaluation for big forms",
+     "articles": [
+      "article/22-scoped-re-evaluation"
+     ],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 47,
+     "title": "Groups, dynamic lists and scope",
+     "articles": [],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 48,
+     "title": "Build an evaluator from scratch",
+     "articles": [],
+     "lab": "Build",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 7,
+   "title": "Validation",
+   "lessons": [
+    {
+     "order": 49,
+     "title": "How Form.js validates",
+     "articles": [
+      "article/10-hooking-into-validation"
+     ],
+     "lab": "Chain",
+     "optional": false
+    },
+    {
+     "order": 50,
+     "title": "The merge-errors pattern",
+     "articles": [
+      "article/10-hooking-into-validation"
+     ],
+     "lab": "Chain",
+     "optional": false
+    },
+    {
+     "order": 51,
+     "title": "Date & time rules in FEEL",
+     "articles": [
+      "article/17-replacing-datetime",
+      "article/22-scoped-re-evaluation"
+     ],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 52,
+     "title": "Grid cell validation",
+     "articles": [
+      "article/02-custom-field-four-layers"
+     ],
+     "lab": "Studio",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 8,
+   "title": "Data & AutoFill",
+   "lessons": [
+    {
+     "order": 53,
+     "title": "Data adapters and a mock API",
+     "articles": [],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 54,
+     "title": "What actually gets submitted",
+     "articles": [
+      "article/13-conditional-options-algorithm",
+      "article/15-event-bus-communication-layer"
+     ],
+     "lab": "Trace",
+     "optional": false
+    },
+    {
+     "order": 55,
+     "title": "Record AutoFill: watch, map, fill",
+     "articles": [
+      "article/20-async-autofill-caching"
+     ],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 56,
+     "title": "Cache, cancel and stale responses",
+     "articles": [
+      "article/20-async-autofill-caching"
+     ],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 57,
+     "title": "Files: from selection to upload",
+     "articles": [
+      "article/18-file-handling-lifecycle"
+     ],
+     "lab": "Timeline",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "part": 9,
+   "title": "Component deep dives (optional)",
+   "lessons": [
+    {
+     "order": 58,
+     "title": "Dropdown+: five data sources",
+     "articles": [
+      "article/11-dynamic-properties-panels",
+      "article/12-cascading-configuration-ui"
+     ],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 59,
+     "title": "Grid",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 60,
+     "title": "Table",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 61,
+     "title": "Dynamic list with limits",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 62,
+     "title": "HTML with data",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    },
+    {
+     "order": 63,
+     "title": "Image capture and annotation",
+     "articles": [],
+     "lab": "Studio",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "part": 10,
+   "title": "Host, workflow & architecture",
+   "lessons": [
+    {
+     "order": 64,
+     "title": "Feeding host context and re-evaluating",
+     "articles": [
+      "article/15-event-bus-communication-layer",
+      "article/23-full-architecture"
+     ],
+     "lab": "Trace",
+     "optional": false
+    },
+    {
+     "order": 65,
+     "title": "Forms in a workflow: tasks and variables",
+     "articles": [],
+     "lab": "Studio",
+     "optional": false
+    },
+    {
+     "order": 66,
+     "title": "Debugging with the event trace",
+     "articles": [],
+     "lab": "Trace",
+     "optional": false
+    },
+    {
+     "order": 67,
+     "title": "Testing extensions with Vitest",
+     "articles": [],
+     "lab": "Build",
+     "optional": false
+    },
+    {
+     "order": 68,
+     "title": "The full architecture map",
+     "articles": [
+      "article/21-subclassing-form-and-editor",
+      "article/23-full-architecture"
+     ],
+     "lab": "Map",
+     "optional": false
+    },
+    {
+     "order": 69,
+     "title": "API AutoFill: from host hook to module",
+     "articles": [],
+     "lab": "Timeline",
+     "optional": false
+    },
+    {
+     "order": 70,
+     "title": "FEEL in forms vs JUEL in gateways",
+     "articles": [],
+     "lab": "B/A",
+     "optional": false
+    },
+    {
+     "order": 71,
+     "title": "Use it in your own project",
+     "articles": [],
+     "lab": "Build",
+     "optional": false
+    }
+   ]
+  }
+ ]
+}

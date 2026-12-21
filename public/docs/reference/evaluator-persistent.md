@@ -2,6 +2,8 @@
 id: reference/evaluator-persistent
 title: Persistent evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 5
 status: verified-against-source
 summary: "PersistentEvaluator evaluates persistentExpression (or persistent: true) per field or group, marks the DOM with .fjs-persistent and fires persistent.states.changed; the host reads isFieldPersistent() at submit to keep the data of hidden fields."
 keywords: [persistentExpression, persistent, PersistentEvaluator, persistent.states.changed, isFieldPersistent, hidden field submit, signal-only evaluator]

@@ -2,6 +2,8 @@
 id: reference/evaluator-show-latest-value
 title: Show latest value evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 8
 status: verified-against-source
 summary: "ShowLatestValueEvaluator evaluates showLatestValueExpression (or showLatestValue: true) per keyed field, marks the DOM and fires showLatestValue.states.changed; the host pre-fills newly flagged fields from the record's latest variable values."
 keywords: [showLatestValueExpression, showLatestValue, ShowLatestValueEvaluator, showLatestValue.states.changed, isFieldShowingLatestValue, record history, pre-fill]

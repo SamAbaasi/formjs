@@ -4,6 +4,7 @@ title: "Cascading Configuration UI: Building Dependent Selection Chains in the P
 kind: article
 status: original-article
 order: 12
+topic: "Properties Panel"
 summary: "Dependent async selects in the properties panel (behaviour → type → phase → field) for record autofill; matches the source, with real endpoints replaced by a mock on the site."
 keywords: ["article 12", "cascading", "dependent select", "async", "properties panel", "record autofill", "reset dependents"]
 sources:

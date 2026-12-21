@@ -4,6 +4,7 @@ title: "Using the Form-JS Event Bus as an Application Communication Layer"
 kind: article
 status: article-differs-source-wins
 order: 15
+topic: "Architecture"
 summary: "Using the form-js event bus as an application layer (custom lifecycle events, host context, label sync), with corrections on the missing registry, missing events and the global DOM event."
 keywords: ["article 15", "eventBus", "events", "custom events", "record.context.set", "states.changed", "dropdown:labelSelected", "form.rendered"]
 sources:

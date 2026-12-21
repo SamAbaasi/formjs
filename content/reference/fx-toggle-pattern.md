@@ -2,6 +2,8 @@
 id: reference/fx-toggle-pattern
 title: The fx toggle pattern (static or FEEL)
 kind: reference
+group: "Properties Panel"
+group_order: 1
 status: verified-against-source
 summary: How the five dual-path properties (disabled, readonly, required, persistent, showLatestValue) store a static boolean and a FEEL expression in two separate schema keys, how the fx switch moves between them, the "=false becomes true" edge case, and the two-edit switch the Field Guide merges into one undoable command.
 keywords: [fx, toggle, FeelToggleSwitchEntry, FeelEntry, feel optional, feel required, getValue, setValue, editField, disabledExpression, readonlyExpression, requiredExpression, persistentExpression, showLatestValueExpression, validate.required, undo, commandStack]

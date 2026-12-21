@@ -2,6 +2,8 @@
 id: reference/validation
 title: Custom validation (datetime rules and grid rules)
 kind: reference
+group: "Architecture"
+group_order: 3
 status: verified-against-source
 summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
 keywords: [validation, validation_rules, datetime validation, grid validation, form.validate, monkey-patch, errors, _setState, changed event, field.id, submit, regex, FEEL rule, date(), today(), now(), RequiredValidator, FeelValidator, ValidationRulesGroup, datetime.validation.changed]

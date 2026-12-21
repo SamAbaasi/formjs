@@ -1,7 +1,7 @@
 /** /learn and /learn/<track>: the learning paths and their lessons, with this browser's progress. */
 import { useEffect, useState } from 'react';
 import { Link } from '../router';
-import { lessonSlug, lessonsOf, loadDocsIndex, type LessonEntry } from '../docsIndex';
+import { lessonSlug, lessonsOf, loadCurriculum, loadDocsIndex, type LessonEntry, type Part } from '../docsIndex';
 import { lessonStatus, readProgress } from '../book/progress';
 import { TRACKS, trackById } from '../book/tracks';
 import '../book/book.css';
@@ -11,8 +11,10 @@ const LAB_NAMES: Record<string, string> = { studio: 'Studio lab', feel: 'FEEL la
 export default function Learn({ path }: { path: string }) {
   const id = path.replace(/^\/learn\/?/, '').replace(/\/$/, '');
   const [lessons, setLessons] = useState<LessonEntry[] | null>(null);
+  const [parts, setParts] = useState<Part[]>([]);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { loadDocsIndex().then((d) => setLessons(lessonsOf(d))).catch((e) => setErr(String(e.message || e))); }, []);
+  useEffect(() => { loadCurriculum().then(setParts).catch(() => setParts([])); }, []);
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the lessons: {err}</div>;
   if (!lessons) return <div className="wrap fg-empty">Loading…</div>;
   const progress = readProgress();
@@ -20,13 +22,16 @@ export default function Learn({ path }: { path: string }) {
   const firstOpen = (list: LessonEntry[]) => list.find((l) => !lessonStatus(l, progress).complete) || list[0];
 
   if (!id) {
+    const ready = TRACKS.filter((t) => of(t.id).length);
+    const coming = TRACKS.filter((t) => !of(t.id).length);
     return (
-      <div className="wrap" data-testid="learn">
+      <div className="wrap wide learn" data-testid="learn">
         <p className="eyebrow">Learn</p>
-        <h1>Learning paths</h1>
-        <p className="lead">Short lessons, each with the real editor or the FEEL playground beside the text. Every step is checked against the running form.</p>
+        <h1 className="hero-title">Learn by doing</h1>
+        <p className="lead">Short lessons, each with the real editor or the FEEL playground beside the text. Every step is checked against the running form, and your progress stays in this browser.</p>
+        <h2 className="learn-h">Learning paths</h2>
         <div className="grid g2">
-          {TRACKS.map((t) => {
+          {ready.map((t) => {
             const list = of(t.id);
             const finished = list.filter((l) => lessonStatus(l, progress).complete).length;
             return (
@@ -37,13 +42,60 @@ export default function Learn({ path }: { path: string }) {
                 <div className="track-bar" role="progressbar" aria-label={`${t.title} progress`} aria-valuemin={0} aria-valuemax={list.length || 1} aria-valuenow={finished}><span style={{ width: `${list.length ? (finished / list.length) * 100 : 0}%` }} /></div>
                 <p className="track-actions">
                   <Link to={`/learn/${t.id}`} className="btn">See the lessons</Link>
-                  {list.length > 0 && <Link to={`/book/${lessonSlug(firstOpen(list))}?track=${t.id}`} className="btn primary" data-testid={`track-${t.id}-go`}>{finished === list.length ? 'Review' : finished ? 'Continue' : 'Start'}</Link>}
+                  <Link to={`/book/${lessonSlug(firstOpen(list))}?track=${t.id}`} className="btn primary" data-testid={`track-${t.id}-go`}>{finished === list.length ? 'Review' : finished ? 'Continue' : 'Start'}</Link>
                 </p>
               </div>
             );
           })}
         </div>
-        <p className="small" style={{ marginTop: 24 }}>The whole plan is in the <Link to="/docs/guide/curriculum">curriculum</Link>. Lessons are also published as Markdown for AI agents.</p>
+        {coming.length > 0 && (
+          <div className="coming" data-testid="tracks-coming">
+            {coming.map((t) => (
+              <div key={t.id} className="coming-card" data-testid={`track-${t.id}`}>
+                <span className="tag">Being written</span>
+                <b>{t.title}</b>
+                <span className="small">{t.summary}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <h2 className="learn-h" id="book">The book</h2>
+        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Ready lessons open with their lab; the rest show which article they come from.</p>
+        <div className="book-toc" data-testid="book-toc">
+          {parts.map((p) => {
+            const readyCount = p.lessons.filter((l) => l.url).length;
+            return (
+              <details key={p.part} className="book-part" open={readyCount > 0} data-testid={`book-part-${p.part}`}>
+                <summary>
+                  <span className="part-num">Part {p.part}</span>
+                  <span className="part-title">{p.title}</span>
+                  <span className={'part-count' + (readyCount ? ' some' : '')}>{readyCount ? `${readyCount} of ${p.lessons.length} ready` : `${p.lessons.length} lessons · coming`}</span>
+                </summary>
+                <ol>
+                  {p.lessons.map((l) => {
+                    const lesson = lessons.find((x) => x.order === l.order);
+                    const st = lesson ? lessonStatus(lesson, progress) : null;
+                    return (
+                      <li key={l.order} className={(l.url ? 'ready' : 'planned') + (st?.complete ? ' done' : '')}>
+                        <span className="tick" aria-hidden="true">{st?.complete ? '✓' : l.order}</span>
+                        <span className="row-title">
+                          {l.url ? <Link to={l.url}>{l.title}</Link> : <span>{l.title}</span>}
+                          {st?.complete && <span className="sr-only"> (done)</span>}
+                          {l.optional && <span className="opt">optional</span>}
+                        </span>
+                        <span className="row-meta">
+                          {l.articles.map((a) => <Link key={a} to={`/articles/${a.replace(/^article\//, '')}`} className="art-chip" title={`Based on article ${Number(a.slice(8, 10))}`}>A{Number(a.slice(8, 10))}</Link>)}
+                          <span className="lab">{l.lab}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            );
+          })}
+        </div>
       </div>
     );
   }

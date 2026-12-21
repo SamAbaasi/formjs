@@ -2,6 +2,8 @@
 id: reference/autofill
 title: AutoFill (record AutoFill and API AutoFill)
 kind: reference
+group: "Runtime evaluators"
+group_order: 10
 status: verified-against-source
 summary: The two AutoFill paths in the source - the RecordAutoFill evaluator (watch map, current_record / another_record behaviours, condition, populateOptions, cache keys, no in-flight dedupe or stale guard) and the host's API AutoFill hook (filterBy matched as the string '=' + key, loading shown by re-importing the schema, GET params, mapResult).
 keywords: [autofill, record autofill, recordAutoFillLogic, autoFillLogic, current_record, another_record, watch map, cache, in-flight, stale response, race condition, populateOptions, filterBy, filterKey, mapResult, predefined_api_details, endpoint, loading, importSchema, useFormLogicEngine, record.context.set]

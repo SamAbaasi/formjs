@@ -4,6 +4,7 @@ title: "Excel Import and Export in the bpmn-io Properties Panel"
 kind: article
 status: article-differs-source-wins
 order: 16
+topic: "Properties Panel"
 summary: "Importing and exporting option lists with Excel in the properties panel, with the correction that there is no shared helper: exceljs code is inlined in several files."
 keywords: ["article 16", "Excel", "exceljs", "import", "export", "options", "properties panel"]
 sources:

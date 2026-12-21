@@ -974,6 +974,8 @@ Off by default. The reader chooses one:
 id: reference/autofill
 title: AutoFill (record AutoFill and API AutoFill)
 kind: reference
+group: "Runtime evaluators"
+group_order: 10
 status: verified-against-source
 summary: The two AutoFill paths in the source - the RecordAutoFill evaluator (watch map, current_record / another_record behaviours, condition, populateOptions, cache keys, no in-flight dedupe or stale guard) and the host's API AutoFill hook (filterBy matched as the string '=' + key, loading shown by re-importing the schema, GET params, mapResult).
 keywords: [autofill, record autofill, recordAutoFillLogic, autoFillLogic, current_record, another_record, watch map, cache, in-flight, stale response, race condition, populateOptions, filterBy, filterKey, mapResult, predefined_api_details, endpoint, loading, importSchema, useFormLogicEngine, record.context.set]
@@ -1218,6 +1220,8 @@ Decisions from the blueprint, not facts about the source:
 id: reference/components
 title: Components (12 field types)
 kind: reference
+group: "Architecture"
+group_order: 2
 status: verified-against-source
 summary: The 12 field types the source registers (4 new, 8 overrides of form-js 1.21.2 built-ins), the image provider, each config, data sources, value shapes, the React island and wrapper-service bridges, and the orphaned folders.
 keywords: [components, field types, dropdown, gridfield, fileupload, newImageView, select, taglist, radio, checklist, html, dynamiclist, datetime, table, image, react island, createRoot, wrapper service, formFields.register, config, emptyValue, keyed, orphan]
@@ -1471,6 +1475,8 @@ Decisions from the blueprint, not facts about the source:
 id: reference/evaluator-binding
 title: Binding evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 6
 status: verified-against-source
 summary: "BindingEvaluator computes field values from feelExpression, evaluates FEEL-valued dropdown config keys and conditional option rules, and writes all results into form data (including hidden side keys) with form._setState; a FEEL null is kept and written, JavaScript runs only when FEEL throws or the text looks like a JS function."
 keywords: [feelExpression, Binding, BindingEvaluator, computed value, _binding_options, _conditional_visible_options, _conditional_matched, _label, binding_value, conditional_rules, priority_mode, dropdown:labelSelected, _looksLikeJavaScript, includeSchemaFields]
@@ -1606,6 +1612,8 @@ Decisions from the blueprint (§10), not source facts:
 id: reference/evaluator-disabled
 title: Disabled evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 3
 status: verified-against-source
 summary: "DisabledEvaluator turns disabledExpression (or the static disabled flag) into a per-field Map and fires disabled.states.changed; FieldLock applies it, and the host drops disabled fields on submit."
 keywords: [disabledExpression, disabled, DisabledEvaluator, disabled.states.changed, FieldLock, isFieldDisabled, truthiness, new Function, JS fallback]
@@ -1717,6 +1725,8 @@ These are decisions from the blueprint (§10), not facts about the source:
 id: reference/evaluator-hide
 title: Hide evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 4
 status: verified-against-source
 summary: "HideEvaluator re-evaluates the upstream conditional.hide key with the extension's FEEL context, hides matching field elements with display:none and fires hidden.states.changed; form-js also evaluates the same key natively, so hide runs twice."
 keywords: [conditional.hide, hide, HideEvaluator, hidden.states.changed, isFieldHidden, Hide if, native condition, display none, fjs-hidden, persistent]
@@ -1817,6 +1827,8 @@ Decisions from the blueprint (§3, §10), not source facts:
 id: reference/evaluator-latest-binding
 title: Latest Binding evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 7
 status: verified-against-source
 summary: "LatestBindingEvaluator computes a field from latestBindingExpression where referenced fields fall back to the record's latest non-empty history value; null or empty never clears, user edits are kept (dirty tracking), and read-only forms are never re-evaluated."
 keywords: [latestBindingExpression, Latest Binding, LatestBindingEvaluator, latestOf, isSet, record history, record.variables.set, record.context.set, dirty tracking, _lastAuto, read-only step, import.done]
@@ -1933,6 +1945,8 @@ Decisions from the blueprint (§10, §11), not source facts:
 id: reference/evaluator-persistent
 title: Persistent evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 5
 status: verified-against-source
 summary: "PersistentEvaluator evaluates persistentExpression (or persistent: true) per field or group, marks the DOM with .fjs-persistent and fires persistent.states.changed; the host reads isFieldPersistent() at submit to keep the data of hidden fields."
 keywords: [persistentExpression, persistent, PersistentEvaluator, persistent.states.changed, isFieldPersistent, hidden field submit, signal-only evaluator]
@@ -2028,6 +2042,8 @@ Decisions from the blueprint (§10), not source facts:
 id: reference/evaluator-readonly
 title: Readonly evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 2
 status: verified-against-source
 summary: "ReadonlyEvaluator turns readonlyExpression (or a legacy readonly string starting with =, or readonly: true) into a per-field Map and fires readonly.states.changed for FieldLock; only the string \"true\" counts as true."
 keywords: [readonlyExpression, readonly, ReadonlyEvaluator, readonly.states.changed, FieldLock, isFieldReadonly, legacy readonly expression, truthiness]
@@ -2130,6 +2146,8 @@ Decisions from the blueprint (§10), not source facts:
 id: reference/evaluator-record-autofill
 title: Record AutoFill evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 9
 status: verified-against-source
 summary: "The Record AutoFill evaluator watches a record-picker field, resets dependent fields when the picked record changes, fetches that record's variables (cached), checks an optional FEEL condition and writes one variable per field, or rewrites the options of a dropdown, radio or checklist."
 keywords: [recordAutoFillLogic, RecordAutoFill, record autofill, another_record, current_record, recordFieldKey, fieldName, populateOptions, condition, watch map, cache, stale response, field.updated, record.context.set]
@@ -2247,6 +2265,8 @@ Decisions from the blueprint (§10, §12), not source facts:
 id: reference/evaluator-required
 title: Required evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 1
 status: verified-against-source
 summary: "RequiredEvaluator evaluates requiredExpression (or legacy required \"=…\", validate.required, legacy required: true), writes validate.required back into the runtime schema, re-renders through form._setState({schema}), patches DOM attributes and fires required.states.changed."
 keywords: [requiredExpression, validate.required, required, RequiredEvaluator, required.states.changed, schema mutation, aria-required, fjs-required, drag.start, submit]
@@ -2353,6 +2373,8 @@ Decisions from the blueprint (§10), not source facts:
 id: reference/evaluator-show-latest-value
 title: Show latest value evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 8
 status: verified-against-source
 summary: "ShowLatestValueEvaluator evaluates showLatestValueExpression (or showLatestValue: true) per keyed field, marks the DOM and fires showLatestValue.states.changed; the host pre-fills newly flagged fields from the record's latest variable values."
 keywords: [showLatestValueExpression, showLatestValue, ShowLatestValueEvaluator, showLatestValue.states.changed, isFieldShowingLatestValue, record history, pre-fill]
@@ -2432,6 +2454,8 @@ Decisions from the blueprint (§10), not source facts:
 id: reference/events
 title: Events (event bus and DOM)
 kind: reference
+group: "Architecture"
+group_order: 1
 status: verified-against-source
 summary: Every event the extension listens to or fires — form-js built-ins (form.init, import.done, changed, submit, field.updated), the custom *.states.changed events, the host's record.context.set / record.variables.set, the one DOM CustomEvent, editor-only events that never fire in the viewer, and the expando properties stored on the event bus.
 keywords: [eventBus, events, form.init, import.done, changed, submit, field.updated, form.rendered, propertiesPanel.updated, disabled.states.changed, readonly.states.changed, record.context.set, record.variables.set, CustomEvent, dropdown:labelSelected, _pendingFilesRef, _nativeContext, debounce, setTimeout]
@@ -2601,6 +2625,8 @@ Some components need to share state that is not a DI service, so they hang it on
 id: reference/feel-context
 title: FEEL context (FeelContextProvider)
 kind: reference
+group: "FEEL"
+group_order: 0
 status: verified-against-source
 summary: How FeelContextProvider.buildContext turns form data and host record data into the FEEL context every evaluator uses — the build order, the type coercion ("007" becomes 7, dates become feelin temporals), the host keys, record/record_info, the now()/today() helpers, and the Field Guide fix.
 keywords: [FeelContextProvider, buildContext, FEEL context, coercion, "007", leading zeros, feelin date, temporal, now, today, record_info, host context, record.context.set, getFeelVariables, includeSchemaFields]
@@ -2761,6 +2787,8 @@ DateTimeValidation builds its own, smaller context (see `reference/validation`).
 id: reference/feel-engine-and-fallbacks
 title: FEEL engine and the JavaScript fallbacks
 kind: reference
+group: "FEEL"
+group_order: 1
 status: verified-against-source
 summary: The source evaluates FEEL with feelin through a small FeelEngine wrapper, but 12 live code paths (plus 2 orphans) re-run the same text as JavaScript with new Function or eval when FEEL throws or returns null; this doc lists every site, the null-versus-error rule of each, why FEEL text breaks as JavaScript, and why the Field Guide is FEEL-only.
 keywords: [FeelEngine, feelin, new Function, eval, JavaScript fallback, FEEL null, SyntaxError, CSP, unsafe-eval, XSS, FEEL only, _looksLikeJavaScript, truthiness]
@@ -2904,6 +2932,8 @@ The fallback exists for older schemas that hold JavaScript (for example a date-d
 id: reference/feel-examples
 title: "FEEL examples from real forms (20, neutral)"
 kind: reference
+group: "FEEL"
+group_order: 2
 status: verified-against-source
 summary: "Twenty FEEL conditions taken from production forms and renamed: expression, property, plain English and a truth table run on feelin, from simple hide rules to history-aware bindings."
 keywords: ["FEEL", "examples", "conditional.hide", "requiredExpression", "readonly", "binding", "persistentExpression", "latestBindingExpression", "conditional_rules", "validation_rules", "truth table", "list contains", "some satisfies", "date and time", "duration"]
@@ -3405,6 +3435,8 @@ Synthetic: no production form uses `this`. It shows the native Form.js way to sc
 id: reference/feel-traps
 title: "FEEL traps found in real forms"
 kind: reference
+group: "FEEL"
+group_order: 3
 status: verified-against-source
 summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =."
 keywords: ["FEEL", "traps", "not in", "list equality", "list contains", "contains", "date()", "date and time", "case-sensitive", "option value", "duration", "JavaScript binding", "IIFE", "digit key", "unary test"]
@@ -3604,6 +3636,8 @@ Decisions, not source facts (blueprint §10–§11):
 id: reference/field-lock
 title: FieldLock
 kind: reference
+group: "Runtime evaluators"
+group_order: 0
 status: verified-against-source
 summary: FieldLock re-registers every editable field type with a wrapper that merges form read-only, the field's own flags and the Disabled/Readonly rule states into the real readonly/disabled props, and guards checkbox, radio and file inputs.
 keywords: [FieldLock, resolveFieldLock, readonly, disabled, lock, formFields, wrapper, DOM guard, load order]
@@ -3729,6 +3763,8 @@ Browsers ignore `readonly` on checkboxes, radios and file inputs. A click, Space
 id: reference/fx-toggle-pattern
 title: The fx toggle pattern (static or FEEL)
 kind: reference
+group: "Properties Panel"
+group_order: 1
 status: verified-against-source
 summary: How the five dual-path properties (disabled, readonly, required, persistent, showLatestValue) store a static boolean and a FEEL expression in two separate schema keys, how the fx switch moves between them, the "=false becomes true" edge case, and the two-edit switch the Field Guide merges into one undoable command.
 keywords: [fx, toggle, FeelToggleSwitchEntry, FeelEntry, feel optional, feel required, getValue, setValue, editField, disabledExpression, readonlyExpression, requiredExpression, persistentExpression, showLatestValueExpression, validate.required, undo, commandStack]
@@ -3873,6 +3909,8 @@ Every evaluator checks for a non-empty expression first and uses the static key 
 id: reference/known-risks
 title: Known risks and bugs in the source
 kind: reference
+group: "Architecture"
+group_order: 4
 status: verified-against-source
 summary: Every known risk in the extension source - dynamic code execution, private form-js internals, 18 audited behaviour bugs (one of them wrong), innerHTML and regex issues, hooks after early returns, a service-name collision, AutoFill and validation side effects - each with its source ref and how the Field Guide rebuild handles it.
 keywords: [risks, bugs, security, new Function, eval, XSS, CSP, unsafe-eval, private API, _state, _setState, _getState, _formFields, innerHTML, regex, ReDoS, hooks rules, early return, service name collision, document.querySelector, truthiness, numeric coercion, priority_mode, readonly table, timezone, dead code]
@@ -4059,6 +4097,8 @@ Decisions from the blueprint, not facts about the source:
 id: reference/modules-and-di
 title: Modules and dependency injection (didi)
 kind: reference
+group: "Architecture"
+group_order: 0
 status: verified-against-source
 summary: How the extension plugs into form-js through didi modules — $inject, __init__, module order in CustomForm and CustomFormEditor, the evaluator start order, why FieldLock loads last, the imageViewPropertiesProvider name collision, and which module files are never loaded.
 keywords: [didi, dependency injection, module, $inject, __init__, additionalModules, CustomForm, CustomFormEditor, service name collision, imageViewPropertiesProvider, orphan modules, load order, registerProvider priority]
@@ -4238,6 +4278,8 @@ No file imports these (checked by search), or they are registered but never read
 id: reference/properties-panel-providers
 title: Properties panel providers
 kind: reference
+group: "Properties Panel"
+group_order: 0
 status: verified-against-source
 summary: How registerProvider priority really orders providers in form-js-editor 1.21.2, every provider in the source with its priority, group, entry ids and keys, the shared Form Logics group and its entry order, removed upstream entries, the vendored properties panel and why isDefaultVisible is inert on custom entries.
 keywords: [properties panel, registerProvider, priority, getGroups, middleware, Form Logics, form-logics, unshift, push, isDefaultVisible, propertiesPanelEntries, FeelEntry, FeelToggleSwitchEntry, vendored, eventBus prop, entry id, general group, provider order]
@@ -4466,6 +4508,8 @@ Decisions from the blueprint, not facts about the source:
 id: reference/schema-keys
 title: Custom schema keys
 kind: reference
+group: "Properties Panel"
+group_order: 2
 status: verified-against-source
 summary: Every schema key the extension adds or edits — the static/FEEL pairs of the Form Logics properties, the per-type config objects (dropdown, radio, checklist, table, grid, autofill, record autofill), validation keys, and the hidden side keys the evaluators write into form data — with the properties-panel entry that writes each one and the runtime code that reads it.
 keywords: [schema keys, disabledExpression, readonlyExpression, requiredExpression, persistentExpression, showLatestValueExpression, feelExpression, latestBindingExpression, conditional.hide, validate.required, dropdown_config, radio_config, checklist_config, table_config, grid_config, autoFillLogic, recordAutoFillLogic, validation_rules, tabTitle, side keys, _label, _binding_options, _conditional_visible_options]
@@ -4629,6 +4673,8 @@ When a dropdown, radio or checklist has conditional rules, Binding sets `hasChan
 id: reference/validation
 title: Custom validation (datetime rules and grid rules)
 kind: reference
+group: "Architecture"
+group_order: 3
 status: verified-against-source
 summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
 keywords: [validation, validation_rules, datetime validation, grid validation, form.validate, monkey-patch, errors, _setState, changed event, field.id, submit, regex, FEEL rule, date(), today(), now(), RequiredValidator, FeelValidator, ValidationRulesGroup, datetime.validation.changed]
@@ -6156,7 +6202,7 @@ The source let each evaluator start on its own timer after `changed`. Article 8 
 
 The source ran FEEL first, but text that started like a JavaScript function, such as `(() => { … })()`, skipped FEEL and ran with `new Function` (`src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L569`, `#L607-L617`). Some real forms computed durations that way. In the Field Guide such text is a FEEL error, so it writes nothing. Write it in FEEL instead:
 
-```text
+```feel
 string(date and time(resolved_at) - date and time(incident_started_at))
 ```
 
@@ -6571,6 +6617,7 @@ title: "The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains"
 kind: article
 status: article-differs-source-wins
 order: 1
+topic: "Architecture"
 summary: "How didi wires services, modules, $inject and __init__ in form-js, with the original text and corrections on panel priority, missing $inject and name collisions."
 keywords: ["article 1", "didi", "dependency injection", "$inject", "__init__", "module", "additionalModules", "registerProvider", "priority"]
 sources:
@@ -7076,6 +7123,7 @@ title: "Building Your First Custom Field in Form-JS: The Complete Four-Layer Arc
 kind: article
 status: article-differs-source-wins
 order: 2
+topic: "Components & data"
 summary: "Building a custom field in four layers (renderer, properties provider, evaluator and validator, module), with corrections on where grid validation lives and how the grid config is built."
 keywords: ["article 2", "custom field", "renderer", "formFields.register", "field config", "gridfield", "properties provider", "validator"]
 sources:
@@ -8009,6 +8057,7 @@ title: "FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline f
 kind: article
 status: article-differs-source-wins
 order: 3
+topic: "FEEL & runtime"
 summary: "Running FEEL with feelin at runtime: clean, build a context, evaluate; with corrections on the missing base class, the JavaScript fallback on null and unknown variables."
 keywords: ["article 3", "FEEL", "feelin", "evaluate", "FeelEngine", "JavaScript fallback", "new Function", "null", "SyntaxError"]
 sources:
@@ -8790,6 +8839,7 @@ title: "Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You Abo
 kind: article
 status: article-differs-source-wins
 order: 4
+topic: "FEEL & runtime"
 summary: "Turning raw form data into a FEEL-safe context, with corrections: one central FeelContextProvider, dates as feelin temporals, no boolean or empty-string coercion, and \"007\" becoming 7."
 keywords: ["article 4", "FEEL context", "coercion", "FeelContextProvider", "buildContext", "temporal", "now", "today", "007", "host context"]
 sources:
@@ -9612,6 +9662,7 @@ title: "The Properties Panel Provider Contract: What the Official Docs Leave Out
 kind: article
 status: article-differs-source-wins
 order: 5
+topic: "Properties Panel"
 summary: "The properties-panel provider contract (getGroups middleware, entry ids, isEdited, isDefaultVisible), with corrections on priority direction and on isDefaultVisible for custom entries."
 keywords: ["article 5", "properties panel", "getGroups", "registerProvider", "priority", "isEdited", "isDefaultVisible", "entry id", "Form Logics"]
 sources:
@@ -10532,6 +10583,7 @@ title: "Overriding Default Properties Panel Entries: How to Replace What Form-JS
 kind: article
 status: article-differs-source-wins
 order: 6
+topic: "Properties Panel"
 summary: "Finding, removing and replacing the default properties-panel entries; entry ids match the source, only the priority explanation and two side effects are corrected."
 keywords: ["article 6", "override", "default entries", "entry id", "disabled", "readonly", "required", "condition group", "getGroups"]
 sources:
@@ -11446,6 +11498,7 @@ title: "The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic"
 kind: article
 status: article-differs-source-wins
 order: 7
+topic: "Properties Panel"
 summary: "Properties that are either a static toggle or a FEEL expression (fx), with corrections: five dual-path properties, readonly has its own expression key, no shared factory, and the =false edge case."
 keywords: ["article 7", "fx", "toggle", "FeelToggleSwitchEntry", "disabledExpression", "readonlyExpression", "requiredExpression", "persistentExpression", "showLatestValueExpression"]
 sources:
@@ -12219,6 +12272,7 @@ title: "Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form"
 kind: article
 status: article-differs-source-wins
 order: 8
+topic: "FEEL & runtime"
 summary: "The shared shape of runtime evaluators (listen, walk, evaluate, keep state, fire an event), with corrections: nine evaluators plus FieldLock, no DOM writes for disabled, unregistered RequiredValidator, deferral not debounce."
 keywords: ["article 8", "evaluator", "runtime", "changed", "states.changed", "_evaluating", "setTimeout", "FieldLock", "BindingEvaluator", "RequiredEvaluator"]
 sources:
@@ -13357,6 +13411,7 @@ title: "React Inside Preact: Mounting React Components in a Form-JS Renderer"
 kind: article
 status: article-differs-source-wins
 order: 9
+topic: "Components & data"
 summary: "Mounting React components inside Preact form-js renderers, with corrections: no generation counter; unmount is deferred and checks the container, and select uses one root per instance."
 keywords: ["article 9", "React", "Preact", "createRoot", "bridge", "island", "unmount", "race", "dropdown renderer"]
 sources:
@@ -14287,6 +14342,7 @@ title: "Hooking Into Form Validation Without Breaking It: The Merge-Errors Patte
 kind: article
 status: article-differs-source-wins
 order: 10
+topic: "FEEL & runtime"
 summary: "Wrapping form.validate to merge custom errors, with corrections: the named validator modules do not exist; the registered pairs are date/time and grid validation."
 keywords: ["article 10", "validation", "form.validate", "merge errors", "validator", "DateTimeValidationValidator", "GridFieldValidationValidator"]
 sources:
@@ -15212,6 +15268,7 @@ title: "Dynamic Properties Panels: Three Patterns for Conditional Entry Display"
 kind: article
 status: original-article
 order: 11
+topic: "Properties Panel"
 summary: "Three patterns for conditional entries in the properties panel (build-time condition, entry-level condition, component returns null); matches the source."
 keywords: ["article 11", "dynamic panel", "conditional entries", "data_source", "dropdown_config", "grid_config.dynamic_grid", "record autofill"]
 sources:
@@ -16164,6 +16221,7 @@ title: "Cascading Configuration UI: Building Dependent Selection Chains in the P
 kind: article
 status: original-article
 order: 12
+topic: "Properties Panel"
 summary: "Dependent async selects in the properties panel (behaviour → type → phase → field) for record autofill; matches the source, with real endpoints replaced by a mock on the site."
 keywords: ["article 12", "cascading", "dependent select", "async", "properties panel", "record autofill", "reset dependents"]
 sources:
@@ -16960,6 +17018,7 @@ title: "The Conditional Options Algorithm: Priority Mode vs Merge Mode"
 kind: article
 status: article-differs-source-wins
 order: 13
+topic: "Components & data"
 summary: "FEEL-conditioned option visibility for dropdown, radio and checklist (priority vs merge), with the correction that at runtime all matching rules are merged, so priority mode is ignored."
 keywords: ["article 13", "conditional options", "conditional_rules", "priority_mode", "merge", "applyConditionalRules", "radio", "checklist", "dropdown"]
 sources:
@@ -17734,6 +17793,7 @@ title: "Building a Searchable Select Component for the bpmn-io Properties Panel"
 kind: article
 status: article-differs-source-wins
 order: 14
+topic: "Properties Panel"
 summary: "A searchable combobox for the properties panel (keyboard, Preact onInput), with the correction that it was never extracted: three copies remain."
 keywords: ["article 14", "SearchableSelect", "combobox", "properties panel", "Preact", "keyboard navigation"]
 sources:
@@ -18697,6 +18757,7 @@ title: "Using the Form-JS Event Bus as an Application Communication Layer"
 kind: article
 status: article-differs-source-wins
 order: 15
+topic: "Architecture"
 summary: "Using the form-js event bus as an application layer (custom lifecycle events, host context, label sync), with corrections on the missing registry, missing events and the global DOM event."
 keywords: ["article 15", "eventBus", "events", "custom events", "record.context.set", "states.changed", "dropdown:labelSelected", "form.rendered"]
 sources:
@@ -19434,6 +19495,7 @@ title: "Excel Import and Export in the bpmn-io Properties Panel"
 kind: article
 status: article-differs-source-wins
 order: 16
+topic: "Properties Panel"
 summary: "Importing and exporting option lists with Excel in the properties panel, with the correction that there is no shared helper: exceljs code is inlined in several files."
 keywords: ["article 16", "Excel", "exceljs", "import", "export", "options", "properties panel"]
 sources:
@@ -20251,6 +20313,7 @@ title: "Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite D
 kind: article
 status: original-article
 order: 17
+topic: "Components & data"
 summary: "Overriding the built-in datetime type with a React date picker and string storage; matches the source."
 keywords: ["article 17", "datetime", "override", "date picker", "rsuite", "React", "value format"]
 sources:
@@ -21011,6 +21074,7 @@ title: "File Handling Across the Form Lifecycle: From Selection to Camunda Task 
 kind: article
 status: article-differs-source-wins
 order: 18
+topic: "Components & data"
 summary: "Files from selection to upload: local state, the pending-files map on the event bus, upload on submit; with corrections on the upload function and the legacy handler."
 keywords: ["article 18", "files", "attachment", "upload", "_pendingFilesRef", "fileupload", "submit"]
 sources:
@@ -21876,6 +21940,7 @@ title: "The Form Logics Group: Building a Cross-Provider Panel Section"
 kind: article
 status: article-differs-source-wins
 order: 19
+topic: "Properties Panel"
 summary: "Several providers sharing one \"Form Logics\" group, with corrections: nine contributors, no shared helper or constants, drifting type lists, and the real entry order."
 keywords: ["article 19", "Form Logics", "group", "properties panel", "unshift", "push", "SUPPORTED_TYPES", "provider order"]
 sources:
@@ -22742,6 +22807,7 @@ title: "Async AutoFill With Caching: Filling Form Fields From External APIs at R
 kind: article
 status: article-differs-source-wins
 order: 20
+topic: "Components & data"
 summary: "Async record autofill (watch a source field, reset dependents, fetch, cache, condition, populate options), with corrections on the cache, stale responses, the changed handler and the separate API autofill hook."
 keywords: ["article 20", "autofill", "record autofill", "cache", "async", "stale response", "watch map", "populateOptions", "useFormLogicEngine"]
 sources:
@@ -23702,6 +23768,7 @@ title: "Subclassing Form and FormEditor: Building a Custom Runtime Foundation"
 kind: article
 status: article-differs-source-wins
 order: 21
+topic: "Architecture"
 summary: "CustomForm and CustomFormEditor as the runtime foundation, with corrections: evaluators run only in the viewer, the builder preview is a separate read-only CustomForm, and FieldLock must load last."
 keywords: ["article 21", "CustomForm", "CustomFormEditor", "subclass", "additionalModules", "form.rendered", "FieldLock", "preview"]
 sources:
@@ -24633,6 +24700,7 @@ title: "Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation 
 kind: article
 status: article-differs-source-wins
 order: 22
+topic: "FEEL & runtime"
 summary: "Scoped re-evaluation for large forms, using the date/time validation evaluator as the case study; the source does not implement the described gate and registry, so the lesson measures it."
 keywords: ["article 22", "scoped re-evaluation", "performance", "changed", "field.updated", "DateTimeValidationEvaluator", "_lastEvaluatedValues", "large forms"]
 sources:
@@ -25460,6 +25528,7 @@ title: "The Full Architecture: How a Form-JS Extension System Fits Together"
 kind: article
 status: article-differs-source-wins
 order: 23
+topic: "Architecture"
 summary: "The whole extension system on one page (evaluators, providers, validators, renderers, infrastructure); corrected inventory: FieldLock, Latest Binding, Readonly, Show Latest Value and the context provider are missing, and several named pieces do not exist."
 keywords: ["article 23", "architecture", "inventory", "evaluators", "providers", "validators", "renderers", "refactor", "dead code"]
 sources:

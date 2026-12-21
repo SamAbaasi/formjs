@@ -4,6 +4,7 @@ title: "Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You Abo
 kind: article
 status: article-differs-source-wins
 order: 4
+topic: "FEEL & runtime"
 summary: "Turning raw form data into a FEEL-safe context, with corrections: one central FeelContextProvider, dates as feelin temporals, no boolean or empty-string coercion, and \"007\" becoming 7."
 keywords: ["article 4", "FEEL context", "coercion", "FeelContextProvider", "buildContext", "temporal", "now", "today", "007", "host context"]
 sources:

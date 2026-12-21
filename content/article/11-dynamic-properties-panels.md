@@ -4,6 +4,7 @@ title: "Dynamic Properties Panels: Three Patterns for Conditional Entry Display"
 kind: article
 status: original-article
 order: 11
+topic: "Properties Panel"
 summary: "Three patterns for conditional entries in the properties panel (build-time condition, entry-level condition, component returns null); matches the source."
 keywords: ["article 11", "dynamic panel", "conditional entries", "data_source", "dropdown_config", "grid_config.dynamic_grid", "record autofill"]
 sources:

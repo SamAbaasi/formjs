@@ -3,8 +3,8 @@ import { Link } from '../router';
 const PATHS = [
   { to: '/learn/fx', title: 'Add an fx property', text: 'Switch a property between a fixed value and a FEEL expression and watch the schema and the form change.' },
   { to: '/learn/feel', title: 'FEEL at runtime', text: 'See the FEEL context a field sees, test a rule on real values, and learn the traps before they ship.' },
-  { to: '/docs', title: 'Build a component', text: 'Renderer, palette entry, Properties Panel group and registration — step by step, from the real source.' },
-  { to: '/docs', title: 'Build an evaluator', text: 'Write a module that reads a schema key, evaluates FEEL and changes the running form.' }
+  { to: '/learn#book', title: 'Build a component', text: 'Renderer, palette entry, Properties Panel group and registration — step by step, from the real source.' },
+  { to: '/learn#book', title: 'Build an evaluator', text: 'Write a module that reads a schema key, evaluates FEEL and changes the running form.' }
 ];
 
 export default function Home() {
@@ -15,8 +15,9 @@ export default function Home() {
       <p className="lead">Custom components, fx properties, FEEL at runtime and your own evaluators. Every lab runs the real Form.js editor, the real Properties Panel and a live preview, so what you learn is what you ship.</p>
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '22px 0 36px' }}>
         <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>
-        <Link to="/docs" className="btn">Read the docs</Link>
-        <Link to="/agents" className="btn">Docs for AI agents</Link>
+        <Link to="/learn" className="btn">Start a lesson</Link>
+        <Link to="/articles" className="btn">Read the articles</Link>
+        <Link to="/docs" className="btn">Reference</Link>
       </p>
       <div className="grid g2">
         {PATHS.map((p) => (

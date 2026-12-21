@@ -111,7 +111,7 @@ The source let each evaluator start on its own timer after `changed`. Article 8 
 
 The source ran FEEL first, but text that started like a JavaScript function, such as `(() => { … })()`, skipped FEEL and ran with `new Function` (`src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L569`, `#L607-L617`). Some real forms computed durations that way. In the Field Guide such text is a FEEL error, so it writes nothing. Write it in FEEL instead:
 
-```text
+```feel
 string(date and time(resolved_at) - date and time(incident_started_at))
 ```
 

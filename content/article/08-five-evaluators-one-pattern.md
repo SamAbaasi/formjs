@@ -4,6 +4,7 @@ title: "Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form"
 kind: article
 status: article-differs-source-wins
 order: 8
+topic: "FEEL & runtime"
 summary: "The shared shape of runtime evaluators (listen, walk, evaluate, keep state, fire an event), with corrections: nine evaluators plus FieldLock, no DOM writes for disabled, unregistered RequiredValidator, deferral not debounce."
 keywords: ["article 8", "evaluator", "runtime", "changed", "states.changed", "_evaluating", "setTimeout", "FieldLock", "BindingEvaluator", "RequiredEvaluator"]
 sources:

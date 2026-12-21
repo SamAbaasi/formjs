@@ -2,6 +2,8 @@
 id: reference/evaluator-binding
 title: Binding evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 6
 status: verified-against-source
 summary: "BindingEvaluator computes field values from feelExpression, evaluates FEEL-valued dropdown config keys and conditional option rules, and writes all results into form data (including hidden side keys) with form._setState; a FEEL null is kept and written, JavaScript runs only when FEEL throws or the text looks like a JS function."
 keywords: [feelExpression, Binding, BindingEvaluator, computed value, _binding_options, _conditional_visible_options, _conditional_matched, _label, binding_value, conditional_rules, priority_mode, dropdown:labelSelected, _looksLikeJavaScript, includeSchemaFields]

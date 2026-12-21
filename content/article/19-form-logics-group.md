@@ -4,6 +4,7 @@ title: "The Form Logics Group: Building a Cross-Provider Panel Section"
 kind: article
 status: article-differs-source-wins
 order: 19
+topic: "Properties Panel"
 summary: "Several providers sharing one \"Form Logics\" group, with corrections: nine contributors, no shared helper or constants, drifting type lists, and the real entry order."
 keywords: ["article 19", "Form Logics", "group", "properties panel", "unshift", "push", "SUPPORTED_TYPES", "provider order"]
 sources:

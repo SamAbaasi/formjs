@@ -2,6 +2,8 @@
 id: reference/properties-panel-providers
 title: Properties panel providers
 kind: reference
+group: "Properties Panel"
+group_order: 0
 status: verified-against-source
 summary: How registerProvider priority really orders providers in form-js-editor 1.21.2, every provider in the source with its priority, group, entry ids and keys, the shared Form Logics group and its entry order, removed upstream entries, the vendored properties panel and why isDefaultVisible is inert on custom entries.
 keywords: [properties panel, registerProvider, priority, getGroups, middleware, Form Logics, form-logics, unshift, push, isDefaultVisible, propertiesPanelEntries, FeelEntry, FeelToggleSwitchEntry, vendored, eventBus prop, entry id, general group, provider order]

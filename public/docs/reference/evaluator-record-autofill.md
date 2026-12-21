@@ -2,6 +2,8 @@
 id: reference/evaluator-record-autofill
 title: Record AutoFill evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 9
 status: verified-against-source
 summary: "The Record AutoFill evaluator watches a record-picker field, resets dependent fields when the picked record changes, fetches that record's variables (cached), checks an optional FEEL condition and writes one variable per field, or rewrites the options of a dropdown, radio or checklist."
 keywords: [recordAutoFillLogic, RecordAutoFill, record autofill, another_record, current_record, recordFieldKey, fieldName, populateOptions, condition, watch map, cache, stale response, field.updated, record.context.set]

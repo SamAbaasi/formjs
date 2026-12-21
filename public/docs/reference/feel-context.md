@@ -2,6 +2,8 @@
 id: reference/feel-context
 title: FEEL context (FeelContextProvider)
 kind: reference
+group: "FEEL"
+group_order: 0
 status: verified-against-source
 summary: How FeelContextProvider.buildContext turns form data and host record data into the FEEL context every evaluator uses — the build order, the type coercion ("007" becomes 7, dates become feelin temporals), the host keys, record/record_info, the now()/today() helpers, and the Field Guide fix.
 keywords: [FeelContextProvider, buildContext, FEEL context, coercion, "007", leading zeros, feelin date, temporal, now, today, record_info, host context, record.context.set, getFeelVariables, includeSchemaFields]

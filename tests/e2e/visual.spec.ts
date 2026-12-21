@@ -6,6 +6,9 @@ import { test, expect, useLessonFixtures } from './helpers';
 const SHOTS = [
   { name: 'home', path: '/' },
   { name: 'docs', path: '/docs' },
+  { name: 'articles', path: '/articles' },
+  { name: 'article', path: '/articles/07-toggle-or-feel' },
+  { name: 'reference-page', path: '/docs/reference/feel-context' },
   { name: 'agents', path: '/agents' },
   { name: 'studio', path: '/studio?sample=starter-service-request&mode=extended', wait: '[data-testid=canvas] .fjs-form-field' },
   { name: 'logic', path: '/logic' },

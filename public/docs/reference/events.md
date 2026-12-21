@@ -2,6 +2,8 @@
 id: reference/events
 title: Events (event bus and DOM)
 kind: reference
+group: "Architecture"
+group_order: 1
 status: verified-against-source
 summary: Every event the extension listens to or fires — form-js built-ins (form.init, import.done, changed, submit, field.updated), the custom *.states.changed events, the host's record.context.set / record.variables.set, the one DOM CustomEvent, editor-only events that never fire in the viewer, and the expando properties stored on the event bus.
 keywords: [eventBus, events, form.init, import.done, changed, submit, field.updated, form.rendered, propertiesPanel.updated, disabled.states.changed, readonly.states.changed, record.context.set, record.variables.set, CustomEvent, dropdown:labelSelected, _pendingFilesRef, _nativeContext, debounce, setTimeout]

@@ -91,6 +91,35 @@ for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
   });
 }
 
+// Articles: a topic each (the series page filters by it); reference docs: a sidebar group.
+const TOPICS = ['Architecture', 'Properties Panel', 'FEEL & runtime', 'Components & data'];
+const GROUPS = ['FEEL', 'Runtime evaluators', 'Properties Panel', 'Architecture'];
+for (const d of docs) {
+  if (d.meta.kind === 'article' && !TOPICS.includes(d.meta.topic)) errors.push(`${d.file}: topic "${d.meta.topic}" not in ${TOPICS.join(' | ')}`);
+  if (d.meta.kind === 'article' && typeof d.meta.order !== 'number') errors.push(`${d.file}: "order" (the article number) is required`);
+  if (d.meta.kind === 'reference' && !GROUPS.includes(d.meta.group)) errors.push(`${d.file}: group "${d.meta.group}" not in ${GROUPS.join(' | ')}`);
+}
+
+// The book plan (content/guide/curriculum.md): parts and lesson rows, for the Learn page.
+function readCurriculum() {
+  const text = docs.find((d) => d.meta.id === 'guide/curriculum')?.body || '';
+  const parts = [];
+  let part = null;
+  for (const line of text.split('\n')) {
+    const h = line.match(/^## Part (\d+) · (.+)$/);
+    if (h) { part = { part: Number(h[1]), title: h[2].trim(), lessons: [] }; parts.push(part); continue; }
+    if (/^## /.test(line)) { part = null; continue; }
+    const row = part && line.match(/^\| (\d+) \| (.+?) \| (.+?) \| (.+?) \|\s*(optional)?\s*\|$/);
+    if (!row) continue;
+    const articles = [...row[3].matchAll(/`(article\/[^`]+)`/g)].map((m) => m[1]);
+    part.lessons.push({ order: Number(row[1]), title: row[2].trim(), articles, lab: row[4].trim(), optional: !!row[5] });
+  }
+  return parts;
+}
+const curriculum = readCurriculum();
+if (curriculum.length < 10) errors.push(`guide/curriculum: expected 10 parts, read ${curriculum.length}`);
+for (const d of docs) for (const a of curriculum.flatMap((p) => p.lessons).flatMap((l) => l.articles)) if (!docs.some((x) => x.meta.id === a)) errors.push(`guide/curriculum: "${a}" is not an article`);
+
 const ids = new Set();
 for (const d of docs) {
   if (ids.has(d.meta.id)) errors.push(`duplicate id "${d.meta.id}"`);
@@ -117,6 +146,13 @@ for (const d of docs) {
   mkdirSync(dirname(join(outDir, mdPath)), { recursive: true });
   writeFileSync(join(outDir, mdPath), d.raw.endsWith('\n') ? d.raw : d.raw + '\n');
   const entry = { id, title, kind, status, summary: summary || '', url: `/docs/${id}`, md: mdPath, headings: d.headings, keywords, sources, related };
+  if (kind === 'article') {
+    const words = d.body.replace(/```[\s\S]*?```/g, (c) => c.split(/\s+/).slice(0, 60).join(' ')).split(/\s+/).length;
+    const box = d.body.match(/^> \*\*Corrections from the source\*\*[\s\S]*?(?=\n\n(?!>))/m)?.[0] || '';
+    const lessons = curriculum.flatMap((p) => p.lessons).filter((l) => l.articles.includes(id)).map((l) => l.order);
+    Object.assign(entry, { url: `/articles/${id.replace(/^article\//, '')}`, order: d.meta.order, topic: d.meta.topic, minutes: Math.max(1, Math.round(words / 230)), corrections: (box.match(/^> \d+\. /gm) || []).length, lessons });
+  }
+  if (kind === 'reference') Object.assign(entry, { group: d.meta.group, groupOrder: d.meta.group_order ?? 99 });
   if (kind === 'lesson') {
     const { order, part, tracks = [], minutes, lab, steps } = d.meta;
     Object.assign(entry, { url: `/book/${id.replace(/^lesson\//, '')}`, order, part, tracks, minutes, lab, steps });
@@ -133,6 +169,9 @@ for (const d of docs) {
 
 writeFileSync(join(docsOut, 'index.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), site: SITE, count: index.length, docs: index }, null, 1));
 writeFileSync(join(docsOut, 'search.json'), JSON.stringify({ chunks }));
+const written = new Map(index.filter((d) => d.kind === 'lesson').map((d) => [d.order, d.url]));
+for (const p of curriculum) for (const l of p.lessons) if (written.has(l.order)) l.url = written.get(l.order);
+writeFileSync(join(docsOut, 'curriculum.json'), JSON.stringify({ parts: curriculum }, null, 1));
 
 const label = { meta: 'About these docs', guide: 'Guides', decision: 'Decisions', reference: 'Reference', lesson: 'Lessons', sample: 'Samples', article: 'Articles (original text, with corrections)' };
 let llms = `# Form.js Field Guide

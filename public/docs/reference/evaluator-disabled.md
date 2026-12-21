@@ -2,6 +2,8 @@
 id: reference/evaluator-disabled
 title: Disabled evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 3
 status: verified-against-source
 summary: "DisabledEvaluator turns disabledExpression (or the static disabled flag) into a per-field Map and fires disabled.states.changed; FieldLock applies it, and the host drops disabled fields on submit."
 keywords: [disabledExpression, disabled, DisabledEvaluator, disabled.states.changed, FieldLock, isFieldDisabled, truthiness, new Function, JS fallback]

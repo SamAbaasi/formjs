@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Link, useRouter, BASE } from './router';
+import { Link, useRouter } from './router';
 import Home from './pages/Home';
 import Docs from './pages/Docs';
 
@@ -9,15 +9,21 @@ const Logic = lazy(() => import('./pages/Logic'));
 const Feel = lazy(() => import('./pages/Feel'));
 const Book = lazy(() => import('./pages/Book'));
 const Learn = lazy(() => import('./pages/Learn'));
+const Articles = lazy(() => import('./pages/Articles'));
 
+// Read and practise first, then the tools.
 const NAV = [
-  { to: '/learn', label: 'Learn' },
-  { to: '/studio', label: 'Studio' },
-  { to: '/logic', label: 'Logic' },
-  { to: '/feel', label: 'FEEL' },
-  { to: '/docs', label: 'Docs' },
-  { to: '/agents', label: 'For agents' }
+  { to: '/learn', label: 'Learn', also: ['/book'] },
+  { to: '/articles', label: 'Articles', also: ['/docs/article/'] },
+  { to: '/docs', label: 'Reference', also: ['/reference', '/agents'] },
+  { to: '/studio', label: 'Studio', also: [] },
+  { to: '/logic', label: 'Logic', also: [] },
+  { to: '/feel', label: 'FEEL', also: [] }
 ];
+const isOn = (path: string, n: (typeof NAV)[number]) => {
+  if (n.to === '/docs' && path.startsWith('/docs/article/')) return false;
+  return path.startsWith(n.to) || n.also.some((p) => path.startsWith(p));
+};
 
 export default function App() {
   const { path } = useRouter();
@@ -28,7 +34,8 @@ export default function App() {
   else if (path.startsWith('/feel')) page = <Feel />;
   else if (path.startsWith('/learn')) page = <Learn path={path} />;
   else if (path.startsWith('/book')) page = <Book path={path} />;
-  else if (path.startsWith('/docs') || path.startsWith('/agents')) page = <Docs path={path} />;
+  else if (path.startsWith('/articles') || path.startsWith('/docs/article/')) page = <Articles path={path} />;
+  else if (path.startsWith('/docs') || path.startsWith('/reference') || path.startsWith('/agents')) page = <Docs path={path} />;
   else page = <NotFound />;
 
   return (
@@ -37,11 +44,11 @@ export default function App() {
         <Link to="/" className="brand"><span className="mark" aria-hidden="true" />Form.js Field Guide</Link>
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className={path.startsWith(n.to) ? 'on' : undefined} aria-current={path.startsWith(n.to) ? 'page' : undefined}>{n.label}</Link>
+            <Link key={n.to} to={n.to} className={isOn(path, n) ? 'on' : undefined} aria-current={isOn(path, n) ? 'page' : undefined}>{n.label}</Link>
           ))}
         </nav>
         <span className="spacer" />
-        <a className="agent-link" href={BASE + '/llms.txt'} title="Plain-text index for AI agents">llms.txt</a>
+        <Link to="/agents" className={'agent-link' + (path === '/agents' ? ' on' : '')} title="Docs for AI agents: llms.txt, Markdown, JSON index" data-testid="agent-link">For agents</Link>
       </header>
       <main className="page" data-region="page">
         <Suspense fallback={<div className="wrap fg-empty">Loading…</div>}>{page}</Suspense>

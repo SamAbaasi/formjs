@@ -2,6 +2,8 @@
 id: reference/evaluator-readonly
 title: Readonly evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 2
 status: verified-against-source
 summary: "ReadonlyEvaluator turns readonlyExpression (or a legacy readonly string starting with =, or readonly: true) into a per-field Map and fires readonly.states.changed for FieldLock; only the string \"true\" counts as true."
 keywords: [readonlyExpression, readonly, ReadonlyEvaluator, readonly.states.changed, FieldLock, isFieldReadonly, legacy readonly expression, truthiness]

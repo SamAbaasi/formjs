@@ -2,6 +2,8 @@
 id: reference/evaluator-hide
 title: Hide evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 4
 status: verified-against-source
 summary: "HideEvaluator re-evaluates the upstream conditional.hide key with the extension's FEEL context, hides matching field elements with display:none and fires hidden.states.changed; form-js also evaluates the same key natively, so hide runs twice."
 keywords: [conditional.hide, hide, HideEvaluator, hidden.states.changed, isFieldHidden, Hide if, native condition, display none, fjs-hidden, persistent]

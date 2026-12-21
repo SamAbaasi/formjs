@@ -4,6 +4,7 @@ title: "FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline f
 kind: article
 status: article-differs-source-wins
 order: 3
+topic: "FEEL & runtime"
 summary: "Running FEEL with feelin at runtime: clean, build a context, evaluate; with corrections on the missing base class, the JavaScript fallback on null and unknown variables."
 keywords: ["article 3", "FEEL", "feelin", "evaluate", "FeelEngine", "JavaScript fallback", "new Function", "null", "SyntaxError"]
 sources:

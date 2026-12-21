@@ -25,7 +25,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-hei
 .nav a:hover{background:#EFEBE2}
 .nav a.on{color:var(--primary);font-weight:600;background:var(--primary-soft)}
 .spacer{flex:1}
-.agent-link{font:500 12px var(--mono);color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:4px 8px;border-radius:6px}
+.agent-link{font:500 12.5px var(--sans);color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap;background:#fff}
+.agent-link::before{content:"{ }";font:600 11px var(--mono);margin-right:6px;color:var(--primary)}
+.agent-link:hover,.agent-link.on{color:var(--ink);border-color:#C9C2B2}
 
 main.page{flex:1;width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 60px}
@@ -122,8 +124,14 @@ footer.site .heart{color:var(--primary)}
   .topbar .spacer{display:none}
   .wrap{padding:24px 14px 40px}
 }
-/* phones: the agents page links llms.txt, so the header keeps two rows */
-@media (max-width:520px){.agent-link{display:none}}
+/* phones: brand and "For agents" on the first row, the menu on its own scrolling row */
+@media (max-width:760px){
+  .topbar .brand{order:1}
+  .topbar .agent-link{order:2;margin-left:auto}
+  .topbar .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 8px;width:calc(100% + 24px)}
+  .topbar .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap}
+}
 
 /* docs pages */
 .doc{max-width:760px}
@@ -138,9 +146,6 @@ footer.site .heart{color:var(--primary)}
 .status{display:inline-block;font:600 11px var(--sans);padding:3px 8px;border-radius:10px;background:#EAF3EE;color:var(--ok)}
 .status.differs{background:#FFF4E0;color:var(--warn)}
 .status.planned{background:#EEF0F4;color:#555}
-.doclist{list-style:none;padding:0;margin:0}
-.doclist li{padding:8px 0;border-bottom:1px solid var(--line)}
-.doclist .kind{font:600 11px var(--mono);color:var(--muted);margin-right:8px}
 
 .linkish{border:0;background:none;color:var(--primary);font:500 12px var(--sans);cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
 .small{font:500 12px var(--sans);color:var(--muted)}

@@ -4,6 +4,7 @@ title: "Async AutoFill With Caching: Filling Form Fields From External APIs at R
 kind: article
 status: article-differs-source-wins
 order: 20
+topic: "Components & data"
 summary: "Async record autofill (watch a source field, reset dependents, fetch, cache, condition, populate options), with corrections on the cache, stale responses, the changed handler and the separate API autofill hook."
 keywords: ["article 20", "autofill", "record autofill", "cache", "async", "stale response", "watch map", "populateOptions", "useFormLogicEngine"]
 sources:

@@ -2,6 +2,8 @@
 id: reference/field-lock
 title: FieldLock
 kind: reference
+group: "Runtime evaluators"
+group_order: 0
 status: verified-against-source
 summary: FieldLock re-registers every editable field type with a wrapper that merges form read-only, the field's own flags and the Disabled/Readonly rule states into the real readonly/disabled props, and guards checkbox, radio and file inputs.
 keywords: [FieldLock, resolveFieldLock, readonly, disabled, lock, formFields, wrapper, DOM guard, load order]

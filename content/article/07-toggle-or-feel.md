@@ -4,6 +4,7 @@ title: "The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic"
 kind: article
 status: article-differs-source-wins
 order: 7
+topic: "Properties Panel"
 summary: "Properties that are either a static toggle or a FEEL expression (fx), with corrections: five dual-path properties, readonly has its own expression key, no shared factory, and the =false edge case."
 keywords: ["article 7", "fx", "toggle", "FeelToggleSwitchEntry", "disabledExpression", "readonlyExpression", "requiredExpression", "persistentExpression", "showLatestValueExpression"]
 sources:

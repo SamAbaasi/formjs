@@ -2,6 +2,8 @@
 id: reference/known-risks
 title: Known risks and bugs in the source
 kind: reference
+group: "Architecture"
+group_order: 4
 status: verified-against-source
 summary: Every known risk in the extension source - dynamic code execution, private form-js internals, 18 audited behaviour bugs (one of them wrong), innerHTML and regex issues, hooks after early returns, a service-name collision, AutoFill and validation side effects - each with its source ref and how the Field Guide rebuild handles it.
 keywords: [risks, bugs, security, new Function, eval, XSS, CSP, unsafe-eval, private API, _state, _setState, _getState, _formFields, innerHTML, regex, ReDoS, hooks rules, early return, service name collision, document.querySelector, truthiness, numeric coercion, priority_mode, readonly table, timezone, dead code]

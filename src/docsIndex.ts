@@ -6,9 +6,18 @@ export type Source = { type: string; ref: string; url?: string; note?: string; c
 export type Entry = {
   id: string; title: string; kind: string; status: string; summary?: string; url: string; md: string;
   sources: Source[]; related?: string[]; headings?: string[];
+  // lessons and articles
+  order?: number; minutes?: number;
   // lessons only
-  order?: number; part?: number; tracks?: string[]; minutes?: number; lab?: Lab; steps?: Step[];
+  part?: number; tracks?: string[]; lab?: Lab; steps?: Step[];
+  // articles only: topic, how many corrections the source made, the lessons built on it
+  topic?: string; corrections?: number; lessons?: number[];
+  // reference only: sidebar group
+  group?: string; groupOrder?: number;
 };
+export type ArticleEntry = Entry & { order: number; topic: string; minutes: number; corrections: number; lessons: number[] };
+export type PlannedLesson = { order: number; title: string; articles: string[]; lab: string; optional: boolean; url?: string };
+export type Part = { part: number; title: string; lessons: PlannedLesson[] };
 export type LessonEntry = Entry & { order: number; tracks: string[]; lab: Lab; steps: Step[] };
 
 let cache: Promise<Entry[]> | null = null;
@@ -19,3 +28,11 @@ export const loadDocsIndex = () => (cache ??= fetch(BASE + '/docs/index.json').t
 
 export const lessonsOf = (docs: Entry[]) => docs.filter((d): d is LessonEntry => d.kind === 'lesson' && !!d.lab).sort((a, b) => a.order - b.order);
 export const lessonSlug = (d: Entry) => d.id.replace(/^lesson\//, '');
+export const articlesOf = (docs: Entry[]) => docs.filter((d): d is ArticleEntry => d.kind === 'article').sort((a, b) => a.order - b.order);
+export const articleSlug = (d: Entry) => d.id.replace(/^article\//, '');
+
+let curriculumCache: Promise<Part[]> | null = null;
+export const loadCurriculum = () => (curriculumCache ??= fetch(BASE + '/docs/curriculum.json').then((r) => {
+  if (!r.ok) throw new Error('curriculum missing');
+  return r.json();
+}).then((j) => j.parts as Part[]));

@@ -2,6 +2,8 @@
 id: reference/schema-keys
 title: Custom schema keys
 kind: reference
+group: "Properties Panel"
+group_order: 2
 status: verified-against-source
 summary: Every schema key the extension adds or edits — the static/FEEL pairs of the Form Logics properties, the per-type config objects (dropdown, radio, checklist, table, grid, autofill, record autofill), validation keys, and the hidden side keys the evaluators write into form data — with the properties-panel entry that writes each one and the runtime code that reads it.
 keywords: [schema keys, disabledExpression, readonlyExpression, requiredExpression, persistentExpression, showLatestValueExpression, feelExpression, latestBindingExpression, conditional.hide, validate.required, dropdown_config, radio_config, checklist_config, table_config, grid_config, autoFillLogic, recordAutoFillLogic, validation_rules, tabTitle, side keys, _label, _binding_options, _conditional_visible_options]

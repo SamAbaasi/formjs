@@ -4,6 +4,7 @@ title: "The Properties Panel Provider Contract: What the Official Docs Leave Out
 kind: article
 status: article-differs-source-wins
 order: 5
+topic: "Properties Panel"
 summary: "The properties-panel provider contract (getGroups middleware, entry ids, isEdited, isDefaultVisible), with corrections on priority direction and on isDefaultVisible for custom entries."
 keywords: ["article 5", "properties panel", "getGroups", "registerProvider", "priority", "isEdited", "isDefaultVisible", "entry id", "Form Logics"]
 sources:

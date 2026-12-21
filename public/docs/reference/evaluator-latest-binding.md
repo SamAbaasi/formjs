@@ -2,6 +2,8 @@
 id: reference/evaluator-latest-binding
 title: Latest Binding evaluator
 kind: reference
+group: "Runtime evaluators"
+group_order: 7
 status: verified-against-source
 summary: "LatestBindingEvaluator computes a field from latestBindingExpression where referenced fields fall back to the record's latest non-empty history value; null or empty never clears, user edits are kept (dirty tracking), and read-only forms are never re-evaluated."
 keywords: [latestBindingExpression, Latest Binding, LatestBindingEvaluator, latestOf, isSet, record history, record.variables.set, record.context.set, dirty tracking, _lastAuto, read-only step, import.done]
