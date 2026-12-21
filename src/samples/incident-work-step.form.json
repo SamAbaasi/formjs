@@ -1,0 +1,161 @@
+{
+  "$comment": "Neutral teaching sample. Patterns: a radio 'action' that switches whole groups (hide on group), computed values (stock 'expression' field), date-time arithmetic, cross-field date validation. Mirrors a real 'work an incident: Update / Resolve / Restore Service' step. Host-context variables (ticket_number, ticket_title, sla_status) must be supplied by the host as initial data or via a context provider. Custom keys (validation_rules, persistentExpression, persistent) are honoured only by hosts that ship those extensions; stock Form.js ignores them. Datetime fields use utc_normalized, so values reach FEEL as ISO strings: wrap them with date and time(...). If your host pre-converts datetime values to FEEL date-times, compare them directly instead (resolved_at > incident_started_at).",
+  "type": "default",
+  "id": "INC_Work",
+  "schemaVersion": 19,
+  "components": [
+    {
+      "type": "text",
+      "id": "Field_ticket_header",
+      "text": "**Ticket {{ticket_number}}** — {{ticket_title}}  \nSLA: {{sla_status}}",
+      "layout": { "row": "Row_1", "columns": null }
+    },
+    {
+      "type": "radio",
+      "id": "Field_action",
+      "key": "action",
+      "label": "What are you doing in this step?",
+      "values": [
+        { "label": "Add an update", "value": "Update" },
+        { "label": "Restore service (workaround)", "value": "Restore Service" },
+        { "label": "Resolve", "value": "Resolve" }
+      ],
+      "defaultValue": "Update",
+      "validate": { "required": true },
+      "layout": { "row": "Row_2", "columns": null }
+    },
+    {
+      "type": "datetime",
+      "id": "Field_started",
+      "key": "incident_started_at",
+      "subtype": "datetime",
+      "dateLabel": "Incident started (date)",
+      "timeLabel": "Incident started (time)",
+      "use24h": true,
+      "timeSerializingFormat": "utc_normalized",
+      "readonly": true,
+      "layout": { "row": "Row_3", "columns": null }
+    },
+    {
+      "type": "group",
+      "id": "Field_group_update",
+      "label": "Update",
+      "showOutline": true,
+      "conditional": { "hide": "=action != \"Update\"" },
+      "components": [
+        {
+          "type": "select",
+          "id": "Field_work_status",
+          "key": "work_status",
+          "label": "Work status",
+          "values": [
+            { "label": "Transferred", "value": "transfer" },
+            { "label": "Working on a fix", "value": "solution" },
+            { "label": "Verifying", "value": "verify" }
+          ],
+          "persistentExpression": "=action != \"Update\" or (work_status != null and work_status != \"\")",
+          "layout": { "row": "Row_4", "columns": null }
+        },
+        {
+          "type": "textarea",
+          "id": "Field_update_note",
+          "key": "update_note",
+          "label": "Update note",
+          "persistent": true,
+          "layout": { "row": "Row_5", "columns": null }
+        }
+      ],
+      "layout": { "row": "Row_4g", "columns": null }
+    },
+    {
+      "type": "group",
+      "id": "Field_group_restore",
+      "label": "Service restored",
+      "showOutline": true,
+      "conditional": { "hide": "=action != \"Restore Service\"" },
+      "components": [
+        {
+          "type": "datetime",
+          "id": "Field_restored",
+          "key": "restored_at",
+          "subtype": "datetime",
+          "dateLabel": "Service restored (date)",
+          "timeLabel": "Service restored (time)",
+          "use24h": true,
+          "timeSerializingFormat": "utc_normalized",
+          "validate": { "required": true },
+          "validation_rules": [
+            {
+              "expression": "=date and time(restored_at) > date and time(incident_started_at)",
+              "message": "Restore time must be after the incident start time"
+            }
+          ],
+          "layout": { "row": "Row_6", "columns": null }
+        }
+      ],
+      "layout": { "row": "Row_6g", "columns": null }
+    },
+    {
+      "type": "group",
+      "id": "Field_group_resolve",
+      "label": "Resolution",
+      "showOutline": true,
+      "conditional": { "hide": "=action != \"Resolve\"" },
+      "components": [
+        {
+          "type": "datetime",
+          "id": "Field_resolved",
+          "key": "resolved_at",
+          "subtype": "datetime",
+          "dateLabel": "Resolved (date)",
+          "timeLabel": "Resolved (time)",
+          "use24h": true,
+          "timeSerializingFormat": "utc_normalized",
+          "validate": { "required": true },
+          "validation_rules": [
+            {
+              "expression": "=date and time(resolved_at) > date and time(incident_started_at)",
+              "message": "Resolved time must be after the incident start time"
+            },
+            {
+              "expression": "=date and time(resolved_at) <= now()",
+              "message": "Resolved time cannot be in the future"
+            }
+          ],
+          "layout": { "row": "Row_7", "columns": null }
+        },
+        {
+          "type": "textarea",
+          "id": "Field_solution",
+          "key": "solution",
+          "label": "Solution",
+          "validate": { "required": true },
+          "layout": { "row": "Row_8", "columns": null }
+        }
+      ],
+      "layout": { "row": "Row_7g", "columns": null }
+    },
+    {
+      "type": "expression",
+      "id": "Field_last_restored",
+      "key": "last_restored_at",
+      "expression": "=if action = \"Resolve\" then resolved_at else if action = \"Restore Service\" then restored_at else null",
+      "computeOn": "change",
+      "layout": { "row": "Row_9", "columns": null }
+    },
+    {
+      "type": "expression",
+      "id": "Field_outage_minutes",
+      "key": "outage_minutes",
+      "expression": "=if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration(\"PT1M\"))",
+      "computeOn": "change",
+      "layout": { "row": "Row_10", "columns": null }
+    },
+    {
+      "type": "text",
+      "id": "Field_outage_text",
+      "text": "{{#if outage_minutes != null}}Outage so far: **{{outage_minutes}} minutes**{{/if}}",
+      "layout": { "row": "Row_11", "columns": null }
+    }
+  ]
+}

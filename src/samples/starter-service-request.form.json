@@ -1,0 +1,26 @@
+{
+  "type": "default",
+  "id": "starter_service_request",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "select", "id": "f_request_type", "key": "request_type", "label": "Request type",
+      "values": [ { "label": "Incident", "value": "incident" }, { "label": "Change", "value": "change" }, { "label": "Question", "value": "question" } ],
+      "defaultValue": "incident" },
+    { "type": "radio", "id": "f_priority", "key": "priority", "label": "Priority",
+      "values": [ { "label": "Low", "value": "low" }, { "label": "High", "value": "high" }, { "label": "Critical", "value": "critical" } ],
+      "defaultValue": "critical" },
+    { "type": "select", "id": "f_status", "key": "status", "label": "Status",
+      "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ],
+      "defaultValue": "open" },
+    { "type": "textarea", "id": "f_resolution", "key": "resolution", "label": "Resolution details",
+      "requiredExpression": "=priority = \"critical\"" },
+    { "type": "group", "id": "f_approval", "label": "Approval", "showOutline": true,
+      "components": [
+        { "type": "textfield", "id": "f_approver_note", "key": "approver_note", "label": "Approver note",
+          "readonlyExpression": "=status = \"closed\"" }
+      ] },
+    { "type": "number", "id": "f_minutes", "key": "minutes_spent", "label": "Minutes spent",
+      "validate": { "min": 0 } }
+  ]
+}

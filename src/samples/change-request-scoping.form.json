@@ -1,0 +1,151 @@
+{
+  "$comment": "Neutral teaching sample. Patterns: not(x in [...]) negation, 'show only when A and B' written as hide = not(A) or not(B) (De Morgan), multi-select membership with a null guard, a dynamic list whose child uses the item scope (this). Mirrors a real 'create change request' form. The dynamic-list scoping (this.item_action) is a SYNTHETIC addition: the source corpus has no this/parent expressions. Verify this/parent support against the Form.js version you target.",
+  "type": "default",
+  "id": "CR_Create",
+  "schemaVersion": 19,
+  "components": [
+    {
+      "type": "select",
+      "id": "Field_service_line",
+      "key": "service_line",
+      "label": "Service line",
+      "values": [
+        { "label": "Network", "value": "Network" },
+        { "label": "Wireless", "value": "Wireless" },
+        { "label": "Hosting", "value": "Hosting" },
+        { "label": "Desktop", "value": "Desktop" }
+      ],
+      "validate": { "required": true },
+      "layout": { "row": "Row_1", "columns": 6 }
+    },
+    {
+      "type": "select",
+      "id": "Field_change_type",
+      "key": "change_type",
+      "label": "Change type",
+      "values": [
+        { "label": "Relocation", "value": "Relocation" },
+        { "label": "Go-live: upgrade", "value": "Go-Live: Upgrade" },
+        { "label": "Go-live: new site", "value": "Go-Live: New Site" },
+        { "label": "Optimization", "value": "Optimization" }
+      ],
+      "validate": { "required": true },
+      "layout": { "row": "Row_1", "columns": 6 }
+    },
+    {
+      "type": "filepicker",
+      "id": "Field_site_survey",
+      "key": "site_survey_document",
+      "label": "Site survey document",
+      "conditional": { "hide": "=not(service_line in [\"Network\", \"Wireless\", \"Hosting\"]) or not(change_type in [\"Relocation\", \"Go-Live: Upgrade\", \"Go-Live: New Site\"])" },
+      "layout": { "row": "Row_2", "columns": null }
+    },
+    {
+      "type": "select",
+      "id": "Field_service_impact",
+      "key": "service_impact",
+      "label": "Service impact",
+      "values": [
+        { "label": "No impact", "value": "No" },
+        { "label": "Yes", "value": "Yes" },
+        { "label": "Low", "value": "Low" },
+        { "label": "High", "value": "High" }
+      ],
+      "validate": { "required": true },
+      "layout": { "row": "Row_3", "columns": null }
+    },
+    {
+      "type": "datetime",
+      "id": "Field_impact_start",
+      "key": "impact_start_time",
+      "subtype": "datetime",
+      "dateLabel": "Impact starts (date)",
+      "timeLabel": "Impact starts (time)",
+      "timeSerializingFormat": "utc_normalized",
+      "conditional": { "hide": "=not(service_impact in [\"Yes\", \"Low\", \"High\"])" },
+      "validate": { "required": true },
+      "layout": { "row": "Row_4", "columns": 6 }
+    },
+    {
+      "type": "number",
+      "id": "Field_affected_users",
+      "key": "affected_user_count",
+      "label": "Affected users (approx.)",
+      "conditional": { "hide": "=not(service_impact in [\"Yes\", \"Low\", \"High\"])" },
+      "layout": { "row": "Row_4", "columns": 6 }
+    },
+    {
+      "type": "taglist",
+      "id": "Field_equipment",
+      "key": "requested_equipment",
+      "label": "Equipment you will bring on site",
+      "values": [
+        { "label": "Camera", "value": "Camera" },
+        { "label": "Laptop", "value": "Laptop" },
+        { "label": "Tools", "value": "Tools" },
+        { "label": "None", "value": "None" }
+      ],
+      "layout": { "row": "Row_5", "columns": null }
+    },
+    {
+      "type": "number",
+      "id": "Field_laptop_count",
+      "key": "laptop_count",
+      "label": "Number of laptops",
+      "conditional": { "hide": "=requested_equipment = null or not(list contains(requested_equipment, \"Laptop\"))" },
+      "validate": { "required": true, "min": 1 },
+      "layout": { "row": "Row_6", "columns": 6 }
+    },
+    {
+      "type": "textfield",
+      "id": "Field_tools",
+      "key": "tools_description",
+      "label": "Which tools?",
+      "conditional": { "hide": "=requested_equipment = null or not(list contains(requested_equipment, \"Tools\"))" },
+      "layout": { "row": "Row_6", "columns": 6 }
+    },
+    {
+      "type": "dynamiclist",
+      "id": "Field_items",
+      "path": "affected_items",
+      "label": "Affected items",
+      "isRepeating": true,
+      "allowAddRemove": true,
+      "defaultRepetitions": 1,
+      "showOutline": true,
+      "conditional": { "hide": "=not(service_line in [\"Network\", \"Wireless\"]) or change_type != \"Optimization\"" },
+      "components": [
+        {
+          "type": "textfield",
+          "id": "Field_item_name",
+          "key": "item_name",
+          "label": "Item",
+          "validate": { "required": true },
+          "layout": { "row": "Row_i1", "columns": 6 }
+        },
+        {
+          "type": "select",
+          "id": "Field_item_action",
+          "key": "item_action",
+          "label": "Action",
+          "values": [
+            { "label": "Reconfigure", "value": "Reconfigure" },
+            { "label": "Replace", "value": "Replace" },
+            { "label": "Remove", "value": "Remove" }
+          ],
+          "layout": { "row": "Row_i1", "columns": 6 }
+        },
+        {
+          "type": "textfield",
+          "id": "Field_replacement_serial",
+          "key": "replacement_serial",
+          "label": "Replacement serial number",
+          "conditional": { "hide": "=this.item_action != \"Replace\"" },
+          "validate": { "required": true },
+          "layout": { "row": "Row_i2", "columns": null }
+        }
+      ],
+      "layout": { "row": "Row_7", "columns": null }
+    }
+  ]
+}

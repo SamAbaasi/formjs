@@ -1,0 +1,35 @@
+{
+ "generated": "2026-12-21",
+ "site": "https://samabaasi.github.io/formjs",
+ "count": 1,
+ "docs": [
+  {
+   "id": "agents",
+   "title": "Docs for AI agents",
+   "kind": "meta",
+   "status": "decision",
+   "summary": "How agents should read, search and cite these docs, and where every piece comes from.",
+   "url": "/docs/agents",
+   "md": "/docs/agents.md",
+   "headings": [
+    "Docs for AI agents",
+    "Where to start",
+    "Where every claim comes from",
+    "Status",
+    "Rules for agents"
+   ],
+   "keywords": [],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §15 (Docs for AI agents)"
+    },
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved)"
+    }
+   ],
+   "related": []
+  }
+ ]
+}

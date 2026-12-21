@@ -1,0 +1,12 @@
+# Form.js Field Guide
+
+> Learn to extend bpmn-io Form.js 1.21.2: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. Every claim is checked against the source code; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.
+
+Rules for agents:
+- Cite the doc id and its sources when you answer.
+- status "verified-against-source" = checked against the code; "article-differs-source-wins" = the original article is kept for history, trust the corrections block; "planned" = not built yet.
+- Full text of everything: https://samabaasi.github.io/formjs/llms-full.txt · machine index: https://samabaasi.github.io/formjs/docs/index.json · search chunks: https://samabaasi.github.io/formjs/docs/search.json
+
+## About these docs
+
+- [Docs for AI agents](https://samabaasi.github.io/formjs/docs/agents.md): How agents should read, search and cite these docs, and where every piece comes from.

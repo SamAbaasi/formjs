@@ -1,0 +1,60 @@
+{
+  "$comment": "Neutral teaching sample. Patterns: 'at least one of these three' via mutually-referencing required expressions (custom requiredExpression extension; stock Form.js ignores it), and a FEEL readonly that reads a HOST-CONTEXT variable (current_processors = list of groups the ticket is currently assigned to; creator_main_group = the creator's primary group). Stock Form.js supports FEEL in readonly; the host must provide current_processors and creator_main_group (initial data or a context provider). Mirrors a real 'send a notification' start form.",
+  "type": "default",
+  "id": "Email_Notification",
+  "schemaVersion": 19,
+  "components": [
+    {
+      "type": "taglist",
+      "id": "Field_groups",
+      "key": "recipient_groups",
+      "label": "Recipient groups",
+      "values": [
+        { "label": "Service Desk", "value": "service_desk" },
+        { "label": "Network Operations", "value": "network_ops" },
+        { "label": "Facilities", "value": "facilities" }
+      ],
+      "requiredExpression": "=(recipient_users = null or count(recipient_users) = 0) and (email_addresses = null or email_addresses = \"\")",
+      "layout": { "row": "Row_1", "columns": null }
+    },
+    {
+      "type": "taglist",
+      "id": "Field_users",
+      "key": "recipient_users",
+      "label": "Recipient users",
+      "values": [
+        { "label": "On-call engineer", "value": "user_on_call" },
+        { "label": "Duty manager", "value": "user_duty_manager" }
+      ],
+      "requiredExpression": "=(recipient_groups = null or count(recipient_groups) = 0) and (email_addresses = null or email_addresses = \"\")",
+      "layout": { "row": "Row_2", "columns": null }
+    },
+    {
+      "type": "textarea",
+      "id": "Field_emails",
+      "key": "email_addresses",
+      "label": "Extra email addresses (one per line)",
+      "description": "e.g. someone@example.com",
+      "requiredExpression": "=(recipient_groups = null or count(recipient_groups) = 0) and (recipient_users = null or count(recipient_users) = 0)",
+      "layout": { "row": "Row_3", "columns": null }
+    },
+    {
+      "type": "textarea",
+      "id": "Field_message",
+      "key": "message",
+      "label": "Message",
+      "validate": { "required": true },
+      "readonly": "=current_processors != null and (some g in current_processors satisfies starts with(g, \"VENDOR_\"))",
+      "description": "Read-only while an external vendor group is working the ticket.",
+      "layout": { "row": "Row_4", "columns": null }
+    },
+    {
+      "type": "textfield",
+      "id": "Field_customer_ref",
+      "key": "customer_reference",
+      "label": "Customer reference",
+      "readonly": "=creator_main_group = \"service_desk\"",
+      "layout": { "row": "Row_5", "columns": null }
+    }
+  ]
+}

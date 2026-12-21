@@ -1,0 +1,60 @@
+{
+  "$comment": "Neutral teaching sample. Pattern: hide + required working together; multi-select (list) membership. Mirrors a real 'technician accepts/declines a dispatched job' step. Stock Form.js only: hidden fields are not validated, so validate.required on a conditionally hidden field behaves like 'required only when visible'. The custom key requiredExpression is shown for hosts that ship a Required-FEEL extension; stock Form.js ignores it.",
+  "type": "default",
+  "id": "FV_Accept_Assignment",
+  "schemaVersion": 19,
+  "components": [
+    {
+      "type": "text",
+      "id": "Field_intro",
+      "text": "### Field visit assignment\nPlease confirm whether you can take this job.",
+      "layout": { "row": "Row_1", "columns": null }
+    },
+    {
+      "type": "radio",
+      "id": "Field_accept",
+      "key": "accept_assignment",
+      "label": "Do you accept this assignment?",
+      "values": [
+        { "label": "I accept the assignment", "value": "yes" },
+        { "label": "I decline the assignment", "value": "no" }
+      ],
+      "validate": { "required": true },
+      "layout": { "row": "Row_2", "columns": null }
+    },
+    {
+      "type": "checklist",
+      "id": "Field_reasons",
+      "key": "decline_reasons",
+      "label": "Why are you declining?",
+      "values": [
+        { "label": "Busy with another task", "value": "busy" },
+        { "label": "Not qualified for this task", "value": "not_qualified" },
+        { "label": "Assigned to the wrong person", "value": "wrong_assignment" },
+        { "label": "Vehicle out of order", "value": "vehicle_issue" },
+        { "label": "Unsafe area", "value": "unsafe_area" },
+        { "label": "Other", "value": "other" }
+      ],
+      "conditional": { "hide": "=accept_assignment != \"no\"" },
+      "validate": { "required": true },
+      "requiredExpression": "=accept_assignment = \"no\"",
+      "layout": { "row": "Row_3", "columns": null }
+    },
+    {
+      "type": "textarea",
+      "id": "Field_comment",
+      "key": "decline_comment",
+      "label": "Please describe the reason",
+      "conditional": { "hide": "=decline_reasons = null or not(list contains(decline_reasons, \"other\"))" },
+      "validate": { "required": true },
+      "requiredExpression": "=decline_reasons != null and list contains(decline_reasons, \"other\")",
+      "layout": { "row": "Row_4", "columns": null }
+    },
+    {
+      "type": "text",
+      "id": "Field_summary",
+      "text": "{{#if accept_assignment = \"yes\"}}Thanks — the job is now yours.{{/if}}",
+      "layout": { "row": "Row_5", "columns": null }
+    }
+  ]
+}
