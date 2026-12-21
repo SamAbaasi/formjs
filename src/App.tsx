@@ -36,7 +36,7 @@ export default function App() {
         <a className="agent-link" href={BASE + '/llms.txt'} title="Plain-text index for AI agents">llms.txt</a>
       </header>
       <main className="page" data-region="page">
-        <Suspense fallback={<div className="wrap empty">Loading…</div>}>{page}</Suspense>
+        <Suspense fallback={<div className="wrap fg-empty">Loading…</div>}>{page}</Suspense>
       </main>
       <Footer />
     </div>

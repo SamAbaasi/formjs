@@ -1,13 +1,13 @@
 {
-  "$comment": "Neutral teaching sample. Patterns: a radio 'action' that switches whole groups (hide on group), computed values (stock 'expression' field), date-time arithmetic, cross-field date validation. Mirrors a real 'work an incident: Update / Resolve / Restore Service' step. Host-context variables (ticket_number, ticket_title, sla_status) must be supplied by the host as initial data or via a context provider. Custom keys (validation_rules, persistentExpression, persistent) are honoured only by hosts that ship those extensions; stock Form.js ignores them. Datetime fields use utc_normalized, so values reach FEEL as ISO strings: wrap them with date and time(...). If your host pre-converts datetime values to FEEL date-times, compare them directly instead (resolved_at > incident_started_at).",
+  "$comment": "Neutral teaching sample. Patterns: a radio 'action' that switches whole groups (hide on group), computed values (stock 'expression' field), date-time arithmetic, cross-field date validation. Mirrors a real 'work an incident: Update / Resolve / Restore Service' step. Host-context variables (record_number, record_title, sla_status) must be supplied by the host as initial data or via a context provider. Custom keys (validation_rules, persistentExpression, persistent) are honoured only by hosts that ship those extensions; stock Form.js ignores them. Datetime fields use utc_normalized, so values reach FEEL as ISO strings: wrap them with date and time(...). If your host pre-converts datetime values to FEEL date-times, compare them directly instead (resolved_at > incident_started_at).",
   "type": "default",
   "id": "INC_Work",
   "schemaVersion": 19,
   "components": [
     {
       "type": "text",
-      "id": "Field_ticket_header",
-      "text": "**Ticket {{ticket_number}}** — {{ticket_title}}  \nSLA: {{sla_status}}",
+      "id": "Field_record_header",
+      "text": "**Record {{record_number}}** — {{record_title}}  \nSLA: {{sla_status}}",
       "layout": { "row": "Row_1", "columns": null }
     },
     {

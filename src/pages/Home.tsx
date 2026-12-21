@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className="wrap" data-testid="home">
       <p className="eyebrow">Independent developer handbook</p>
-      <h1 style={{ fontSize: 44, margin: '0 0 12px', maxWidth: 760 }}>Extend Form.js with the real editor in front of you</h1>
+      <h1 className="hero-title">Extend Form.js with the real editor in front of you</h1>
       <p className="lead">Custom components, fx properties, FEEL at runtime and your own evaluators. Every lab runs the real Form.js editor, the real Properties Panel and a live preview, so what you learn is what you ship.</p>
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '22px 0 36px' }}>
         <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>

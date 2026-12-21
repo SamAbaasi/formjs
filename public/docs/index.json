@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-21",
  "site": "https://samabaasi.github.io/formjs",
- "count": 1,
+ "count": 63,
  "docs": [
   {
    "id": "agents",
@@ -30,6 +30,4965 @@
     }
    ],
    "related": []
+  },
+  {
+   "id": "meta/sources",
+   "title": "Sources (every origin, once)",
+   "kind": "meta",
+   "status": "decision",
+   "summary": "Every origin behind these docs — the extension source (the workflow-management src/formjs folder, byte-identical to formjs.zip), the 23 articles with their dev.to links, the neutral samples, the blueprint and its review, the working notes, and the upstream packages with versions.",
+   "url": "/docs/meta/sources",
+   "md": "/docs/meta/sources.md",
+   "headings": [
+    "Sources",
+    "1 · The extension source (source of truth)",
+    "2 · The 23 articles",
+    "3 · Samples (neutralised)",
+    "4 · Plan and reviews",
+    "5 · Upstream",
+    "6 · Tests"
+   ],
+   "keywords": [
+    "sources",
+    "SOURCES",
+    "provenance",
+    "citations",
+    "src/formjs",
+    "formjs.zip",
+    "articles",
+    "dev.to",
+    "samples",
+    "blueprint",
+    "review",
+    "upstream",
+    "form-js 1.21.2",
+    "properties-panel",
+    "feelin",
+    "didi"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs (186 files; formjs.zip sha256 c79193fbb7ed5e0bcf49df310fbcffeeb4ff3bf7c552af9290a9507c73ccc954)"
+    },
+    {
+     "type": "article",
+     "ref": "Series: Extending bpmn-io Form-JS Beyond Its Limits (23 parts)",
+     "url": "https://dev.to/samabaasi/series/39072"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint (21 Dec 2026), approved"
+    },
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer and @bpmn-io/form-js-editor 1.21.2, @bpmn-io/properties-panel 3.62.0, feelin 4.6.0, @bpmn-io/feelin 6.1.1, didi 11.0.1"
+    }
+   ],
+   "related": [
+    "agents",
+    "decision/docs-for-agents",
+    "decision/naming-and-privacy",
+    "decision/review-history",
+    "guide/curriculum"
+   ]
+  },
+  {
+   "id": "guide/curriculum",
+   "title": "Curriculum (71 lessons in 10 parts)",
+   "kind": "guide",
+   "status": "planned",
+   "summary": "The planned book — 71 short lessons in 10 parts, each tagged with the article it is based on (or \"new\"), its lab type and whether it is optional, plus the six learning paths and the article-to-lesson map.",
+   "url": "/docs/guide/curriculum",
+   "md": "/docs/guide/curriculum.md",
+   "headings": [
+    "Curriculum (71 lessons in 10 parts)",
+    "Learning paths",
+    "Part 1 · Start here",
+    "Part 2 · Build a component",
+    "Part 3 · The Properties Panel",
+    "Part 4 · FEEL",
+    "Part 5 · fx properties",
+    "Part 6 · Runtime evaluators",
+    "Part 7 · Validation",
+    "Part 8 · Data & AutoFill",
+    "Part 9 · Component deep dives (optional)",
+    "Part 10 · Host, workflow & architecture",
+    "Articles → lessons"
+   ],
+   "keywords": [
+    "curriculum",
+    "lessons",
+    "book",
+    "parts",
+    "learning paths",
+    "tracks",
+    "lab types",
+    "Studio",
+    "FEEL playground",
+    "Inspector",
+    "Timeline",
+    "optional",
+    "articles to lessons"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §7 (Curriculum: 71 lessons in 10 parts)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §7 (Learning paths)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons)"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §3 proposed curriculum"
+    }
+   ],
+   "related": [
+    "decision/scope-and-audience",
+    "decision/phases",
+    "article/01-module-system",
+    "article/02-custom-field-four-layers",
+    "article/03-feel-at-runtime",
+    "article/04-feel-context-type-coercion",
+    "article/05-properties-panel-contract",
+    "article/06-overriding-default-entries",
+    "article/07-toggle-or-feel",
+    "article/08-five-evaluators-one-pattern",
+    "article/09-react-inside-preact",
+    "article/10-hooking-into-validation",
+    "article/11-dynamic-properties-panels",
+    "article/12-cascading-configuration-ui",
+    "article/13-conditional-options-algorithm",
+    "article/14-searchable-select",
+    "article/15-event-bus-communication-layer",
+    "article/16-excel-import-export",
+    "article/17-replacing-datetime",
+    "article/18-file-handling-lifecycle",
+    "article/19-form-logics-group",
+    "article/20-async-autofill-caching",
+    "article/21-subclassing-form-and-editor",
+    "article/22-scoped-re-evaluation",
+    "article/23-full-architecture"
+   ]
+  },
+  {
+   "id": "decision/scope-and-audience",
+   "title": "Scope and audience",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "What the Form.js Field Guide is (an independent, interactive handbook for extending bpmn-io Form.js 1.21.2 in the real editor), who it is for, its three promises, the four learning paths and the product rules it follows.",
+   "url": "/docs/decision/scope-and-audience",
+   "md": "/docs/decision/scope-and-audience.md",
+   "headings": [
+    "Scope and audience",
+    "What it is",
+    "Who it is for",
+    "Four learning paths",
+    "Three promises",
+    "Product rules",
+    "Where the content comes from",
+    "Site areas"
+   ],
+   "keywords": [
+    "scope",
+    "audience",
+    "Form.js community",
+    "Camunda community",
+    "real editor",
+    "learning paths",
+    "promises",
+    "static site",
+    "FEEL only",
+    "English UI",
+    "site map"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §1 (The idea)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §2 (What we have → what we do)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Decisions)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §4 (Site map) and §5 (Learning flows)"
+    },
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    }
+   ],
+   "related": [
+    "decision/naming-and-privacy",
+    "decision/licence",
+    "decision/not-in-v1",
+    "decision/phases",
+    "guide/curriculum",
+    "meta/sources"
+   ]
+  },
+  {
+   "id": "decision/naming-and-privacy",
+   "title": "Naming and privacy",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "How private names are kept off the site: ticket becomes record, company/operator/product/person names are removed, neutral schema keys are kept, and a hash-only privacy check runs before every build.",
+   "url": "/docs/decision/naming-and-privacy",
+   "md": "/docs/decision/naming-and-privacy.md",
+   "headings": [
+    "Naming and privacy",
+    "The renaming table",
+    "Rules",
+    "How the privacy check works",
+    "Schema key names (decision 1)",
+    "Sample domain (decision 2)"
+   ],
+   "keywords": [
+    "naming",
+    "privacy",
+    "neutral names",
+    "ticket",
+    "record",
+    "record.context.set",
+    "assigned groups",
+    "recordAutoFill",
+    "privacy check",
+    "hashes",
+    "service-desk domain",
+    "schema key names"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §12 (Naming & privacy)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §16 decisions 1 (public schema key names) and 2 (sample domain)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Licence and technical risks: privacy check in a public repo)"
+    },
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    }
+   ],
+   "related": [
+    "decision/scope-and-audience",
+    "decision/licence",
+    "reference/schema-keys",
+    "reference/events",
+    "reference/autofill",
+    "meta/sources"
+   ]
+  },
+  {
+   "id": "decision/licence",
+   "title": "Licence (MIT site code, bpmn.io licence for Form.js)",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "The Field Guide's own code is MIT and published in SamAbaasi/formjs; bpmn-io Form.js stays under the bpmn.io licence, so its watermark stays visible in every embedded editor and viewer.",
+   "url": "/docs/decision/licence",
+   "md": "/docs/decision/licence.md",
+   "headings": [
+    "Licence",
+    "Why",
+    "What this means for readers"
+   ],
+   "keywords": [
+    "licence",
+    "license",
+    "MIT",
+    "bpmn.io license",
+    "watermark",
+    "Form.js",
+    "SamAbaasi/formjs",
+    "GitHub",
+    "open source"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §16 decision 3 (Code licence and repo, answered)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Licence and technical risks: Form.js licence)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §2 (GitHub repo SamAbaasi/formjs)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 and @bpmn-io/form-js-editor@1.21.2 (bpmn.io license)"
+    }
+   ],
+   "related": [
+    "decision/scope-and-audience",
+    "decision/naming-and-privacy",
+    "meta/sources"
+   ]
+  },
+  {
+   "id": "decision/not-in-v1",
+   "title": "Not in v1",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "What the first version leaves out and why — AI assistant, free code execution, CLI and npm packages, CI-built ZIP exports, a full BPMN modeler, accounts and sync, dark theme and other locales.",
+   "url": "/docs/decision/not-in-v1",
+   "md": "/docs/decision/not-in-v1.md",
+   "headings": [
+    "Not in v1"
+   ],
+   "keywords": [
+    "not in v1",
+    "scope",
+    "AI assistant",
+    "sandbox",
+    "free code",
+    "CLI",
+    "npm package",
+    "ZIP export",
+    "BPMN modeler",
+    "accounts",
+    "IndexedDB",
+    "dark theme",
+    "locale"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §13 (Not in v1)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §2 (Specs & handoffs: platform extras move to Not in v1)"
+    }
+   ],
+   "related": [
+    "decision/scope-and-audience",
+    "decision/phases",
+    "decision/ai-assistant",
+    "decision/docs-for-agents"
+   ]
+  },
+  {
+   "id": "decision/phases",
+   "title": "Phases and checkpoints",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "The build order in seven phases, each ending with a review stop; the owner chose to start with phase 1 (foundation and agent docs) and phase 2 (Form Logics core) together.",
+   "url": "/docs/decision/phases",
+   "md": "/docs/decision/phases.md",
+   "headings": [
+    "Phases and checkpoints",
+    "Where to start (decision 6)",
+    "What phase 2 keeps and what it changes"
+   ],
+   "keywords": [
+    "phases",
+    "roadmap",
+    "checkpoints",
+    "review stop",
+    "foundation",
+    "Form Logics core",
+    "evaluators",
+    "FieldLock",
+    "components tiers",
+    "evaluator workshop",
+    "polish"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §14 (Phases & checkpoints)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §16 decision 6 (Where to start, answered)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §9 (Components: built in two tiers)"
+    }
+   ],
+   "related": [
+    "decision/testing-rule",
+    "decision/docs-for-agents",
+    "decision/not-in-v1",
+    "guide/curriculum"
+   ]
+  },
+  {
+   "id": "decision/testing-rule",
+   "title": "Testing rule for every page",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "Every page gets headless Playwright scenario tests and seeded monkey runs, with error capture, invariants, \"nothing else changed\" region checks, design and accessibility checks, Vitest logic tests and a conformance suite; the runner prints only a short summary.",
+   "url": "/docs/decision/testing-rule",
+   "md": "/docs/decision/testing-rule.md",
+   "headings": [
+    "Testing rule for every page",
+    "Tools",
+    "Low token cost",
+    "The FEEL cases",
+    "The docs"
+   ],
+   "keywords": [
+    "testing",
+    "Playwright",
+    "headless",
+    "monkey test",
+    "seed",
+    "invariants",
+    "axe-core",
+    "accessibility",
+    "screenshots",
+    "Vitest",
+    "conformance suite",
+    "truth table",
+    "regions"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §14 (Testing rule for every page)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Drift from the source: conformance suite)"
+    },
+    {
+     "type": "review",
+     "ref": "Forms review: 82 FEEL truth-table cases (Field Guide working notes)"
+    }
+   ],
+   "related": [
+    "decision/phases",
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/field-lock"
+   ]
+  },
+  {
+   "id": "decision/docs-for-agents",
+   "title": "Docs for agents (one source, two readers)",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "Every lesson, article, reference page and decision is written once as Markdown with a frontmatter header; the site renders it for people and agents read the same files through llms.txt, llms-full.txt, /docs/<id>.md, index.json and search.json, each with its sources.",
+   "url": "/docs/decision/docs-for-agents",
+   "md": "/docs/decision/docs-for-agents.md",
+   "headings": [
+    "Docs for agents",
+    "What agents can open",
+    "The header",
+    "What goes in",
+    "Build",
+    "Later (not v1)"
+   ],
+   "keywords": [
+    "agents",
+    "AI",
+    "llms.txt",
+    "llms-full.txt",
+    "Markdown",
+    "frontmatter",
+    "sources",
+    "index.json",
+    "search.json",
+    "citations",
+    "status",
+    "MCP server"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §15 (Docs for AI agents)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §14 phase 1 (Markdown content pipeline)"
+    },
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    }
+   ],
+   "related": [
+    "agents",
+    "meta/sources",
+    "decision/naming-and-privacy",
+    "decision/testing-rule",
+    "decision/ai-assistant"
+   ]
+  },
+  {
+   "id": "decision/review-history",
+   "title": "Review history",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved by Claude Fable 5.2 after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs.",
+   "url": "/docs/decision/review-history",
+   "md": "/docs/decision/review-history.md",
+   "headings": [
+    "Review history",
+    "1 · Inputs that were reviewed",
+    "2 · The blueprint",
+    "3 · Open points settled while writing these docs"
+   ],
+   "keywords": [
+    "review",
+    "history",
+    "blueprint",
+    "approval",
+    "Claude Fable 5.2",
+    "source audit",
+    "article review",
+    "forms review",
+    "decisions",
+    "verify",
+    "upstream checks"
+   ],
+   "sources": [
+    {
+     "type": "review",
+     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §16 (Decisions: 3, 5 and 6 answered)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §2 (open points: six marked confirm in phase 1)"
+    },
+    {
+     "type": "review",
+     "ref": "Source audit of src/formjs (Field Guide working notes)"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes)"
+    },
+    {
+     "type": "review",
+     "ref": "Forms review: teaching examples and truth tables (Field Guide working notes)"
+    },
+    {
+     "type": "upstream",
+     "ref": "field-guide/node_modules: @bpmn-io/form-js-viewer and form-js-editor 1.21.2, didi 11.0.1, feelin 4.6.0, @bpmn-io/feelin 6.1.1 (checks made while writing the reference docs)"
+    }
+   ],
+   "related": [
+    "decision/scope-and-audience",
+    "decision/phases",
+    "meta/sources",
+    "reference/properties-panel-providers",
+    "reference/modules-and-di",
+    "reference/events",
+    "reference/validation"
+   ]
+  },
+  {
+   "id": "decision/ai-assistant",
+   "title": "AI help without a hosted AI chat",
+   "kind": "decision",
+   "status": "decision",
+   "summary": "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and optionally a chat with their own model (local Ollama or their own Anthropic key) that may only propose FEEL, which our code parses and tests on the real form.",
+   "url": "/docs/decision/ai-assistant",
+   "md": "/docs/decision/ai-assistant.md",
+   "headings": [
+    "AI help without a hosted AI chat",
+    "1 · Deterministic tools first (no model)",
+    "2 · \"Copy prompt for your AI\" and llms.txt",
+    "3 · Optional chat with the reader's own model",
+    "4 · Rules for any model",
+    "Why",
+    "Later"
+   ],
+   "keywords": [
+    "AI assistant",
+    "chat",
+    "LLM",
+    "local model",
+    "Ollama",
+    "OLLAMA_ORIGINS",
+    "qwen2.5-coder",
+    "BYOK",
+    "Anthropic",
+    "claude-haiku-5-5",
+    "prompt",
+    "llms.txt",
+    "rule builder",
+    "FEEL validator",
+    "trap linter",
+    "truth table",
+    "MCP",
+    "WebMCP",
+    "WebLLM"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §13 (Not in v1: AI assistant needs a server, keys, consent and redaction)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §15 (Docs for AI agents; later: MCP server)"
+    },
+    {
+     "type": "review",
+     "ref": "AI-assistant options review, 21 Dec 2026 (owner's question: a chat box that helps write and test form rules at the lowest cost)"
+    }
+   ],
+   "related": [
+    "decision/not-in-v1",
+    "decision/docs-for-agents",
+    "agents",
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/schema-keys",
+    "reference/feel-context"
+   ]
+  },
+  {
+   "id": "reference/autofill",
+   "title": "AutoFill (record AutoFill and API AutoFill)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "The two AutoFill paths in the source - the RecordAutoFill evaluator (watch map, current_record / another_record behaviours, condition, populateOptions, cache keys, no in-flight dedupe or stale guard) and the host's API AutoFill hook (filterBy matched as the string '=' + key, loading shown by re-importing the schema, GET params, mapResult).",
+   "url": "/docs/reference/autofill",
+   "md": "/docs/reference/autofill.md",
+   "headings": [
+    "AutoFill (record AutoFill and API AutoFill)",
+    "At a glance",
+    "RecordAutoFill",
+    "Schema",
+    "Panel entries",
+    "Runtime flow",
+    "Reading the reference",
+    "Per-field evaluation",
+    "Value formatting",
+    "Populate options",
+    "Cache",
+    "FEEL",
+    "Module",
+    "API AutoFill",
+    "Schema and panel",
+    "Runtime flow",
+    "How loading is shown",
+    "Host endpoints",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "autofill",
+    "record autofill",
+    "recordAutoFillLogic",
+    "autoFillLogic",
+    "current_record",
+    "another_record",
+    "watch map",
+    "cache",
+    "in-flight",
+    "stale response",
+    "race condition",
+    "populateOptions",
+    "filterBy",
+    "filterKey",
+    "mapResult",
+    "predefined_api_details",
+    "endpoint",
+    "loading",
+    "importSchema",
+    "useFormLogicEngine",
+    "record.context.set"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1064"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L347-L1147"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L281-L661"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/logics/useFormLogicEngine.ts#L1-L235"
+    },
+    {
+     "type": "source",
+     "ref": "src/utils/apiSchemaMapper.ts#L337-L355"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (form.init fires once, in the constructor)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9636 (importSchema clears the form and resets data, errors and initialData)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (changed carries the full state)"
+    },
+    {
+     "type": "article",
+     "ref": "A20 Async AutoFill with caching",
+     "note": "article describes a dedupe and stale guard the source does not have"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §7 Part 8 and §8 (article 20)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-record-autofill",
+    "reference/events",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/properties-panel-providers",
+    "reference/components",
+    "reference/known-risks",
+    "article/20-async-autofill-caching",
+    "article/12-cascading-configuration-ui",
+    "article/19-form-logics-group"
+   ]
+  },
+  {
+   "id": "reference/components",
+   "title": "Components (12 field types)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "The 12 field types the source registers (4 new, 8 overrides of form-js 1.21.2 built-ins), the image provider, each config, data sources, value shapes, the React island and wrapper-service bridges, and the orphaned folders.",
+   "url": "/docs/reference/components",
+   "md": "/docs/reference/components.md",
+   "headings": [
+    "Components (12 field types)",
+    "At a glance",
+    "Why `table` is an override",
+    "Registration",
+    "The two bridge patterns",
+    "Pattern 1: React island inside a Preact renderer",
+    "Pattern 1b: one React root per instance, held in a ref",
+    "Pattern 2: the wrapper service",
+    "Each type",
+    "`dropdown` (new)",
+    "`select` and `taglist` (overrides)",
+    "`radio` and `checklist` (overrides)",
+    "`html` (override)",
+    "`dynamiclist` (override)",
+    "`datetime` (override)",
+    "`table` (override)",
+    "`gridfield` (new)",
+    "`fileupload` (new)",
+    "`newImageView` (new)",
+    "The built-in `image` type",
+    "Orphaned folders and files",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "components",
+    "field types",
+    "dropdown",
+    "gridfield",
+    "fileupload",
+    "newImageView",
+    "select",
+    "taglist",
+    "radio",
+    "checklist",
+    "html",
+    "dynamiclist",
+    "datetime",
+    "table",
+    "image",
+    "react island",
+    "createRoot",
+    "wrapper service",
+    "formFields.register",
+    "config",
+    "emptyValue",
+    "keyed",
+    "orphan"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L49-L90"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/render/index.js#L5-L81"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L22-L577"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/select/render/SelectFieldRenderer.js#L21-L146"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/select/render/useFieldOptions.js#L8-L70"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/radio/render/index.js#L7-L95"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/checklist/render/index.js#L7-L93"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/html/render/index.js#L7-L71"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dynamicList/render/index.js#L1-L132"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L14-L209"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L20-L652"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/render/Gridfield.js#L26-L760"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/attachment/render/FileUploadFieldRenderer.js#L15-L207"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewField/render/ImageViewFieldRenderer.js#L16-L245"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L75"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6533-L6553 (built-in formFields list and FormFields registry)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js (Table.config: type 'table', keyed false, group 'presentation'; FilePicker.config; Html.config; DynamicList.config)"
+    },
+    {
+     "type": "upstream",
+     "ref": "didi@11.0.1 dist/index.js#L362-L425 (module loading)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §9 (Components)"
+    }
+   ],
+   "related": [
+    "reference/modules-and-di",
+    "reference/properties-panel-providers",
+    "reference/field-lock",
+    "reference/evaluator-binding",
+    "reference/known-risks",
+    "article/02-custom-field-four-layers",
+    "article/09-react-inside-preact",
+    "article/17-replacing-datetime",
+    "article/18-file-handling-lifecycle",
+    "article/13-conditional-options-algorithm"
+   ]
+  },
+  {
+   "id": "reference/evaluator-binding",
+   "title": "Binding evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "BindingEvaluator computes field values from feelExpression, evaluates FEEL-valued dropdown config keys and conditional option rules, and writes all results into form data (including hidden side keys) with form._setState; a FEEL null is kept and written, JavaScript runs only when FEEL throws or the text looks like a JS function.",
+   "url": "/docs/reference/evaluator-binding",
+   "md": "/docs/reference/evaluator-binding.md",
+   "headings": [
+    "Binding evaluator",
+    "At a glance",
+    "The context",
+    "Field values (`feelExpression`)",
+    "Dropdown with `data_source: 'binding_value'`",
+    "FEEL-valued dropdown settings",
+    "Conditional option rules",
+    "Label sync",
+    "The JavaScript route",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "feelExpression",
+    "Binding",
+    "BindingEvaluator",
+    "computed value",
+    "_binding_options",
+    "_conditional_visible_options",
+    "_conditional_matched",
+    "_label",
+    "binding_value",
+    "conditional_rules",
+    "priority_mode",
+    "dropdown:labelSelected",
+    "_looksLikeJavaScript",
+    "includeSchemaFields"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L1-L637"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/BindingEntry.js#L1-L52"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/PropertiesProvider.js#L1-L61"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L120-L185"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/conditionalRules.js#L17-L46"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/radio/render/index.js#L46-L53"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx#L347"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.test.ts#L173-L262",
+     "note": "original tests: datetime results become form strings; FEEL null is kept without JS"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEvaluator.date.test.ts#L44-L146",
+     "note": "original tests: JS IIFE with unsafe keys; failed results not written; parenthesised FEEL stays FEEL"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEvaluator.test.ts#L80-L210",
+     "note": "original test: Binding skips fields owned by Latest Binding"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844",
+     "note": "_setState always emits changed"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-latest-binding",
+    "reference/schema-keys",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/components",
+    "reference/known-risks",
+    "reference/feel-examples",
+    "article/08-five-evaluators-one-pattern",
+    "article/13-conditional-options-algorithm",
+    "article/03-feel-at-runtime"
+   ]
+  },
+  {
+   "id": "reference/evaluator-disabled",
+   "title": "Disabled evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "DisabledEvaluator turns disabledExpression (or the static disabled flag) into a per-field Map and fires disabled.states.changed; FieldLock applies it, and the host drops disabled fields on submit.",
+   "url": "/docs/reference/evaluator-disabled",
+   "md": "/docs/reference/evaluator-disabled.md",
+   "headings": [
+    "Disabled evaluator",
+    "At a glance",
+    "How a run works",
+    "Evaluation pipeline",
+    "What happens with the state",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "disabledExpression",
+    "disabled",
+    "DisabledEvaluator",
+    "disabled.states.changed",
+    "FieldLock",
+    "isFieldDisabled",
+    "truthiness",
+    "new Function",
+    "JS fallback"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L1-L259"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/DisabledEntry.js#L1-L87"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/PropertiesProvider.js#L1-L79"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.test.ts#L145-L171",
+     "note": "original test: host keys reach this evaluator"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L200",
+     "note": "host app: submit filtering reads isFieldDisabled"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L2078-L2080, #L9672-L9692",
+     "note": "native disabled precedence; validate() skips only schema-disabled fields"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 dist/index.esm.js#L1248",
+     "note": "probe: unknown names and comparisons with null evaluate to null"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/field-lock",
+    "reference/schema-keys",
+    "reference/fx-toggle-pattern",
+    "reference/evaluator-readonly",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/known-risks",
+    "article/08-five-evaluators-one-pattern",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/evaluator-hide",
+   "title": "Hide evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "HideEvaluator re-evaluates the upstream conditional.hide key with the extension's FEEL context, hides matching field elements with display:none and fires hidden.states.changed; form-js also evaluates the same key natively, so hide runs twice.",
+   "url": "/docs/reference/evaluator-hide",
+   "md": "/docs/reference/evaluator-hide.md",
+   "headings": [
+    "Hide evaluator",
+    "At a glance",
+    "Two engines, one key",
+    "DOM lookup",
+    "What the host does with it",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "conditional.hide",
+    "hide",
+    "HideEvaluator",
+    "hidden.states.changed",
+    "isFieldHidden",
+    "Hide if",
+    "native condition",
+    "display none",
+    "fjs-hidden",
+    "persistent"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L1-L275"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfEntry.js#L1-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L1-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/constants.js#L1-L9"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L105-L118",
+     "note": "CustomForm fires form.rendered after importSchema"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L200",
+     "note": "host app: hidden fields are dropped on submit unless persistent"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1239-L1243, #L2081-L2082, #L6693",
+     "note": "native conditional.hide evaluation with the local (scoped) expression context"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Two FEEL engines) and §10"
+    }
+   ],
+   "related": [
+    "reference/evaluator-persistent",
+    "reference/schema-keys",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/known-risks",
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "article/08-five-evaluators-one-pattern",
+    "article/19-form-logics-group"
+   ]
+  },
+  {
+   "id": "reference/evaluator-latest-binding",
+   "title": "Latest Binding evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "LatestBindingEvaluator computes a field from latestBindingExpression where referenced fields fall back to the record's latest non-empty history value; null or empty never clears, user edits are kept (dirty tracking), and read-only forms are never re-evaluated.",
+   "url": "/docs/reference/evaluator-latest-binding",
+   "md": "/docs/reference/evaluator-latest-binding.md",
+   "headings": [
+    "Latest Binding evaluator",
+    "At a glance",
+    "Ownership",
+    "The context",
+    "The write rules",
+    "The read-only guard",
+    "Host side",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "latestBindingExpression",
+    "Latest Binding",
+    "LatestBindingEvaluator",
+    "latestOf",
+    "isSet",
+    "record history",
+    "record.variables.set",
+    "record.context.set",
+    "dirty tracking",
+    "_lastAuto",
+    "read-only step",
+    "import.done"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L1-L359"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/utils/latestBinding.ts#L40-L247",
+     "note": "host app helpers: expression keys, context overlay, latestOf/isSet"
+    },
+    {
+     "type": "source",
+     "ref": "src/utils/latestBinding.ts#L249-L325",
+     "note": "host app: submit rules for empty Latest Binding fields"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEntry/LatestBindingEntry.js#L1-L54"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L1-L58"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEvaluator.test.ts#L1-L335",
+     "note": "original tests: never clears on else null; Binding skips owned fields; read-only guard"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892",
+     "note": "host app: fires the context and variables events, then calls evaluateAll()"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-binding",
+    "reference/evaluator-show-latest-value",
+    "reference/schema-keys",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/feel-examples",
+    "article/08-five-evaluators-one-pattern",
+    "article/15-event-bus-communication-layer"
+   ]
+  },
+  {
+   "id": "reference/evaluator-persistent",
+   "title": "Persistent evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "PersistentEvaluator evaluates persistentExpression (or persistent: true) per field or group, marks the DOM with .fjs-persistent and fires persistent.states.changed; the host reads isFieldPersistent() at submit to keep the data of hidden fields.",
+   "url": "/docs/reference/evaluator-persistent",
+   "md": "/docs/reference/evaluator-persistent.md",
+   "headings": [
+    "Persistent evaluator",
+    "At a glance",
+    "How the host uses it",
+    "The panel side",
+    "Example",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "persistentExpression",
+    "persistent",
+    "PersistentEvaluator",
+    "persistent.states.changed",
+    "isFieldPersistent",
+    "hidden field submit",
+    "signal-only evaluator"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L1-L299"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentEntry.js#L1-L88"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L1-L68"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L200",
+     "note": "host app: hidden + persistent fields are still submitted"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440",
+     "note": "host app: workflow steps collect the same states"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-hide",
+    "reference/evaluator-show-latest-value",
+    "reference/schema-keys",
+    "reference/fx-toggle-pattern",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/feel-examples",
+    "article/08-five-evaluators-one-pattern",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/evaluator-readonly",
+   "title": "Readonly evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "ReadonlyEvaluator turns readonlyExpression (or a legacy readonly string starting with =, or readonly: true) into a per-field Map and fires readonly.states.changed for FieldLock; only the string \"true\" counts as true.",
+   "url": "/docs/reference/evaluator-readonly",
+   "md": "/docs/reference/evaluator-readonly.md",
+   "headings": [
+    "Readonly evaluator",
+    "At a glance",
+    "How a run works",
+    "Evaluation pipeline",
+    "Legacy `readonly: \"=…\"`",
+    "The panel side",
+    "What happens with the state",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "readonlyExpression",
+    "readonly",
+    "ReadonlyEvaluator",
+    "readonly.states.changed",
+    "FieldLock",
+    "isFieldReadonly",
+    "legacy readonly expression",
+    "truthiness"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L1-L149"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/ReadonlyEntry.js#L1-L85"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/PropertiesProvider.js#L1-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1293-L1306",
+     "note": "form-js also evaluates a readonly string starting with = natively"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/field-lock",
+    "reference/evaluator-disabled",
+    "reference/schema-keys",
+    "reference/fx-toggle-pattern",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/known-risks",
+    "article/08-five-evaluators-one-pattern",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/evaluator-record-autofill",
+   "title": "Record AutoFill evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "The Record AutoFill evaluator watches a record-picker field, resets dependent fields when the picked record changes, fetches that record's variables (cached), checks an optional FEEL condition and writes one variable per field, or rewrites the options of a dropdown, radio or checklist.",
+   "url": "/docs/reference/evaluator-record-autofill",
+   "md": "/docs/reference/evaluator-record-autofill.md",
+   "headings": [
+    "Record AutoFill evaluator",
+    "At a glance",
+    "The watch map",
+    "One run (`evaluateChangedFields`)",
+    "One field (`another_record`)",
+    "`current_record`",
+    "The cache",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "recordAutoFillLogic",
+    "RecordAutoFill",
+    "record autofill",
+    "another_record",
+    "current_record",
+    "recordFieldKey",
+    "fieldName",
+    "populateOptions",
+    "condition",
+    "watch map",
+    "cache",
+    "stale response",
+    "field.updated",
+    "record.context.set"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1064"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L10, #L27, #L40"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js#L1-L7",
+     "note": "a second module for the same service; nothing imports it"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L340-L640, #L660-L1147"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892",
+     "note": "host app: fires the record context; this evaluator is not in the re-evaluation list"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844",
+     "note": "changed carries the whole form state, so event.data holds every key"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (Record AutoFill row) and §12 (naming)"
+    }
+   ],
+   "related": [
+    "reference/autofill",
+    "reference/schema-keys",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/properties-panel-providers",
+    "reference/known-risks",
+    "article/20-async-autofill-caching",
+    "article/19-form-logics-group",
+    "article/15-event-bus-communication-layer"
+   ]
+  },
+  {
+   "id": "reference/evaluator-required",
+   "title": "Required evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "RequiredEvaluator evaluates requiredExpression (or legacy required \"=…\", validate.required, legacy required: true), writes validate.required back into the runtime schema, re-renders through form._setState({schema}), patches DOM attributes and fires required.states.changed.",
+   "url": "/docs/reference/evaluator-required",
+   "md": "/docs/reference/evaluator-required.md",
+   "headings": [
+    "Required evaluator",
+    "At a glance",
+    "How a run works",
+    "Why the schema write works",
+    "DOM backup",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "requiredExpression",
+    "validate.required",
+    "required",
+    "RequiredEvaluator",
+    "required.states.changed",
+    "schema mutation",
+    "aria-required",
+    "fjs-required",
+    "drag.start",
+    "submit"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L1-L397"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/RequiredEntry.js#L40-L103"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredValidator.js#L16",
+     "note": "the only listener of required.states.changed; not registered anywhere"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.test.ts#L145-L171"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L8631-L8652, #L8415-L8435, #L9749-L9754, #L9838-L9844",
+     "note": "schema in state = registry field objects; validator reads field.validate; readOnly lives in properties; _setState emits changed"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/schema-keys",
+    "reference/fx-toggle-pattern",
+    "reference/validation",
+    "reference/evaluator-disabled",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/known-risks",
+    "article/08-five-evaluators-one-pattern",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/evaluator-show-latest-value",
+   "title": "Show latest value evaluator",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "ShowLatestValueEvaluator evaluates showLatestValueExpression (or showLatestValue: true) per keyed field, marks the DOM and fires showLatestValue.states.changed; the host pre-fills newly flagged fields from the record's latest variable values.",
+   "url": "/docs/reference/evaluator-show-latest-value",
+   "md": "/docs/reference/evaluator-show-latest-value.md",
+   "headings": [
+    "Show latest value evaluator",
+    "At a glance",
+    "How the host uses it",
+    "The panel side",
+    "Known issues",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "showLatestValueExpression",
+    "showLatestValue",
+    "ShowLatestValueEvaluator",
+    "showLatestValue.states.changed",
+    "isFieldShowingLatestValue",
+    "record history",
+    "pre-fill"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L1-L295"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L15-L42"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValueEntry.js#L1-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js#L1-L67"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440, #L637-L722, #L742-L830",
+     "note": "host app: collects the states and pre-fills from latest values"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-persistent",
+    "reference/evaluator-latest-binding",
+    "reference/schema-keys",
+    "reference/fx-toggle-pattern",
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "article/08-five-evaluators-one-pattern",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/events",
+   "title": "Events (event bus and DOM)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "Every event the extension listens to or fires — form-js built-ins (form.init, import.done, changed, submit, field.updated), the custom *.states.changed events, the host's record.context.set / record.variables.set, the one DOM CustomEvent, editor-only events that never fire in the viewer, and the expando properties stored on the event bus.",
+   "url": "/docs/reference/events",
+   "md": "/docs/reference/events.md",
+   "headings": [
+    "Events (event bus and DOM)",
+    "At a glance",
+    "form-js events the extension relies on",
+    "Who listens, with which delay",
+    "Events the extension fires",
+    "Host events",
+    "The one DOM CustomEvent",
+    "Events that never fire in the viewer",
+    "Expandos on the event bus",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "eventBus",
+    "events",
+    "form.init",
+    "import.done",
+    "changed",
+    "submit",
+    "field.updated",
+    "form.rendered",
+    "propertiesPanel.updated",
+    "disabled.states.changed",
+    "readonly.states.changed",
+    "record.context.set",
+    "record.variables.set",
+    "CustomEvent",
+    "dropdown:labelSelected",
+    "_pendingFilesRef",
+    "_nativeContext",
+    "debounce",
+    "setTimeout"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L76-L134"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L30-L140"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L30-L90"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L20-L58"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L38-L70"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L32-L60"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L4"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx#L346-L356"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L932"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9563-L9572 (form.init fires in the constructor)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9612-L9635 (importSchema → changed, then import.done)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844 (changed carries the whole state, no field)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9803-L9825 (field.updated payload)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L8272-L8300 (listener priority)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L9674 (propertiesPanel.updated, editor only)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L2029-L2072 (drag.start / drag.end / drag.cancel)"
+    },
+    {
+     "type": "article",
+     "ref": "A15 Event bus",
+     "note": "source wins (blueprint §8): two custom events are missing from the article's list; one global DOM event is never cleaned up"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators) and §12 (host integration vocabulary)"
+    }
+   ],
+   "related": [
+    "reference/modules-and-di",
+    "reference/feel-context",
+    "reference/field-lock",
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "reference/evaluator-required",
+    "reference/evaluator-binding",
+    "reference/evaluator-latest-binding",
+    "reference/evaluator-record-autofill",
+    "reference/known-risks",
+    "article/15-event-bus-communication-layer"
+   ]
+  },
+  {
+   "id": "reference/feel-context",
+   "title": "FEEL context (FeelContextProvider)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "How FeelContextProvider.buildContext turns form data and host record data into the FEEL context every evaluator uses — the build order, the type coercion (\"007\" becomes 7, dates become feelin temporals), the host keys, record/record_info, the now()/today() helpers, and the Field Guide fix.",
+   "url": "/docs/reference/feel-context",
+   "md": "/docs/reference/feel-context.md",
+   "headings": [
+    "FEEL context (FeelContextProvider)",
+    "At a glance",
+    "Build order (later steps win)",
+    "Coercion of form values",
+    "Dates and the helpers",
+    "Host context (`record.context.set`)",
+    "Who calls it, and with which options",
+    "Editor autocomplete: `getFeelVariables`",
+    "Tests that pin this behaviour",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "FeelContextProvider",
+    "buildContext",
+    "FEEL context",
+    "coercion",
+    "007",
+    "leading zeros",
+    "feelin date",
+    "temporal",
+    "now",
+    "today",
+    "record_info",
+    "host context",
+    "record.context.set",
+    "getFeelVariables",
+    "includeSchemaFields"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L1-L197"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.test.ts#L41-L263"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/feelContextVariables.js#L1-L17"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L571-L576"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L198-L203"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L235-L249"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.x date() — checked with feelin 4.6.0 in field-guide/node_modules"
+    },
+    {
+     "type": "article",
+     "ref": "A4 FEEL context & coercion",
+     "note": "source wins (blueprint §8): one central provider; dates become FEEL temporals; \"true\"/\"false\" and empty strings are not converted"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (FEEL context: kept, one fix)"
+    }
+   ],
+   "related": [
+    "reference/feel-engine-and-fallbacks",
+    "reference/events",
+    "reference/evaluator-binding",
+    "reference/evaluator-latest-binding",
+    "reference/feel-traps",
+    "reference/feel-examples",
+    "article/04-feel-context-type-coercion"
+   ]
+  },
+  {
+   "id": "reference/feel-engine-and-fallbacks",
+   "title": "FEEL engine and the JavaScript fallbacks",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "The source evaluates FEEL with feelin through a small FeelEngine wrapper, but 12 live code paths (plus 2 orphans) re-run the same text as JavaScript with new Function or eval when FEEL throws or returns null; this doc lists every site, the null-versus-error rule of each, why FEEL text breaks as JavaScript, and why the Field Guide is FEEL-only.",
+   "url": "/docs/reference/feel-engine-and-fallbacks",
+   "md": "/docs/reference/feel-engine-and-fallbacks.md",
+   "headings": [
+    "FEEL engine and the JavaScript fallbacks",
+    "At a glance",
+    "What feelin returns (checked with feelin 4.6.0)",
+    "Every dynamic-code site",
+    "How the result becomes a boolean",
+    "Why FEEL text breaks as JavaScript",
+    "Why the Field Guide removes them (decision)"
+   ],
+   "keywords": [
+    "FeelEngine",
+    "feelin",
+    "new Function",
+    "eval",
+    "JavaScript fallback",
+    "FEEL null",
+    "SyntaxError",
+    "CSP",
+    "unsafe-eval",
+    "XSS",
+    "FEEL only",
+    "_looksLikeJavaScript",
+    "truthiness"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelEngine.js#L1-L53"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L161-L244"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L88-L134"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L245-L322"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L185-L259"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L208-L282"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L205-L279"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L634"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L235-L280"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L991-L1053"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/conditionalRules.js#L113-L184"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormStaticSelectDropdown/FormStaticSelectDropdown.tsx#L45-L107"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormStaticTable/FormStaticTable.tsx#L182-L191"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/FeelValidator.js#L189-L210"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/logics/Useformlogicengine1.ts#L541-L563"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 (field-guide/node_modules): unknown name → null, number = string → null, some syntax errors throw, others return null"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L15 (form-js itself evaluates with @bpmn-io/feelin, not feelin)"
+    },
+    {
+     "type": "article",
+     "ref": "A3 FEEL at runtime",
+     "note": "source wins (blueprint §8): no shared base class; boolean rules fall back to JavaScript when FEEL returns null"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (FEEL only) and §10 (behaviour we change on purpose)"
+    }
+   ],
+   "related": [
+    "reference/feel-context",
+    "reference/known-risks",
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "reference/evaluator-required",
+    "reference/evaluator-binding",
+    "reference/evaluator-latest-binding",
+    "reference/feel-traps",
+    "article/03-feel-at-runtime"
+   ]
+  },
+  {
+   "id": "reference/feel-examples",
+   "title": "FEEL examples from real forms (20, neutral)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "Twenty FEEL conditions taken from production forms and renamed: expression, property, plain English and a truth table run on feelin, from simple hide rules to history-aware bindings.",
+   "url": "/docs/reference/feel-examples",
+   "md": "/docs/reference/feel-examples.md",
+   "headings": [
+    "FEEL examples from real forms (20, neutral)",
+    "Overview",
+    "E01 · single inequality (negative logic)",
+    "E02 · mode switch",
+    "E03 · null-safe list membership",
+    "E04 · not(x in [...])",
+    "E05 · or of negations (De Morgan)",
+    "E06 · multi-select contains + null guard",
+    "E07 · \"at least one of three\"",
+    "E08 · hide/required pair",
+    "E09 · TRAP: list equality on a multi-select",
+    "E10 · host-context list + quantifier",
+    "E11 · host-context scalar",
+    "E12 · plain context reference",
+    "E13 · if / else-if chain",
+    "E14 · date-time arithmetic (replaces a JavaScript IIFE)",
+    "E15 · date ordering",
+    "E16 · options depend on other fields",
+    "E17 · keep hidden values conditionally",
+    "E18 · history-aware binding with custom FEEL functions",
+    "E19 · TRAP: \"x not in (...)\"",
+    "E20 · TRAP: option value case / drift",
+    "Bonus · item scope (synthetic)"
+   ],
+   "keywords": [
+    "FEEL",
+    "examples",
+    "conditional.hide",
+    "requiredExpression",
+    "readonly",
+    "binding",
+    "persistentExpression",
+    "latestBindingExpression",
+    "conditional_rules",
+    "validation_rules",
+    "truth table",
+    "list contains",
+    "some satisfies",
+    "date and time",
+    "duration"
+   ],
+   "sources": [
+    {
+     "type": "review",
+     "ref": "Forms review: 20 neutral teaching examples and their truth tables (Field Guide working notes)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (Real conditions used as teaching examples)"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 (field-guide/node_modules): every case below run when this doc was generated"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): same cases, same results"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/incident-work-step"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/change-request-scoping"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/notification-recipients"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/field-visit-accept"
+    }
+   ],
+   "related": [
+    "reference/feel-traps",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/schema-keys",
+    "reference/evaluator-hide",
+    "reference/evaluator-required",
+    "reference/evaluator-binding",
+    "reference/evaluator-latest-binding",
+    "reference/validation",
+    "sample/field-visit-accept",
+    "sample/incident-work-step",
+    "sample/change-request-scoping",
+    "sample/notification-recipients"
+   ]
+  },
+  {
+   "id": "reference/feel-traps",
+   "title": "FEEL traps found in real forms",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =.",
+   "url": "/docs/reference/feel-traps",
+   "md": "/docs/reference/feel-traps.md",
+   "headings": [
+    "FEEL traps found in real forms",
+    "1 · `x not in (...)` is always false",
+    "2 · List equality on a multi-select",
+    "3 · `contains()` on a list, and `not contains`",
+    "4 · `date()` drops the time",
+    "5 · The values of options: case and drift",
+    "6 · Duration bindings written in JavaScript",
+    "7 · Keys that start with a digit",
+    "8 · A double `=`",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "FEEL",
+    "traps",
+    "not in",
+    "list equality",
+    "list contains",
+    "contains",
+    "date()",
+    "date and time",
+    "case-sensitive",
+    "option value",
+    "duration",
+    "JavaScript binding",
+    "IIFE",
+    "digit key",
+    "unary test"
+   ],
+   "sources": [
+    {
+     "type": "review",
+     "ref": "Forms review: traps found in 2,908 expressions, with truth tables (Field Guide working notes)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (traps) and §11 (problems found in the real data)"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 and @bpmn-io/feelin 6.1.1 (field-guide/node_modules): every case below run when this doc was generated"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L556-L630"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEvaluator.date.test.ts#L1-L146"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L56-L61"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/field-visit-accept"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/incident-work-step"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/evaluator-binding",
+    "reference/validation",
+    "sample/field-visit-accept",
+    "sample/incident-work-step"
+   ]
+  },
+  {
+   "id": "reference/field-lock",
+   "title": "FieldLock",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "FieldLock re-registers every editable field type with a wrapper that merges form read-only, the field's own flags and the Disabled/Readonly rule states into the real readonly/disabled props, and guards checkbox, radio and file inputs.",
+   "url": "/docs/reference/field-lock",
+   "md": "/docs/reference/field-lock.md",
+   "headings": [
+    "FieldLock",
+    "At a glance",
+    "The rule: `resolveFieldLock`",
+    "Which field types are wrapped",
+    "The wrapper: `_withLock`",
+    "Why it must load last",
+    "The DOM guard: `_guardContainer`",
+    "What FieldLock does not do",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "FieldLock",
+    "resolveFieldLock",
+    "readonly",
+    "disabled",
+    "lock",
+    "formFields",
+    "wrapper",
+    "DOM guard",
+    "load order"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.test.ts#L1-L22"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L56-L74"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L246-L248"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L136-L138"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L2076-L2080 (form read-only beats field disabled)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1293-L1306 (useReadonly)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L6540-L6549 (FormFields.register overwrites a type)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9772-L9788 (config.renderer.container)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx, FEEL & evaluators) — FieldLock (kept exactly)"
+    }
+   ],
+   "related": [
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "reference/modules-and-di",
+    "reference/events",
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys"
+   ]
+  },
+  {
+   "id": "reference/fx-toggle-pattern",
+   "title": "The fx toggle pattern (static or FEEL)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "How the five dual-path properties (disabled, readonly, required, persistent, showLatestValue) store a static boolean and a FEEL expression in two separate schema keys, how the fx switch moves between them, the \"=false becomes true\" edge case, and the two-edit switch the Field Guide merges into one undoable command.",
+   "url": "/docs/reference/fx-toggle-pattern",
+   "md": "/docs/reference/fx-toggle-pattern.md",
+   "headings": [
+    "The fx toggle pattern (static or FEEL)",
+    "At a glance",
+    "Two entry kinds",
+    "getValue: what the panel shows",
+    "setValue: what the panel writes",
+    "What the vendored FeelEntry does on the fx button",
+    "Edge case: fx → static turns leftover text into `true`",
+    "Two edits, two undo steps",
+    "Required: the special case",
+    "At runtime: the expression wins",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "fx",
+    "toggle",
+    "FeelToggleSwitchEntry",
+    "FeelEntry",
+    "feel optional",
+    "feel required",
+    "getValue",
+    "setValue",
+    "editField",
+    "disabledExpression",
+    "readonlyExpression",
+    "requiredExpression",
+    "persistentExpression",
+    "showLatestValueExpression",
+    "validate.required",
+    "undo",
+    "commandStack"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/DisabledEntry.js#L1-L86"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/ReadonlyEntry.js#L1-L85"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/RequiredEntry.js#L1-L103"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L14-L36"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentEntry.js#L1-L88"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValueEntry.js#L1-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/BindingEntry.js#L1-L51"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfEntry.js#L41-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEntry/LatestBindingEntry.js#L15-L54"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2202-L2300"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2826-L2832"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L132-L199"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L5186-L5196 (editFormField → one formField.edit command)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L4732-L4760 (EditFormFieldHandler)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx switching: kept, two fixes)"
+    },
+    {
+     "type": "article",
+     "ref": "A7 Toggle-or-FEEL",
+     "note": "source wins (blueprint §8): five dual-path properties, not four; read-only has its own expression key"
+    }
+   ],
+   "related": [
+    "reference/schema-keys",
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "reference/evaluator-required",
+    "reference/evaluator-persistent",
+    "reference/evaluator-show-latest-value",
+    "reference/properties-panel-providers",
+    "reference/field-lock",
+    "article/07-toggle-or-feel"
+   ]
+  },
+  {
+   "id": "reference/known-risks",
+   "title": "Known risks and bugs in the source",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "Every known risk in the extension source - dynamic code execution, private form-js internals, 18 audited behaviour bugs (one of them wrong), innerHTML and regex issues, hooks after early returns, a service-name collision, AutoFill and validation side effects - each with its source ref and how the Field Guide rebuild handles it.",
+   "url": "/docs/reference/known-risks",
+   "md": "/docs/reference/known-risks.md",
+   "headings": [
+    "Known risks and bugs in the source",
+    "At a glance",
+    "1. Dynamic code execution",
+    "2. Private form-js internals",
+    "3. Behaviour bugs (audit list G3, re-checked)",
+    "4. Markup and patterns from config",
+    "5. AutoFill and validation side effects",
+    "6. Host coupling, UI strings and locale",
+    "7. Dead code",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "risks",
+    "bugs",
+    "security",
+    "new Function",
+    "eval",
+    "XSS",
+    "CSP",
+    "unsafe-eval",
+    "private API",
+    "_state",
+    "_setState",
+    "_getState",
+    "_formFields",
+    "innerHTML",
+    "regex",
+    "ReDoS",
+    "hooks rules",
+    "early return",
+    "service name collision",
+    "document.querySelector",
+    "truthiness",
+    "numeric coercion",
+    "priority_mode",
+    "readonly table",
+    "timezone",
+    "dead code"
+   ],
+   "sources": [
+    {
+     "type": "review",
+     "ref": "Field Guide source audit, sections G1-G3 (claims re-checked against the code; corrections noted)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L221"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/conditionalRules.js#L1-L180"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormStaticTable/FormStaticTable.tsx#L185"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L50-L183"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L136-L165"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationEvaluator.js#L227-L306"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L601-L1098"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (form.init fires once per Form)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (changed payload has no field)"
+    },
+    {
+     "type": "upstream",
+     "ref": "didi@11.0.1 dist/index.js#L404-L470 (later service definition wins)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Decisions), §9 (Components), §10 (Behaviour we change on purpose)"
+    }
+   ],
+   "related": [
+    "reference/feel-engine-and-fallbacks",
+    "reference/feel-context",
+    "reference/feel-traps",
+    "reference/fx-toggle-pattern",
+    "reference/evaluator-binding",
+    "reference/evaluator-required",
+    "reference/evaluator-hide",
+    "reference/field-lock",
+    "reference/components",
+    "reference/validation",
+    "reference/autofill",
+    "reference/properties-panel-providers",
+    "reference/modules-and-di",
+    "reference/events",
+    "decision/not-in-v1",
+    "decision/licence"
+   ]
+  },
+  {
+   "id": "reference/modules-and-di",
+   "title": "Modules and dependency injection (didi)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "How the extension plugs into form-js through didi modules — $inject, __init__, module order in CustomForm and CustomFormEditor, the evaluator start order, why FieldLock loads last, the imageViewPropertiesProvider name collision, and which module files are never loaded.",
+   "url": "/docs/reference/modules-and-di",
+   "md": "/docs/reference/modules-and-di.md",
+   "headings": [
+    "Modules and dependency injection (didi)",
+    "At a glance",
+    "didi basics (upstream, didi 11.0.1)",
+    "CustomForm (viewer) module order",
+    "Evaluator start order (`evaluations.ts`)",
+    "Why FieldLock loads last",
+    "CustomFormEditor (editor) module order",
+    "Provider priority",
+    "The service-name collision",
+    "Orphaned modules and services",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "didi",
+    "dependency injection",
+    "module",
+    "$inject",
+    "__init__",
+    "additionalModules",
+    "CustomForm",
+    "CustomFormEditor",
+    "service name collision",
+    "imageViewPropertiesProvider",
+    "orphan modules",
+    "load order",
+    "registerProvider priority"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L1-L265"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L1-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/index.tsx#L1-L27"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/index.js#L1-L17"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L141-L144"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L1-L7"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/index.js#L1-L8"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L46"
+    },
+    {
+     "type": "upstream",
+     "ref": "didi 11.0.1 dist/index.js#L362-L470 (loadModule overwrites, bootstrap loads all then inits)"
+    },
+    {
+     "type": "upstream",
+     "ref": "didi 11.0.1 dist/index.js#L81-L100, #L182-L205 ($inject or parsed argument names)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9772-L9788, #L9849-L9851 (injector and default modules)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L14714-L14735, #L14763-L14765"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L9698-L9710, #L9736, #L9820-L9840 (provider priority)"
+    },
+    {
+     "type": "article",
+     "ref": "A1 The module system",
+     "note": "source wins (blueprint §8): a higher panel priority runs first; a missing $inject makes didi parse argument names, it does not silently give undefined"
+    },
+    {
+     "type": "article",
+     "ref": "A21 Subclassing Form/FormEditor",
+     "note": "source wins (blueprint §8): evaluators run only in the viewer; FieldLock is missing from the article"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Properties Panel version; Preact + React on one page) and §9 (Not rebuilt)"
+    }
+   ],
+   "related": [
+    "reference/field-lock",
+    "reference/events",
+    "reference/properties-panel-providers",
+    "reference/components",
+    "reference/known-risks",
+    "article/01-module-system",
+    "article/21-subclassing-form-and-editor",
+    "article/23-full-architecture"
+   ]
+  },
+  {
+   "id": "reference/properties-panel-providers",
+   "title": "Properties panel providers",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "How registerProvider priority really orders providers in form-js-editor 1.21.2, every provider in the source with its priority, group, entry ids and keys, the shared Form Logics group and its entry order, removed upstream entries, the vendored properties panel and why isDefaultVisible is inert on custom entries.",
+   "url": "/docs/reference/properties-panel-providers",
+   "md": "/docs/reference/properties-panel-providers.md",
+   "headings": [
+    "Properties panel providers",
+    "At a glance",
+    "Priority and ordering (checked upstream)",
+    "The shared Form Logics group",
+    "The 9 contributors",
+    "Resulting entry order",
+    "Supported types per provider",
+    "Removed upstream entries",
+    "Field-type providers (priority 500)",
+    "The service-name collision",
+    "The vendored properties panel",
+    "`isDefaultVisible` on custom entries is inert",
+    "Other notes",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "properties panel",
+    "registerProvider",
+    "priority",
+    "getGroups",
+    "middleware",
+    "Form Logics",
+    "form-logics",
+    "unshift",
+    "push",
+    "isDefaultVisible",
+    "propertiesPanelEntries",
+    "FeelEntry",
+    "FeelToggleSwitchEntry",
+    "vendored",
+    "eventBus prop",
+    "entry id",
+    "general group",
+    "provider order"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L183-L224"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/index.tsx#L10-L27"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/PropertiesProvider.js#L5-L79"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L3-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/PropertiesProvider.js#L5-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js#L5-L67"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L5-L68"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L6-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L3-L58"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/PropertiesProvider.js#L5-L61"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L347-L411"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2202-L2300"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9736-L9841 (PropertiesPanelRenderer.registerProvider and _getProviders)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14254 (default PropertiesProvider, _filterVisibleEntries)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300 (EventBus._addListener priority order)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14716-L14764 (core modules before additionalModules)"
+    },
+    {
+     "type": "upstream",
+     "ref": "didi@11.0.1 dist/index.js#L336-L470 (all modules load, then initializers run)"
+    },
+    {
+     "type": "article",
+     "ref": "A5 The Properties Panel Provider Contract",
+     "note": "article explains priority the wrong way round"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §3 (Properties Panel version risk)"
+    }
+   ],
+   "related": [
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys",
+    "reference/modules-and-di",
+    "reference/components",
+    "reference/autofill",
+    "reference/validation",
+    "reference/known-risks",
+    "article/05-properties-panel-contract",
+    "article/06-overriding-default-entries",
+    "article/11-dynamic-properties-panels",
+    "article/12-cascading-configuration-ui",
+    "article/14-searchable-select",
+    "article/16-excel-import-export",
+    "article/19-form-logics-group"
+   ]
+  },
+  {
+   "id": "reference/schema-keys",
+   "title": "Custom schema keys",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "Every schema key the extension adds or edits — the static/FEEL pairs of the Form Logics properties, the per-type config objects (dropdown, radio, checklist, table, grid, autofill, record autofill), validation keys, and the hidden side keys the evaluators write into form data — with the properties-panel entry that writes each one and the runtime code that reads it.",
+   "url": "/docs/reference/schema-keys",
+   "md": "/docs/reference/schema-keys.md",
+   "headings": [
+    "Custom schema keys",
+    "At a glance",
+    "Form Logics: static and FEEL pairs",
+    "Form Logics: FEEL only",
+    "Dropdown: `dropdown_config`",
+    "Radio and checklist: `radio_config`, `checklist_config`",
+    "Table: `table_config`",
+    "Grid: `grid_config`",
+    "Autofill",
+    "Validation keys",
+    "Other keys",
+    "Hidden side keys written into data",
+    "In the Field Guide rebuild (decision)"
+   ],
+   "keywords": [
+    "schema keys",
+    "disabledExpression",
+    "readonlyExpression",
+    "requiredExpression",
+    "persistentExpression",
+    "showLatestValueExpression",
+    "feelExpression",
+    "latestBindingExpression",
+    "conditional.hide",
+    "validate.required",
+    "dropdown_config",
+    "radio_config",
+    "checklist_config",
+    "table_config",
+    "grid_config",
+    "autoFillLogic",
+    "recordAutoFillLogic",
+    "validation_rules",
+    "tabTitle",
+    "side keys",
+    "_label",
+    "_binding_options",
+    "_conditional_visible_options"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/DisabledEntry.js#L42-L73"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/RequiredEntry.js#L46-L89"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L860-L1290"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/ConditionalRules/ConditionalRulesGroup.js#L113-L190"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/table/propertiesPanel/TablePropertiesProvider.js#L371-L760"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L770-L960"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L283-L480"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354-L970"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L36-L363"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/conditionalRules.js#L17-L50"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (every logic property) and §16 decision 1 (public key names)"
+    }
+   ],
+   "related": [
+    "reference/fx-toggle-pattern",
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "reference/evaluator-required",
+    "reference/evaluator-hide",
+    "reference/evaluator-persistent",
+    "reference/evaluator-show-latest-value",
+    "reference/evaluator-binding",
+    "reference/evaluator-latest-binding",
+    "reference/evaluator-record-autofill",
+    "reference/autofill",
+    "reference/validation",
+    "reference/components",
+    "reference/properties-panel-providers"
+   ]
+  },
+  {
+   "id": "reference/validation",
+   "title": "Custom validation (datetime rules and grid rules)",
+   "kind": "reference",
+   "status": "verified-against-source",
+   "summary": "How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.",
+   "url": "/docs/reference/validation",
+   "md": "/docs/reference/validation.md",
+   "headings": [
+    "Custom validation (datetime rules and grid rules)",
+    "At a glance",
+    "How form-js validates (upstream facts)",
+    "Date/time rules",
+    "Authoring (editor)",
+    "Evaluation (viewer)",
+    "The rule context",
+    "Change handling",
+    "The validator",
+    "Grid cell rules",
+    "Evaluation",
+    "The validator",
+    "The monkey-patch chain",
+    "Things to know",
+    "Orphaned validators",
+    "In the Field Guide rebuild"
+   ],
+   "keywords": [
+    "validation",
+    "validation_rules",
+    "datetime validation",
+    "grid validation",
+    "form.validate",
+    "monkey-patch",
+    "errors",
+    "_setState",
+    "changed event",
+    "field.id",
+    "submit",
+    "regex",
+    "FEEL rule",
+    "date()",
+    "today()",
+    "now()",
+    "RequiredValidator",
+    "FeelValidator",
+    "ValidationRulesGroup",
+    "datetime.validation.changed"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/index.js#L1-L20"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L1-L343"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationValidator.js#L1-L112"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L12"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L1-L51"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationEvaluator.js#L1-L366"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationPropertiesProvider.js#L9-L80"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L56-L74"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (Form constructor fires form.init once)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9705 (submit and validate)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9800-L9844 (_update emits field.updated; _setState emits changed with the full state)"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin@4.6.0 (a context function named date shadows the built-in date())"
+    },
+    {
+     "type": "article",
+     "ref": "A10 Hooking Into form-js Validation"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §9 (Components) and §8 (article corrections)"
+    }
+   ],
+   "related": [
+    "reference/events",
+    "reference/feel-context",
+    "reference/feel-engine-and-fallbacks",
+    "reference/evaluator-required",
+    "reference/components",
+    "reference/properties-panel-providers",
+    "reference/known-risks",
+    "reference/feel-traps",
+    "article/10-hooking-into-validation",
+    "article/17-replacing-datetime"
+   ]
+  },
+  {
+   "id": "sample/change-request-scoping",
+   "title": "Change request · Scoping",
+   "kind": "sample",
+   "status": "verified-against-source",
+   "summary": "Scope a change request: service line × change type decide which uploads are needed, the equipment list drives count fields, impact details appear only when the service is affected, and a dynamic list scopes a rule to its row.",
+   "url": "/docs/sample/change-request-scoping",
+   "md": "/docs/sample/change-request-scoping.md",
+   "headings": [
+    "Change request · Scoping",
+    "Fields",
+    "Every logic rule",
+    "What the rules do",
+    "Notes"
+   ],
+   "keywords": [
+    "sample",
+    "change request",
+    "not in",
+    "De Morgan",
+    "list contains",
+    "taglist",
+    "dynamiclist",
+    "this",
+    "item scope"
+   ],
+   "sources": [
+    {
+     "type": "sample",
+     "ref": "change-request-scoping"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §11 (Real samples)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): scenario tables run when this doc was generated"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/evaluator-hide",
+    "reference/components"
+   ]
+  },
+  {
+   "id": "sample/field-visit-accept",
+   "title": "Field visit · Accept assignment",
+   "kind": "sample",
+   "status": "verified-against-source",
+   "summary": "A technician accepts or declines a dispatched job; decline reasons are shown and required only on \"no\", and a comment is required when \"other\" is among them. Teaches the hide + required pair and the list trap.",
+   "url": "/docs/sample/field-visit-accept",
+   "md": "/docs/sample/field-visit-accept.md",
+   "headings": [
+    "Field visit · Accept assignment",
+    "Fields",
+    "Every logic rule",
+    "What the rules do",
+    "Notes"
+   ],
+   "keywords": [
+    "sample",
+    "field visit",
+    "hide",
+    "requiredExpression",
+    "checklist",
+    "list contains",
+    "hide + required pair"
+   ],
+   "sources": [
+    {
+     "type": "sample",
+     "ref": "field-visit-accept"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §11 (Real samples)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L1-L396"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): scenario tables run when this doc was generated"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/evaluator-hide",
+    "reference/evaluator-required"
+   ]
+  },
+  {
+   "id": "sample/incident-work-step",
+   "title": "Incident · Work step",
+   "kind": "sample",
+   "status": "verified-against-source",
+   "summary": "Work an incident in one of three modes (Update, Restore Service, Resolve): a radio switches whole groups, values are computed, dates are validated in order and hidden values are kept on submit.",
+   "url": "/docs/sample/incident-work-step",
+   "md": "/docs/sample/incident-work-step.md",
+   "headings": [
+    "Incident · Work step",
+    "Fields",
+    "Every logic rule",
+    "What the rules do",
+    "Notes"
+   ],
+   "keywords": [
+    "sample",
+    "incident",
+    "mode switch",
+    "group hide",
+    "expression field",
+    "duration",
+    "date and time",
+    "validation_rules",
+    "persistentExpression",
+    "host context"
+   ],
+   "sources": [
+    {
+     "type": "sample",
+     "ref": "incident-work-step"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §11 (Real samples)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L1-L298"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L1-L343"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): scenario tables run when this doc was generated"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/validation",
+    "reference/evaluator-persistent",
+    "reference/evaluator-hide",
+    "reference/feel-context"
+   ]
+  },
+  {
+   "id": "sample/notification-recipients",
+   "title": "Notification · Recipients",
+   "kind": "sample",
+   "status": "verified-against-source",
+   "summary": "Send a notification to groups, users or email addresses: at least one of the three is required, through mutually referencing required rules; two fields are read-only by host values.",
+   "url": "/docs/sample/notification-recipients",
+   "md": "/docs/sample/notification-recipients.md",
+   "headings": [
+    "Notification · Recipients",
+    "Fields",
+    "Every logic rule",
+    "What the rules do",
+    "Notes"
+   ],
+   "keywords": [
+    "sample",
+    "notification",
+    "at least one of three",
+    "requiredExpression",
+    "count",
+    "readonly",
+    "host context",
+    "some satisfies",
+    "starts with"
+   ],
+   "sources": [
+    {
+     "type": "sample",
+     "ref": "notification-recipients"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §11 (Real samples)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L1-L396"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L1-L149"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): scenario tables run when this doc was generated"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/evaluator-required",
+    "reference/evaluator-readonly",
+    "reference/feel-context"
+   ]
+  },
+  {
+   "id": "sample/starter-service-request",
+   "title": "Starter · Service request",
+   "kind": "sample",
+   "status": "verified-against-source",
+   "summary": "The small synthetic form used in the first lessons and the Studio: a required-when-critical text area and a read-only-when-closed note, both as fx rules.",
+   "url": "/docs/sample/starter-service-request",
+   "md": "/docs/sample/starter-service-request.md",
+   "headings": [
+    "Starter · Service request",
+    "Fields",
+    "Every logic rule",
+    "What the rules do",
+    "Notes"
+   ],
+   "keywords": [
+    "sample",
+    "starter",
+    "service request",
+    "requiredExpression",
+    "readonlyExpression",
+    "fx",
+    "Studio"
+   ],
+   "sources": [
+    {
+     "type": "sample",
+     "ref": "starter-service-request"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §11 (Real samples)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L1-L396"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L1-L149"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2): scenario tables run when this doc was generated"
+    }
+   ],
+   "related": [
+    "reference/evaluator-required",
+    "reference/evaluator-readonly",
+    "reference/field-lock",
+    "reference/fx-toggle-pattern",
+    "guide/curriculum"
+   ]
+  },
+  {
+   "id": "article/01-module-system",
+   "title": "The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "How didi wires services, modules, $inject and __init__ in form-js, with the original text and corrections on panel priority, missing $inject and name collisions.",
+   "url": "/docs/article/01-module-system",
+   "md": "/docs/article/01-module-system.md",
+   "headings": [
+    "The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains",
+    "The Problem",
+    "What I Tried First (And Why It Failed)",
+    "The Solution: How the IoC Container Actually Works",
+    "The Container's Job",
+    "The Three Things You Need to Understand",
+    "Putting It Together: A Complete Working Module",
+    "The Properties Panel Provider Template",
+    "The Mistakes Everyone Makes",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 1",
+    "didi",
+    "dependency injection",
+    "$inject",
+    "__init__",
+    "module",
+    "additionalModules",
+    "registerProvider",
+    "priority"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 1: The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 1)",
+     "url": "https://dev.to/samabaasi/the-bpmn-io-form-js-module-system-dependency-injection-nobody-explains-41b8",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A1"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 1"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L1-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/index.tsx#L1-L29"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L56-L74"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L1-L6"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/index.js#L1-L7"
+    }
+   ],
+   "related": [
+    "reference/modules-and-di",
+    "reference/properties-panel-providers",
+    "reference/events"
+   ]
+  },
+  {
+   "id": "article/02-custom-field-four-layers",
+   "title": "Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Building a custom field in four layers (renderer, properties provider, evaluator and validator, module), with corrections on where grid validation lives and how the grid config is built.",
+   "url": "/docs/article/02-custom-field-four-layers",
+   "md": "/docs/article/02-custom-field-four-layers.md",
+   "headings": [
+    "Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Four Layers, Four Responsibilities",
+    "Layer 1: The Render Extension",
+    "The `config` Static Property",
+    "Registering the Renderer",
+    "The `onChange` Pattern",
+    "Layer 2: The Properties Panel Extension",
+    "Building the Entries",
+    "Writing an Entry Component",
+    "Layer 3: Validation — The Part Every Tutorial Misses",
+    "Why Two Classes?",
+    "Layer 3a: The Evaluator (Real-Time)",
+    "Layer 3b: The Validator (Submit-Time)",
+    "Layer 4: The Module Export",
+    "Registering With the Form",
+    "The Complete Minimal Template",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 2",
+    "custom field",
+    "renderer",
+    "formFields.register",
+    "field config",
+    "gridfield",
+    "properties provider",
+    "validator"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 2: Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 2)",
+     "url": "https://dev.to/samabaasi/building-your-first-custom-field-in-form-js-the-complete-four-layer-architecture-5cfc",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A2"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 2"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/render/index.js#L1-L18"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/render/Gridfield.js#L741-L753"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L9"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L760-L780"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L56-L74"
+    }
+   ],
+   "related": [
+    "reference/components",
+    "reference/validation",
+    "reference/modules-and-di",
+    "reference/properties-panel-providers"
+   ]
+  },
+  {
+   "id": "article/03-feel-at-runtime",
+   "title": "FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Running FEEL with feelin at runtime: clean, build a context, evaluate; with corrections on the missing base class, the JavaScript fallback on null and unknown variables.",
+   "url": "/docs/article/03-feel-at-runtime",
+   "md": "/docs/article/03-feel-at-runtime.md",
+   "headings": [
+    "FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Using feelin Directly",
+    "What feelin Provides",
+    "or it's already there if you have @bpmn-io/form-js installed",
+    "Why Wrap It in a Class",
+    "The Three-Stage Evaluation Pipeline",
+    "Stage 1: Clean the Expression",
+    "Stage 2: Prepare the Context",
+    "Stage 3: Evaluate With Fallback",
+    "Handling the Cases feelin Gets Wrong",
+    "Case 1: Comparing Against `null` or `undefined`",
+    "Case 2: Numeric String Arithmetic",
+    "Case 3: Boolean String Values",
+    "Case 4: Accessing Nested Objects",
+    "Case 5: List Functions",
+    "The Parse Error Flow",
+    "The Complete FeelEngine Module",
+    "Quick Reference: Expression Examples That Work",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 3",
+    "FEEL",
+    "feelin",
+    "evaluate",
+    "FeelEngine",
+    "JavaScript fallback",
+    "new Function",
+    "null",
+    "SyntaxError"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 3: FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 3)",
+     "url": "https://dev.to/samabaasi/feel-at-runtime-in-form-js-building-an-expression-evaluation-pipeline-from-scratch-1no1",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A3"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 3"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelEngine.js#L1-L53"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L161-L229"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L88-L116"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L636"
+    }
+   ],
+   "related": [
+    "reference/feel-engine-and-fallbacks",
+    "reference/feel-context",
+    "reference/evaluator-binding",
+    "reference/evaluator-disabled"
+   ]
+  },
+  {
+   "id": "article/04-feel-context-type-coercion",
+   "title": "Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Turning raw form data into a FEEL-safe context, with corrections: one central FeelContextProvider, dates as feelin temporals, no boolean or empty-string coercion, and \"007\" becoming 7.",
+   "url": "/docs/article/04-feel-context-type-coercion",
+   "md": "/docs/article/04-feel-context-type-coercion.md",
+   "headings": [
+    "Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Systematic Context Preparation",
+    "Case 1: `null` and `undefined` Both Become `null`",
+    "Case 2: Numeric Strings Must Become Numbers",
+    "Case 3: Boolean Strings Must Become Booleans",
+    "Case 4: Empty Strings Become `null`",
+    "Case 5: Pre-Populating Schema Fields With `null`",
+    "Case 6: Date/Time Helper Functions",
+    "The Complete `prepareContext` Implementation",
+    "Debugging Context Problems",
+    "What This Looks Like Before and After",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 4",
+    "FEEL context",
+    "coercion",
+    "FeelContextProvider",
+    "buildContext",
+    "temporal",
+    "now",
+    "today",
+    "007",
+    "host context"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 4: Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 4)",
+     "url": "https://dev.to/samabaasi/preparing-a-feel-context-the-type-coercion-problem-nobody-warns-you-about-44a2",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A4"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 4"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L1-L197"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.test.ts#L1-L263"
+    }
+   ],
+   "related": [
+    "reference/feel-context",
+    "reference/feel-traps",
+    "reference/feel-engine-and-fallbacks"
+   ]
+  },
+  {
+   "id": "article/05-properties-panel-contract",
+   "title": "The Properties Panel Provider Contract: What the Official Docs Leave Out",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "The properties-panel provider contract (getGroups middleware, entry ids, isEdited, isDefaultVisible), with corrections on priority direction and on isDefaultVisible for custom entries.",
+   "url": "/docs/article/05-properties-panel-contract",
+   "md": "/docs/article/05-properties-panel-contract.md",
+   "headings": [
+    "The Properties Panel Provider Contract: What the Official Docs Leave Out",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Understanding the Full Contract",
+    "The Middleware Pattern — `getGroups` Returns a Function",
+    "The Priority System — What the Number Actually Means",
+    "How to Discover Built-in Entry IDs",
+    "Overriding Built-in Entries — The Complete Pattern",
+    "`isEdited` — The Blue Dot Nobody Explains",
+    "`isDefaultVisible` — The Invisible Gate",
+    "Entry ID Uniqueness — The Silent Collision",
+    "Injecting Into Existing Groups vs Creating New Groups",
+    "Entry Component Props — What Gets Passed",
+    "The Complete Provider Template",
+    "The Debugging Checklist",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 5",
+    "properties panel",
+    "getGroups",
+    "registerProvider",
+    "priority",
+    "isEdited",
+    "isDefaultVisible",
+    "entry id",
+    "Form Logics"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 5: The Properties Panel Provider Contract: What the Official Docs Leave Out (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 5)",
+     "url": "https://dev.to/samabaasi/the-properties-panel-provider-contract-what-the-official-docs-leave-out-16n2",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A5"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 5"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/PropertiesProvider.js#L1-L61"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/BindingEntry.js#L1-L51"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfEntry.js#L1-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2230-L2300"
+    }
+   ],
+   "related": [
+    "reference/properties-panel-providers",
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys"
+   ]
+  },
+  {
+   "id": "article/06-overriding-default-entries",
+   "title": "Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Finding, removing and replacing the default properties-panel entries; entry ids match the source, only the priority explanation and two side effects are corrected.",
+   "url": "/docs/article/06-overriding-default-entries",
+   "md": "/docs/article/06-overriding-default-entries.md",
+   "headings": [
+    "Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Find, Filter, Replace",
+    "Step 1: Find the Entry IDs You Need to Remove",
+    "Step 2: Understand Why You Filter Across ALL Groups",
+    "Step 3: Why Priority 1000 Alone Is Not Enough",
+    "Step 4: The Complete Override Implementation",
+    "The Enhanced Entry Implementations",
+    "Before and After",
+    "The General Pattern for Overriding Any Default Entry",
+    "Why the Filter Comes Before the Type Guard",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 6",
+    "override",
+    "default entries",
+    "entry id",
+    "disabled",
+    "readonly",
+    "required",
+    "condition group",
+    "getGroups"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 6: Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 6)",
+     "url": "https://dev.to/samabaasi/overriding-default-properties-panel-entries-how-to-replace-what-form-js-ships-with-135e",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A6"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 6"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/PropertiesProvider.js#L1-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L1-L76"
+    }
+   ],
+   "related": [
+    "reference/properties-panel-providers",
+    "reference/fx-toggle-pattern"
+   ]
+  },
+  {
+   "id": "article/07-toggle-or-feel",
+   "title": "The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Properties that are either a static toggle or a FEEL expression (fx), with corrections: five dual-path properties, readonly has its own expression key, no shared factory, and the =false edge case.",
+   "url": "/docs/article/07-toggle-or-feel",
+   "md": "/docs/article/07-toggle-or-feel.md",
+   "headings": [
+    "The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Two Paths, Mutually Exclusive",
+    "`FeelToggleSwitchEntry` vs `FeelEntry` — Understanding the Difference",
+    "The Complete Implementation: Disabled",
+    "Why Expression Path Takes Priority in getValue",
+    "Why Clear the Other Path Every Time",
+    "All Four Properties — Same Pattern, Different Paths",
+    "Readonly",
+    "Required",
+    "Persistent",
+    "How the Runtime Evaluators Read Both Paths",
+    "The Pattern Abstracted",
+    "Edge Cases Worth Knowing",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 7",
+    "fx",
+    "toggle",
+    "FeelToggleSwitchEntry",
+    "disabledExpression",
+    "readonlyExpression",
+    "requiredExpression",
+    "persistentExpression",
+    "showLatestValueExpression"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 7: The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 7)",
+     "url": "https://dev.to/samabaasi/the-toggle-or-feel-pattern-properties-that-can-be-static-or-dynamic-2gcp",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A7"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 7"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/DisabledEntry.js#L1-L86"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/ReadonlyEntry.js#L1-L85"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/RequiredEntry.js#L1-L103"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentEntry.js#L1-L88"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValueEntry.js#L1-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/feelContextVariables.js#L1-L17"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2256-L2258"
+    }
+   ],
+   "related": [
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys",
+    "reference/evaluator-readonly",
+    "reference/evaluator-show-latest-value"
+   ]
+  },
+  {
+   "id": "article/08-five-evaluators-one-pattern",
+   "title": "Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "The shared shape of runtime evaluators (listen, walk, evaluate, keep state, fire an event), with corrections: nine evaluators plus FieldLock, no DOM writes for disabled, unregistered RequiredValidator, deferral not debounce.",
+   "url": "/docs/article/08-five-evaluators-one-pattern",
+   "md": "/docs/article/08-five-evaluators-one-pattern.md",
+   "headings": [
+    "Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form",
+    "The Problem",
+    "What I Tried First",
+    "The Six Shared Responsibilities",
+    "The Shared Structure",
+    "Why the `_evaluating` Flag Exists",
+    "Why Two Different Debounce Delays",
+    "The Five Evaluators — What's Unique in Each",
+    "1. BindingEvaluator — Updates Form Data",
+    "2. HideEvaluator — Toggles Visibility",
+    "3. DisabledEvaluator — Sets Disabled Attribute",
+    "4. RequiredEvaluator — Mutates the Schema",
+    "5. PersistentEvaluator — Sets Data Attributes",
+    "Side by Side: What Each Evaluator Does Uniquely",
+    "The Custom Events Each Evaluator Fires",
+    "The Complete Template for a New Evaluator",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 8",
+    "evaluator",
+    "runtime",
+    "changed",
+    "states.changed",
+    "_evaluating",
+    "setTimeout",
+    "FieldLock",
+    "BindingEvaluator",
+    "RequiredEvaluator"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 8: Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 8)",
+     "url": "https://dev.to/samabaasi/five-evaluators-one-pattern-scaling-conditional-logic-across-a-form-3nem",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A8"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 8"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L1-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L1-L258"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L1-L149"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L1-L396"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L1-L274"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L1-L298"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L1-L636"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
+    }
+   ],
+   "related": [
+    "reference/evaluator-disabled",
+    "reference/evaluator-required",
+    "reference/evaluator-binding",
+    "reference/evaluator-hide",
+    "reference/evaluator-persistent",
+    "reference/field-lock",
+    "reference/events"
+   ]
+  },
+  {
+   "id": "article/09-react-inside-preact",
+   "title": "React Inside Preact: Mounting React Components in a Form-JS Renderer",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Mounting React components inside Preact form-js renderers, with corrections: no generation counter; unmount is deferred and checks the container, and select uses one root per instance.",
+   "url": "/docs/article/09-react-inside-preact",
+   "md": "/docs/article/09-react-inside-preact.md",
+   "headings": [
+    "React Inside Preact: Mounting React Components in a Form-JS Renderer",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: The `reactRoots` Map",
+    "Why Container ID, Not Element Reference",
+    "The `useLayoutEffect` vs `useEffect` Split",
+    "`useLayoutEffect` — For Mounting",
+    "`useEffect` — For Cleanup",
+    "The Race Condition and the Generation Counter Fix",
+    "The `selectComponentAndProps` Dispatch Function",
+    "The Multi-Select Value Parser",
+    "The Complete Bridge: Full Renderer Implementation",
+    "The Minimal Bridge Template",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 9",
+    "React",
+    "Preact",
+    "createRoot",
+    "bridge",
+    "island",
+    "unmount",
+    "race",
+    "dropdown renderer"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 9: React Inside Preact: Mounting React Components in a Form-JS Renderer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 9)",
+     "url": "https://dev.to/samabaasi/react-inside-preact-mounting-react-components-in-a-form-js-renderer-2mjh",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A9"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 9"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L143-L243"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L87-L174"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/select/render/SelectFieldRenderer.js#L54-L66"
+    }
+   ],
+   "related": [
+    "reference/components"
+   ]
+  },
+  {
+   "id": "article/10-hooking-into-validation",
+   "title": "Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Wrapping form.validate to merge custom errors, with corrections: the named validator modules do not exist; the registered pairs are date/time and grid validation.",
+   "url": "/docs/article/10-hooking-into-validation",
+   "md": "/docs/article/10-hooking-into-validation.md",
+   "headings": [
+    "Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern",
+    "The Problem",
+    "What I Tried First",
+    "Why `bind` Is Necessary",
+    "The Merge-Errors Pattern",
+    "How `_setState({ errors })` Surfaces Errors in the UI",
+    "The Re-Entry Problem",
+    "The Evaluator/Validator Split",
+    "All Three Implementations",
+    "Implementation 1: FeelValidator",
+    "Implementation 2: GridFieldValidationValidator",
+    "Implementation 3: RequiredValidator",
+    "The Pattern They All Share",
+    "One Critical Detail: The 100ms Delay on `form.init`",
+    "The Complete Module Exports",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 10",
+    "validation",
+    "form.validate",
+    "merge errors",
+    "validator",
+    "DateTimeValidationValidator",
+    "GridFieldValidationValidator"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 10: Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 10)",
+     "url": "https://dev.to/samabaasi/hooking-into-form-validation-without-breaking-it-the-merge-errors-pattern-49ka",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A10"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 10"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationValidator.js#L1-L111"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/index.js#L1-L20"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L1-L51"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L9"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredValidator.js#L1-L129"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/FeelValidator.js#L1-L242"
+    }
+   ],
+   "related": [
+    "reference/validation",
+    "reference/modules-and-di",
+    "reference/evaluator-required"
+   ]
+  },
+  {
+   "id": "article/11-dynamic-properties-panels",
+   "title": "Dynamic Properties Panels: Three Patterns for Conditional Entry Display",
+   "kind": "article",
+   "status": "original-article",
+   "summary": "Three patterns for conditional entries in the properties panel (build-time condition, entry-level condition, component returns null); matches the source.",
+   "url": "/docs/article/11-dynamic-properties-panels",
+   "md": "/docs/article/11-dynamic-properties-panels.md",
+   "headings": [
+    "Dynamic Properties Panels: Three Patterns for Conditional Entry Display",
+    "The Problem",
+    "Pattern 1: Build-Time Conditional",
+    "Pattern 2: Entry-Level Conditional",
+    "Pattern 3: Component-Level Null Return",
+    "Choosing the Right Pattern",
+    "The Tradeoffs",
+    "Pattern 1 Tradeoffs",
+    "Pattern 2 Tradeoffs",
+    "Pattern 3 Tradeoffs",
+    "Side by Side",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 11",
+    "dynamic panel",
+    "conditional entries",
+    "data_source",
+    "dropdown_config",
+    "grid_config.dynamic_grid",
+    "record autofill"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 11: Dynamic Properties Panels: Three Patterns for Conditional Entry Display (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 11)",
+     "url": "https://dev.to/samabaasi/dynamic-properties-panels-three-patterns-for-conditional-entry-display-6oo",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A11"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 11"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L860-L1118"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L760-L800"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354-L470"
+    }
+   ],
+   "related": [
+    "reference/properties-panel-providers",
+    "reference/components",
+    "reference/schema-keys"
+   ]
+  },
+  {
+   "id": "article/12-cascading-configuration-ui",
+   "title": "Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel",
+   "kind": "article",
+   "status": "original-article",
+   "summary": "Dependent async selects in the properties panel (behaviour → type → phase → field) for record autofill; matches the source, with real endpoints replaced by a mock on the site.",
+   "url": "/docs/article/12-cascading-configuration-ui",
+   "md": "/docs/article/12-cascading-configuration-ui.md",
+   "headings": [
+    "Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: Async Fetching in Entry Components",
+    "The Full Four-Level Cascade",
+    "Why `SearchableSelect` Is Necessary at Every Level",
+    "The Full Picture: What Happens on Each Selection",
+    "The Minimal Two-Level Cascade Template",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 12",
+    "cascading",
+    "dependent select",
+    "async",
+    "properties panel",
+    "record autofill",
+    "reset dependents"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 12: Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 12)",
+     "url": "https://dev.to/samabaasi/cascading-configuration-ui-building-dependent-selection-chains-in-the-properties-panel-1ok2",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A12"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 12"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L1-L1147"
+    }
+   ],
+   "related": [
+    "reference/autofill",
+    "reference/properties-panel-providers",
+    "reference/evaluator-record-autofill"
+   ]
+  },
+  {
+   "id": "article/13-conditional-options-algorithm",
+   "title": "The Conditional Options Algorithm: Priority Mode vs Merge Mode",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "FEEL-conditioned option visibility for dropdown, radio and checklist (priority vs merge), with the correction that at runtime all matching rules are merged, so priority mode is ignored.",
+   "url": "/docs/article/13-conditional-options-algorithm",
+   "md": "/docs/article/13-conditional-options-algorithm.md",
+   "headings": [
+    "The Conditional Options Algorithm: Priority Mode vs Merge Mode",
+    "The Problem",
+    "The Algorithm in Pseudocode",
+    "What I Tried First",
+    "The Storage Strategy: Writing to Form Data",
+    "The BindingEvaluator Integration",
+    "The Runtime Renderer Integration",
+    "The `applyConditionalRules` Utility Function",
+    "Priority Mode vs Merge Mode: When to Use Each",
+    "A Concrete Example: Walking Through the Algorithm",
+    "The Properties Panel Toggle",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 13",
+    "conditional options",
+    "conditional_rules",
+    "priority_mode",
+    "merge",
+    "applyConditionalRules",
+    "radio",
+    "checklist",
+    "dropdown"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 13: The Conditional Options Algorithm: Priority Mode vs Merge Mode (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 13)",
+     "url": "https://dev.to/samabaasi/the-conditional-options-algorithm-priority-mode-vs-merge-mode-if4",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A13"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 13"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/conditionalRules.js#L1-L209"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L200-L300"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/radio/render/index.js#L1-L94"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/checklist/render/index.js#L1-L92"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormStaticSelectDropdown/FormStaticSelectDropdown.tsx#L45-L182"
+    }
+   ],
+   "related": [
+    "reference/evaluator-binding",
+    "reference/components",
+    "reference/schema-keys",
+    "reference/known-risks"
+   ]
+  },
+  {
+   "id": "article/14-searchable-select",
+   "title": "Building a Searchable Select Component for the bpmn-io Properties Panel",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "A searchable combobox for the properties panel (keyboard, Preact onInput), with the correction that it was never extracted: three copies remain.",
+   "url": "/docs/article/14-searchable-select",
+   "md": "/docs/article/14-searchable-select.md",
+   "headings": [
+    "Building a Searchable Select Component for the bpmn-io Properties Panel",
+    "The Problem",
+    "What I Tried First",
+    "The Solution: A Custom Dropdown Panel",
+    "State and Refs",
+    "Validation Integration",
+    "Click-Outside Detection",
+    "Keyboard Navigation",
+    "Selection and Toggle",
+    "The Render",
+    "The Critical Preact Difference: `onInput` vs `onChange`",
+    "The `autoFocus` Behavior",
+    "The `highlightedIndex` Reset on Search Change",
+    "The Loading State",
+    "The Five-Times Mistake and the Extracted Utility",
+    "The Extracted Component",
+    "How Each Provider Uses It",
+    "The Meta-Lesson: When to Extract",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 14",
+    "SearchableSelect",
+    "combobox",
+    "properties panel",
+    "Preact",
+    "keyboard navigation"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 14: Building a Searchable Select Component for the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 14)",
+     "url": "https://dev.to/samabaasi/building-a-searchable-select-component-for-the-bpmn-io-properties-panel-3f5a",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A14"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 14"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304-L420"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64-L180"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L63-L180"
+    }
+   ],
+   "related": [
+    "reference/properties-panel-providers",
+    "reference/autofill"
+   ]
+  },
+  {
+   "id": "article/15-event-bus-communication-layer",
+   "title": "Using the Form-JS Event Bus as an Application Communication Layer",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Using the form-js event bus as an application layer (custom lifecycle events, host context, label sync), with corrections on the missing registry, missing events and the global DOM event.",
+   "url": "/docs/article/15-event-bus-communication-layer",
+   "md": "/docs/article/15-event-bus-communication-layer.md",
+   "headings": [
+    "Using the Form-JS Event Bus as an Application Communication Layer",
+    "What the Event Bus Was Designed For",
+    "Use 1: Custom Lifecycle Events",
+    "Use 2: Cross-Evaluator State Broadcasting",
+    "Use 3: Passing Context From Outside the Form",
+    "Use 4: Cross-Framework Data Store",
+    "Use 5: Label/Value Synchronization",
+    "The `eventBus.on` / `eventBus.off` / `eventBus.fire` API",
+    "The Risks",
+    "Risk 1: Event Name Collisions",
+    "Risk 2: No TypeScript Typing on Custom Events",
+    "Risk 3: Debugging Is Non-Obvious",
+    "The Event Name Registry",
+    "All Custom Event Uses at a Glance",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 15",
+    "eventBus",
+    "events",
+    "custom events",
+    "record.context.set",
+    "states.changed",
+    "dropdown:labelSelected",
+    "form.rendered"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 15: Using the Form-JS Event Bus as an Application Communication Layer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 15)",
+     "url": "https://dev.to/samabaasi/using-the-form-js-event-bus-as-an-application-communication-layer-1a7f",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A15"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 15"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L105-L120"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L85-L100"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L38-L58"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx#L346-L356"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L10"
+    }
+   ],
+   "related": [
+    "reference/events",
+    "reference/field-lock",
+    "reference/feel-context"
+   ]
+  },
+  {
+   "id": "article/16-excel-import-export",
+   "title": "Excel Import and Export in the bpmn-io Properties Panel",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Importing and exporting option lists with Excel in the properties panel, with the correction that there is no shared helper: exceljs code is inlined in several files.",
+   "url": "/docs/article/16-excel-import-export",
+   "md": "/docs/article/16-excel-import-export.md",
+   "headings": [
+    "Excel Import and Export in the bpmn-io Properties Panel",
+    "The Problem",
+    "What I Tried First",
+    "The Implementation: Import",
+    "The Hidden File Input Pattern",
+    "Reading the File: `readAsArrayBuffer`",
+    "Robust Header Detection",
+    "Duplicate Detection and Statistics",
+    "The Implementation: Export",
+    "Creating the Workbook",
+    "The `writeBuffer` Pitfall",
+    "The Timestamp in the Filename",
+    "The Styled Header Row",
+    "The Reusable Utility",
+    "How Providers Use the Utility",
+    "Edge Cases Worth Handling",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 16",
+    "Excel",
+    "exceljs",
+    "import",
+    "export",
+    "options",
+    "properties panel"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 16: Excel Import and Export in the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 16)",
+     "url": "https://dev.to/samabaasi/excel-import-and-export-in-the-bpmn-io-properties-panel-3j01",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A16"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 16"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L19"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/gridField/render/Gridfield.js#L2"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/table/propertiesPanel/TablePropertiesComponents.jsx#L6"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/table/propertiesPanel/TablePropertiesProvider.js#L15"
+    }
+   ],
+   "related": [
+    "reference/components",
+    "reference/properties-panel-providers"
+   ]
+  },
+  {
+   "id": "article/17-replacing-datetime",
+   "title": "Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker",
+   "kind": "article",
+   "status": "original-article",
+   "summary": "Overriding the built-in datetime type with a React date picker and string storage; matches the source.",
+   "url": "/docs/article/17-replacing-datetime",
+   "md": "/docs/article/17-replacing-datetime.md",
+   "headings": [
+    "Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker",
+    "Replace vs Extend",
+    "The Mechanics of Replacement",
+    "The Problem: Installing rsuite",
+    "The React DateTime Component",
+    "The Container-Ref Problem",
+    "String Storage — Never Date Objects",
+    "The Format Validation Check",
+    "The Preact Renderer Wrapper",
+    "Connecting to the FEEL Validation System",
+    "The Module Registration",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 17",
+    "datetime",
+    "override",
+    "date picker",
+    "rsuite",
+    "React",
+    "value format"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 17: Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 17)",
+     "url": "https://dev.to/samabaasi/replacing-a-built-in-field-type-swapping-form-js-datetime-with-rsuite-datepicker-6o0",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A17"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 17"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L1-L209"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/DateTime/DateTime.tsx#L1-L150"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/DateTime/propertiesPanel/DateTimePropertiesProvider.js#L1-L92"
+    }
+   ],
+   "related": [
+    "reference/components",
+    "reference/validation",
+    "reference/feel-context"
+   ]
+  },
+  {
+   "id": "article/18-file-handling-lifecycle",
+   "title": "File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Files from selection to upload: local state, the pending-files map on the event bus, upload on submit; with corrections on the upload function and the legacy handler.",
+   "url": "/docs/article/18-file-handling-lifecycle",
+   "md": "/docs/article/18-file-handling-lifecycle.md",
+   "headings": [
+    "File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment",
+    "The Problem",
+    "What I Tried First",
+    "The Three-Stage System",
+    "Stage 1: Local State in the Component",
+    "Stage 2: The `_pendingFilesRef` Pattern",
+    "Why the Event Bus Instance",
+    "Initialization in CustomForm",
+    "Writing to the Store From React",
+    "Removing Files",
+    "The Sequence Diagram",
+    "Stage 3: Upload on Submit",
+    "The Upload Method",
+    "Uploading All Pending Files",
+    "Integration With Form Submission",
+    "The `registerFileUploadHandler` Pattern",
+    "The Complete FileUpload Component",
+    "Edge Cases",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 18",
+    "files",
+    "attachment",
+    "upload",
+    "_pendingFilesRef",
+    "fileupload",
+    "submit"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 18: File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 18)",
+     "url": "https://dev.to/samabaasi/file-handling-across-the-form-lifecycle-from-selection-to-camunda-task-attachment-58ko",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A18"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 18"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L80-L180"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/components/FileUpload/FileUpload.tsx#L91-L106"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/fieldTypes/attachment/render/index.js#L1-L67"
+    }
+   ],
+   "related": [
+    "reference/components",
+    "reference/events"
+   ]
+  },
+  {
+   "id": "article/19-form-logics-group",
+   "title": "The Form Logics Group: Building a Cross-Provider Panel Section",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Several providers sharing one \"Form Logics\" group, with corrections: nine contributors, no shared helper or constants, drifting type lists, and the real entry order.",
+   "url": "/docs/article/19-form-logics-group",
+   "md": "/docs/article/19-form-logics-group.md",
+   "headings": [
+    "The Form Logics Group: Building a Cross-Provider Panel Section",
+    "The Problem in Detail",
+    "What I Tried First",
+    "The Solution: Create-If-Not-Exists",
+    "All Seven Providers: The Cooperative Pattern",
+    "DisabledPropertiesProvider",
+    "ReadonlyPropertiesProvider",
+    "RequiredPropertiesProvider",
+    "HideIfModule (FeelExpressionPropertiesProvider)",
+    "PersistentPropertiesProvider",
+    "HideIfPropertiesProvider",
+    "RecordAutoFillPropertiesProvider",
+    "The Resulting Panel Order",
+    "Priority Execution: Step by Step",
+    "The Shared Constants File",
+    "When the Pattern Breaks",
+    "Extending the Pattern to Multiple Custom Groups",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 19",
+    "Form Logics",
+    "group",
+    "properties panel",
+    "unshift",
+    "push",
+    "SUPPORTED_TYPES",
+    "provider order"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 19: The Form Logics Group: Building a Cross-Provider Panel Section (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 19)",
+     "url": "https://dev.to/samabaasi/the-form-logics-group-building-a-cross-provider-panel-section-3kdb",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A19"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 19"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/PropertiesProvider.js#L1-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L1-L78"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L1-L58"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/PropertiesProvider.js#L1-L61"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L1-L76"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L1-L68"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js#L1-L67"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/utils/constants.js#L1-L8"
+    }
+   ],
+   "related": [
+    "reference/properties-panel-providers",
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys"
+   ]
+  },
+  {
+   "id": "article/20-async-autofill-caching",
+   "title": "Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Async record autofill (watch a source field, reset dependents, fetch, cache, condition, populate options), with corrections on the cache, stale responses, the changed handler and the separate API autofill hook.",
+   "url": "/docs/article/20-async-autofill-caching",
+   "md": "/docs/article/20-async-autofill-caching.md",
+   "headings": [
+    "Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime",
+    "The Problem",
+    "What I Tried First",
+    "The Architecture: Four Components",
+    "Stage 1: The Watcher Map",
+    "When to Rebuild the Watcher Map",
+    "Stage 2: The Reset Pattern",
+    "Stage 3: The Two-Cache Strategy",
+    "Stage 4: Context Enrichment for Condition Evaluation",
+    "Stage 5: Per-Component Evaluation",
+    "The `populateOptions` Mode",
+    "The Format-by-Type System",
+    "The Complete Evaluator Structure",
+    "The `_updateComponentInSchema` Utility",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 20",
+    "autofill",
+    "record autofill",
+    "cache",
+    "async",
+    "stale response",
+    "watch map",
+    "populateOptions",
+    "useFormLogicEngine"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 20: Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 20)",
+     "url": "https://dev.to/samabaasi/async-autofill-with-caching-filling-form-fields-from-external-apis-at-runtime-2pdj",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A20"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 20"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1063"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/logics/useFormLogicEngine.ts#L1-L235"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/logics/LogicEngine.md#L1-L658"
+    }
+   ],
+   "related": [
+    "reference/autofill",
+    "reference/evaluator-record-autofill",
+    "reference/events"
+   ]
+  },
+  {
+   "id": "article/21-subclassing-form-and-editor",
+   "title": "Subclassing Form and FormEditor: Building a Custom Runtime Foundation",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "CustomForm and CustomFormEditor as the runtime foundation, with corrections: evaluators run only in the viewer, the builder preview is a separate read-only CustomForm, and FieldLock must load last.",
+   "url": "/docs/article/21-subclassing-form-and-editor",
+   "md": "/docs/article/21-subclassing-form-and-editor.md",
+   "headings": [
+    "Subclassing Form and FormEditor: Building a Custom Runtime Foundation",
+    "Why Subclass, Not Wrap",
+    "The `_isRendered` Flag",
+    "The `importSchema` Override",
+    "The `destroy` Override",
+    "The `_pendingFilesRef` Initialization",
+    "The `uploadFileAsAttachment` Method",
+    "The Module Lists",
+    "The Complete `CustomForm`",
+    "The Complete `CustomFormEditor`",
+    "How Application Code Uses These Classes",
+    "The Minimal Subclass Template",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 21",
+    "CustomForm",
+    "CustomFormEditor",
+    "subclass",
+    "additionalModules",
+    "form.rendered",
+    "FieldLock",
+    "preview"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 21: Subclassing Form and FormEditor: Building a Custom Runtime Foundation (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 21)",
+     "url": "https://dev.to/samabaasi/subclassing-form-and-formeditor-building-a-custom-runtime-foundation-3plg",
+     "note": "text from the author's draft; the published version may differ in small edits"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 A21"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 21"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L1-L264"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L1-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/pages/form/formBuilder/components/FormPreview.tsx#L60-L80"
+    }
+   ],
+   "related": [
+    "reference/modules-and-di",
+    "reference/field-lock",
+    "reference/events"
+   ]
+  },
+  {
+   "id": "article/22-scoped-re-evaluation",
+   "title": "Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation in Large Forms",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "Scoped re-evaluation for large forms, using the date/time validation evaluator as the case study; the source does not implement the described gate and registry, so the lesson measures it.",
+   "url": "/docs/article/22-scoped-re-evaluation",
+   "md": "/docs/article/22-scoped-re-evaluation.md",
+   "headings": [
+    "Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation in Large Forms",
+    "The Problem at Scale",
+    "The Baseline Evaluator (Without Optimization)",
+    "Optimization 1: Field-Type Gating",
+    "Optimization 2: Schema-Based Field Registry",
+    "Optimization 3: Context Filtering",
+    "The `_coerceDateValue` Method",
+    "Optimization 4: Change Detection on Results",
+    "The Validation Logic",
+    "Measured Performance",
+    "The General Pattern: Field-Type Gating Template",
+    "When to Scope vs When to Evaluate Everything",
+    "The Tradeoffs",
+    "What Comes Next"
+   ],
+   "keywords": [
+    "article 22",
+    "scoped re-evaluation",
+    "performance",
+    "changed",
+    "field.updated",
+    "DateTimeValidationEvaluator",
+    "_lastEvaluatedValues",
+    "large forms"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 22: Scoped Re-evaluation: Preventing Unnecessary FEEL Expression Evaluation in Large Forms (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 22)",
+     "url": "https://dev.to/samabaasi/scoped-re-evaluation-preventing-unnecessary-feel-expression-evaluation-in-large-forms-4k2g",
+     "note": "text fetched from dev.to on 2026-12-21"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 Part 22"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 22"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L1-L343"
+    }
+   ],
+   "related": [
+    "reference/validation",
+    "reference/events",
+    "reference/known-risks"
+   ]
+  },
+  {
+   "id": "article/23-full-architecture",
+   "title": "The Full Architecture: How a Form-JS Extension System Fits Together",
+   "kind": "article",
+   "status": "article-differs-source-wins",
+   "summary": "The whole extension system on one page (evaluators, providers, validators, renderers, infrastructure); corrected inventory: FieldLock, Latest Binding, Readonly, Show Latest Value and the context provider are missing, and several named pieces do not exist.",
+   "url": "/docs/article/23-full-architecture",
+   "md": "/docs/article/23-full-architecture.md",
+   "headings": [
+    "The Full Architecture: How a Form-JS Extension System Fits Together",
+    "What Was Built",
+    "The System Architecture",
+    "The Form Lifecycle, Step by Step",
+    "Step 1: Instantiation",
+    "Step 2: Schema Import",
+    "Step 3: Evaluators Initialize",
+    "Step 4: External Context (Optional)",
+    "Step 5: User Interaction",
+    "Step 6: Properties Panel Changes (Editor Only)",
+    "Step 7: Validation on Submit",
+    "Step 8: File Upload and Submission",
+    "How Every Article Connects",
+    "The Three Things I'd Do Differently",
+    "1. Extract Shared Utilities Before Writing the Second Provider",
+    "2. Fix the React Root Race Condition From the Start",
+    "3. Establish the Constants File Before Writing Any Provider",
+    "What the Series Covered That the Docs Don't",
+    "Where to Go From Here",
+    "A Note on the Camunda DevEx Application"
+   ],
+   "keywords": [
+    "article 23",
+    "architecture",
+    "inventory",
+    "evaluators",
+    "providers",
+    "validators",
+    "renderers",
+    "refactor",
+    "dead code"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "Article 23: The Full Architecture: How a Form-JS Extension System Fits Together (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 23)",
+     "url": "https://dev.to/samabaasi/the-full-architecture-how-a-form-js-extension-system-fits-together-588h",
+     "note": "text fetched from dev.to on 2026-12-21"
+    },
+    {
+     "type": "review",
+     "ref": "Article-vs-source review (Field Guide working notes), §2 Part 23"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §8 (Articles → lessons), article 23"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/index.ts#L1-L264"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/evaluations.ts#L1-L41"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/index.tsx#L1-L29"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
+    }
+   ],
+   "related": [
+    "reference/modules-and-di",
+    "reference/components",
+    "reference/known-risks",
+    "reference/events",
+    "reference/field-lock"
+   ]
   }
  ]
 }

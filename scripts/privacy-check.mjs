@@ -33,8 +33,11 @@ if (process.argv[2] === '--hash') {
     }
   };
   visit(Array.isArray(src) ? src : (src.entries || src.terms || src));
+  // ordinary phrases and public source keys that must never be blocked
+  const allow = new Set(['option values', 'phone numbers', 'updated by', 'auth', 'predefined api id', 'hierarchical category id', ...(process.env.PRIVACY_ALLOW || '').split(',').map((s) => norm(s).join(' ')).filter(Boolean)]);
   const extra = (process.env.PRIVACY_EXTRA || '').split(',').map((s) => s.trim()).filter(Boolean);
   extra.forEach((t) => addOne(t, true));
+  for (const a of allow) terms.delete(a);
   writeFileSync(hashFile, JSON.stringify({ note: 'SHA-256 of normalised private terms; plain terms are kept outside the repo.', hashes: [...terms].map(sha).sort() }, null, 1));
   console.log(`privacy: wrote ${terms.size} hashes`);
   process.exit(0);

@@ -1,0 +1,312 @@
+[
+ {
+  "id": "E01",
+  "level": 1,
+  "property": "conditional.hide",
+  "field_type": "textfield",
+  "pattern": "single inequality (negative logic)",
+  "expression": "=needs_system_access != \"Yes\"",
+  "on": "access_account_name",
+  "reads": [
+   "needs_system_access (select: No/Yes)"
+  ],
+  "plain_english": "Show the account field only when the requester says they need system access.",
+  "lesson": "hide is negative logic: \"show when Yes\" is written \"hide when not Yes\"; an empty value also hides."
+ },
+ {
+  "id": "E02",
+  "level": 1,
+  "property": "conditional.hide (on a group)",
+  "field_type": "group",
+  "pattern": "mode switch",
+  "expression": "=action != \"Resolve\"",
+  "on": "group \"Resolution\"",
+  "reads": [
+   "action (radio: Update / Restore Service / Resolve)"
+  ],
+  "plain_english": "One radio picks which section of the form is visible.",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E03",
+  "level": 1,
+  "property": "conditional.hide",
+  "field_type": "textfield",
+  "pattern": "null-safe list membership",
+  "expression": "=needs_onsite_visit in [\"No\", null]",
+  "on": "technician_name",
+  "reads": [
+   "needs_onsite_visit (select: No/Yes)"
+  ],
+  "plain_english": "Hide technician details until \"Yes\" is chosen, including before anything is chosen."
+ },
+ {
+  "id": "E04",
+  "level": 2,
+  "property": "conditional.hide",
+  "field_type": "datetime / number",
+  "pattern": "not(x in [...])",
+  "expression": "=not(service_impact in [\"Yes\", \"Low\", \"High\"])",
+  "on": "impact_start_time, affected_user_count",
+  "reads": [
+   "service_impact (select)"
+  ],
+  "plain_english": "Impact details appear only when the change affects the service.",
+  "sample": "sample-03-change-request-scoping.form.json"
+ },
+ {
+  "id": "E05",
+  "level": 2,
+  "property": "conditional.hide",
+  "field_type": "filepicker",
+  "pattern": "or of negations (De Morgan)",
+  "expression": "=not(service_line in [\"Network\", \"Wireless\", \"Hosting\"]) or not(change_type in [\"Relocation\", \"Go-Live: Upgrade\", \"Go-Live: New Site\"])",
+  "on": "site_survey_document",
+  "reads": [
+   "service_line",
+   "change_type"
+  ],
+  "plain_english": "Show the survey upload only when the service line is in list A AND the change type is in list B.",
+  "sample": "sample-03-change-request-scoping.form.json"
+ },
+ {
+  "id": "E06",
+  "level": 2,
+  "property": "conditional.hide",
+  "field_type": "number",
+  "pattern": "multi-select contains + null guard",
+  "expression": "=requested_equipment = null or not(list contains(requested_equipment, \"Laptop\"))",
+  "on": "laptop_count",
+  "also_seen": "=not(\"Laptop\" in requested_equipment) or requested_equipment = null",
+  "reads": [
+   "requested_equipment (taglist -> list)"
+  ],
+  "plain_english": "Ask for the number of laptops only if \"Laptop\" is among the selected equipment.",
+  "sample": "sample-03-change-request-scoping.form.json"
+ },
+ {
+  "id": "E07",
+  "level": 2,
+  "property": "requiredExpression (custom)",
+  "field_type": "taglist",
+  "pattern": "\"at least one of three\"",
+  "expression": "=(recipient_groups = null or count(recipient_groups) = 0) and (phone_numbers = null or phone_numbers = \"\")",
+  "on": "recipient_users",
+  "reads": [
+   "recipient_groups (list)",
+   "phone_numbers (text)"
+  ],
+  "plain_english": "At least one recipient channel must be filled; each field references the other two.",
+  "sample": "sample-04-notification-recipients.form.json"
+ },
+ {
+  "id": "E08",
+  "level": 2,
+  "property": "conditional.hide + required",
+  "field_type": "checklist",
+  "pattern": "hide/required pair",
+  "expression": {
+   "hide": "=accept_assignment != \"no\"",
+   "requiredExpression": "=accept_assignment = \"no\""
+  },
+  "on": "decline_reasons",
+  "reads": [
+   "accept_assignment (radio yes/no)"
+  ],
+  "plain_english": "Reasons are shown and required only when the technician declines.",
+  "lesson": "Stock Form.js does not validate hidden fields, so hide + validate.required already gives \"required when visible\" (verify on your version).",
+  "sample": "sample-01-field-visit-accept-assignment.form.json"
+ },
+ {
+  "id": "E09",
+  "level": 2,
+  "property": "requiredExpression / hide",
+  "field_type": "textarea",
+  "pattern": "TRAP: list equality on a multi-select",
+  "buggy": "=decline_reasons = [\"other\"]",
+  "expression": "=decline_reasons != null and list contains(decline_reasons, \"other\")",
+  "on": "decline_comment",
+  "plain_english": "Require a comment when \"Other\" is among the reasons.",
+  "lesson": "The buggy form is true only when \"Other\" is the only selection.",
+  "sample": "sample-01-field-visit-accept-assignment.form.json"
+ },
+ {
+  "id": "E10",
+  "level": 3,
+  "property": "readonly / requiredExpression / disabledExpression",
+  "field_type": "textarea",
+  "pattern": "host-context list + quantifier",
+  "buggy": [
+   "=contains(current_processors, \"VENDOR_\")",
+   "=not contains(current_processors, \"VENDOR_\")"
+  ],
+  "expression": "=current_processors != null and (some g in current_processors satisfies starts with(g, \"VENDOR_\"))",
+  "on": "message",
+  "reads": [
+   "current_processors (HOST: list of currently assigned groups)"
+  ],
+  "plain_english": "Lock the field while any assigned group is an external vendor group.",
+  "lesson": "contains() on a list only works for a single-element list; \"not contains\" is parsed as a function name.",
+  "sample": "sample-04-notification-recipients.form.json"
+ },
+ {
+  "id": "E11",
+  "level": 2,
+  "property": "readonly",
+  "field_type": "textfield",
+  "pattern": "host-context scalar",
+  "expression": "=creator_main_group = \"service_desk\"",
+  "on": "customer_reference",
+  "reads": [
+   "creator_main_group (HOST)"
+  ],
+  "sample": "sample-04-notification-recipients.form.json"
+ },
+ {
+  "id": "E12",
+  "level": 1,
+  "property": "binding (feelExpression) / text template",
+  "field_type": "textfield / text",
+  "pattern": "plain context reference",
+  "expression": "=record_number",
+  "reads": [
+   "record_number (HOST)"
+  ],
+  "plain_english": "Display ticket metadata provided by the host.",
+  "stock_alternative": "{{record_number}} in a text component",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E13",
+  "level": 3,
+  "property": "binding / expression field",
+  "field_type": "expression",
+  "pattern": "if / else-if chain",
+  "expression": "=if action = \"Resolve\" then resolved_at else if action = \"Restore Service\" then restored_at else null",
+  "on": "last_restored_at",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E14",
+  "level": 3,
+  "property": "binding / expression field",
+  "field_type": "expression",
+  "pattern": "date-time arithmetic (replaces a JavaScript IIFE)",
+  "expression": [
+   "=if incident_started_at = null or last_restored_at = null then \"\" else string(date and time(last_restored_at) - date and time(incident_started_at))",
+   "=if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration(\"PT1M\"))"
+  ],
+  "host_variant": "=string(last_restored_at - incident_started_at)  (when the host pre-converts datetimes)",
+  "on": "outage_duration / outage_minutes",
+  "plain_english": "Outage length between start and restore.",
+  "lesson": "Never put JavaScript in an fx field; FEEL has durations.",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E15",
+  "level": 3,
+  "property": "validation_rules (custom)",
+  "field_type": "datetime",
+  "pattern": "date ordering",
+  "buggy": "=date(resolved_at) > date(incident_started_at)",
+  "expression": [
+   "=date and time(resolved_at) > date and time(incident_started_at)",
+   "=date and time(incident_started_at) <= now()"
+  ],
+  "host_variant": "=resolved_at > incident_started_at",
+  "lesson": "date() drops the time, so a same-day resolution fails.",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E16",
+  "level": 3,
+  "property": "dropdown_config.conditional_rules (custom)",
+  "field_type": "dropdown",
+  "pattern": "options depend on other fields",
+  "expression": [
+   {
+    "condition": "=region = \"multi_region\"",
+    "visible_options": [
+     "None"
+    ]
+   },
+   {
+    "condition": "=areas != null and (some a in areas satisfies a in [\"Capital Area\", \"South Area\"])",
+    "visible_options": [
+     "Branch Site",
+     "Data Center",
+     "Partner Site"
+    ]
+   },
+   {
+    "condition": "=areas != null and count(areas) > 0",
+    "visible_options": [
+     "Branch Site",
+     "Data Center"
+    ]
+   }
+  ],
+  "buggy": "=areas in [\"Capital Area\", \"South Area\"]",
+  "on": "site_access_type",
+  "lesson": "First matching rule wins (priority mode); no match shows all options."
+ },
+ {
+  "id": "E17",
+  "level": 4,
+  "property": "persistentExpression (custom)",
+  "field_type": "select",
+  "pattern": "keep hidden values conditionally",
+  "expression": "=action != \"Update\" or (work_status != null and work_status != \"\")",
+  "on": "work_status",
+  "plain_english": "Submit the value even when hidden, except in Update mode when it is empty.",
+  "sample": "sample-02-incident-work-step.form.json"
+ },
+ {
+  "id": "E18",
+  "level": 4,
+  "property": "latestBindingExpression (custom)",
+  "field_type": "datetime",
+  "pattern": "history-aware binding with custom FEEL functions",
+  "expression": "=if action = \"Resolve\" and isSet(\"resolved_at\") and resolved_at != latestOf(\"resolved_at\") then resolved_at else if action = \"Restore Service\" and isSet(\"restored_at\") and restored_at != latestOf(\"restored_at\") then restored_at else if latestOf(\"action\", [\"Resolve\", \"Restore Service\"]) = \"Resolve\" then latestOf(\"resolved_at\") else latestOf(\"restored_at\")",
+  "on": "last_restored_at",
+  "reads": [
+   "action",
+   "resolved_at",
+   "restored_at",
+   "isSet() / latestOf() (HOST functions)"
+  ],
+  "lesson": "Register custom FEEL functions with parenthesised params: (key) => ..., not key => ...",
+  "tests": "tests/run-latest-binding-test.cjs"
+ },
+ {
+  "id": "E19",
+  "level": 2,
+  "property": "conditional.hide",
+  "field_type": "select",
+  "pattern": "TRAP: \"x not in (...)\"",
+  "buggy": "=request_type not in (\"Modify Access\", \"New Account\")",
+  "expression": "=not(request_type in (\"Modify Access\", \"New Account\"))",
+  "lesson": "FEEL names may contain spaces: \"request_type not\" becomes one unknown variable, so the condition is always false."
+ },
+ {
+  "id": "E20",
+  "level": 1,
+  "property": "conditional.hide",
+  "field_type": "textarea",
+  "pattern": "TRAP: option value case / drift",
+  "buggy": "=needs_monitoring_check != \"yes\"",
+  "expression": "=needs_monitoring_check != \"Yes\"",
+  "lesson": "Compare against option values exactly; comparisons are case-sensitive."
+ },
+ {
+  "id": "BONUS",
+  "level": 3,
+  "property": "conditional.hide (dynamic list child)",
+  "field_type": "textfield",
+  "pattern": "item scope (synthetic)",
+  "expression": "=this.item_action != \"Replace\"",
+  "on": "affected_items[].replacement_serial",
+  "sample": "sample-03-change-request-scoping.form.json",
+  "lesson": "Not from the corpus; verify this/parent support for your Form.js version."
+ }
+]

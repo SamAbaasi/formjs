@@ -1,0 +1,115 @@
+import type { Page } from '@playwright/test';
+import { test, expect, studioReady, labSchema, canvasField, expectOnlyChanged } from './helpers';
+
+// Form Logics end to end: the fx entries in the real Properties Panel, the runtime rules in
+// the real viewer, and the Logic lab. Starter sample:
+//   resolution     requiredExpression = priority = "critical"
+//   approver_note  readonlyExpression = status = "closed"
+const EXT = '/studio?sample=starter-service-request&mode=extended';
+const STD = '/studio?sample=starter-service-request&mode=standard';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fg-hint-studio-v1', '1'));
+});
+
+const preview = (page: Page) => page.getByTestId('preview');
+const resolution = (s: any) => s.components.find((c: any) => c.key === 'resolution');
+
+async function submitErrors(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const r = (window as any).__fgLab.submit();
+    return Object.keys(r.errors || {});
+  });
+}
+
+async function setPriority(page: Page, label: 'Low' | 'High' | 'Critical') {
+  await preview(page).getByLabel(label, { exact: true }).check();
+}
+
+async function setStatus(page: Page, label: 'Open' | 'Closed') {
+  const field = preview(page).locator('.fjs-form-field', { hasText: 'Status' });
+  await field.locator('input, .fjs-input-group').first().click();
+  await page.locator('.fjs-dropdownlist-item', { hasText: label }).click();
+}
+
+test('Extended: Required follows Priority in the running form', async ({ page }) => {
+  await page.goto(EXT);
+  await studioReady(page);
+  await setPriority(page, 'Critical');
+  await expect.poll(() => submitErrors(page)).toContain('f_resolution');
+  await setPriority(page, 'Low');
+  await expect.poll(() => submitErrors(page)).not.toContain('f_resolution');
+});
+
+test('Extended: Approver note becomes read-only when Status is closed', async ({ page }) => {
+  await page.goto(EXT);
+  await studioReady(page);
+  const note = preview(page).getByLabel('Approver note');
+  await expect(note).toBeEditable();
+  await setStatus(page, 'Closed');
+  await expect(note).not.toBeEditable();
+  await setStatus(page, 'Open');
+  await expect(note).toBeEditable();
+});
+
+test('Standard: the same schema ignores the rules (official modules only)', async ({ page }) => {
+  await page.goto(STD);
+  await studioReady(page);
+  await setPriority(page, 'Critical');
+  await expect.poll(() => submitErrors(page)).not.toContain('f_resolution');
+  await setStatus(page, 'Closed');
+  await expect(preview(page).getByLabel('Approver note')).toBeEditable();
+});
+
+test('fx → static is one undo step and a FEEL rule never becomes "true"', async ({ page }) => {
+  await page.goto(EXT);
+  await studioReady(page);
+  await (await canvasField(page, 'Resolution details')).click();
+  const panel = page.getByTestId('panel');
+  const group = panel.locator('.bio-properties-panel-group-header', { hasText: 'Form Logics' });
+  if (!(await group.evaluate((h) => h.classList.contains('open')))) await group.click();
+  const entry = panel.locator('.bio-properties-panel-entry', { hasText: 'Required' }).first();
+  await expectOnlyChanged(page, ['canvas', 'panel', 'preview', 'drawer', 'wire', 'toolbar'], () => entry.getByRole('button', { name: /dynamic value with FEEL/ }).click());
+  await expect.poll(async () => resolution(await labSchema(page)).requiredExpression).toBeUndefined();
+  expect(resolution(await labSchema(page)).validate?.required ?? false).toBe(false);
+  await page.getByTestId('undo').click();
+  await expect.poll(async () => resolution(await labSchema(page)).requiredExpression).toBe('=priority = "critical"');
+});
+
+test('static → fx writes the expression key and the schema diff shows it', async ({ page }) => {
+  await page.goto(EXT);
+  await studioReady(page);
+  await (await canvasField(page, 'Minutes spent')).click();
+  const panel = page.getByTestId('panel');
+  const group = panel.locator('.bio-properties-panel-group-header', { hasText: 'Form Logics' });
+  if (!(await group.evaluate((h) => h.classList.contains('open')))) await group.click();
+  const entry = panel.locator('.bio-properties-panel-entry', { hasText: 'Disabled' }).first();
+  await entry.getByRole('button', { name: /dynamic value with FEEL/ }).click();
+  await expect.poll(async () => Object.keys((await labSchema(page)).components.find((c: any) => c.key === 'minutes_spent'))).toContain('disabledExpression');
+  await page.getByTestId('tab-diff').click();
+  await expect(page.getByTestId('diff-view')).toContainText('disabledExpression');
+});
+
+test('Context and Runtime state tabs explain the selected field', async ({ page }) => {
+  await page.goto(EXT);
+  await studioReady(page);
+  await (await canvasField(page, 'Resolution details')).click();
+  await page.getByTestId('tab-runtime').click();
+  await expect(page.getByTestId('fl-row-resolution-required')).toBeVisible();
+  await setPriority(page, 'Low');
+  await expect(page.getByTestId('fl-row-resolution-required')).toContainText(/false|not/i);
+  await page.getByTestId('tab-context').click();
+  await expect(page.getByTestId('fl-context')).toContainText('priority');
+});
+
+test('Logic lab: a read-only form wins over every rule, rules only add locks', async ({ page }) => {
+  await page.goto('/logic');
+  await expect(page.getByTestId('fl-lab-table')).toBeVisible();
+  await page.getByTestId('fl-lab-status-closed').click();
+  await expect(page.getByTestId('fl-lab-row-approver_note-readonly').getByTestId('fl-effective')).toContainText(/read-only|true|yes/i);
+  await page.getByTestId('fl-lab-readonly').click();
+  await expect(page.getByTestId('fl-lab-table')).toContainText(/read-only \(form\)/i);
+  await page.getByTestId('fl-lab-editable').click();
+  await page.getByTestId('fl-lab-status-open').click();
+  await expect(page.getByTestId('fl-lab-row-approver_note-readonly').getByTestId('fl-effective')).not.toContainText(/read-only|true|yes/i);
+});

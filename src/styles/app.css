@@ -1,6 +1,6 @@
 :root{
-  --bg:#FAF8F4; --surface:#FFFFFF; --ink:#1F2421; --muted:#6B6F68; --line:#E6E2D8;
-  --primary:#B6442E; --primary-soft:#F6E5DF; --ok:#2F6B4F; --warn:#9A6B12; --err:#B42318;
+  --bg:#FAF8F4; --surface:#FFFFFF; --ink:#1F2421; --muted:#5F635C; --line:#E6E2D8;
+  --primary:#A23A26; --primary-soft:#F6E5DF; --ok:#2F6B4F; --warn:#9A6B12; --err:#B42318;
   --code:#1E282A; --code-ink:#E8E6DF;
   --fjs-blue:#1A56DB; --fjs-sel:#4C7DFF;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
@@ -62,10 +62,16 @@ footer.site .heart{color:var(--primary)}
 .studio{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 53px);min-height:620px}
 .studio-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
 .studio-bar .title{font:600 15px var(--serif);margin-right:6px}
-.studio-main{display:grid;grid-template-columns:minmax(0,1fr) 300px 320px;min-height:0;background:#fff}
-.studio-main .editor-area{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:0;border-right:1px solid var(--line)}
+.studio-main{display:grid;grid-template-columns:minmax(0,1fr) 300px 340px;min-height:0;background:#fff}
+/* Form.js sizes: palette 270px (--palette-width), Properties Panel 300px (--properties-panel-width) */
+.studio-main.fjs-container{height:auto}
+.studio-main .fjs-palette-container,.studio-main .fjs-properties-container{height:100%}
+.studio-main .fjs-properties-container{width:100%}
+.studio-main .editor-area{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0;border-right:1px solid var(--line)}
 .region{min-height:0;overflow:auto}
-.palette-host{border-right:1px solid var(--line);background:#FBFBFA}
+.palette-host{background:#FBFBFA}
+.palette-host,.canvas-host,.panel-host,.preview-host{font-family:'IBM Plex Sans',sans-serif}
+.studio-main .bio-properties-panel{--font-family:'IBM Plex Sans',sans-serif}
 .canvas-host{background:#fff}
 .panel-host{border-right:1px solid var(--line);background:#fff}
 .preview-host{background:#FCFBF9;display:flex;flex-direction:column}
@@ -76,9 +82,11 @@ footer.site .heart{color:var(--primary)}
 .preview-actions{display:flex;gap:8px;padding:8px 14px 14px}
 
 /* bottom drawer */
-.drawer{border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;height:230px;min-height:0}
+.drawer{border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;height:clamp(150px,28vh,240px);min-height:0}
 .drawer.collapsed{height:40px}
-.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);align-items:center;overflow-x:auto}
+.tabs-row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;padding:0 10px;align-items:center;overflow-x:auto;flex:1}
+.drawer-toggle{margin-right:8px}
 .tab{border:0;background:transparent;padding:10px 11px 9px;font:500 13px var(--sans);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--primary)}
 .tabpanel{flex:1;min-height:0;overflow:auto}
@@ -88,14 +96,14 @@ footer.site .heart{color:var(--primary)}
 .wire .arrow{color:#B9B2A2}
 .events{font:12px/1.7 var(--mono);padding:10px 16px}
 .events .t{color:var(--muted);margin-right:8px}
-.empty{color:var(--muted);font-size:13px;padding:14px 16px}
+.fg-empty{color:var(--muted);font-size:13px;padding:14px 16px}
 .hint{position:absolute;z-index:30;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:13px;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .hint ol{margin:6px 0 8px;padding-left:18px}
 
 /* narrow: preview becomes a tab */
 .preview-toggle{display:none}
 @media (max-width:1279px){
-  .studio-main{grid-template-columns:minmax(0,1fr) 290px}
+  .studio-main{grid-template-columns:minmax(0,1fr) 300px}
   .studio-main .preview-host{display:none}
   .studio-main.show-preview .editor-area,.studio-main.show-preview .panel-host{display:none}
   .studio-main.show-preview{grid-template-columns:minmax(0,1fr)}
@@ -132,3 +140,8 @@ footer.site .heart{color:var(--primary)}
 .doclist .kind{font:600 11px var(--mono);color:var(--muted);margin-right:8px}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.hero-title{font-size:44px;margin:0 0 12px;max-width:760px}
+@media (max-width:760px){.hero-title{font-size:32px}.lead{font-size:16px}}
+.doc{max-width:880px}
+.doc td code,.doc th code{overflow-wrap:anywhere;word-break:normal}
+.doc td{font-size:13.5px}

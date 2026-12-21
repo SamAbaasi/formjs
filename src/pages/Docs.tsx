@@ -35,8 +35,8 @@ export default function Docs({ path }: { path: string }) {
     return () => { live = false; };
   }, [id, entry]);
 
-  if (err) return <div className="wrap empty" role="alert">Could not load the docs: {err}</div>;
-  if (!index) return <div className="wrap empty">Loading…</div>;
+  if (err) return <div className="wrap fg-empty" role="alert">Could not load the docs: {err}</div>;
+  if (!index) return <div className="wrap fg-empty">Loading…</div>;
 
   if (!id) {
     const groups = new Map<string, Entry[]>();

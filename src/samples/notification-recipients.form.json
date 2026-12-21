@@ -1,5 +1,5 @@
 {
-  "$comment": "Neutral teaching sample. Patterns: 'at least one of these three' via mutually-referencing required expressions (custom requiredExpression extension; stock Form.js ignores it), and a FEEL readonly that reads a HOST-CONTEXT variable (current_processors = list of groups the ticket is currently assigned to; creator_main_group = the creator's primary group). Stock Form.js supports FEEL in readonly; the host must provide current_processors and creator_main_group (initial data or a context provider). Mirrors a real 'send a notification' start form.",
+  "$comment": "Neutral teaching sample. Patterns: 'at least one of these three' via mutually-referencing required expressions (custom requiredExpression extension; stock Form.js ignores it), and a FEEL readonly that reads a HOST-CONTEXT variable (current_processors = list of groups the record is currently assigned to; creator_main_group = the creator's primary group). Stock Form.js supports FEEL in readonly; the host must provide current_processors and creator_main_group (initial data or a context provider). Mirrors a real 'send a notification' start form.",
   "type": "default",
   "id": "Email_Notification",
   "schemaVersion": 19,
@@ -45,7 +45,7 @@
       "label": "Message",
       "validate": { "required": true },
       "readonly": "=current_processors != null and (some g in current_processors satisfies starts with(g, \"VENDOR_\"))",
-      "description": "Read-only while an external vendor group is working the ticket.",
+      "description": "Read-only while an external vendor group is working the record.",
       "layout": { "row": "Row_4", "columns": null }
     },
     {

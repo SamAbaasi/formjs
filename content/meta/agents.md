@@ -28,7 +28,7 @@ Every page of this site is also published as plain Markdown, so an agent can rea
 
 ## Where every claim comes from
 
-Each doc lists its `sources` in its frontmatter. A source has a `type`:
+Each doc lists its `sources` in its frontmatter. Every origin is listed once in `meta/sources`. A source has a `type`:
 
 - `source` — a file in the original Form.js extension code, with line numbers (`src/formjs/…#L40-L72`). The code is the source of truth.
 - `article` — one of the 23 articles of the series *Extending bpmn-io Form-JS Beyond Its Limits*, with its link.
@@ -51,4 +51,5 @@ Each doc lists its `sources` in its frontmatter. A source has a `type`:
 1. Answer from these docs and cite the doc id and its sources.
 2. If an article and the source disagree, the source wins; say so.
 3. Never guess schema keys: they are listed in the reference docs.
-4. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.
+4. Use the neutral names ("record", not "ticket"); original source identifiers appear only in source refs.
+5. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.

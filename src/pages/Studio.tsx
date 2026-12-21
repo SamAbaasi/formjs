@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// The real playground font (IBM Plex Sans, OFL), self-hosted.
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
 import '@bpmn-io/form-js-viewer/dist/assets/form-js.css';
 import '@bpmn-io/form-js-editor/dist/assets/form-js-editor.css';
 import '@bpmn-io/form-js-editor/dist/assets/properties-panel.css';
@@ -66,6 +70,7 @@ export default function Studio() {
       onError: (m) => setError(m)
     });
     labRef.current = lab;
+    (window as any).__fgLab = lab; // read-only hook for the automated tests
     setError(null);
     setSubmitted(null);
     setEvents([]);
@@ -86,6 +91,7 @@ export default function Studio() {
     return () => {
       lab.destroy();
       if (labRef.current === lab) labRef.current = null;
+      if ((window as any).__fgLab === lab) delete (window as any).__fgLab;
       // form-js leaves its root nodes behind; clear the hosts so a remount starts clean.
       Object.values(hosts).forEach((h) => { if (h) h.innerHTML = ''; });
     };
@@ -174,7 +180,7 @@ export default function Studio() {
         <button type="button" className="btn" onClick={onReset} data-testid="reset">Reset</button>
       </div>
 
-      <div className={'studio-main' + (showPreview ? ' show-preview' : '')}>
+      <div className={'studio-main fjs-container' + (showPreview ? ' show-preview' : '')}>
         <div className="editor-area">
           <div className="region palette-host" ref={paletteRef} data-region="palette" data-testid="palette" />
           <div className="region canvas-host" ref={canvasRef} data-region="canvas" data-testid="canvas" />
@@ -182,7 +188,7 @@ export default function Studio() {
         <div className="region panel-host" ref={panelRef} data-region="panel" data-testid="panel" />
         <div className="region preview-host" data-region="preview">
           <div className="preview-head"><span>Preview</span><span className="live">Live</span></div>
-          {error && <div className="empty" role="alert" style={{ color: 'var(--err)' }} data-testid="lab-error">{error}</div>}
+          {error && <div className="fg-empty" role="alert" style={{ color: 'var(--err)' }} data-testid="lab-error">{error}</div>}
           <div className="preview-body" ref={previewRef} data-testid="preview" />
           <div className="preview-actions">
             <button type="button" className="btn primary" onClick={onSubmit} data-testid="submit">Submit</button>
@@ -192,6 +198,7 @@ export default function Studio() {
       </div>
 
       <div className={'drawer' + (drawerOpen ? '' : ' collapsed')} data-region="drawer">
+        <div className="tabs-row">
         <div className="tabs" role="tablist" aria-label="What connects to what">
           {tabs.map((t) => (
             <button key={t.id} type="button" role="tab" id={'tab-' + t.id} aria-selected={tab === t.id} aria-controls="drawer-panel" className="tab" data-testid={'tab-' + t.id}
@@ -199,11 +206,11 @@ export default function Studio() {
               {t.label}{t.id === 'diff' && changedLines > 0 ? ` (${changedLines})` : ''}
             </button>
           ))}
-          <span className="spacer" />
-          <button type="button" className="tab" onClick={() => setDrawerOpen((v) => !v)} aria-expanded={drawerOpen} data-testid="drawer-toggle">{drawerOpen ? 'Hide ▾' : 'Show ▴'}</button>
+        </div>
+        <button type="button" className="tab drawer-toggle" onClick={() => setDrawerOpen((v) => !v)} aria-expanded={drawerOpen} data-testid="drawer-toggle">{drawerOpen ? 'Hide ▾' : 'Show ▴'}</button>
         </div>
         {drawerOpen && (
-          <div className="tabpanel" id="drawer-panel" role="tabpanel" aria-labelledby={'tab-' + tab} data-testid="drawer-panel">
+          <div className="tabpanel" id="drawer-panel" role="tabpanel" tabIndex={0} aria-labelledby={'tab-' + tab} data-testid="drawer-panel">
             {tab === 'schema' && <pre className="codeview" data-testid="schema-json">{schemaText}</pre>}
             {tab === 'diff' && (
               <pre className="codeview" data-testid="diff-view">
@@ -234,7 +241,7 @@ ${pretty(submitted)}` : `
             )}
             {tab === 'events' && (
               <div className="events" data-testid="events">
-                {events.length === 0 ? <div className="empty">Events appear here as you use the editor and the preview.</div> :
+                {events.length === 0 ? <div className="fg-empty">Events appear here as you use the editor and the preview.</div> :
                   events.map((e, i) => <div key={i}><span className="t">{new Date(e.at).toLocaleTimeString()}</span><b>{e.source}</b> · {e.name}{e.detail ? ' — ' + e.detail : ''}</div>)}
               </div>
             )}

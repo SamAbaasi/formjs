@@ -87,11 +87,17 @@ export class FormLab {
     await this.renderPreview();
   }
 
+  /** A service of the Preview's viewer (e.g. 'formLogics' in Extended mode), or null. */
+  getViewerService<T = any>(name: string): T | null {
+    try { return this.viewer ? this.viewer.get(name, false) ?? null : null; } catch { return null; }
+  }
+
   submit(): { data: Record<string, unknown>; errors: Record<string, unknown> } {
     return this.viewer.submit();
   }
 
   reset() {
+    this.releaseFocus();
     this.viewer.reset();
   }
 
@@ -108,6 +114,7 @@ export class FormLab {
   }
 
   destroy() {
+    this.releaseFocus();
     this.destroyed = true;
     window.clearTimeout(this.previewTimer);
     try { this.editor?.destroy(); } catch { /* already gone */ }
@@ -124,8 +131,16 @@ export class FormLab {
     }, 120);
   }
 
+  /** Form.js radios read a DOM ref in their blur handler; if the viewer re-renders while a
+   *  radio has focus, that ref is already null and the handler throws. Blur first. */
+  private releaseFocus() {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body && this.hosts.preview.contains(active)) active.blur();
+  }
+
   private async renderPreview() {
     if (this.destroyed || !this.viewer) return;
+    this.releaseFocus();
     const token = ++this.previewToken;
     const schema = this.getSchema();
     try {
