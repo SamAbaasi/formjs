@@ -96,10 +96,10 @@ describe('runTruthTable', () => {
     expect(rows[1].pass).toBe(false);
   });
 
-  it('plain mode compares raw strings; runtime mode coerces like the form', () => {
-    const fields: FieldInfo[] = [{ key: 'code', type: 'textfield' }];
+  it('plain mode compares raw strings; runtime mode types values like the form', () => {
+    const fields: FieldInfo[] = [{ key: 'code', type: 'textfield' }, { key: 'count', type: 'number' }];
     expect(runTruthTable('=code = "007"', [[{ code: '007' }, true]])[0].pass).toBe(true);
-    expect(runTruthTable('=code = 7', [[{ code: '007' }, true]], { mode: 'runtime', fields })[0].pass).toBe(true);
+    expect(runTruthTable('=code = "007" and count = 7', [[{ code: '007', count: '7' }, true]], { mode: 'runtime', fields })[0].pass).toBe(true);
   });
 
   it('runtime mode adds host keys and turns date fields into temporals', () => {

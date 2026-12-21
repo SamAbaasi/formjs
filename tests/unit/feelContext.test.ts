@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { date, evaluate as plainEvaluate } from 'feelin';
 import { evaluateFeel } from '../../src/formjs/feel/engine';
-import { FeelContextProvider, buildFeelContext, coerceFormValue, normalizeHostContext } from '../../src/formjs/feel/context';
+import { FeelContextProvider, buildFeelContext, coerceFormValue, legacyCoerce, normalizeHostContext } from '../../src/formjs/feel/context';
 import { createEventBus, createRuntime } from './helpers';
 
 const feel = (expr: string, ctx: Record<string, unknown>) => {
@@ -20,14 +20,14 @@ function createProvider() {
 describe('FeelContextProvider', () => {
   it('exposes normalised record information to FEEL expressions', () => {
     const { provider, setRecordContext } = createProvider();
-    setRecordContext({ record_number: 'REC-100', record_status: 'ACTIVE', current_steps: 'Approval', owners: 'agent_a, agent_b', creator: 'agent_c' });
+    setRecordContext({ record_number: 'REC-100', record_status: 'ACTIVE', current_phases: 'Approval', assignees: 'agent_a, agent_b', creator: 'agent_c' });
     const context: any = provider.buildContext({ amount: '10' });
 
     expect(feel('record_status = "ACTIVE"', context)).toBe(true);
-    expect(feel('record_steps = "Approval"', context)).toBe(true);
+    expect(feel('record_phases = "Approval"', context)).toBe(true);
+    expect(feel('list contains(assigned_groups, "agent_b")', context)).toBe(true);
     expect(feel('list contains(assignees, "agent_b")', context)).toBe(true);
-    expect(feel('list contains(owners, "agent_b")', context)).toBe(true);
-    expect(feel('amount = 10', context)).toBe(true);
+    expect(feel('amount = "10"', context)).toBe(true); // no number field: text stays text
     expect(context.record.record_number).toBe('REC-100');
   });
 
@@ -90,13 +90,19 @@ describe('FeelContextProvider', () => {
 });
 
 describe('context order and coercion', () => {
-  it('turns numeric strings into numbers (leading zeros are lost)', () => {
-    expect(coerceFormValue('10', { type: 'textfield' })).toBe(10);
-    expect(coerceFormValue('007', { type: 'textfield' })).toBe(7);
-    expect(coerceFormValue('+100', { type: 'textfield' })).toBe(100);
+  it('keeps ids as text; only number fields give numbers (blueprint §10)', () => {
+    expect(coerceFormValue('007', { type: 'textfield' })).toBe('007');
+    expect(coerceFormValue('+100', { type: 'textfield' })).toBe('+100');
+    expect(coerceFormValue('10', { type: 'number' })).toBe(10);
+    expect(coerceFormValue(' ', { type: 'number' })).toBe(' ');
     expect(coerceFormValue('', { type: 'textfield' })).toBe('');
-    expect(coerceFormValue('abc', { type: 'textfield' })).toBe('abc');
     expect(coerceFormValue(undefined)).toBeNull();
+  });
+
+  it('legacyCoerce keeps the source rule for the before/after lesson', () => {
+    expect(legacyCoerce('007', { type: 'textfield' })).toBe(7);
+    expect(legacyCoerce('+100', { type: 'textfield' })).toBe(100);
+    expect(legacyCoerce(' ', { type: 'textfield' })).toBe(0);
   });
 
   it('puts now() and today() last, so a field cannot replace them', () => {
@@ -108,7 +114,7 @@ describe('context order and coercion', () => {
   it('fills every record key with null when the host sends nothing', () => {
     const host = normalizeHostContext({});
     expect(host.record_status).toBeNull();
-    expect(host.assignees).toBeNull();
+    expect(host.assigned_groups).toBeNull();
     expect(feel('record_status = null', buildFeelContext({}, { host }))).toBe(true);
   });
 

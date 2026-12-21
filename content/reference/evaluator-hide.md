@@ -92,6 +92,6 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 
 Decisions from the blueprint (§3, §10), not source facts:
 
-- Hide is evaluated **once**. The lab shows the native and the custom result side by side.
+- Hide is still evaluated **twice**, as in the source: Form.js evaluates `conditional.hide` with the form data (`@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081`), and `HideEvaluator` evaluates it again with the full Form Logics context (`src/formjs/runtime/ruleEvaluators.ts`, class `HideEvaluator`). The blueprint planned a single evaluation; it is not built. When the two disagree (a rule that reads a host key, such as `record_status`), FieldLock hides the field but Form.js still counts it as shown: its value stays in the submitted data and Form.js still validates it. Lesson 35 and the compare lab show the two answers side by side.
 - FEEL only; one truthiness rule; lookups scoped to the form.
 - Hide rules in the samples are "negative logic": they say when to hide, not when to show. See `reference/feel-examples` and `reference/feel-traps`.

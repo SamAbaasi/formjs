@@ -232,8 +232,9 @@ export interface TruthRow {
 export interface TruthOptions {
   /**
    * 'plain' (default): each case's data is the FEEL context as-is.
-   * 'runtime': the context a Form Logics rule sees (values coerced by field type, numeric
-   * strings to numbers, host keys, `record`, now(), today()).
+   * 'runtime': the context a Form Logics rule sees (values typed by field: dates as
+   * date-times, number fields as numbers, other text kept as text; host keys, `record`,
+   * now(), today()).
    */
   mode?: 'plain' | 'runtime';
   fields?: FieldInfo[];

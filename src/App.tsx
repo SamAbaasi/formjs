@@ -6,10 +6,15 @@ import Docs from './pages/Docs';
 // The Studio and the Logic lab load Form.js, so they are split out and loaded on demand.
 const Studio = lazy(() => import('./pages/Studio'));
 const Logic = lazy(() => import('./pages/Logic'));
+const Feel = lazy(() => import('./pages/Feel'));
+const Book = lazy(() => import('./pages/Book'));
+const Learn = lazy(() => import('./pages/Learn'));
 
 const NAV = [
+  { to: '/learn', label: 'Learn' },
   { to: '/studio', label: 'Studio' },
   { to: '/logic', label: 'Logic' },
+  { to: '/feel', label: 'FEEL' },
   { to: '/docs', label: 'Docs' },
   { to: '/agents', label: 'For agents' }
 ];
@@ -20,6 +25,9 @@ export default function App() {
   if (path === '/' || path === '') page = <Home />;
   else if (path.startsWith('/studio')) page = <Studio />;
   else if (path.startsWith('/logic')) page = <Logic />;
+  else if (path.startsWith('/feel')) page = <Feel />;
+  else if (path.startsWith('/learn')) page = <Learn path={path} />;
+  else if (path.startsWith('/book')) page = <Book path={path} />;
   else if (path.startsWith('/docs') || path.startsWith('/agents')) page = <Docs path={path} />;
   else page = <NotFound />;
 

@@ -1,0 +1,24 @@
+{
+  "$comment": "Lesson 34 (Disabled vs read-only). Synthetic. Two fields locked by a rule when the request is closed: one read-only, one disabled; a checkbox locked read-only (FieldLock blocks the click); one field with the static Disabled switch. Cost center is also required, to show that a rule lock does not stop Form.js from validating the field.",
+  "type": "default",
+  "id": "lesson_disabled_vs_read_only",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "select", "id": "f_status", "key": "status", "label": "Status",
+      "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ],
+      "defaultValue": "open" },
+    { "type": "textfield", "id": "f_approver_note", "key": "approver_note", "label": "Approver note (read-only when closed)",
+      "defaultValue": "Checked by Team A",
+      "readonlyExpression": "=status = \"closed\"" },
+    { "type": "textfield", "id": "f_cost_center", "key": "cost_center", "label": "Cost center (disabled when closed)",
+      "defaultValue": "CC-100",
+      "disabledExpression": "=status = \"closed\"",
+      "validate": { "required": true } },
+    { "type": "checkbox", "id": "f_notify_requester", "key": "notify_requester", "label": "Notify the requester (read-only when closed)",
+      "readonlyExpression": "=status = \"closed\"" },
+    { "type": "textfield", "id": "f_internal_ref", "key": "internal_ref", "label": "Internal reference (always disabled)",
+      "defaultValue": "INT-7",
+      "disabled": true }
+  ]
+}

@@ -1,0 +1,987 @@
+[
+ {
+  "id": "E01",
+  "level": 1,
+  "property": "conditional.hide",
+  "on": "access_account_name",
+  "fieldType": "textfield",
+  "pattern": "single inequality (negative logic)",
+  "plain": "Show the account field only when the requester says they need system access.",
+  "lesson": "hide is negative logic: \"show when Yes\" is written \"hide when not Yes\"; an empty value also hides.",
+  "expression": "needs_system_access != \"Yes\"",
+  "alternatives": [],
+  "original": null,
+  "sample": null,
+  "fields": [
+   {
+    "key": "needs_system_access",
+    "type": "select",
+    "options": [
+     "No",
+     "Yes"
+    ]
+   }
+  ],
+  "context": {
+   "needs_system_access": "Yes"
+  },
+  "cases": [
+   {
+    "data": {
+     "needs_system_access": "Yes"
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "needs_system_access": "No"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "needs_system_access": null
+    },
+    "expected": true
+   }
+  ]
+ },
+ {
+  "id": "E02",
+  "level": 1,
+  "property": "conditional.hide (on a group)",
+  "on": "group \"Resolution\"",
+  "fieldType": "group",
+  "pattern": "mode switch",
+  "plain": "One radio picks which section of the form is visible.",
+  "lesson": null,
+  "expression": "action != \"Resolve\"",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "action",
+    "type": "select",
+    "options": [
+     "Update",
+     "Restore Service",
+     "Resolve"
+    ]
+   }
+  ],
+  "context": {
+   "action": "Resolve"
+  },
+  "cases": [
+   {
+    "data": {
+     "action": "Resolve"
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "action": "Update"
+    },
+    "expected": true
+   }
+  ]
+ },
+ {
+  "id": "E03",
+  "level": 1,
+  "property": "conditional.hide",
+  "on": "technician_name",
+  "fieldType": "textfield",
+  "pattern": "null-safe list membership",
+  "plain": "Hide technician details until \"Yes\" is chosen, including before anything is chosen.",
+  "lesson": null,
+  "expression": "needs_onsite_visit in [\"No\", null]",
+  "alternatives": [],
+  "original": null,
+  "sample": null,
+  "fields": [
+   {
+    "key": "needs_onsite_visit",
+    "type": "select",
+    "options": [
+     "No",
+     "Yes"
+    ]
+   }
+  ],
+  "context": {
+   "needs_onsite_visit": null
+  },
+  "cases": [
+   {
+    "data": {
+     "needs_onsite_visit": null
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "needs_onsite_visit": "No"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "needs_onsite_visit": "Yes"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E04",
+  "level": 2,
+  "property": "conditional.hide",
+  "on": "impact_start_time, affected_user_count",
+  "fieldType": "datetime / number",
+  "pattern": "not(x in [...])",
+  "plain": "Impact details appear only when the change affects the service.",
+  "lesson": null,
+  "expression": "not(service_impact in [\"Yes\", \"Low\", \"High\"])",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-03-change-request-scoping.form.json",
+  "fields": [
+   {
+    "key": "service_impact",
+    "type": "select",
+    "options": [
+     "High",
+     "Low",
+     "No",
+     "Yes"
+    ]
+   }
+  ],
+  "context": {
+   "service_impact": "No"
+  },
+  "cases": [
+   {
+    "data": {
+     "service_impact": "No"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "service_impact": null
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "service_impact": "Low"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E05",
+  "level": 2,
+  "property": "conditional.hide",
+  "on": "site_survey_document",
+  "fieldType": "filepicker",
+  "pattern": "or of negations (De Morgan)",
+  "plain": "Show the survey upload only when the service line is in list A AND the change type is in list B.",
+  "lesson": null,
+  "expression": "not(service_line in [\"Network\", \"Wireless\", \"Hosting\"]) or not(change_type in [\"Relocation\", \"Go-Live: Upgrade\", \"Go-Live: New Site\"])",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-03-change-request-scoping.form.json",
+  "fields": [
+   {
+    "key": "service_line",
+    "type": "select",
+    "options": [
+     "Desktop",
+     "Hosting",
+     "Network",
+     "Wireless"
+    ]
+   },
+   {
+    "key": "change_type",
+    "type": "select",
+    "options": [
+     "Go-Live: New Site",
+     "Go-Live: Upgrade",
+     "Optimization",
+     "Relocation"
+    ]
+   }
+  ],
+  "context": {
+   "service_line": "Network",
+   "change_type": "Relocation"
+  },
+  "cases": [
+   {
+    "data": {
+     "service_line": "Network",
+     "change_type": "Relocation"
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "service_line": "Network",
+     "change_type": "Optimization"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "service_line": "Desktop",
+     "change_type": "Relocation"
+    },
+    "expected": true
+   },
+   {
+    "data": {},
+    "expected": true
+   }
+  ]
+ },
+ {
+  "id": "E06",
+  "level": 2,
+  "property": "conditional.hide",
+  "on": "laptop_count",
+  "fieldType": "number",
+  "pattern": "multi-select contains + null guard",
+  "plain": "Ask for the number of laptops only if \"Laptop\" is among the selected equipment.",
+  "lesson": null,
+  "expression": "requested_equipment = null or not(list contains(requested_equipment, \"Laptop\"))",
+  "alternatives": [],
+  "original": "not(\"Laptop\" in requested_equipment) or requested_equipment = null",
+  "sample": "sample-03-change-request-scoping.form.json",
+  "fields": [
+   {
+    "key": "requested_equipment",
+    "type": "taglist",
+    "options": [
+     "Laptop",
+     "Tools"
+    ]
+   }
+  ],
+  "context": {
+   "requested_equipment": null
+  },
+  "cases": [
+   {
+    "data": {
+     "requested_equipment": null
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "requested_equipment": []
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "requested_equipment": [
+      "Tools"
+     ]
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "requested_equipment": [
+      "Tools",
+      "Laptop"
+     ]
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E07",
+  "level": 2,
+  "property": "requiredExpression (custom)",
+  "on": "recipient_users",
+  "fieldType": "taglist",
+  "pattern": "\"at least one of three\"",
+  "plain": "At least one recipient channel must be filled; each field references the other two.",
+  "lesson": null,
+  "expression": "(recipient_groups = null or count(recipient_groups) = 0) and (phone_numbers = null or phone_numbers = \"\")",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-04-notification-recipients.form.json",
+  "fields": [
+   {
+    "key": "recipient_groups",
+    "type": "taglist",
+    "options": [
+     "ops"
+    ]
+   },
+   {
+    "key": "phone_numbers",
+    "type": "textfield"
+   }
+  ],
+  "context": {
+   "recipient_groups": null,
+   "phone_numbers": null
+  },
+  "cases": [
+   {
+    "data": {
+     "recipient_groups": null,
+     "phone_numbers": null
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "recipient_groups": [],
+     "phone_numbers": ""
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "recipient_groups": [
+      "ops"
+     ],
+     "phone_numbers": null
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "recipient_groups": null,
+     "phone_numbers": "+10000000000"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E08",
+  "level": 2,
+  "property": "conditional.hide + required",
+  "on": "decline_reasons",
+  "fieldType": "checklist",
+  "pattern": "hide/required pair",
+  "plain": "Reasons are shown and required only when the technician declines.",
+  "lesson": "Stock Form.js does not validate hidden fields, so hide + validate.required already gives \"required when visible\" (verify on your version).",
+  "expression": "accept_assignment = \"yes\"",
+  "alternatives": [
+   "accept_assignment = \"no\""
+  ],
+  "original": null,
+  "sample": "sample-01-field-visit-accept-assignment.form.json",
+  "fields": [
+   {
+    "key": "accept_assignment",
+    "type": "select",
+    "options": [
+     "no",
+     "yes"
+    ]
+   }
+  ],
+  "context": {
+   "accept_assignment": "yes"
+  },
+  "cases": [
+   {
+    "data": {
+     "accept_assignment": "yes"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "accept_assignment": "no"
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "accept_assignment": null
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E09",
+  "level": 2,
+  "property": "requiredExpression / hide",
+  "on": "decline_comment",
+  "fieldType": "textarea",
+  "pattern": "TRAP: list equality on a multi-select",
+  "plain": "Require a comment when \"Other\" is among the reasons.",
+  "lesson": "The buggy form is true only when \"Other\" is the only selection.",
+  "expression": "decline_reasons != null and list contains(decline_reasons, \"Other\")",
+  "alternatives": [],
+  "original": "decline_reasons = [\"Other\"]",
+  "sample": "sample-01-field-visit-accept-assignment.form.json",
+  "fields": [
+   {
+    "key": "decline_reasons",
+    "type": "taglist",
+    "options": [
+     "Busy",
+     "Other"
+    ]
+   }
+  ],
+  "context": {
+   "decline_reasons": [
+    "Other"
+   ]
+  },
+  "cases": [
+   {
+    "data": {
+     "decline_reasons": [
+      "Other"
+     ]
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "decline_reasons": [
+      "Busy",
+      "Other"
+     ]
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "decline_reasons": [
+      "Busy"
+     ]
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "decline_reasons": null
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E10",
+  "level": 3,
+  "property": "readonly / requiredExpression / disabledExpression",
+  "on": "message",
+  "fieldType": "textarea",
+  "pattern": "host-context list + quantifier",
+  "plain": "Lock the field while any assigned group is an external vendor group.",
+  "lesson": "contains() on a list only works for a single-element list; \"not contains\" is parsed as a function name.",
+  "expression": "current_processors != null and (some g in current_processors satisfies starts with(g, \"VENDOR_\"))",
+  "alternatives": [],
+  "original": "contains(current_processors, \"VENDOR_\")",
+  "sample": "sample-04-notification-recipients.form.json",
+  "fields": [
+   {
+    "key": "current_processors",
+    "type": "taglist",
+    "options": [
+     "SERVICE_DESK",
+     "VENDOR_A"
+    ],
+    "host": true
+   }
+  ],
+  "context": {
+   "current_processors": [
+    "SERVICE_DESK",
+    "VENDOR_A"
+   ]
+  },
+  "cases": [
+   {
+    "data": {
+     "current_processors": [
+      "SERVICE_DESK",
+      "VENDOR_A"
+     ]
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "current_processors": [
+      "SERVICE_DESK"
+     ]
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "current_processors": []
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "current_processors": null
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E11",
+  "level": 2,
+  "property": "readonly",
+  "on": "customer_reference",
+  "fieldType": "textfield",
+  "pattern": "host-context scalar",
+  "plain": null,
+  "lesson": null,
+  "expression": "creator_main_group = \"service_desk\"",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-04-notification-recipients.form.json",
+  "fields": [
+   {
+    "key": "creator_main_group",
+    "type": "textfield",
+    "host": true
+   }
+  ],
+  "context": {
+   "creator_main_group": "service_desk"
+  },
+  "cases": [
+   {
+    "data": {
+     "creator_main_group": "service_desk"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "creator_main_group": "network_ops"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E12",
+  "level": 1,
+  "property": "binding (feelExpression) / text template",
+  "on": null,
+  "fieldType": "textfield / text",
+  "pattern": "plain context reference",
+  "plain": "Display ticket metadata provided by the host.",
+  "lesson": null,
+  "expression": "record_number",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "record_number",
+    "type": "textfield",
+    "host": true
+   }
+  ],
+  "context": {
+   "record_number": "INC-1042"
+  },
+  "cases": [
+   {
+    "data": {
+     "record_number": "INC-1042"
+    },
+    "expected": "INC-1042"
+   }
+  ]
+ },
+ {
+  "id": "E13",
+  "level": 3,
+  "property": "binding / expression field",
+  "on": "last_restored_at",
+  "fieldType": "expression",
+  "pattern": "if / else-if chain",
+  "plain": null,
+  "lesson": null,
+  "expression": "if action = \"Resolve\" then resolved_at else if action = \"Restore Service\" then restored_at else null",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "action",
+    "type": "select",
+    "options": [
+     "Update",
+     "Restore Service",
+     "Resolve"
+    ]
+   },
+   {
+    "key": "resolved_at",
+    "type": "datetime"
+   },
+   {
+    "key": "restored_at",
+    "type": "datetime"
+   }
+  ],
+  "context": {
+   "action": "Resolve",
+   "resolved_at": "2026-01-02T10:00:00Z",
+   "restored_at": "2026-01-02T09:00:00Z"
+  },
+  "cases": [
+   {
+    "data": {
+     "action": "Resolve",
+     "resolved_at": "2026-01-02T10:00:00Z",
+     "restored_at": "2026-01-02T09:00:00Z"
+    },
+    "expected": "2026-01-02T10:00:00Z"
+   },
+   {
+    "data": {
+     "action": "Restore Service",
+     "resolved_at": null,
+     "restored_at": "2026-01-02T09:00:00Z"
+    },
+    "expected": "2026-01-02T09:00:00Z"
+   },
+   {
+    "data": {
+     "action": "Update"
+    },
+    "expected": null
+   }
+  ]
+ },
+ {
+  "id": "E14",
+  "level": 3,
+  "property": "binding / expression field",
+  "on": "outage_duration / outage_minutes",
+  "fieldType": "expression",
+  "pattern": "date-time arithmetic (replaces a JavaScript IIFE)",
+  "plain": "Outage length between start and restore.",
+  "lesson": "Never put JavaScript in an fx field; FEEL has durations.",
+  "expression": "if incident_started_at = null or last_restored_at = null then \"\" else string(date and time(last_restored_at) - date and time(incident_started_at))",
+  "alternatives": [
+   "if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration(\"PT1M\"))"
+  ],
+  "original": null,
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "incident_started_at",
+    "type": "datetime"
+   },
+   {
+    "key": "last_restored_at",
+    "type": "datetime"
+   }
+  ],
+  "context": {
+   "incident_started_at": "2026-01-01T08:00:00Z",
+   "last_restored_at": "2026-01-02T09:30:00Z"
+  },
+  "cases": [
+   {
+    "data": {
+     "incident_started_at": "2026-01-01T08:00:00Z",
+     "last_restored_at": "2026-01-02T09:30:00Z"
+    },
+    "expected": "P1DT1H30M"
+   },
+   {
+    "data": {
+     "incident_started_at": null,
+     "last_restored_at": "2026-01-02T09:30:00Z"
+    },
+    "expected": ""
+   }
+  ]
+ },
+ {
+  "id": "E15",
+  "level": 3,
+  "property": "validation_rules (custom)",
+  "on": null,
+  "fieldType": "datetime",
+  "pattern": "date ordering",
+  "plain": null,
+  "lesson": "date() drops the time, so a same-day resolution fails.",
+  "expression": "date and time(resolved_at) > date and time(incident_started_at)",
+  "alternatives": [
+   "date and time(incident_started_at) <= now()"
+  ],
+  "original": "date(resolved_at) > date(incident_started_at)",
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "resolved_at",
+    "type": "datetime"
+   },
+   {
+    "key": "incident_started_at",
+    "type": "datetime"
+   }
+  ],
+  "context": {
+   "resolved_at": "2026-01-01T18:00:00Z",
+   "incident_started_at": "2026-01-01T08:00:00Z"
+  },
+  "cases": [
+   {
+    "data": {
+     "resolved_at": "2026-01-01T18:00:00Z",
+     "incident_started_at": "2026-01-01T08:00:00Z"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "resolved_at": "2026-01-01T07:00:00Z",
+     "incident_started_at": "2026-01-01T08:00:00Z"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E16",
+  "level": 3,
+  "property": "dropdown_config.conditional_rules (custom)",
+  "on": "site_access_type",
+  "fieldType": "dropdown",
+  "pattern": "options depend on other fields",
+  "plain": null,
+  "lesson": "First matching rule wins (priority mode); no match shows all options.",
+  "expression": "region = \"multi_region\"",
+  "alternatives": [
+   "areas != null and (some a in areas satisfies a in [\"Capital Area\", \"South Area\"])",
+   "areas != null and count(areas) > 0"
+  ],
+  "original": "areas in [\"Capital Area\", \"South Area\"]",
+  "sample": null,
+  "fields": [
+   {
+    "key": "region",
+    "type": "select",
+    "options": [
+     "R1",
+     "multi_region"
+    ]
+   },
+   {
+    "key": "areas",
+    "type": "taglist",
+    "options": [
+     "Capital Area",
+     "North Area"
+    ]
+   }
+  ],
+  "context": {
+   "region": "multi_region"
+  },
+  "cases": [
+   {
+    "data": {
+     "region": "multi_region"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "region": "R1"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E17",
+  "level": 4,
+  "property": "persistentExpression (custom)",
+  "on": "work_status",
+  "fieldType": "select",
+  "pattern": "keep hidden values conditionally",
+  "plain": "Submit the value even when hidden, except in Update mode when it is empty.",
+  "lesson": null,
+  "expression": "action != \"Update\" or (work_status != null and work_status != \"\")",
+  "alternatives": [],
+  "original": null,
+  "sample": "sample-02-incident-work-step.form.json",
+  "fields": [
+   {
+    "key": "action",
+    "type": "select",
+    "options": [
+     "Update",
+     "Restore Service",
+     "Resolve"
+    ]
+   },
+   {
+    "key": "work_status",
+    "type": "select",
+    "options": [
+     "transfer",
+     "solution",
+     "verify"
+    ]
+   }
+  ],
+  "context": {
+   "action": "Resolve",
+   "work_status": null
+  },
+  "cases": [
+   {
+    "data": {
+     "action": "Resolve",
+     "work_status": null
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "action": "Update",
+     "work_status": ""
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "action": "Update",
+     "work_status": "verify"
+    },
+    "expected": true
+   }
+  ]
+ },
+ {
+  "id": "E18",
+  "level": 4,
+  "property": "latestBindingExpression (custom)",
+  "on": "last_restored_at",
+  "fieldType": "datetime",
+  "pattern": "history-aware binding with custom FEEL functions",
+  "plain": null,
+  "lesson": "Register custom FEEL functions with parenthesised params: (key) => ..., not key => ...",
+  "expression": "=if action = \"Resolve\" and isSet(\"resolved_at\") and resolved_at != latestOf(\"resolved_at\") then resolved_at else if action = \"Restore Service\" and isSet(\"restored_at\") and restored_at != latestOf(\"restored_at\") then restored_at else if latestOf(\"action\", [\"Resolve\", \"Restore Service\"]) = \"Resolve\" then latestOf(\"resolved_at\") else latestOf(\"restored_at\")",
+  "alternatives": [],
+  "original": null,
+  "sample": null,
+  "fields": [],
+  "context": {},
+  "cases": [],
+  "runnable": false,
+  "note": "Uses host functions (isSet, latestOf) that only exist inside the Latest Binding evaluator, so it does not run in the playground."
+ },
+ {
+  "id": "E19",
+  "level": 2,
+  "property": "conditional.hide",
+  "on": null,
+  "fieldType": "select",
+  "pattern": "TRAP: \"x not in (...)\"",
+  "plain": null,
+  "lesson": "FEEL names may contain spaces: \"request_type not\" becomes one unknown variable, so the condition is always false.",
+  "expression": "not(request_type in (\"Modify Access\", \"New Account\"))",
+  "alternatives": [],
+  "original": "request_type not in (\"Modify Access\", \"New Account\")",
+  "sample": null,
+  "fields": [
+   {
+    "key": "request_type",
+    "type": "select",
+    "options": [
+     "Modify Access",
+     "New Account",
+     "Revoke All Access"
+    ]
+   }
+  ],
+  "context": {
+   "request_type": "Revoke All Access"
+  },
+  "cases": [
+   {
+    "data": {
+     "request_type": "Revoke All Access"
+    },
+    "expected": true
+   },
+   {
+    "data": {
+     "request_type": "Modify Access"
+    },
+    "expected": false
+   }
+  ]
+ },
+ {
+  "id": "E20",
+  "level": 1,
+  "property": "conditional.hide",
+  "on": null,
+  "fieldType": "textarea",
+  "pattern": "TRAP: option value case / drift",
+  "plain": null,
+  "lesson": "Compare against option values exactly; comparisons are case-sensitive.",
+  "expression": "needs_monitoring_check != \"Yes\"",
+  "alternatives": [],
+  "original": "needs_monitoring_check != \"yes\"",
+  "sample": null,
+  "fields": [
+   {
+    "key": "needs_monitoring_check",
+    "type": "select",
+    "options": [
+     "No",
+     "Yes"
+    ]
+   }
+  ],
+  "context": {
+   "needs_monitoring_check": "Yes"
+  },
+  "cases": [
+   {
+    "data": {
+     "needs_monitoring_check": "Yes"
+    },
+    "expected": false
+   },
+   {
+    "data": {
+     "needs_monitoring_check": "No"
+    },
+    "expected": true
+   }
+  ]
+ }
+]

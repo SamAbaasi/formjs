@@ -26,7 +26,7 @@
 .fl-why-row td{padding-top:0;border-bottom:1px solid var(--line)}
 .fl-table tbody tr:first-child td{border-bottom:0}
 .fl-pill{display:inline-block;font:600 11px var(--sans);padding:2px 8px;border-radius:10px;background:#EAF3EE;color:var(--ok);white-space:nowrap}
-.fl-pill.fl-on{background:#FFF4E0;color:var(--warn)}
+.fl-pill.fl-on{background:#FFF4E0;color:#7A520A}
 
 /* Logic lab */
 .fl-lab-bar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}

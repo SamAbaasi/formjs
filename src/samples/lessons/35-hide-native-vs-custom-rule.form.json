@@ -1,0 +1,17 @@
+{
+  "$comment": "Lesson 35 (Hide: native condition vs custom rule). Synthetic. Both hide rules use the Form.js key conditional.hide. The first reads a form field, so Form.js and the Form Logics Hide evaluator agree. The second reads the host key record_status, which only the Form Logics context has (the mock record is open), so the two modes disagree.",
+  "type": "default",
+  "id": "lesson_hide_rules",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "radio", "id": "f_follow_up", "key": "follow_up", "label": "Is a follow-up needed?",
+      "values": [ { "label": "Yes", "value": "yes" }, { "label": "No", "value": "no" } ],
+      "defaultValue": "no" },
+    { "type": "textfield", "id": "f_follow_up_owner", "key": "follow_up_owner", "label": "Follow-up owner",
+      "conditional": { "hide": "=follow_up != \"yes\"" } },
+    { "type": "textarea", "id": "f_closure_summary", "key": "closure_summary", "label": "Closure summary",
+      "description": "Hidden while the record is open.",
+      "conditional": { "hide": "=record_status = \"open\"" } }
+  ]
+}

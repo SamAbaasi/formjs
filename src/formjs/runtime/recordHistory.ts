@@ -35,12 +35,12 @@ export const DEFAULT_RECORD_DATA: RecordHistoryData = {
     record_number: 'REC-1001',
     record_title: 'Printer offline on floor 2',
     record_status: 'open',
-    record_steps: ['Triage'],
-    assignees: ['agent_a', 'agent_b'],
+    record_phases: ['Triage'],
+    assigned_groups: ['agent_a', 'agent_b'],
     creator: 'agent_c',
-    creator_group: 'service_desk',
+    creator_main_group: 'service_desk',
     create_time: '2026-01-05T09:00:00Z',
-    due_status: 'on_time'
+    sla_status: 'on_time'
   },
   history: [
     { name: 'resolution', history: [{ value: 'Restarted the print spooler.', time: '2026-01-04T16:20:00Z', step_id: 'Fix' }] },

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, rng, layoutInvariants } from './helpers';
+import { test, expect, rng, layoutInvariants, useLessonFixtures } from './helpers';
 
 // Seeded monkey: random clicks, typing, selects and keys on visible controls for a fixed
 // time. Same seed → same run, so any failure can be replayed:  MONKEY_SEED=123 npx playwright test monkey
@@ -13,8 +13,15 @@ const TARGETS = [
   { path: '/studio?sample=starter-service-request&mode=extended', name: 'studio-extended', studio: true },
   { path: '/studio?sample=incident-work-step&mode=standard', name: 'studio-standard', studio: true },
   { path: '/logic', name: 'logic' },
-  { path: '/docs', name: 'docs' }
-];
+  { path: '/feel?example=E05', name: 'feel' },
+  { path: '/docs', name: 'docs' },
+  { path: '/learn', name: 'learn', fixtures: true },
+  { path: '/book/90-fixture-studio?track=fx', name: 'lesson-studio', fixtures: true },
+  { path: '/book/91-fixture-feel?track=feel', name: 'lesson-feel', fixtures: true },
+  { path: '/book/33-required-static-to-fx?track=fx', name: 'real-lesson-33' },
+  { path: '/book/34-disabled-vs-read-only?track=fx', name: 'real-lesson-34' },
+  { path: '/book/35-hide-native-vs-custom-rule?track=fx', name: 'real-lesson-35' }
+] as { path: string; name: string; studio?: boolean; fixtures?: boolean }[];
 
 const WORDS = ['critical', 'low', 'closed', '42', '', '=priority = "critical"', '{"a":1}', 'ünïcødé', 'x'.repeat(80), '-1', '2026-12-21'];
 
@@ -23,6 +30,10 @@ async function invariants(page: Page, studio: boolean) {
     const out: string[] = [];
     if (!document.querySelector('main')) out.push('main is gone');
     if (!document.querySelector('footer.site')) out.push('footer is gone');
+    if (location.pathname.startsWith('/book/') && document.querySelector('[data-testid=lesson]')) {
+      if (!document.querySelector('[data-testid=lesson-steps] li')) out.push('lesson steps are gone');
+      if (!document.querySelector('.lesson-lab-body .lab')) out.push('lesson lab is gone');
+    }
     if (isStudio && location.pathname.startsWith('/studio')) {
       const lab = (window as any).__fgLab;
       if (!document.querySelector('[data-testid=canvas] .fjs-editor-container, [data-testid=canvas] .fjs-container')) out.push('editor is not mounted');
@@ -44,6 +55,7 @@ for (const t of TARGETS) {
     const rand = rng(seed);
     const pick = <T,>(a: T[]) => a[Math.floor(rand() * a.length)];
     await page.addInitScript(() => localStorage.setItem('fg-hint-studio-v1', '1'));
+    if (t.fixtures) await useLessonFixtures(page);
     await page.goto(t.path);
     await page.waitForLoadState('networkidle');
     const log: string[] = [];
@@ -57,9 +69,9 @@ for (const t of TARGETS) {
     while (Date.now() < end) {
       step++;
       // stay on the site: if a click left the app, go back to the start page
-      if (!page.url().startsWith(info.project.use.baseURL!)) { await page.goto(t.path); log.push('back to start'); }
+      if (!page.url().startsWith(info.project.use.baseURL!)) { await page.goto(t.path, { timeout: 15_000 }); log.push('back to start'); }
       const handles = await page.locator('main button:visible, main a[href^="/"]:not([href$=".md"]):not([href$=".txt"]):not([href$=".json"]):visible, main [role=tab]:visible, main input:visible:not([type=file]), main select:visible, main textarea:visible, main [contenteditable=true]:visible, main .fjs-element:visible, main .fjs-palette-field:visible, main .bio-properties-panel-group-header:visible').all();
-      if (!handles.length) { await page.goto(t.path); continue; }
+      if (!handles.length) { await page.goto(t.path, { timeout: 15_000 }); log.push('no controls: back to start'); continue; }
       const el = pick(handles);
       const desc = await el.evaluate((e: Element) => `${e.tagName.toLowerCase()}${(e as HTMLElement).dataset.testid ? '[' + (e as HTMLElement).dataset.testid + ']' : ''} "${((e as HTMLElement).innerText || (e as HTMLInputElement).name || '').replace(/\s+/g, ' ').slice(0, 24)}"`).catch(() => 'detached');
       const tag = await el.evaluate((e: Element) => e.tagName.toLowerCase() + ':' + ((e as HTMLInputElement).type || '') + ':' + (e as HTMLElement).isContentEditable).catch(() => '');

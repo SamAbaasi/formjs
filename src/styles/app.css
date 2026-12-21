@@ -29,6 +29,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-hei
 
 main.page{flex:1;width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 60px}
+.wrap.wide{max-width:1440px}
 .eyebrow{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin:0 0 8px}
 .lead{font-size:18px;color:var(--muted);max-width:720px}
 
@@ -121,6 +122,8 @@ footer.site .heart{color:var(--primary)}
   .topbar .spacer{display:none}
   .wrap{padding:24px 14px 40px}
 }
+/* phones: the agents page links llms.txt, so the header keeps two rows */
+@media (max-width:520px){.agent-link{display:none}}
 
 /* docs pages */
 .doc{max-width:760px}
@@ -139,6 +142,8 @@ footer.site .heart{color:var(--primary)}
 .doclist li{padding:8px 0;border-bottom:1px solid var(--line)}
 .doclist .kind{font:600 11px var(--mono);color:var(--muted);margin-right:8px}
 
+.linkish{border:0;background:none;color:var(--primary);font:500 12px var(--sans);cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
+.small{font:500 12px var(--sans);color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 .hero-title{font-size:44px;margin:0 0 12px;max-width:760px}
 @media (max-width:760px){.hero-title{font-size:32px}.lead{font-size:16px}}

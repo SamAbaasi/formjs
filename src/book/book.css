@@ -1,0 +1,75 @@
+/* Lesson page: text left, steps + lab right (sticky on wide screens) */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);min-height:calc(100vh - 53px)}
+.lesson-text{padding:32px 36px 48px;max-width:760px;justify-self:end;width:100%}
+.lesson-text .eyebrow a{color:inherit}
+.lesson-nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.lesson-nav .btn{max-width:100%;white-space:normal;text-align:left}
+.lesson-lab{border-left:1px solid var(--line);background:#FBFAF7;position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto;min-width:0}
+.lesson-steps{padding:14px 18px 10px;border-bottom:1px solid var(--line);background:#fff}
+.lesson-steps-head{display:flex;align-items:baseline;gap:10px}
+.lesson-steps h2{font:600 15px var(--sans);margin:0}
+.lesson-steps-head .linkish{margin-left:auto}
+.lesson-steps ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.lesson-steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:8px;font-size:13.5px;line-height:1.45}
+.lesson-steps li.current{background:#F3EFE6}
+.lesson-steps li.done{color:var(--muted)}
+.lesson-steps .tick{width:22px;height:22px;border-radius:50%;border:1px solid #CFC9BC;display:grid;place-items:center;font:600 11px var(--sans);color:var(--muted);background:#fff}
+.lesson-steps li.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.lesson-steps li.current .tick{border-color:var(--primary);color:var(--primary)}
+.step-text{margin-top:2px}
+.step-title{border:0;background:none;padding:0;font:600 13.5px var(--sans);color:inherit;cursor:pointer;text-align:left}
+.step-title:hover{text-decoration:underline}
+.step-title:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:2px}
+.step-text code,.step-hint code{font-size:12px}
+.step-hint{margin-top:4px;font-size:13px}
+.step-hint summary{cursor:pointer;color:var(--primary)}
+.lesson-complete{margin:10px 0 4px;padding:10px 12px;border-radius:8px;background:#E7F4EC;color:#1D5B36;font-size:14px}
+.lesson-lab-body{padding:14px 18px 24px}
+/* labs */
+.lab-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.lab-bar select{max-width:260px}
+.lab-mode{margin-left:auto;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.lab-grid{display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;min-height:460px}
+.lab-panel{border-right:1px solid var(--line);max-height:640px;overflow:auto}
+.lab-panel .bio-properties-panel{--font-family:'IBM Plex Sans',sans-serif}
+.lab-panel .fjs-properties-container{width:100%;height:auto}
+.lab-right{min-width:0;display:flex;flex-direction:column}
+.lab-preview{flex:1;overflow:auto;max-height:640px}
+.lab-canvas{flex:1;overflow:auto;max-height:640px}
+.lab-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:#fff}
+.lab-canvas .fjs-container,.lab-canvas .fjs-editor-container{height:auto;min-height:420px}
+.lab-right .off{display:none}
+.lab-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.lab-inspector .fl-lab{grid-template-columns:minmax(0,1fr)}
+.lab-inspector .fl-lab-explain{order:0}
+.lab-compare-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.lab-compare-grid section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px;min-width:0}
+.lab-compare-grid h3{font:600 14px var(--sans);margin:0 10px 4px;display:flex;gap:8px;align-items:baseline}
+.lab-watch{margin:0 0 8px}
+.lab-compare-submit{padding:6px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+.lab-compare-submit pre{background:var(--code);color:var(--code-ink);font:12px/1.5 var(--mono);padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:200px;overflow:auto}
+/* the playground in a lesson: expression on top, context and result side by side */
+.lab-feel .feel-pg.compact{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lab-feel .feel-pg.compact .feel-expr{grid-column:1 / -1;order:-1}
+/* learning paths */
+.track-card h2{font-size:22px;margin:0 0 6px}
+.track-bar{height:6px;border-radius:3px;background:#EEEAE0;overflow:hidden;margin:6px 0 12px}
+.track-bar span{display:block;height:100%;background:var(--ok)}
+.track-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.track-list{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
+.track-list li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.track-list li p{margin:4px 0 0}
+.track-list .tick{width:28px;height:28px;border-radius:50%;border:1px solid #CFC9BC;display:grid;place-items:center;font:600 12px var(--sans);color:var(--muted);background:#fff}
+.track-list li.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+@media (max-width:1100px){
+  .lesson{grid-template-columns:minmax(0,1fr)}
+  .lesson-text{justify-self:stretch;max-width:none;padding:24px 16px 32px}
+  .lesson-lab{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .lab-grid{grid-template-columns:minmax(0,1fr)}
+  .lab-panel{border-right:0;border-bottom:1px solid var(--line);max-height:420px}
+  .lab-preview,.lab-canvas{max-height:none}
+  .lab-compare-grid,.lab-feel .feel-pg.compact{grid-template-columns:minmax(0,1fr)}
+  .lesson-lab-body{padding:12px 10px 20px}
+}

@@ -21,16 +21,16 @@ export const RECORD_KEYS = [
   'record_number',
   'record_title',
   'record_status',
-  'record_steps',
-  'assignees',
+  'record_phases',
+  'assigned_groups',
   'creator',
-  'creator_group',
+  'creator_main_group',
   'create_time',
-  'due_status'
+  'sla_status'
 ] as const;
 
 /** Second names the host may send for two of the keys above. */
-export const RECORD_ALIASES = ['current_steps', 'owners'] as const;
+export const RECORD_ALIASES = ['current_phases', 'assignees'] as const;
 
 /** Helper names added to every context. */
 export const CONTEXT_HELPERS = ['now', 'today'] as const;
@@ -38,16 +38,30 @@ export const CONTEXT_HELPERS = ['now', 'today'] as const;
 export type HostContext = Record<string, unknown>;
 
 /**
- * Coerce one form value for FEEL, the way the source did:
+ * Coerce one form value for FEEL:
  * - null/undefined -> null;
  * - date, time and datetime fields -> feelin temporals;
- * - any other string that reads as a number -> a number.
+ * - number fields: a numeric string -> a number;
+ * - everything else is kept as it is.
  *
- * Edge case (kept from the source, on purpose): "007" becomes 7 and "+100" becomes 100,
- * so leading zeros and plus signs are lost. Compare such codes as numbers, or keep them
- * out of rules. A numeric string then also stops being equal to "" (`7 = ""` is null).
+ * Behaviour change (blueprint §10): the source turned ANY string that reads as a number
+ * into a number, in every field ("00123" -> 123, "+100" -> 100, " " -> 0), so ids and phone
+ * numbers lost their leading zeros and `code = "00123"` gave null. Here only number fields
+ * give numbers. `legacyCoerce` keeps the source's rule for the before/after lesson.
  */
 export function coerceFormValue(value: unknown, field?: { type?: string; subtype?: string }): unknown {
+  if (value === null || value === undefined) return null;
+  const kind = temporalKind(field);
+  if (kind) return toFeelTemporal(value, kind);
+  if (field?.type === 'number' && typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value);
+    return Number.isNaN(n) ? value : n;
+  }
+  return value;
+}
+
+/** The source's rule (src/formjs/extention/FeelContextProvider.js#L56-L59): every numeric string becomes a number. */
+export function legacyCoerce(value: unknown, field?: { type?: string; subtype?: string }): unknown {
   if (value === null || value === undefined) return null;
   const kind = temporalKind(field);
   if (kind) return toFeelTemporal(value, kind);
@@ -66,8 +80,8 @@ function toList(value: unknown): unknown[] | null {
 
 /** Normalise what the host sends: fixed keys first (null when missing), aliases mirrored. */
 export function normalizeHostContext(input: HostContext = {}): HostContext {
-  const steps = input.record_steps ?? input.current_steps ?? null;
-  const assignees = toList(input.assignees ?? input.owners);
+  const phases = input.record_phases ?? input.current_phases ?? null;
+  const groups = toList(input.assigned_groups ?? input.assignees);
   const created = input.create_time;
   const createTime = typeof created === 'string'
     ? toFeelTemporal(created, created.includes('T') ? 'datetime' : 'date')
@@ -76,10 +90,10 @@ export function normalizeHostContext(input: HostContext = {}): HostContext {
   for (const key of RECORD_KEYS) out[key] = input[key] ?? null;
   // Extra keys the host sends are kept, so `record.anything` works.
   for (const [key, value] of Object.entries(input)) if (!(key in out)) out[key] = value;
-  out.record_steps = steps;
-  out.current_steps = steps;
-  out.assignees = assignees;
-  out.owners = assignees;
+  out.record_phases = phases;
+  out.current_phases = phases;
+  out.assigned_groups = groups;
+  out.assignees = groups;
   out.create_time = createTime ?? null;
   return out;
 }

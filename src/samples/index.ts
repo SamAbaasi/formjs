@@ -16,4 +16,25 @@ export const SAMPLES: Sample[] = [
   { id: 'notification-recipients', title: 'Notification · Recipients', schema: recipients }
 ];
 
-export const sampleById = (id: string | null) => SAMPLES.find((s) => s.id === id) || SAMPLES[0];
+import { LESSON_SAMPLES } from './lessons';
+
+const HANDOFF_KEY = 'fg-handoff-v1';
+
+/** Hand a form to the Studio ("Open in Studio" from the FEEL playground or a lesson lab). */
+export function saveHandoff(sample: Omit<Sample, 'id'>) {
+  sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(sample));
+}
+
+/** The form handed to the Studio, as the sample "handoff". */
+export function readHandoff(): Sample | null {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(HANDOFF_KEY) || 'null');
+    return s && s.schema ? { ...s, id: 'handoff' } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A Studio sample, a lesson sample or the handed-off form; the starter when the id is unknown. */
+export const sampleById = (id: string | null): Sample =>
+  (id === 'handoff' ? readHandoff() : null) || [...SAMPLES, ...LESSON_SAMPLES].find((s) => s.id === id) || SAMPLES[0];

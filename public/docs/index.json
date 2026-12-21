@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-21",
  "site": "https://samabaasi.github.io/formjs",
- "count": 63,
+ "count": 74,
  "docs": [
   {
    "id": "agents",
@@ -94,6 +94,46 @@
     "decision/docs-for-agents",
     "decision/naming-and-privacy",
     "decision/review-history",
+    "guide/curriculum"
+   ]
+  },
+  {
+   "id": "meta/lesson-format",
+   "title": "How a lesson is written (format and checks)",
+   "kind": "meta",
+   "status": "decision",
+   "summary": "The Markdown format of a lesson: frontmatter with its lab and its steps, the check kinds the lesson page runs against the real form, and the writing rules.",
+   "url": "/docs/meta/lesson-format",
+   "md": "/docs/meta/lesson-format.md",
+   "headings": [
+    "How a lesson is written",
+    "Frontmatter",
+    "Labs",
+    "Steps and checks",
+    "Writing rules"
+   ],
+   "keywords": [
+    "lesson",
+    "format",
+    "lab",
+    "steps",
+    "checks",
+    "frontmatter",
+    "track",
+    "book"
+   ],
+   "sources": [
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §5 (Learning flows B and C) and §6 S2 (Lesson with a lab beside it)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §7 (Curriculum: 71 lessons in 10 parts)"
+    }
+   ],
+   "related": [
+    "agents",
     "guide/curriculum"
    ]
   },
@@ -2999,6 +3039,1615 @@
     "reference/feel-traps",
     "article/10-hooking-into-validation",
     "article/17-replacing-datetime"
+   ]
+  },
+  {
+   "id": "lesson/26-feel-in-ten-minutes",
+   "title": "FEEL in ten minutes (feelin)",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "The small part of FEEL a form needs (comparisons, and/or/not, lists, if, paths) and the one rule that surprises everyone: unknown names and mixed types give null, not an error.",
+   "url": "/book/26-feel-in-ten-minutes",
+   "md": "/docs/lesson/26-feel-in-ten-minutes.md",
+   "headings": [
+    "FEEL in ten minutes (feelin)",
+    "What you will do",
+    "The shape of an expression",
+    "null: the third answer",
+    "Two engines, one language",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "FEEL",
+    "feelin",
+    "@bpmn-io/feelin",
+    "expression",
+    "=",
+    null,
+    "unknown name",
+    "and",
+    "or",
+    "not",
+    "if then else",
+    "list contains",
+    "in",
+    "three-valued logic",
+    "FeelEngine",
+    "evaluateFeel",
+    "toBoolean"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A3 FEEL at runtime",
+     "note": "source wins (blueprint §8): no base class; FeelEngine is a 53-line wrapper; unknown names are null, they do not throw; boolean rules re-ran null results as JavaScript"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelEngine.js#L1-L53"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L161-L196"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/engine.ts#L36-L82 (Field Guide)",
+     "note": "the Field Guide's own engine: stripEquals, evaluateFeel, toBoolean"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L15",
+     "note": "Form.js imports its own engine, @bpmn-io/feelin"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L262-L277",
+     "note": "FeelExpressionLanguage.evaluate drops the leading = with expression.slice(1)"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 (field-guide/node_modules): every result in this lesson was run on it"
+    }
+   ],
+   "related": [
+    "article/03-feel-at-runtime",
+    "reference/feel-engine-and-fallbacks",
+    "reference/feel-context",
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "lesson/27-building-the-context"
+   ],
+   "order": 26,
+   "part": 4,
+   "tracks": [
+    "feel"
+   ],
+   "minutes": 10,
+   "lab": {
+    "type": "feel",
+    "expression": "priority = \"critical\"",
+    "context": {
+     "priority": "critical",
+     "minutes_spent": 45
+    }
+   },
+   "steps": [
+    {
+     "title": "Run the first rule",
+     "text": "The playground holds `priority = \"critical\"` and a context where `priority` is `\"critical\"`. The result is `true`."
+    },
+    {
+     "title": "Change the context",
+     "text": "In the context, set `priority` to `\"low\"`. The same rule now gives `false`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    },
+    {
+     "title": "Combine two tests",
+     "text": "Type `priority = \"low\" and minutes_spent > 30`. Both parts are true, so the result is `true`.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "minutes_spent > 30"
+     }
+    },
+    {
+     "title": "Return a value, not a yes/no",
+     "text": "Type `if minutes_spent > 60 then \"long\" else \"short\"`. FEEL returns the text `\"short\"`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": "short"
+     }
+    },
+    {
+     "title": "Use a name that does not exist",
+     "text": "Type `minutes > 30`. There is no `minutes` in the context. FEEL does not stop with an error: the name is `null`, and `null > 30` is `null`. The linter warns about the unknown name.",
+     "check": {
+      "kind": "feelResult",
+      "equals": null
+     }
+    },
+    {
+     "title": "Guard against null",
+     "text": "Type `minutes != null and minutes > 30`. The first part is `false`, and `false and null` is `false`, so you get a clean `false`.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "minutes != null and minutes > 30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/27-building-the-context",
+   "title": "Building the context",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "Where the names in a rule come from: Form.js gives FEEL only the form data; the Form Logics context adds the host record, typed values and now()/today(), in a fixed order where a form field always wins.",
+   "url": "/book/27-building-the-context",
+   "md": "/docs/lesson/27-building-the-context.md",
+   "headings": [
+    "Building the context",
+    "What you will do",
+    "What Form.js gives FEEL",
+    "What the Form Logics context adds",
+    "Three consequences",
+    "One context per run",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "FEEL context",
+    "buildContext",
+    "FeelContextProvider",
+    "host context",
+    "record",
+    "record_info",
+    "record.context.set",
+    "record_status",
+    "now",
+    "today",
+    "includeSchemaFields",
+    "build order",
+    "shadowing",
+    "LocalExpressionContext"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A4 FEEL context & coercion",
+     "note": "source wins (blueprint §8): one central provider, not one prepareContext per evaluator; host keys and record/record_info are not in the article"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L120-L185"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L86-L118"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/context.ts#L20-L33 (Field Guide)",
+     "note": "host keys and aliases (neutral names)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/context.ts#L117-L176 (Field Guide)",
+     "note": "buildFeelContext and the FeelContextProvider service"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/FormLogicsRuntime.ts#L46-L68 (Field Guide)",
+     "note": "one context per run, shared by every boolean rule"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/recordHistory.ts#L33-L52 (Field Guide)",
+     "note": "the mock record the labs use"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L870",
+     "note": "buildExpressionContext: data plus this, parent, i"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1251-L1264",
+     "note": "useFilteredFormData: values of hidden fields removed, initial data added"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6510-L6516"
+    }
+   ],
+   "related": [
+    "article/04-feel-context-type-coercion",
+    "reference/feel-context",
+    "reference/events",
+    "reference/evaluator-binding",
+    "lesson/26-feel-in-ten-minutes",
+    "lesson/28-types-numbers-ids-null-dates"
+   ],
+   "order": 27,
+   "part": 4,
+   "tracks": [
+    "feel"
+   ],
+   "minutes": 10,
+   "lab": {
+    "type": "feel",
+    "expression": "record.record_status = \"open\"",
+    "context": {
+     "priority": "critical",
+     "record": {
+      "record_status": "open",
+      "record_number": "REC-1001"
+     }
+    }
+   },
+   "steps": [
+    {
+     "title": "Read a value inside record",
+     "text": "The rule reads `record.record_status`. In the context it is `\"open\"`, so the result is `true`."
+    },
+    {
+     "title": "Change the host value",
+     "text": "In the context, set `record.record_status` to `\"closed\"`. The result is `false`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    },
+    {
+     "title": "Read the same key at the top level",
+     "text": "Type `record_status = \"closed\"`. The result is `false`: this small context has no top-level `record_status`, so it is `null`."
+    },
+    {
+     "title": "Copy the host key to the top level",
+     "text": "Click **edit as JSON** and add `\"record_status\": \"closed\"` at the top level, next to `priority`. This is what the real context does with every host key. The result is `true`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": true
+     }
+    },
+    {
+     "title": "Let a form field take the name",
+     "text": "Set the top-level `record_status` to `null` (its × button). This is a form field called `record_status` that nobody filled in yet: it wins over the host value. The result is `false` again.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    },
+    {
+     "title": "Use the safe path",
+     "text": "Type `record.record_status = \"closed\"`. The `record` object still has the host value, so the result is `true`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/28-types-numbers-ids-null-dates",
+   "title": "Types: numbers, IDs, null, dates",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "FEEL compares by type, and a number never equals a text. The source turned every number-like string into a number, so \"00123\" became 123; the Field Guide keeps IDs as text, keeps \"\" apart from null, and gives date fields real FEEL date-times.",
+   "url": "/book/28-types-numbers-ids-null-dates",
+   "md": "/docs/lesson/28-types-numbers-ids-null-dates.md",
+   "headings": [
+    "Types: numbers, IDs, null, dates",
+    "What you will do",
+    "Numbers and IDs",
+    "Empty text and null",
+    "Dates",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "type coercion",
+    "coerceFormValue",
+    "legacyCoerce",
+    "00123",
+    "007",
+    "leading zeros",
+    "identifier",
+    "empty string",
+    "null",
+    "date",
+    "time",
+    "date and time",
+    "datetime",
+    "temporal",
+    "utc_normalized",
+    "toBoolean"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A4 FEEL context & coercion",
+     "note": "source wins (blueprint §8): only number-like strings were converted, in every field; \"true\"/\"false\" and empty strings were not converted; dates became feelin temporals, not JavaScript Date objects"
+    },
+    {
+     "type": "article",
+     "ref": "A17 Replacing the datetime field",
+     "note": "matches the source: the custom picker stored YYYY-MM-DD HH:mm:ss; the context turns the space into T"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelContextProvider.js#L20-L62"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/context.ts#L40-L73 (Field Guide)",
+     "note": "coerceFormValue (only number fields give numbers) and legacyCoerce (the source rule, kept for this lesson)"
+    },
+    {
+     "type": "test",
+     "ref": "tests/unit/feelContext.test.ts#L92-L106 (Field Guide)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/temporal.ts#L20-L77 (Field Guide)"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/feel/engine.ts#L24-L31 (Field Guide)",
+     "note": "date and time() also accepts a value that is already a date-time"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1438-L1446",
+     "note": "how Form.js writes a time: HH:mm, plus Z or an offset"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1520-L1532",
+     "note": "how Form.js writes a date-time: YYYY-MM-DDTHH:mm plus the time part"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 (field-guide/node_modules): every result in this lesson was run on it"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §5 (Flow C) and §10 (FEEL context: keep ids as text)"
+    }
+   ],
+   "related": [
+    "article/04-feel-context-type-coercion",
+    "article/17-replacing-datetime",
+    "reference/feel-context",
+    "reference/feel-traps",
+    "reference/validation",
+    "lesson/27-building-the-context",
+    "lesson/29-real-conditions-from-real-forms"
+   ],
+   "order": 28,
+   "part": 4,
+   "tracks": [
+    "feel"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "feel",
+    "expression": "customer_ref = \"00123\"",
+    "context": {
+     "customer_ref": "00123",
+     "note": "",
+     "resolved_at": "2026-01-05T18:00Z",
+     "incident_started_at": "2026-01-05T09:30Z"
+    }
+   },
+   "steps": [
+    {
+     "title": "Compare an ID as text",
+     "text": "The rule compares `customer_ref` with the text `\"00123\"`. The context holds the same text, so the result is `true`."
+    },
+    {
+     "title": "Do what the old context did",
+     "text": "Click **edit as JSON** and change `customer_ref` to the number `123` (no quotes). This is what the source context did with `\"00123\"`. A number is never equal to a text, so the result is `null`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": null
+     }
+    },
+    {
+     "title": "Empty text is not null",
+     "text": "Type `note = null`. In the context `note` is `\"\"`, an empty text. The result is `false`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    },
+    {
+     "title": "Write a test for both",
+     "text": "Type `note = null or note = \"\"`. Now an empty text and a missing value both give `true`.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "note = \"\""
+     }
+    },
+    {
+     "title": "Compare two moments",
+     "text": "Type `date and time(resolved_at) > date and time(incident_started_at)`. Both are Form.js date-time texts. The result is `true`.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "date and time(resolved_at)"
+     }
+    },
+    {
+     "title": "See date() drop the time",
+     "text": "Type `date(resolved_at) > date(incident_started_at)`. `date()` keeps only the day. Both are on 5 January, so the result is `false`, although the record was resolved later that day.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/29-real-conditions-from-real-forms",
+   "title": "Real conditions from real forms",
+   "kind": "lesson",
+   "status": "verified-against-source",
+   "summary": "How to read, test and fix a real FEEL condition: the patterns that production forms use again and again (E01–E18) and the traps people really fell into (not in, list equality, contains on a list, date(), option case), with one trap fixed in the playground.",
+   "url": "/book/29-real-conditions-from-real-forms",
+   "md": "/docs/lesson/29-real-conditions-from-real-forms.md",
+   "headings": [
+    "Real conditions from real forms",
+    "What you will do",
+    "A method in four questions",
+    "Patterns that come back",
+    "Traps people really made",
+    "Why the linter helps",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "FEEL",
+    "real forms",
+    "examples",
+    "E01",
+    "E19",
+    "truth table",
+    "negative logic",
+    "hide",
+    "not in",
+    "list contains",
+    "some satisfies",
+    "date()",
+    "date and time",
+    "option value",
+    "trap linter",
+    "validateFeel"
+   ],
+   "sources": [
+    {
+     "type": "review",
+     "ref": "Forms review: 20 neutral teaching examples and their truth tables (Field Guide working notes)"
+    },
+    {
+     "type": "review",
+     "ref": "Forms review: traps found in 2,908 expressions, with truth tables (Field Guide working notes)"
+    },
+    {
+     "type": "upstream",
+     "ref": "feelin 4.6.0 and @bpmn-io/feelin 6.1.1 (field-guide/node_modules): the E19 cases run on both"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/tools.ts#L93-L216 (Field Guide)",
+     "note": "validateFeel, the trap linter of the playground"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/field-visit-accept"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/incident-work-step"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (real conditions used as teaching examples) and §11 (problems found in the real data)"
+    }
+   ],
+   "related": [
+    "reference/feel-examples",
+    "reference/feel-traps",
+    "reference/feel-context",
+    "sample/field-visit-accept",
+    "sample/incident-work-step",
+    "lesson/28-types-numbers-ids-null-dates",
+    "lesson/30-what-formjs-does-natively-with-feel"
+   ],
+   "order": 29,
+   "part": 4,
+   "tracks": [
+    "feel"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "feel",
+    "example": "E19"
+   },
+   "steps": [
+    {
+     "title": "Type the rule as it was written",
+     "text": "Type `request_type not in (\"Modify Access\", \"New Account\")`. This pattern was found in five hide rules of one live form. The linter already warns.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "not in"
+     }
+    },
+    {
+     "title": "Test a value that should hide",
+     "text": "Set `request_type` to `\"Revoke All Access\"`. It is not one of the two types, so the field should be hidden: the rule should say `true`. It says `false`.",
+     "check": {
+      "kind": "feelResult",
+      "equals": false
+     }
+    },
+    {
+     "title": "Fix it",
+     "text": "Type `not(request_type in (\"Modify Access\", \"New Account\"))`.",
+     "check": {
+      "kind": "feelExpression",
+      "includes": "not("
+     }
+    },
+    {
+     "title": "Test again",
+     "text": "Keep `request_type` as `\"Revoke All Access\"`. The result is now `true`: the field hides.",
+     "check": {
+      "kind": "feelResult",
+      "equals": true
+     }
+    },
+    {
+     "title": "Clean",
+     "text": "The rule parses and the linter has no warning left. Try `\"Modify Access\"` too: the result is `false`, the field shows.",
+     "check": {
+      "kind": "feelClean"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/30-what-formjs-does-natively-with-feel",
+   "title": "What Form.js does natively with FEEL",
+   "kind": "lesson",
+   "status": "verified-against-source",
+   "summary": "Form.js 1.21.2 already runs FEEL for Hide if, Read only, the expression field, options, validation limits and text templates, with the form data as context; Required and Disabled are plain switches. Knowing this tells you when you need an extension at all.",
+   "url": "/book/30-what-formjs-does-natively-with-feel",
+   "md": "/docs/lesson/30-what-formjs-does-natively-with-feel.md",
+   "headings": [
+    "What Form.js does natively with FEEL",
+    "What you will do",
+    "Where Form.js reads FEEL",
+    "How Form.js runs it",
+    "Hidden fields are not validated",
+    "Why an extension, then",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "Form.js",
+    "native FEEL",
+    "conditional.hide",
+    "readonly",
+    "expression field",
+    "computeOn",
+    "valuesExpression",
+    "validate.min",
+    "templating",
+    "{{ }}",
+    "FeelExpressionLanguage",
+    "unary test",
+    "Standard mode",
+    "hidden fields not validated",
+    "required when visible"
+   ],
+   "sources": [
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555-L6556",
+     "note": "EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: every schema key Form.js reads as FEEL or as a template"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L228-L302",
+     "note": "FeelExpressionLanguage: isExpression, evaluate, evaluateUnaryTest; errors fire an error event and give null"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L316-L318",
+     "note": "a template is a text that starts with = or contains {{ }}"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1293-L1306",
+     "note": "useReadonly: a FEEL readonly counts only when the result is exactly true"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2079-L2082",
+     "note": "disabled is a plain flag; conditional.hide is a unary test"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5165",
+     "note": "the expression field and computeOn"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707",
+     "note": "validate(): only rendered (not hidden) keyed fields, disabled fields skipped"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883",
+     "note": "_getSubmitData(): the same field instances, disabled fields skipped"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9282",
+     "note": "syncInstance: a hidden field has no instance"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10423-L10445",
+     "note": "Disabled: a ToggleSwitchEntry, no fx"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12438-L12466",
+     "note": "Read only: a FeelToggleSwitchEntry with feel optional"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12550-L12591",
+     "note": "Hide if: a FeelEntry with feel required, in the Condition group"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13703-L13717",
+     "note": "Required: a CheckboxEntry in the Validation group"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/starter-service-request"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/field-visit-accept"
+    }
+   ],
+   "related": [
+    "reference/feel-engine-and-fallbacks",
+    "reference/schema-keys",
+    "reference/evaluator-hide",
+    "reference/feel-examples",
+    "sample/starter-service-request",
+    "sample/field-visit-accept",
+    "lesson/29-real-conditions-from-real-forms",
+    "lesson/32-fx-toggle-static-or-expression"
+   ],
+   "order": 30,
+   "part": 4,
+   "tracks": [
+    "feel"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "studio",
+    "sample": "starter-service-request",
+    "mode": "standard",
+    "select": "minutes_spent"
+   },
+   "steps": [
+    {
+     "title": "Custom keys do nothing here",
+     "text": "This is Standard mode: only official Form.js modules. *Resolution details* has a `requiredExpression`, and Priority is Critical, but Form.js does not know that key. Submit the preview: there is no error for the empty resolution."
+    },
+    {
+     "title": "Make Minutes spent required",
+     "text": "*Minutes spent* is selected. In the **Validation** group, tick **Required**. It is a plain checkbox: there is no fx button.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "validate.required",
+      "equals": true
+     }
+    },
+    {
+     "title": "Hide it until the request is closed",
+     "text": "In the **Condition** group, type `status != \"closed\"` in **Hide if**. This entry is FEEL only.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "conditional.hide",
+      "equals": "=status != \"closed\""
+     }
+    },
+    {
+     "title": "Hidden means not validated",
+     "text": "In the preview, Status is Open, so the field is hidden. The check submits the form: Form.js does not validate a hidden field, so there is no error.",
+     "check": {
+      "kind": "submitErrors",
+      "excludes": "minutes_spent"
+     }
+    },
+    {
+     "title": "Visible means required",
+     "text": "Set **Status** to Closed in the preview. The field appears, it is empty, so now the submit reports \"Field is required.\"",
+     "check": {
+      "kind": "submitErrors",
+      "includes": "minutes_spent"
+     }
+    },
+    {
+     "title": "Read only takes FEEL natively",
+     "text": "Select *Approver note*. In **General**, click **fx** next to **Read only** and type `status = \"closed\"`. With Status Closed, the preview shows the note read-only. Form.js did this itself.",
+     "check": {
+      "kind": "schema",
+      "field": "approver_note",
+      "path": "readonly",
+      "equals": "=status = \"closed\""
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/32-fx-toggle-static-or-expression",
+   "title": "The fx toggle: static or expression",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "One panel entry, two schema keys: a static switch (readonly: true) or a FEEL rule (readonlyExpression). The fx button moves the value between them; the Field Guide makes each move one undo step and stops leftover text from switching the property on.",
+   "url": "/book/32-fx-toggle-static-or-expression",
+   "md": "/docs/lesson/32-fx-toggle-static-or-expression.md",
+   "headings": [
+    "The fx toggle: static or expression",
+    "What you will do",
+    "Two keys, one entry",
+    "What the fx button sends",
+    "Two fixes over the source",
+    "At runtime: the expression wins",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "fx",
+    "toggle",
+    "FeelToggleSwitchEntry",
+    "feel optional",
+    "static",
+    "expression",
+    "readonly",
+    "readonlyExpression",
+    "disabledExpression",
+    "requiredExpression",
+    "persistentExpression",
+    "showLatestValueExpression",
+    "fxPatch",
+    "staticBoolean",
+    "editField",
+    "undo",
+    "Form Logics group"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A7 Toggle-or-FEEL",
+     "note": "source wins (blueprint §8): five dual-path properties, not four; read-only has its own expression key; no createToggleOrFeelEntry factory; fx back to static turned leftover text into true; one switch was two edits"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/DisabledEntry/DisabledEntry.js#L42-L73"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/ReadonlyEntry/ReadonlyEntry.js#L46-L72"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/propertiesPanel.js#L2246-L2263",
+     "note": "the vendored FeelEntry: fx on sends '=' + value, fx off sends the text after '='"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/fxProperties.ts#L35-L46 (Field Guide)",
+     "note": "the five fx properties and their two keys"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/fxProperties.ts#L83-L119 (Field Guide)",
+     "note": "readFx, staticBoolean, staticPatch, fxPatch"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/entries.ts#L55-L74 (Field Guide)",
+     "note": "FxEntry: one editField call with the whole patch"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/BooleanRuleEvaluator.ts#L81-L90 (Field Guide)",
+     "note": "at runtime the expression wins over the static flag"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3267-L3276",
+     "note": "handleFeelToggle in the package the Field Guide uses: same rule as the vendored copy"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/starter-service-request"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (fx switching: kept, two fixes)"
+    }
+   ],
+   "related": [
+    "article/07-toggle-or-feel",
+    "reference/fx-toggle-pattern",
+    "reference/schema-keys",
+    "reference/evaluator-readonly",
+    "sample/starter-service-request",
+    "lesson/30-what-formjs-does-natively-with-feel",
+    "lesson/33-required-static-to-fx"
+   ],
+   "order": 32,
+   "part": 5,
+   "tracks": [
+    "fx"
+   ],
+   "minutes": 10,
+   "lab": {
+    "type": "studio",
+    "sample": "starter-service-request",
+    "mode": "extended",
+    "select": "minutes_spent"
+   },
+   "steps": [
+    {
+     "title": "Find the Form Logics group",
+     "text": "*Minutes spent* is selected. Open **Form Logics**, the group right after **General**. It has no rule yet."
+    },
+    {
+     "title": "Switch Read only on",
+     "text": "Turn on the **Read only** switch. This is the static form: one boolean key.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "readonly",
+      "equals": true
+     }
+    },
+    {
+     "title": "Click fx",
+     "text": "Click **fx** next to Read only. The switch becomes an expression box that holds `true`. The schema now has `readonlyExpression: \"=true\"`.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "readonlyExpression",
+      "equals": "=true"
+     }
+    },
+    {
+     "title": "The static key is gone",
+     "text": "Look at the schema again: `readonly` was removed in the same step. Only one of the two keys is set at a time.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "readonly",
+      "absent": true
+     }
+    },
+    {
+     "title": "Write the rule",
+     "text": "Replace `true` with `status = \"closed\"`.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "readonlyExpression",
+      "equals": "=status = \"closed\""
+     }
+    },
+    {
+     "title": "Watch it work",
+     "text": "In the preview, set **Status** to Closed. *Minutes spent* becomes read-only, like the approver note.",
+     "check": {
+      "kind": "state",
+      "field": "minutes_spent",
+      "property": "readonly",
+      "equals": true
+     }
+    },
+    {
+     "title": "Click fx again",
+     "text": "Click **fx** once more to go back to the switch. The rule text is not `true` or `false`, so the switch comes back **off**, and both keys are gone.",
+     "check": {
+      "kind": "schema",
+      "field": "minutes_spent",
+      "path": "readonlyExpression",
+      "absent": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/33-required-static-to-fx",
+   "title": "Required: from static to fx",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "Turn Required from a static switch (validate.required) into a FEEL rule (requiredExpression), watch the submit error follow the priority, and undo the switch in one step. At runtime the Required evaluator writes the result back into the viewer's copy of the schema, so Form.js validates it.",
+   "url": "/book/33-required-static-to-fx",
+   "md": "/docs/lesson/33-required-static-to-fx.md",
+   "headings": [
+    "Required: from static to fx",
+    "What you will do",
+    "Where Required lives",
+    "How the rule reaches Form.js",
+    "Why the undo step matters",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "required",
+    "validate.required",
+    "requiredExpression",
+    "fx",
+    "Flow B",
+    "RequiredEvaluator",
+    "runtime schema",
+    "submit errors",
+    "Field is required",
+    "undo",
+    "commandStack",
+    "legacy required",
+    "starter-service-request"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A7 Toggle-or-FEEL",
+     "note": "source wins (blueprint §8): five dual-path properties; fx back to static turned leftover text into true; one switch was two editField calls"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/RequiredEntry.js#L46-L89"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L20-L36",
+     "note": "the source migrated legacy keys with editField while the panel was built"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L142-L199"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/fxProperties.ts#L100-L119 (Field Guide)",
+     "note": "staticPatch rewrites the whole validate object; fxPatch"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/ruleEvaluators.ts#L113-L179 (Field Guide)",
+     "note": "RequiredEvaluator: precedence, hidden fields, writes validate.required into the runtime schema"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13703-L13717",
+     "note": "the stock Required checkbox writes validate.required"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707",
+     "note": "validate() reads validate.required from the viewer's field definitions"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/starter-service-request"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §5 (Flow B: turn a static property into fx) and §10 (fx switching: two fixes)"
+    }
+   ],
+   "related": [
+    "article/07-toggle-or-feel",
+    "reference/fx-toggle-pattern",
+    "reference/evaluator-required",
+    "reference/validation",
+    "reference/schema-keys",
+    "sample/starter-service-request",
+    "lesson/32-fx-toggle-static-or-expression",
+    "lesson/34-disabled-vs-read-only"
+   ],
+   "order": 33,
+   "part": 5,
+   "tracks": [
+    "fx"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "studio",
+    "sample": "starter-service-request",
+    "mode": "extended",
+    "select": "resolution"
+   },
+   "steps": [
+    {
+     "title": "Clear the finished rule",
+     "text": "*Resolution details* is selected. The starter already has the rule you will build. In **Form Logics**, click **fx** next to **Required** to go back to the switch. The text `priority = \"critical\"` is not `true`, so the switch comes back off.",
+     "check": {
+      "kind": "schema",
+      "field": "resolution",
+      "path": "requiredExpression",
+      "absent": true
+     }
+    },
+    {
+     "title": "Switch Required on",
+     "text": "Turn on the **Required** switch. The schema gets `validate.required: true`, the key Form.js itself reads.",
+     "check": {
+      "kind": "schema",
+      "field": "resolution",
+      "path": "validate.required",
+      "equals": true
+     }
+    },
+    {
+     "title": "Static means always",
+     "text": "In the preview, set **Priority** to Low. The resolution keeps its asterisk, and a submit still reports the empty field: a static switch does not look at the priority.",
+     "check": {
+      "kind": "data",
+      "field": "priority",
+      "equals": "low"
+     }
+    },
+    {
+     "title": "Click fx",
+     "text": "Click **fx** next to Required. The box shows `true`, and `validate.required` is removed in the same step.",
+     "check": {
+      "kind": "schema",
+      "field": "resolution",
+      "path": "validate.required",
+      "absent": true
+     }
+    },
+    {
+     "title": "Write the rule",
+     "text": "Replace `true` with `priority = \"critical\"`.",
+     "check": {
+      "kind": "schema",
+      "field": "resolution",
+      "path": "requiredExpression",
+      "equals": "=priority = \"critical\""
+     }
+    },
+    {
+     "title": "Low priority: optional",
+     "text": "Make sure **Priority** is Low in the preview. The asterisk is gone and the submit has no error for the resolution.",
+     "check": {
+      "kind": "submitErrors",
+      "excludes": "resolution"
+     }
+    },
+    {
+     "title": "Critical priority: required",
+     "text": "Set **Priority** to Critical. The asterisk comes back and the empty resolution is an error again.",
+     "check": {
+      "kind": "submitErrors",
+      "includes": "resolution"
+     }
+    },
+    {
+     "title": "Undo the switch in one step",
+     "text": "Press **Undo** (↶) until the expression box closes. Typing may have made one or two undo steps; the fx switch itself is one more. That last Undo puts back `validate.required: true` and removes `requiredExpression` together.",
+     "check": {
+      "kind": "schema",
+      "field": "resolution",
+      "path": "validate.required",
+      "equals": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/34-disabled-vs-read-only",
+   "title": "Disabled vs read-only",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "Both locks stop the user from typing, but they are not the same: read-only keeps the value and submits it; Form.js drops a static disabled field from validation and from the data. A rule lock only locks the screen. FieldLock combines every reason with two rules: a read-only form wins, and a rule can add a lock but never remove one.",
+   "url": "/book/34-disabled-vs-read-only",
+   "md": "/docs/lesson/34-disabled-vs-read-only.md",
+   "headings": [
+    "Disabled vs read-only",
+    "What you will do",
+    "Two locks in Form.js",
+    "A rule lock only locks the screen",
+    "How FieldLock decides",
+    "The checkbox problem",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "disabled",
+    "read-only",
+    "readonly",
+    "disabledExpression",
+    "readonlyExpression",
+    "FieldLock",
+    "resolveFieldLock",
+    "form readOnly",
+    "submit data",
+    "validation",
+    "checkbox guard",
+    "radio",
+    "file input",
+    "lock rules",
+    "inspector"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A7 Toggle-or-FEEL",
+     "note": "source wins (blueprint §8): read-only has its own readonlyExpression key"
+    },
+    {
+     "type": "article",
+     "ref": "A8 Five evaluators, one pattern",
+     "note": "source wins: Disabled does not set the DOM attribute itself; the evaluators keep states and FieldLock passes them to the fields as props"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FieldLock/FieldLock.ts#L35-L44",
+     "note": "the source lock rule"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/lock.ts#L18-L31 (Field Guide)",
+     "note": "resolveFieldLock and isLockable"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/FieldLock.ts#L63-L113 (Field Guide)",
+     "note": "the field wrapper and the checkbox, radio and file guard"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/ruleEvaluators.ts#L16-L42 (Field Guide)",
+     "note": "Disabled and Readonly evaluators"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2079-L2080",
+     "note": "disabled = !form readOnly && (form disabled || field.disabled)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1293-L1306",
+     "note": "useReadonly: a read-only form wins"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9686-L9692",
+     "note": "validate() skips a field whose schema has disabled: true"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9873-L9878",
+     "note": "_getSubmitData() skips the same fields"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10441",
+     "note": "Disabled tooltip: its data will not be submitted; it takes precedence over read-only"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12462",
+     "note": "Read only tooltip: its data will still be submitted"
+    },
+    {
+     "type": "sample",
+     "ref": "src/samples/lessons/34-disabled-vs-read-only.form.json (Field Guide lesson sample)"
+    }
+   ],
+   "related": [
+    "article/07-toggle-or-feel",
+    "article/08-five-evaluators-one-pattern",
+    "reference/field-lock",
+    "reference/evaluator-disabled",
+    "reference/evaluator-readonly",
+    "lesson/32-fx-toggle-static-or-expression",
+    "lesson/33-required-static-to-fx",
+    "lesson/35-hide-native-vs-custom-rule"
+   ],
+   "order": 34,
+   "part": 5,
+   "tracks": [
+    "fx"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "inspector",
+    "sample": "34-disabled-vs-read-only"
+   },
+   "steps": [
+    {
+     "title": "One field is always disabled",
+     "text": "Status is Open. Only *Internal reference* is locked: its schema has the static `disabled: true`."
+    },
+    {
+     "title": "Close the request",
+     "text": "Set **Status** to Closed. *Approver note* has the rule `readonlyExpression: \"=status = \\\"closed\\\"\"`, so it becomes read-only. Its text is still easy to read.",
+     "check": {
+      "kind": "state",
+      "field": "approver_note",
+      "property": "readonly",
+      "equals": true
+     }
+    },
+    {
+     "title": "The disabled rule",
+     "text": "*Cost center* has the same rule as `disabledExpression`. It becomes disabled: greyed out.",
+     "check": {
+      "kind": "state",
+      "field": "cost_center",
+      "property": "disabled",
+      "equals": true
+     }
+    },
+    {
+     "title": "Try the checkbox",
+     "text": "Click *Notify the requester*. A browser ignores `readonly` on a checkbox; FieldLock blocks the click itself, so the box does not change.",
+     "check": {
+      "kind": "state",
+      "field": "notify_requester",
+      "property": "readonly",
+      "equals": true
+     }
+    },
+    {
+     "title": "A lock you cannot get out of",
+     "text": "Set Status back to Open, clear *Cost center*, then set Status to Closed again. The field is locked, but Form.js still validates it: the submit reports \"Field is required.\" on a field the user cannot edit.",
+     "check": {
+      "kind": "submitErrors",
+      "includes": "cost_center"
+     }
+    },
+    {
+     "title": "Make the whole form read-only",
+     "text": "Switch the form to **read-only**. Every field is now read-only, and none is disabled, not even *Internal reference*. The form-level setting wins.",
+     "check": {
+      "kind": "state",
+      "field": "cost_center",
+      "property": "readonly",
+      "equals": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "lesson/35-hide-native-vs-custom-rule",
+   "title": "Hide: native condition vs custom rule",
+   "kind": "lesson",
+   "status": "verified-against-source",
+   "summary": "Hide if is one schema key, conditional.hide, read by two engines: Form.js with the form data, and the Form Logics Hide evaluator with the full context. Either can hide a field, neither can show it again, and the two kinds of hiding treat the field's value differently.",
+   "url": "/book/35-hide-native-vs-custom-rule",
+   "md": "/docs/lesson/35-hide-native-vs-custom-rule.md",
+   "headings": [
+    "Hide: native condition vs custom rule",
+    "What you will do",
+    "One key, two engines",
+    "Where they differ",
+    "What hiding does to the value",
+    "What changed from the source",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "hide",
+    "Hide if",
+    "conditional.hide",
+    "HideEvaluator",
+    "native condition",
+    "custom rule",
+    "compare",
+    "Standard",
+    "Extended",
+    "record_status",
+    "negative logic",
+    "hidden value",
+    "submit data",
+    "required when hidden",
+    "fl-rule-hidden",
+    "Condition group"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A8 Five evaluators, one pattern",
+     "note": "matches the source on hide: the source set style.display on elements found with document.querySelector; the Field Guide changed this"
+    },
+    {
+     "type": "article",
+     "ref": "A19 One Form Logics group",
+     "note": "the source has nine contributors to the group; Hide if is one of them"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L95-L183",
+     "note": "the source: evaluate conditional.hide, then style.display on page-wide lookups"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/HideIfEntry/HideIfEntry.js#L41-L77"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/ruleEvaluators.ts#L44-L63 (Field Guide)",
+     "note": "HideEvaluator: the same key, the full Form Logics context, no DOM writes"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/FieldLock.ts#L76-L80 (Field Guide)",
+     "note": "a field hidden by the rule renders only a hidden marker"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/ruleEvaluators.ts#L140-L146 (Field Guide)",
+     "note": "a field hidden by the rule is not required"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/FormLogicsPropertiesProvider.ts#L22-L25 (Field Guide)",
+     "note": "Form Logics replaces the upstream Condition group; its Hide if writes the same key"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081",
+     "note": "conditional.hide is a unary test on the Form.js context"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2152",
+     "note": "a field hidden by Form.js is not rendered"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1251-L1264",
+     "note": "values of fields hidden by Form.js are removed from the data"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12537-L12591",
+     "note": "the upstream Hide if entry (Condition group)"
+    },
+    {
+     "type": "sample",
+     "ref": "src/samples/lessons/35-hide-native-vs-custom-rule.form.json (Field Guide lesson sample)"
+    },
+    {
+     "type": "decision",
+     "ref": "Field Guide blueprint §10 (hide: no DOM writes, scoped to the form)"
+    }
+   ],
+   "related": [
+    "article/08-five-evaluators-one-pattern",
+    "article/19-form-logics-group",
+    "reference/evaluator-hide",
+    "reference/feel-context",
+    "reference/schema-keys",
+    "lesson/27-building-the-context",
+    "lesson/30-what-formjs-does-natively-with-feel",
+    "lesson/34-disabled-vs-read-only",
+    "lesson/36-binding-computed-values"
+   ],
+   "order": 35,
+   "part": 5,
+   "tracks": [
+    "fx"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "compare",
+    "sample": "35-hide-native-vs-custom-rule",
+    "select": "closure_summary"
+   },
+   "steps": [
+    {
+     "title": "Same key, two answers",
+     "text": "*Closure summary* has `conditional.hide: \"=record_status = \\\"open\\\"\"`. **Standard** shows it: Form.js has no `record_status`, so the test is `null = \"open\"`, which is `false`. **Extended** hides it: the mock record is open."
+    },
+    {
+     "title": "A rule both engines agree on",
+     "text": "Choose **Yes** for \"Is a follow-up needed?\". *Follow-up owner* has `follow_up != \"yes\"`. It reads a form field, so both sides now show it.",
+     "check": {
+      "kind": "state",
+      "field": "follow_up_owner",
+      "property": "hidden",
+      "equals": false
+     }
+    },
+    {
+     "title": "Compare the submitted data",
+     "text": "Submit both sides with the follow-up answer back on **No**. Neither side sends `follow_up_owner`: Form.js hid it. The Extended side still sends `closure_summary`: only the rule hid it, and Form.js still counts the field."
+    }
+   ]
+  },
+  {
+   "id": "lesson/36-binding-computed-values",
+   "title": "Binding: computed values",
+   "kind": "lesson",
+   "status": "article-differs-source-wins",
+   "summary": "Binding (feelExpression) makes a normal, visible field a computed one: on every run its FEEL result is written into the field. Compare it with the Form.js expression field, see null clear the field and a failure write nothing, and learn why the user cannot keep their own text in a bound field.",
+   "url": "/book/36-binding-computed-values",
+   "md": "/docs/lesson/36-binding-computed-values.md",
+   "headings": [
+    "Binding: computed values",
+    "What you will do",
+    "Two ways to compute a value",
+    "The rules of Binding",
+    "Where Binding runs",
+    "FEEL only",
+    "What to remember",
+    "Next"
+   ],
+   "keywords": [
+    "binding",
+    "feelExpression",
+    "computed value",
+    "BindingEvaluator",
+    "expression field",
+    "computeOn",
+    "Target value",
+    "includeSchemaFields",
+    "null clears",
+    "Latest Binding",
+    "value writers",
+    "run order",
+    "toFormValue",
+    "JavaScript fallback",
+    "new Function",
+    "incident-work-step"
+   ],
+   "sources": [
+    {
+     "type": "article",
+     "ref": "A8 Five evaluators, one pattern",
+     "note": "source wins (blueprint §8): 11 services, not 5; the source Binding also skips fields with a Latest Binding and ran JavaScript-looking text with new Function"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L136-L178",
+     "note": "the field loop: Latest Binding skip, failure (undefined) writes nothing"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L569",
+     "note": "FEEL first; text that looks like a JavaScript function skips FEEL"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L607-L617",
+     "note": "evaluateJavaScript with new Function"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/extention/BindingEntry/BindingEntry.js#L1-L51"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/bindingEvaluators.ts#L27-L94 (Field Guide)",
+     "note": "toFormValue and BindingEvaluator"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/runtime/FormLogicsRuntime.ts#L26-L68 (Field Guide)",
+     "note": "value writers first, then one context for the boolean rules"
+    },
+    {
+     "type": "source",
+     "ref": "src/formjs/editor/fxProperties.ts#L59-L66 (Field Guide)",
+     "note": "Binding is a FEEL-only entry on input fields"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5165",
+     "note": "the Form.js expression field: computeOn change or presubmit, no UI"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L11520-L11570",
+     "note": "Target value and Compute on entries"
+    },
+    {
+     "type": "sample",
+     "ref": "sample/incident-work-step"
+    }
+   ],
+   "related": [
+    "article/08-five-evaluators-one-pattern",
+    "reference/evaluator-binding",
+    "reference/feel-context",
+    "reference/schema-keys",
+    "sample/incident-work-step",
+    "lesson/27-building-the-context",
+    "lesson/28-types-numbers-ids-null-dates",
+    "lesson/35-hide-native-vs-custom-rule"
+   ],
+   "order": 36,
+   "part": 5,
+   "tracks": [
+    "fx"
+   ],
+   "minutes": 12,
+   "lab": {
+    "type": "studio",
+    "sample": "incident-work-step",
+    "mode": "extended",
+    "select": "last_restored_at"
+   },
+   "steps": [
+    {
+     "title": "Look at the Form.js way first",
+     "text": "*last_restored_at* is an **expression field**, a Form.js type. In General, **Target value** holds its FEEL and **Compute on** says when it runs. It has no input on screen."
+    },
+    {
+     "title": "Pick a visible field",
+     "text": "Select *update_note*, the \"Update note\" text area. Users can see and edit it.",
+     "check": {
+      "kind": "selected",
+      "field": "update_note"
+     }
+    },
+    {
+     "title": "Add a Binding",
+     "text": "In **Form Logics**, type `\"Work status: \" + work_status` in **Binding**. Binding is FEEL only, so there is no switch.",
+     "check": {
+      "kind": "schema",
+      "field": "update_note",
+      "path": "feelExpression",
+      "present": true
+     }
+    },
+    {
+     "title": "Null clears the field",
+     "text": "In the preview, no work status is chosen yet. `\"Work status: \" + null` is `null`, and Binding writes `null`: the note is empty."
+    },
+    {
+     "title": "Choose a status",
+     "text": "Set **Work status** to Verifying. The note becomes \"Work status: verify\". Binding uses the option value, not the label.",
+     "check": {
+      "kind": "data",
+      "field": "update_note",
+      "equals": "Work status: verify"
+     }
+    },
+    {
+     "title": "Try to type your own text",
+     "text": "Type something in the note. As soon as the form changes, Binding writes its result again. A bound field is computed, not a default."
+    },
+    {
+     "title": "Remove the Binding",
+     "text": "Clear the **Binding** box. The key is removed, and the note keeps its last value, now editable again.",
+     "check": {
+      "kind": "schema",
+      "field": "update_note",
+      "path": "feelExpression",
+      "absent": true
+     }
+    }
    ]
   },
   {

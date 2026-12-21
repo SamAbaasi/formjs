@@ -1,4 +1,4 @@
-import { test, expect } from './helpers';
+import { test, expect, useLessonFixtures } from './helpers';
 
 // Design check: compare each page with its approved screenshot (tests/e2e/visual.spec.ts-snapshots).
 // Approve a new design with:  npx playwright test visual --update-snapshots
@@ -8,12 +8,16 @@ const SHOTS = [
   { name: 'docs', path: '/docs' },
   { name: 'agents', path: '/agents' },
   { name: 'studio', path: '/studio?sample=starter-service-request&mode=extended', wait: '[data-testid=canvas] .fjs-form-field' },
-  { name: 'logic', path: '/logic' }
-];
+  { name: 'logic', path: '/logic' },
+  { name: 'feel', path: '/feel?example=E05', wait: '[data-testid=feel-truth]' },
+  { name: 'learn', path: '/learn', fixtures: true, wait: '[data-testid=track-fx]' },
+  { name: 'lesson', path: '/book/90-fixture-studio?track=fx', fixtures: true, wait: '[data-testid=preview] .fjs-form-field' }
+] as { name: string; path: string; wait?: string; fixtures?: boolean }[];
 
 for (const s of SHOTS) {
   test(`visual: ${s.name} @mobile`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('fg-hint-studio-v1', '1'));
+    if (s.fixtures) await useLessonFixtures(page);
     await page.goto(s.path);
     await page.waitForLoadState('networkidle');
     if (s.wait) await page.locator(s.wait).first().waitFor();

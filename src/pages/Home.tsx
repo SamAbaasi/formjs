@@ -1,8 +1,8 @@
 import { Link } from '../router';
 
 const PATHS = [
-  { to: '/studio?sample=starter-service-request&mode=extended', title: 'Add an fx property', text: 'Switch a property between a fixed value and a FEEL expression and watch the schema and the form change.' },
-  { to: '/logic', title: 'FEEL at runtime', text: 'See the FEEL context a field sees, and why a field is required, read-only or hidden right now.' },
+  { to: '/learn/fx', title: 'Add an fx property', text: 'Switch a property between a fixed value and a FEEL expression and watch the schema and the form change.' },
+  { to: '/learn/feel', title: 'FEEL at runtime', text: 'See the FEEL context a field sees, test a rule on real values, and learn the traps before they ship.' },
   { to: '/docs', title: 'Build a component', text: 'Renderer, palette entry, Properties Panel group and registration — step by step, from the real source.' },
   { to: '/docs', title: 'Build an evaluator', text: 'Write a module that reads a schema key, evaluates FEEL and changes the running form.' }
 ];

@@ -1,36 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { marked } from 'marked';
-import { BASE, Link } from '../router';
+import { BASE, Link, useRouter } from '../router';
+import { loadDocsIndex, type Entry } from '../docsIndex';
+import { renderMarkdown, routeLinks, stripFrontmatter } from '../markdown';
 
 // Renders the same Markdown files that agents read (/docs/<id>.md), so people and
 // agents always see one source. Each page shows where its content came from.
-type Source = { type: string; ref: string; url?: string; note?: string; commit?: string };
-type Entry = { id: string; title: string; kind: string; status: string; summary?: string; url: string; md: string; sources: Source[]; related?: string[] };
-
-let indexCache: Promise<Entry[]> | null = null;
-const loadIndex = () => (indexCache ??= fetch(BASE + '/docs/index.json').then((r) => {
-  if (!r.ok) throw new Error('docs index missing');
-  return r.json();
-}).then((j) => j.docs as Entry[]));
-
-function stripFrontmatter(md: string) {
-  return md.startsWith('---') ? md.slice(md.indexOf('\n---', 3) + 4).replace(/^\s+/, '') : md;
-}
 
 export default function Docs({ path }: { path: string }) {
   const id = path === '/agents' ? 'agents' : decodeURIComponent(path.replace(/^\/docs\/?/, ''));
   const [index, setIndex] = useState<Entry[] | null>(null);
   const [html, setHtml] = useState<string>('');
   const [err, setErr] = useState<string | null>(null);
+  const { go } = useRouter();
 
-  useEffect(() => { loadIndex().then(setIndex).catch((e) => setErr(String(e.message || e))); }, []);
+  useEffect(() => { loadDocsIndex().then(setIndex).catch((e) => setErr(String(e.message || e))); }, []);
   const entry = useMemo(() => index?.find((d) => d.id === id) || null, [index, id]);
 
   useEffect(() => {
     if (!id || !entry) { setHtml(''); return; }
     let live = true;
     fetch(BASE + entry.md).then((r) => r.text()).then((md) => {
-      if (live) setHtml(marked.parse(stripFrontmatter(md), { async: false }) as string);
+      if (live) setHtml(renderMarkdown(stripFrontmatter(md)));
     }).catch((e) => live && setErr(String(e)));
     return () => { live = false; };
   }, [id, entry]);
@@ -51,7 +41,7 @@ export default function Docs({ path }: { path: string }) {
             <h2 style={{ textTransform: 'capitalize' }}>{kind}s</h2>
             <ul className="doclist">
               {docs.map((d) => (
-                <li key={d.id}><span className="kind">{d.id}</span><Link to={'/docs/' + d.id}>{d.title}</Link>{d.summary ? <div className="small" style={{ color: 'var(--muted)', fontSize: 13 }}>{d.summary}</div> : null}</li>
+                <li key={d.id}><span className="kind">{d.id}</span><Link to={d.kind === 'lesson' ? d.url : '/docs/' + d.id}>{d.title}</Link>{d.summary ? <div className="small" style={{ color: 'var(--muted)', fontSize: 13 }}>{d.summary}</div> : null}</li>
               ))}
             </ul>
           </section>
@@ -66,7 +56,7 @@ export default function Docs({ path }: { path: string }) {
     <div className="wrap" data-testid="doc-page">
       <article className="doc">
         <p className="eyebrow">{entry.kind} · <span className={'status ' + (entry.status.includes('differs') ? 'differs' : entry.status === 'planned' ? 'planned' : '')}>{entry.status}</span></p>
-        <div dangerouslySetInnerHTML={{ __html: html }} />
+        <div dangerouslySetInnerHTML={{ __html: html }} onClick={routeLinks(go)} />
         <aside className="sources" data-testid="doc-sources">
           <h4>Sources</h4>
           <ul style={{ margin: 0, paddingLeft: 18 }}>

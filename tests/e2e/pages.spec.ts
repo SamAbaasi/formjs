@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, layoutInvariants, expectOnlyChanged } from './helpers';
+import { test, expect, layoutInvariants, expectOnlyChanged, useLessonFixtures } from './helpers';
 
-const PAGES = ['/', '/docs', '/agents', '/logic'];
+const PAGES = ['/', '/docs', '/agents', '/logic', '/feel', '/learn'];
 
 for (const path of PAGES) {
   test(`page ${path} renders with footer and no layout problems @mobile`, async ({ page }) => {
@@ -70,8 +70,9 @@ test('docs index links open docs; clicking one changes only the page body', asyn
   await expect(page.getByTestId('doc-page')).toBeVisible();
 });
 
-for (const path of ['/', '/docs', '/agents']) {
+for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/learn', '/book/91-fixture-feel', '/book/92-fixture-inspector']) {
   test(`accessibility: no serious or critical issues on ${path}`, async ({ page }) => {
+    await useLessonFixtures(page);
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     const result = await new AxeBuilder({ page }).analyze();
@@ -85,6 +86,15 @@ test('accessibility: the Studio shell (outside Form.js internals) has no serious
   await page.goto('/studio?mode=standard');
   await page.getByTestId('canvas').locator('.fjs-form-field').first().waitFor();
   const result = await new AxeBuilder({ page }).exclude('[data-region="palette"]').exclude('[data-region="canvas"]').exclude('[data-region="panel"]').exclude('[data-testid="preview"]').analyze();
+  const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+  expect(bad, 'axe: ' + bad.join(', ')).toEqual([]);
+});
+
+test('accessibility: a studio lesson (outside Form.js internals) has no serious issues', async ({ page }) => {
+  await useLessonFixtures(page);
+  await page.goto('/book/90-fixture-studio');
+  await page.getByTestId('preview').locator('.fjs-form-field').first().waitFor();
+  const result = await new AxeBuilder({ page }).exclude('[data-region="canvas"]').exclude('[data-region="panel"]').exclude('[data-testid="preview"]').analyze();
   const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes[0]?.target}`);
   expect(bad, 'axe: ' + bad.join(', ')).toEqual([]);
 });

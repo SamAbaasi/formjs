@@ -52,6 +52,45 @@ for (const file of walk(contentDir).sort()) {
   docs.push({ file: rel, meta, body, headings, raw });
 }
 
+// Lessons: the lab and steps the lesson page runs (content/meta/lesson-format.md).
+const LAB_TYPES = ['studio', 'feel', 'inspector', 'compare'];
+const CHECK_KEYS = {
+  selected: ['field'], schema: ['field', 'path'], data: ['field'], submitErrors: [], state: ['field', 'property'],
+  feelResult: [], feelExpression: ['includes'], feelClean: []
+};
+const STATE_PROPERTIES = ['required', 'readonly', 'disabled', 'hidden'];
+const sampleIds = new Set(readdirSync(join(root, 'src/samples')).filter((f) => f.endsWith('.form.json')).map((f) => f.replace('.form.json', '')));
+try {
+  for (const m of readFileSync(join(root, 'src/samples/lessons/index.ts'), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) sampleIds.add(m[1]);
+} catch { /* no lesson samples */ }
+const exampleIds = new Set(JSON.parse(readFileSync(join(root, 'src/data/feel-examples.json'), 'utf8')).map((e) => e.id));
+for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
+  const { lab, steps, order, tracks } = d.meta;
+  const at = (msg) => errors.push(`${d.file}: ${msg}`);
+  if (typeof order !== 'number') at('"order" (the lesson number) is required');
+  if (tracks && !Array.isArray(tracks)) at('"tracks" must be a list');
+  if (!lab) { at('"lab" is required'); continue; }
+  if (!LAB_TYPES.includes(lab.type)) at(`lab.type "${lab.type}" not in ${LAB_TYPES.join('|')}`);
+  if (lab.sample && !sampleIds.has(lab.sample)) at(`lab.sample "${lab.sample}" is not a sample (${[...sampleIds].join(', ')})`);
+  if (lab.example && !exampleIds.has(lab.example)) at(`lab.example "${lab.example}" is not in src/data/feel-examples.json`);
+  if (lab.type === 'feel' && !lab.example && !lab.expression && !lab.sample) at('a feel lab needs "example", "expression" or "sample"');
+  if (lab.mode && !['standard', 'extended'].includes(lab.mode)) at(`lab.mode "${lab.mode}" not standard|extended`);
+  if (!Array.isArray(steps) || !steps.length) { at('"steps" must be a non-empty list'); continue; }
+  steps.forEach((st, i) => {
+    if (!st?.title) at(`steps[${i}] needs a title`);
+    const c = st?.check;
+    if (!c) return;
+    if (!(c.kind in CHECK_KEYS)) return at(`steps[${i}].check.kind "${c.kind}" not in ${Object.keys(CHECK_KEYS).join('|')}`);
+    for (const k of CHECK_KEYS[c.kind]) if (c[k] === undefined) at(`steps[${i}].check (${c.kind}) needs "${k}"`);
+    if (c.kind === 'state' && !STATE_PROPERTIES.includes(c.property)) at(`steps[${i}].check.property "${c.property}" not in ${STATE_PROPERTIES.join('|')}`);
+    if (c.kind === 'schema' && [c.equals !== undefined, c.present, c.absent].filter(Boolean).length !== 1) at(`steps[${i}].check (schema) needs exactly one of equals, present, absent`);
+    if ((c.kind === 'data' || c.kind === 'feelResult' || c.kind === 'state') && c.equals === undefined) at(`steps[${i}].check (${c.kind}) needs "equals"`);
+    if (c.kind === 'submitErrors' && !c.includes && !c.excludes) at(`steps[${i}].check (submitErrors) needs "includes" or "excludes"`);
+    if (['feelResult', 'feelExpression', 'feelClean'].includes(c.kind) && lab.type !== 'feel') at(`steps[${i}].check (${c.kind}) needs a feel lab`);
+    if (['selected', 'schema'].includes(c.kind) && lab.type !== 'studio') at(`steps[${i}].check (${c.kind}) needs a studio lab`);
+  });
+}
+
 const ids = new Set();
 for (const d of docs) {
   if (ids.has(d.meta.id)) errors.push(`duplicate id "${d.meta.id}"`);
@@ -77,7 +116,12 @@ for (const d of docs) {
   const mdPath = `/docs/${id}.md`;
   mkdirSync(dirname(join(outDir, mdPath)), { recursive: true });
   writeFileSync(join(outDir, mdPath), d.raw.endsWith('\n') ? d.raw : d.raw + '\n');
-  index.push({ id, title, kind, status, summary: summary || '', url: `/docs/${id}`, md: mdPath, headings: d.headings, keywords, sources, related });
+  const entry = { id, title, kind, status, summary: summary || '', url: `/docs/${id}`, md: mdPath, headings: d.headings, keywords, sources, related };
+  if (kind === 'lesson') {
+    const { order, part, tracks = [], minutes, lab, steps } = d.meta;
+    Object.assign(entry, { url: `/book/${id.replace(/^lesson\//, '')}`, order, part, tracks, minutes, lab, steps });
+  }
+  index.push(entry);
   // heading-level chunks (≈ one idea each) for keyword search by agents and the site
   const parts = d.body.split(/^(?=##\s)/m);
   parts.forEach((part, i) => {

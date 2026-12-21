@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test as base, expect, type Page, type Locator } from '@playwright/test';
 
 /* ------------------------------------------------------------------ errors
@@ -142,4 +143,17 @@ export function rng(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/* --------------------------------------------------------- lesson fixtures
+ * Four fixture lessons (one per lab type) served in place of the docs index, so the lesson
+ * page is tested on its own, whatever lessons are written. */
+const lessonFixtures = JSON.parse(readFileSync(new URL('./fixtures/lessons.json', import.meta.url), 'utf8'));
+
+export async function useLessonFixtures(page: Page) {
+  await page.route('**/docs/index.json', (r) => r.fulfill({ json: { docs: lessonFixtures.entries } }));
+  await page.route(/\/docs\/lesson\/9[0-3]-fixture-[a-z]+\.md$/, (r) => {
+    const id = new URL(r.request().url()).pathname.replace(/^.*\/docs\//, '').replace(/\.md$/, '');
+    return r.fulfill({ body: lessonFixtures.md[id], contentType: 'text/markdown' });
+  });
 }

@@ -164,7 +164,9 @@ export default function Studio() {
         <span className="title">Form Studio</span>
         <label className="sr-only" htmlFor="sample-select">Sample form</label>
         <select id="sample-select" className="btn" value={sampleId} onChange={(e) => setSampleId(e.target.value)} data-testid="sample-select">
-          {SAMPLES.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+          {[...SAMPLES, ...(sampleId === 'handoff' || !SAMPLES.some((x) => x.id === sampleId) ? [sampleById(sampleId)] : [])]
+            .filter((s, i, all) => all.findIndex((x) => x.id === s.id) === i)
+            .map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
         <div className="seg" role="group" aria-label="Modules loaded">
           <button type="button" aria-pressed={mode === 'standard'} onClick={() => setMode('standard')} title="Only the official Form.js modules">Standard</button>
