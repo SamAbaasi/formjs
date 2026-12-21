@@ -51,11 +51,11 @@ function highlight(text: string, lang: string) {
   try { return hljs.highlight(text, { language: name, ignoreIllegals: true }).value; } catch { return esc(text); }
 }
 
-/** Code theme: "paper" (light) or "night"; kept in this browser. */
+/** Code theme for every block on the site: "night" (dark, the default) or "paper" (light); kept in this browser. */
 const THEME_KEY = 'fg-code-theme';
 export function applyCodeTheme(theme?: string) {
   let t = theme;
-  if (!t) { try { t = localStorage.getItem(THEME_KEY) || 'paper'; } catch { t = 'paper'; } }
+  if (!t) { try { t = localStorage.getItem(THEME_KEY) || 'night'; } catch { t = 'night'; } }
   document.documentElement.dataset.codeTheme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch { /* private mode */ }
   return t;

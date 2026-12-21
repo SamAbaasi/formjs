@@ -149,11 +149,13 @@ test('code blocks: colours, long blocks fold, the light/dark switch is kept @mob
   expect((await block.boundingBox())!.height).toBeGreaterThan(folded + 100);
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded', 'false');
-  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('paper');
+  // dark by default; one click switches every block to light, and the choice is kept
+  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('night');
   await block.locator('[data-code-theme-toggle]').click();
-  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('night');
+  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('paper');
+  await expect(page.locator('figure.codeblock').last()).toHaveCSS('background-color', 'rgb(255, 253, 249)');
   await page.goto('/book/36-binding-computed-values');
-  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('night');
+  expect(await page.evaluate(() => document.documentElement.dataset.codeTheme)).toBe('paper');
   await expect(page.locator('figure.codeblock[data-lang="feel"] .lang')).toHaveText('FEEL');
   await expect(page.locator('figure.codeblock[data-lang="feel"] .hljs-built_in').first()).toBeVisible();
   await layoutInvariants(page);

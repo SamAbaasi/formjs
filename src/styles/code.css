@@ -1,7 +1,7 @@
 /* Code blocks in articles, reference pages and lessons: a window in the style of carbon.now.sh
    (three dots, language, soft shadow) with syntax colours from highlight.js. Two themes:
-   "paper" (light, the default, in the site's colours) and "night" (dark). The reader switches
-   with the ◐ button; the choice is kept in this browser (html[data-code-theme]). */
+   "night" (dark, the default) and "paper" (light, in the site's colours). The ◐ button on any
+   block switches every block; the choice is kept in this browser (html[data-code-theme]). */
 
 .codeblock{
   --cb-bg:#FFFDF9; --cb-bar:#F5F0E6; --cb-line:#E8E1D2; --cb-ink:#2A2E2B; --cb-muted:#6E6A5E;
