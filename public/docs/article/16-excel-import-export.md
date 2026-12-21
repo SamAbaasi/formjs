@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 16: Excel Import and Export in the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 16)"
     url: https://dev.to/samabaasi/excel-import-and-export-in-the-bpmn-io-properties-panel-3j01
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A16"
   - type: decision
@@ -766,7 +766,7 @@ function getCellStringValue(cell) {
 }
 ```
 
-**Numbers in the Value column.** If a form designer exports options, the Value column might contain numeric values like `1`, `2`, `3`. Excel stores these as numbers, not strings. When imported, `String(cell.value)` converts them to `"1"`, `"2"`, `"3"`. This is usually correct — the values of form options should be strings. But if the original values were `1`, `2`, `3` (numbers) when configured in the properties panel, importing them as `"1"`, `"2"`, `"3"` (strings) changes their type. Keep this in mind if your forms store numeric values for options.
+**Numbers in the Value column.** If a form designer exports options, the Value column might contain numeric values like `1`, `2`, `3`. Excel stores these as numbers, not strings. When imported, `String(cell.value)` converts them to `"1"`, `"2"`, `"3"`. This is usually correct — form option values should be strings. But if the original values were `1`, `2`, `3` (numbers) when configured in the properties panel, importing them as `"1"`, `"2"`, `"3"` (strings) changes their type. Keep this in mind if your forms store numeric option values.
 
 **The export button disabled state.** The Export button is disabled when `items.length === 0`. This prevents the export handler from running with no data, which would create an Excel file with only the header row — valid but useless and potentially confusing.
 

@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 9: React Inside Preact: Mounting React Components in a Form-JS Renderer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 9)"
     url: https://dev.to/samabaasi/react-inside-preact-mounting-react-components-in-a-form-js-renderer-2mjh
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A9"
   - type: decision
@@ -278,7 +278,7 @@ Cleanup runs in `useEffect` (not `useLayoutEffect`) because cleanup should happe
 
 The deferred cleanup introduces a race condition. Here is the exact scenario:
 
-```
+```plaintext
 t=0ms:   Preact component mounts
          → useLayoutEffect runs, creates React root, generation = 1
          → reactRoots.set(containerId, { mounted: true, generation: 1 })
@@ -343,7 +343,7 @@ setTimeout(() => {
 
 With the generation counter, the scenario plays out correctly:
 
-```
+```plaintext
 t=50ms:  Component unmounts
          capturedGeneration = 1
          setTimeout scheduled
@@ -900,7 +900,7 @@ MyFieldRenderer.config = {
 
 ## The Tradeoffs
 
-**Two React trees in one page.** React's context system doesn't cross the bridge. A React Context provider above the Form-JS form does not provide values to React components mounted inside Preact renderers. Each React component inside the bridge is a separate React tree. If your React components need shared context (theme, authentication, i18n), you must provide it explicitly as props or create a context provider wrapper inside each bridge render call.
+**Two React trees in one page.** React's context system doesn't cross the bridge. A React Context provider above the Form-JS form does not provide values to React components mounted inside Preact renderers. Each React component inside the bridge is a separate React tree. If your React components need shared context (theme, auth, i18n), you must provide it explicitly as props or create a context provider wrapper inside each bridge render call.
 
 **The 150ms window is a guess.** The deferred cleanup uses 150ms because that was long enough in practice to prevent false unmounts during Form-JS's re-render cycles. It's not based on a React internal guarantee. In a heavily loaded application or on a slow device, Form-JS might complete its re-render in more than 150ms, and the generation counter would be the only protection against incorrect cleanup.
 

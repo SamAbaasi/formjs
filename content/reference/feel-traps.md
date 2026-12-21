@@ -106,7 +106,9 @@ Fixed:
 
 Seen 7 times, e.g. `=date(resolved_at) > date(incident_started_at)` as a date rule (example E15).
 
-`date()` keeps only the calendar day. A record resolved later on the same day fails the rule. Compare `date and time(...)` values. If the host already turns date-time fields into FEEL temporals (the source's context provider does), compare the fields directly.
+`date()` keeps only the calendar day. A record resolved later on the same day fails the rule. Compare `date and time(...)` values. If the host already turns date-time fields into FEEL temporals (the source's context provider does), you can also compare the fields directly.
+
+Careful outside the Field Guide: in plain FEEL, `date and time(x)` returns `null` when `x` is already a date-time, so with the source's context provider `date and time(resolved_at)` is `null`. The Field Guide accepts both forms (see `reference/feel-context`, "In the Field Guide rebuild").
 
 As written in the forms:
 

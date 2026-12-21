@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 8: Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 8)"
     url: https://dev.to/samabaasi/five-evaluators-one-pattern-scaling-conditional-logic-across-a-form-3nem
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A8"
   - type: decision
@@ -93,7 +93,7 @@ I'm presenting the pattern here before the implementations so you don't make the
 
 Every evaluator in my system does exactly these six things, in this order:
 
-```
+```plaintext
 1. INITIALIZE
    On form.init: set _initialized = true, trigger first evaluation
 
@@ -312,7 +312,7 @@ This shared structure handles all six responsibilities. The unique parts — `_d
 
 Without the re-entry guard, you get an infinite loop:
 
-```
+```plaintext
 evaluateAll() runs
   → _setState({ data: updates })
     → form fires 'changed' event

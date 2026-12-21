@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 13: The Conditional Options Algorithm: Priority Mode vs Merge Mode (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 13)"
     url: https://dev.to/samabaasi/the-conditional-options-algorithm-priority-mode-vs-merge-mode-if4
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A13"
   - type: decision
@@ -64,7 +64,7 @@ A conditional options system needs to answer one question at runtime:
 
 Each rule has:
 - A FEEL condition (`= category = "Hardware"`)
-- A list of the values of the options to show when the condition is true (`["option_1", "option_3", "option_7"]`)
+- A list of option values to show when the condition is true (`["option_1", "option_3", "option_7"]`)
 
 The algorithm evaluates each rule's condition. The rules that evaluate to `true` determine which options to show.
 
@@ -90,7 +90,7 @@ Both are valid. Which is correct depends on what the form is modeling. A role-ba
 
 Before the code, the algorithm in plain language:
 
-```
+```plaintext
 FUNCTION applyConditionalRules(allOptions, rules, formData, fieldKey, priorityMode):
 
   IF rules is empty OR rules is null:
@@ -167,7 +167,7 @@ The algorithm runs in `BindingEvaluator` and writes two values into form data fo
 ```javascript
 // Written by BindingEvaluator for each field with conditional rules:
 formData[`${fieldKey}_conditional_visible_options`] = ['option_1', 'option_3', 'option_7'];
-// The array of the VALUES of the options that should be visible
+// The array of option VALUES that should be visible
 
 formData[`${fieldKey}_conditional_matched`] = true;
 // Whether any rule matched at all
@@ -659,7 +659,7 @@ The toggle in the properties panel (the Priority Mode checkbox in `ConditionalRu
 - Mode: Priority (first match wins)
 
 **Scenario A:** `category = "Hardware"`, `severity = "Normal"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → true ✅ → add quick_fix, upgrade, escalate
   BREAK (priority mode)
 Rule 2: not evaluated
@@ -671,7 +671,7 @@ Result: [quick_fix, upgrade, escalate]
 ```
 
 **Scenario B:** `category = "Software"`, `severity = "Critical"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → false ❌
 Rule 2: = category = "Software" → true ✅ → add patch, upgrade, rollback, escalate
   BREAK (priority mode)
@@ -685,7 +685,7 @@ Result: [patch, upgrade, rollback, escalate]
 Note: `severity = "Critical"` doesn't matter in priority mode — Rule 2 matched first and stopped evaluation. The designer intended "when it's Software, show these options regardless of severity." Rule 3 never fires.
 
 **Scenario C:** `category = ""` (not filled in yet), `severity = "Normal"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → false ❌
 Rule 2: = category = "Software" → false ❌
 Rule 3: = severity = "Critical" → false ❌
@@ -699,7 +699,7 @@ The dropdown shows everything until the user selects a category. This is the exp
 **Now with Merge mode and the same rules:**
 
 **Scenario D:** `category = "Hardware"`, `severity = "Critical"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → true ✅ → add quick_fix, upgrade, escalate
   Continue (merge mode)
 Rule 2: = category = "Software" → false ❌

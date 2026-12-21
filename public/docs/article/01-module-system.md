@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 1: The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 1)"
     url: https://dev.to/samabaasi/the-bpmn-io-form-js-module-system-dependency-injection-nobody-explains-41b8
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A1"
   - type: decision

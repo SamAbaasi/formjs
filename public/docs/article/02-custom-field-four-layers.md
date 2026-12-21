@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 2: Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 2)"
     url: https://dev.to/samabaasi/building-your-first-custom-field-in-form-js-the-complete-four-layer-architecture-5cfc
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A2"
   - type: decision
@@ -82,7 +82,7 @@ The four-layer architecture I'm about to describe solves both problems: separati
 
 Here is the file structure before I explain each layer:
 
-```
+```plaintext
 src/formjs/fieldTypes/gridfield/
 ├── render/
 │   ├── index.js                    ← Layer 1: Render Extension

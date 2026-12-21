@@ -113,3 +113,40 @@ test('Logic lab: a read-only form wins over every rule, rules only add locks', a
   await page.getByTestId('fl-lab-status-open').click();
   await expect(page.getByTestId('fl-lab-row-approver_note-readonly').getByTestId('fl-effective')).not.toContainText(/read-only|true|yes/i);
 });
+
+test('Validation rules: a date rule shows its message in the preview and clears when fixed', async ({ page }) => {
+  await page.goto('/studio?sample=incident-work-step&mode=extended');
+  await studioReady(page);
+  const setData = (data: Record<string, unknown>) => page.evaluate((d) => (window as any).__fgLab.setData(d), data);
+  await setData({ action: 'Resolve', incident_started_at: '2026-01-01T08:00:00Z', resolved_at: '2026-01-01T07:00:00Z' });
+  await expect(preview(page)).toContainText('Resolved time must be after the incident start time');
+  await expect.poll(() => submitErrors(page)).toContain('Field_resolved');
+  await setData({ action: 'Resolve', incident_started_at: '2026-01-01T08:00:00Z', resolved_at: '2026-01-01T09:00:00Z' });
+  await expect(preview(page)).not.toContainText('Resolved time must be after the incident start time');
+});
+
+test('Validation rules: + adds a rule, delete removes it, each is one undo step', async ({ page }) => {
+  await page.goto('/studio?sample=incident-work-step&mode=extended');
+  await studioReady(page);
+  const rules = async () => {
+    const s = await labSchema(page);
+    const find = (cs: any[]): any => cs.reduce((hit, c) => hit || (c.key === 'restored_at' ? c : c.components && find(c.components)), null);
+    return (find(s.components).validation_rules || []).length;
+  };
+  await page.evaluate(() => {
+    const lab = (window as any).__fgLab;
+    const f = lab.editor.get('formFieldRegistry').getAll().find((c: any) => c.key === 'restored_at');
+    lab.editor.get('selection').set(f);
+  });
+  const group = page.getByTestId('fl-validation-rules');
+  await expect(group).toContainText('Validation rules');
+  await expectOnlyChanged(page, ['canvas', 'panel', 'preview', 'drawer', 'wire', 'toolbar'], () => group.getByRole('button', { name: /create/i }).first().click());
+  await expect.poll(rules).toBe(2);
+  await page.getByTestId('undo').click();
+  await expect.poll(rules).toBe(1);
+  await group.locator('.bio-properties-panel-collapsible-entry-header').first().hover();
+  await group.getByRole('button', { name: /delete/i }).first().click();
+  await expect.poll(rules).toBe(0);
+  await page.getByTestId('undo').click();
+  await expect.poll(rules).toBe(1);
+});

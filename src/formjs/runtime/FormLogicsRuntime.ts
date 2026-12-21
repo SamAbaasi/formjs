@@ -11,7 +11,8 @@
  *      settles (a write fires `changed`, which asks for another round);
  *   2. one FEEL context for the settled data;
  *   3. boolean rules: Hide first (Required reads it), then Disabled, Readonly, Required,
- *      Persistent, Show latest value.
+ *      Persistent, Show latest value;
+ *   4. date validation rules (cross-field re-checks).
  * It listens to `changed` at a low priority, so form-js and the host see the change first,
  * and it fires `formLogics.evaluated` when a run is done. `propertiesPanel.updated` is an
  * editor event and never fires in a viewer, so it is not used.
@@ -56,6 +57,8 @@ export class FormLogicsRuntime {
         for (const name of VALUE_WRITERS) this.service(name)?.evaluateAll();
         const context = this.contextProvider.buildContext(this.access.getData(), { schema: this.access.getSchema() });
         for (const name of BOOLEAN_RULES) this.service(name)?.evaluateAll(context);
+        // 4. date validation rules last: they may read what Hide and Disabled decided
+        this.service('dateTimeValidationEvaluator')?.evaluateAll();
       } while (this.again && ++rounds < MAX_ROUNDS);
     } finally {
       this.running = false;

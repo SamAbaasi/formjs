@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 18: File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 18)"
     url: https://dev.to/samabaasi/file-handling-across-the-form-lifecycle-from-selection-to-camunda-task-attachment-58ko
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A18"
   - type: decision
@@ -132,7 +132,7 @@ This technically works but is destructive at scale. A 5MB file becomes a 6.7MB b
 
 ## The Three-Stage System
 
-```
+```plaintext
 Stage 1: SELECTION
   User selects file
   → File stored in component localFiles state
@@ -398,7 +398,7 @@ When a user removes a file, both the local state and the store are updated:
 
 ## The Sequence Diagram
 
-```
+```plaintext
 User            FileUpload         localFiles       _pendingFilesRef    Form Data
   |                |                   |                   |               |
   |--selects file->|                   |                   |               |

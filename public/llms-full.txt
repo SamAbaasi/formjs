@@ -2670,6 +2670,7 @@ DateTimeValidation builds its own, smaller context (see `reference/validation`).
 - **Kept:** the order (host values only if no field has the name → form values by field type, dates as FEEL dates → record info → `now()`, `today()`). (Blueprint §10.)
 - **Fixed:** number-like strings are no longer turned into numbers by default. Identifiers such as `"007"` or `"00123"` stay text; numbers come from `number` fields. The lesson "Types: numbers, IDs, null, dates" shows the before and after. (Blueprint §5 Flow C, §10.)
 - Host values use the neutral `record.*` vocabulary and arrive through `record.context.set`. (Blueprint §12.)
+- **Fixed:** `date and time(x)` also accepts a value that is already a FEEL date-time and returns it unchanged. Because datetime fields become FEEL date-times here, plain FEEL would return `null` for `date and time(resolved_at)`, so rules such as example E15 silently failed. Stock form-js keeps the same field as text, where `date and time(x)` is the right call; accepting both lets one rule work in Standard and Extended mode. Every other call (text, two arguments, `null`) goes to the feelin built-in unchanged. (Field Guide decision, 2026-12-21; pinned by the unit test "date and time() on a datetime field (E15)".)
 
 
 <!-- doc: reference/feel-engine-and-fallbacks | kind: reference | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/reference/feel-engine-and-fallbacks.md -->
@@ -3425,7 +3426,9 @@ Fixed:
 
 Seen 7 times, e.g. `=date(resolved_at) > date(incident_started_at)` as a date rule (example E15).
 
-`date()` keeps only the calendar day. A record resolved later on the same day fails the rule. Compare `date and time(...)` values. If the host already turns date-time fields into FEEL temporals (the source's context provider does), compare the fields directly.
+`date()` keeps only the calendar day. A record resolved later on the same day fails the rule. Compare `date and time(...)` values. If the host already turns date-time fields into FEEL temporals (the source's context provider does), you can also compare the fields directly.
+
+Careful outside the Field Guide: in plain FEEL, `date and time(x)` returns `null` when `x` is already a date-time, so with the source's context provider `date and time(resolved_at)` is `null`. The Field Guide accepts both forms (see `reference/feel-context`, "In the Field Guide rebuild").
 
 As written in the forms:
 
@@ -4547,6 +4550,8 @@ status: verified-against-source
 summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
 keywords: [validation, validation_rules, datetime validation, grid validation, form.validate, monkey-patch, errors, _setState, changed event, field.id, submit, regex, FEEL rule, date(), today(), now(), RequiredValidator, FeelValidator, ValidationRulesGroup, datetime.validation.changed]
 sources:
+  - type: test
+    ref: "tests/unit/dateTimeValidation.test.ts (Field Guide)"
   - type: source
     ref: "src/formjs/extention/Validation/index.js#L1-L20"
   - type: source
@@ -4723,6 +4728,18 @@ Decisions from the blueprint, not facts about the source:
 - The datetime field reads `validate.required` (blueprint §9).
 - Orphaned validators are not rebuilt; they are listed once as dead code in the architecture lesson (blueprint §9).
 - Open point for the rebuild (not decided in the blueprint): where the merged errors are written to state, and a guard for slow schema regexes.
+
+### Date/time rules as built (2026-12-21)
+
+The Field Guide port lives in `src/formjs/runtime/DateTimeValidationEvaluator.ts` (runtime) and `src/formjs/editor/validationRules.ts` (panel) of the Field Guide repository. Same schema key, `validation_rules: [{ expression, message }]`, so source forms load unchanged.
+
+- **Kept:** a rule fails only on `false`; a rule that cannot run also shows its message; the first failing rule wins; empty fields are skipped; `value` is the field's own value; for a time-only field `now()` is the time of day.
+- **One hook instead of three:** it decorates form-js's `validator.validateFieldInstance`. form-js calls that method when a field changes (`_update`) and on `validate()` / `submit()`, so rule errors travel with the built-in ones and need no `form.validate` patch, no timer and no second `validate()` on submit. This also fixes the bug above where date/time errors disappeared after `validate()` without the grid module.
+- **Cross-field re-checks:** when *another* field changes (for example the start time), the Form Logics scheduler re-checks rules and shows or clears their errors (step 4 of its run).
+- **Full context:** rules see every field and the record data, like every other rule, plus `value`. The source gave them only the date fields.
+- **Hidden or disabled fields are not checked.**
+- **Panel:** a "Validation rules" list for date and time fields, drawn by the panel's own `ListGroup` (add, collapse, delete), right after Form Logics. Each add, edit and delete is one undo step. The source drew its own header and rows with 260 lines of SCSS.
+- Pinned by `tests/unit/dateTimeValidation.test.ts` (live and submit errors, cross-field, first rule wins, broken rule, Standard mode ignores rules) and two Playwright tests in `tests/e2e/form-logics.spec.ts`.
 
 
 <!-- doc: sample/change-request-scoping | kind: sample | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/sample/change-request-scoping.md -->
@@ -4967,7 +4984,7 @@ Each cell is the raw result of the rule for that data, run on the FEEL engine in
 ## Notes
 
 - The groups have no key, so the table uses their ids (`Field_group_update` …). Hiding a group hides every field inside it.
-- Datetime fields use `timeSerializingFormat: "utc_normalized"`, so stock Form.js passes ISO strings to FEEL. The rules wrap them with `date and time(...)`. The source's context provider instead turns date fields into FEEL temporals, where a direct comparison (`resolved_at > incident_started_at`) works.
+- Datetime fields use `timeSerializingFormat: "utc_normalized"`, so stock Form.js passes ISO strings to FEEL. The rules wrap them with `date and time(...)`. The source's context provider instead turns date fields into FEEL temporals: there a direct comparison (`resolved_at > incident_started_at`) works, and `date and time(resolved_at)` gives `null` in plain FEEL. The Field Guide accepts both forms, so these rules run unchanged in Standard and Extended mode (see `reference/feel-context`).
 - The outage is computed in FEEL with durations. In the production form this was a JavaScript function that only ran through the source's unsafe fallback (see `reference/feel-traps`, trap 6).
 - In the second table, `last_restored_at` is given as input to show the outage rule on its own; in the running form the first expression field computes it.
 - `validation_rules`, `persistentExpression` and `persistent` are extension keys; stock Form.js ignores them. Submit filtering (keep hidden values only when persistent) happens in the host, not in Form.js.
@@ -5131,7 +5148,7 @@ sources:
   - type: article
     ref: "Article 1: The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 1)"
     url: https://dev.to/samabaasi/the-bpmn-io-form-js-module-system-dependency-injection-nobody-explains-41b8
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A1"
   - type: decision
@@ -5636,7 +5653,7 @@ sources:
   - type: article
     ref: "Article 2: Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 2)"
     url: https://dev.to/samabaasi/building-your-first-custom-field-in-form-js-the-complete-four-layer-architecture-5cfc
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A2"
   - type: decision
@@ -5708,7 +5725,7 @@ The four-layer architecture I'm about to describe solves both problems: separati
 
 Here is the file structure before I explain each layer:
 
-```
+```plaintext
 src/formjs/fieldTypes/gridfield/
 ├── render/
 │   ├── index.js                    ← Layer 1: Render Extension
@@ -6569,7 +6586,7 @@ sources:
   - type: article
     ref: "Article 3: FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 3)"
     url: https://dev.to/samabaasi/feel-at-runtime-in-form-js-building-an-expression-evaluation-pipeline-from-scratch-1no1
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A3"
   - type: decision
@@ -7350,7 +7367,7 @@ sources:
   - type: article
     ref: "Article 4: Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 4)"
     url: https://dev.to/samabaasi/preparing-a-feel-context-the-type-coercion-problem-nobody-warns-you-about-44a2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A4"
   - type: decision
@@ -8172,7 +8189,7 @@ sources:
   - type: article
     ref: "Article 5: The Properties Panel Provider Contract: What the Official Docs Leave Out (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 5)"
     url: https://dev.to/samabaasi/the-properties-panel-provider-contract-what-the-official-docs-leave-out-16n2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A5"
   - type: decision
@@ -8361,7 +8378,7 @@ Run this against a standard textfield. The console output will show you every gr
 
 For a textfield, you'll see something like:
 
-```
+```yaml
 Group: "general" — General
   Entry ID: "key"
   Entry ID: "label"
@@ -8486,7 +8503,7 @@ group.entries = group.entries.filter(entry =>
 
 Every entry definition has an `isEdited` property. This controls the blue dot indicator that appears in the properties panel sidebar next to a group name when any entry in that group has been changed from its default value:
 
-```
+```plaintext
 General  ●    ← blue dot means something in this group has been edited
 ```
 
@@ -9092,7 +9109,7 @@ sources:
   - type: article
     ref: "Article 6: Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 6)"
     url: https://dev.to/samabaasi/overriding-default-properties-panel-entries-how-to-replace-what-form-js-ships-with-135e
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A6"
   - type: decision
@@ -9144,6 +9161,8 @@ Except it's not done. You now have **two** entries for `disabled` in the panel: 
 
 ```
 General group — what you see after just adding your entry:
+
+> *Field Guide note: the published article shows screenshots here; this text version keeps the author's draft diagrams.*
   ├── key
   ├── label
   ├── description
@@ -10004,7 +10023,7 @@ sources:
   - type: article
     ref: "Article 7: The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 7)"
     url: https://dev.to/samabaasi/the-toggle-or-feel-pattern-properties-that-can-be-static-or-dynamic-2gcp
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A7"
   - type: decision
@@ -10046,6 +10065,8 @@ related: [reference/fx-toggle-pattern, reference/schema-keys, reference/evaluato
 ---
 
 Look at the Form Logics section in these screenshots from my production editor:
+
+> *Field Guide note: the screenshots are in the published article on dev.to and are left out here. Open the Studio and select any field to see the same Form Logics group live.*
 
 - **Read only** — has a FEEL expression input (`fx`) and an `=` prefix field for expressions
 - **Required** — toggle switch with a FEEL (`fx`) button
@@ -10156,7 +10177,7 @@ Before showing the implementation, it's important to understand which component 
 
 Looking at the screenshots:
 
-```
+```plaintext
 Form Logics
 ├── Read only  fx         ← FeelEntry (expression input only, = prefix)
 │     = [Opened in editor]
@@ -10775,7 +10796,7 @@ sources:
   - type: article
     ref: "Article 8: Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 8)"
     url: https://dev.to/samabaasi/five-evaluators-one-pattern-scaling-conditional-logic-across-a-form-3nem
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A8"
   - type: decision
@@ -10858,7 +10879,7 @@ I'm presenting the pattern here before the implementations so you don't make the
 
 Every evaluator in my system does exactly these six things, in this order:
 
-```
+```plaintext
 1. INITIALIZE
    On form.init: set _initialized = true, trigger first evaluation
 
@@ -11077,7 +11098,7 @@ This shared structure handles all six responsibilities. The unique parts — `_d
 
 Without the re-entry guard, you get an infinite loop:
 
-```
+```plaintext
 evaluateAll() runs
   → _setState({ data: updates })
     → form fires 'changed' event
@@ -11913,7 +11934,7 @@ sources:
   - type: article
     ref: "Article 9: React Inside Preact: Mounting React Components in a Form-JS Renderer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 9)"
     url: https://dev.to/samabaasi/react-inside-preact-mounting-react-components-in-a-form-js-renderer-2mjh
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A9"
   - type: decision
@@ -12181,7 +12202,7 @@ Cleanup runs in `useEffect` (not `useLayoutEffect`) because cleanup should happe
 
 The deferred cleanup introduces a race condition. Here is the exact scenario:
 
-```
+```plaintext
 t=0ms:   Preact component mounts
          → useLayoutEffect runs, creates React root, generation = 1
          → reactRoots.set(containerId, { mounted: true, generation: 1 })
@@ -12246,7 +12267,7 @@ setTimeout(() => {
 
 With the generation counter, the scenario plays out correctly:
 
-```
+```plaintext
 t=50ms:  Component unmounts
          capturedGeneration = 1
          setTimeout scheduled
@@ -12803,7 +12824,7 @@ MyFieldRenderer.config = {
 
 ## The Tradeoffs
 
-**Two React trees in one page.** React's context system doesn't cross the bridge. A React Context provider above the Form-JS form does not provide values to React components mounted inside Preact renderers. Each React component inside the bridge is a separate React tree. If your React components need shared context (theme, authentication, i18n), you must provide it explicitly as props or create a context provider wrapper inside each bridge render call.
+**Two React trees in one page.** React's context system doesn't cross the bridge. A React Context provider above the Form-JS form does not provide values to React components mounted inside Preact renderers. Each React component inside the bridge is a separate React tree. If your React components need shared context (theme, auth, i18n), you must provide it explicitly as props or create a context provider wrapper inside each bridge render call.
 
 **The 150ms window is a guess.** The deferred cleanup uses 150ms because that was long enough in practice to prevent false unmounts during Form-JS's re-render cycles. It's not based on a React internal guarantee. In a heavily loaded application or on a slow device, Form-JS might complete its re-render in more than 150ms, and the generation counter would be the only protection against incorrect cleanup.
 
@@ -12843,7 +12864,7 @@ sources:
   - type: article
     ref: "Article 10: Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 10)"
     url: https://dev.to/samabaasi/hooking-into-form-validation-without-breaking-it-the-merge-errors-pattern-49ka
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A10"
   - type: decision
@@ -13089,7 +13110,7 @@ Notice that Form-JS errors are keyed by the **full field element ID** (including
 
 Here is the infinite loop that emerges from naive validator hooking:
 
-```
+```plaintext
 form.validate() called by submit handler
   → originalValidate() runs
   → customValidation() runs
@@ -13768,7 +13789,7 @@ sources:
   - type: article
     ref: "Article 11: Dynamic Properties Panels: Three Patterns for Conditional Entry Display (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 11)"
     url: https://dev.to/samabaasi/dynamic-properties-panels-three-patterns-for-conditional-entry-display-6oo
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A11"
   - type: decision
@@ -14547,7 +14568,7 @@ function RecordAutoFillFieldNameEntry(props) {
 
 Here is a decision guide based on the three situations:
 
-```
+```plaintext
 Q1: Do the entries completely change based on a mode/type selection?
     (e.g., 8 entries disappear and 6 different ones appear)
     
@@ -14720,7 +14741,7 @@ sources:
   - type: article
     ref: "Article 12: Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 12)"
     url: https://dev.to/samabaasi/cascading-configuration-ui-building-dependent-selection-chains-in-the-properties-panel-1ok2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A12"
   - type: decision
@@ -15255,7 +15276,7 @@ For cascading configuration specifically, the loading state is essential. Betwee
 
 Here is the sequence for a complete configuration:
 
-```
+```plaintext
 Designer selects behavior: "another_record"
   → onChange('behavior')('another_record') called
   → recordType, recordPhase, fieldName all cleared
@@ -15516,7 +15537,7 @@ sources:
   - type: article
     ref: "Article 13: The Conditional Options Algorithm: Priority Mode vs Merge Mode (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 13)"
     url: https://dev.to/samabaasi/the-conditional-options-algorithm-priority-mode-vs-merge-mode-if4
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A13"
   - type: decision
@@ -15570,7 +15591,7 @@ A conditional options system needs to answer one question at runtime:
 
 Each rule has:
 - A FEEL condition (`= category = "Hardware"`)
-- A list of the values of the options to show when the condition is true (`["option_1", "option_3", "option_7"]`)
+- A list of option values to show when the condition is true (`["option_1", "option_3", "option_7"]`)
 
 The algorithm evaluates each rule's condition. The rules that evaluate to `true` determine which options to show.
 
@@ -15596,7 +15617,7 @@ Both are valid. Which is correct depends on what the form is modeling. A role-ba
 
 Before the code, the algorithm in plain language:
 
-```
+```plaintext
 FUNCTION applyConditionalRules(allOptions, rules, formData, fieldKey, priorityMode):
 
   IF rules is empty OR rules is null:
@@ -15673,7 +15694,7 @@ The algorithm runs in `BindingEvaluator` and writes two values into form data fo
 ```javascript
 // Written by BindingEvaluator for each field with conditional rules:
 formData[`${fieldKey}_conditional_visible_options`] = ['option_1', 'option_3', 'option_7'];
-// The array of the VALUES of the options that should be visible
+// The array of option VALUES that should be visible
 
 formData[`${fieldKey}_conditional_matched`] = true;
 // Whether any rule matched at all
@@ -16165,7 +16186,7 @@ The toggle in the properties panel (the Priority Mode checkbox in `ConditionalRu
 - Mode: Priority (first match wins)
 
 **Scenario A:** `category = "Hardware"`, `severity = "Normal"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → true ✅ → add quick_fix, upgrade, escalate
   BREAK (priority mode)
 Rule 2: not evaluated
@@ -16177,7 +16198,7 @@ Result: [quick_fix, upgrade, escalate]
 ```
 
 **Scenario B:** `category = "Software"`, `severity = "Critical"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → false ❌
 Rule 2: = category = "Software" → true ✅ → add patch, upgrade, rollback, escalate
   BREAK (priority mode)
@@ -16191,7 +16212,7 @@ Result: [patch, upgrade, rollback, escalate]
 Note: `severity = "Critical"` doesn't matter in priority mode — Rule 2 matched first and stopped evaluation. The designer intended "when it's Software, show these options regardless of severity." Rule 3 never fires.
 
 **Scenario C:** `category = ""` (not filled in yet), `severity = "Normal"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → false ❌
 Rule 2: = category = "Software" → false ❌
 Rule 3: = severity = "Critical" → false ❌
@@ -16205,7 +16226,7 @@ The dropdown shows everything until the user selects a category. This is the exp
 **Now with Merge mode and the same rules:**
 
 **Scenario D:** `category = "Hardware"`, `severity = "Critical"`
-```
+```plaintext
 Rule 1: = category = "Hardware" → true ✅ → add quick_fix, upgrade, escalate
   Continue (merge mode)
 Rule 2: = category = "Software" → false ❌
@@ -16290,7 +16311,7 @@ sources:
   - type: article
     ref: "Article 14: Building a Searchable Select Component for the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 14)"
     url: https://dev.to/samabaasi/building-a-searchable-select-component-for-the-bpmn-io-properties-panel-3f5a
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A14"
   - type: decision
@@ -17253,7 +17274,7 @@ sources:
   - type: article
     ref: "Article 15: Using the Form-JS Event Bus as an Application Communication Layer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 15)"
     url: https://dev.to/samabaasi/using-the-form-js-event-bus-as-an-application-communication-layer-1a7f
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A15"
   - type: decision
@@ -17560,7 +17581,7 @@ async uploadPendingFiles(taskId: string) {
 
 The event bus is a JavaScript object. Properties on JavaScript objects work universally — no framework involvement. When `CustomForm` attaches `_pendingFilesRef` to the event bus object, that property is accessible anywhere the event bus object is accessible. It doesn't matter whether the accessor is React code, Preact code, or plain JavaScript.
 
-```
+```plaintext
 Form-JS DI container
   └── eventBus instance (JavaScript object)
         └── _pendingFilesRef property
@@ -17990,7 +18011,7 @@ sources:
   - type: article
     ref: "Article 16: Excel Import and Export in the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 16)"
     url: https://dev.to/samabaasi/excel-import-and-export-in-the-bpmn-io-properties-panel-3j01
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A16"
   - type: decision
@@ -18746,7 +18767,7 @@ function getCellStringValue(cell) {
 }
 ```
 
-**Numbers in the Value column.** If a form designer exports options, the Value column might contain numeric values like `1`, `2`, `3`. Excel stores these as numbers, not strings. When imported, `String(cell.value)` converts them to `"1"`, `"2"`, `"3"`. This is usually correct — the values of form options should be strings. But if the original values were `1`, `2`, `3` (numbers) when configured in the properties panel, importing them as `"1"`, `"2"`, `"3"` (strings) changes their type. Keep this in mind if your forms store numeric values for options.
+**Numbers in the Value column.** If a form designer exports options, the Value column might contain numeric values like `1`, `2`, `3`. Excel stores these as numbers, not strings. When imported, `String(cell.value)` converts them to `"1"`, `"2"`, `"3"`. This is usually correct — form option values should be strings. But if the original values were `1`, `2`, `3` (numbers) when configured in the properties panel, importing them as `"1"`, `"2"`, `"3"` (strings) changes their type. Keep this in mind if your forms store numeric option values.
 
 **The export button disabled state.** The Export button is disabled when `items.length === 0`. This prevents the export handler from running with no data, which would create an Excel file with only the header row — valid but useless and potentially confusing.
 
@@ -18807,7 +18828,7 @@ sources:
   - type: article
     ref: "Article 17: Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 17)"
     url: https://dev.to/samabaasi/replacing-a-built-in-field-type-swapping-form-js-datetime-with-rsuite-datepicker-6o0
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A17"
   - type: decision
@@ -19182,7 +19203,7 @@ container={
 
 The sequence:
 
-```
+```plaintext
 First render:
   containerReady = false
   containerRef.current = null
@@ -19567,7 +19588,7 @@ sources:
   - type: article
     ref: "Article 18: File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 18)"
     url: https://dev.to/samabaasi/file-handling-across-the-form-lifecycle-from-selection-to-camunda-task-attachment-58ko
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A18"
   - type: decision
@@ -19689,7 +19710,7 @@ This technically works but is destructive at scale. A 5MB file becomes a 6.7MB b
 
 ## The Three-Stage System
 
-```
+```plaintext
 Stage 1: SELECTION
   User selects file
   → File stored in component localFiles state
@@ -19955,7 +19976,7 @@ When a user removes a file, both the local state and the store are updated:
 
 ## The Sequence Diagram
 
-```
+```plaintext
 User            FileUpload         localFiles       _pendingFilesRef    Form Data
   |                |                   |                   |               |
   |--selects file->|                   |                   |               |
@@ -20432,7 +20453,7 @@ sources:
   - type: article
     ref: "Article 19: The Form Logics Group: Building a Cross-Provider Panel Section (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 19)"
     url: https://dev.to/samabaasi/the-form-logics-group-building-a-cross-provider-panel-section-3kdb
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A19"
   - type: decision
@@ -20492,7 +20513,7 @@ The solution is the create-if-not-exists pattern: every provider checks for the 
 
 Form-JS's properties panel has four built-in groups for most field types:
 
-```
+```plaintext
 Properties Panel
 ├── General         (key, label, description, disabled, readonly)
 ├── Condition       (hide/show expressions)
@@ -20626,7 +20647,7 @@ groups.splice(insertIndex, 0, group);
 
 If `general` is at index 0, Form Logics is inserted at index 1. The panel becomes:
 
-```
+```plaintext
 Properties Panel
 ├── General
 ├── Form Logics    ← New group, inserted here
@@ -20952,7 +20973,7 @@ export class RecordAutoFillPropertiesProvider {
 
 Here is the actual order entries appear in the Form Logics group for a textfield, showing which provider added each entry:
 
-```
+```plaintext
 Form Logics
 ├── Required  fx  [●]    ← RequiredPropertiesProvider (unshift, priority 1000)
 ├── Read only  fx        ← ReadonlyPropertiesProvider (unshift, priority 1000)
@@ -20986,7 +21007,7 @@ The `push` providers (Binding, ShowLatestValue, Persistent, HideIf, RecordAutoFi
 
 For a textfield, here is the exact sequence when `getGroups` is called:
 
-```
+```plaintext
 Priority 500 providers run first:
   1. Form-JS built-in provider
      → Creates 'general' group with key, label, description, disabled, readonly
@@ -21298,7 +21319,7 @@ sources:
   - type: article
     ref: "Article 20: Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 20)"
     url: https://dev.to/samabaasi/async-autofill-with-caching-filling-form-fields-from-external-apis-at-runtime-2pdj
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A20"
   - type: decision
@@ -21398,7 +21419,7 @@ The correct approach needs a watcher map (know what to update when each field ch
 
 ## The Architecture: Four Components
 
-```
+```plaintext
 RecordAutoFillEvaluator
 ├── _watchedFields: Map<fieldKey, Component[]>
 │     Built on form.init — maps each watched field to its dependents
@@ -22258,7 +22279,7 @@ sources:
   - type: article
     ref: "Article 21: Subclassing Form and FormEditor: Building a Custom Runtime Foundation (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 21)"
     url: https://dev.to/samabaasi/subclassing-form-and-formeditor-building-a-custom-runtime-foundation-3plg
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A21"
   - type: decision

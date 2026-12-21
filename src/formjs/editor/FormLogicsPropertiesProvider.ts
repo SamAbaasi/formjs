@@ -9,13 +9,15 @@
  * ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js,
  * HideIfEntry/HideIfPropertiesProvider.js, BindingEntry/PropertiesProvider.js,
  * LatestBindingEntry/LatestBindingPropertiesProvider.js) and the auto-fill provider in
- * fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js.
+ * fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js; the "Validation rules"
+ * list for date and time fields comes from extention/Validation/ (see validationRules.ts).
  *
  * Changed: one provider instead of nine, each repeating "find or create the group"; a
  * fixed entry order; no side effects inside getGroups (the source Required provider
  * migrated legacy keys with editField while the panel rendered).
  */
 import { formLogicsEntries } from './entries';
+import { validationRulesGroup } from './validationRules';
 
 /** Upstream entry ids that Form Logics replaces. */
 export const REPLACED_ENTRIES = ['disabled', 'readonly', 'required'];
@@ -42,9 +44,12 @@ export class FormLogicsPropertiesProvider {
         })
         .filter((g) => !g.emptied);
       const entries = formLogicsEntries(field, editField);
-      if (!entries.length) return next;
       const at = next.findIndex((g) => g.id === 'general');
-      next.splice(at >= 0 ? at + 1 : 0, 0, { id: 'form-logics', label: 'Form Logics', entries });
+      const added: any[] = [];
+      if (entries.length) added.push({ id: 'form-logics', label: 'Form Logics', entries });
+      const rules = validationRulesGroup(field, editField); // date and time fields only
+      if (rules) added.push(rules);
+      next.splice(at >= 0 ? at + 1 : 0, 0, ...added);
       return next;
     };
   }

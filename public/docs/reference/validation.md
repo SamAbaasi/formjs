@@ -6,6 +6,8 @@ status: verified-against-source
 summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
 keywords: [validation, validation_rules, datetime validation, grid validation, form.validate, monkey-patch, errors, _setState, changed event, field.id, submit, regex, FEEL rule, date(), today(), now(), RequiredValidator, FeelValidator, ValidationRulesGroup, datetime.validation.changed]
 sources:
+  - type: test
+    ref: "tests/unit/dateTimeValidation.test.ts (Field Guide)"
   - type: source
     ref: "src/formjs/extention/Validation/index.js#L1-L20"
   - type: source
@@ -182,3 +184,15 @@ Decisions from the blueprint, not facts about the source:
 - The datetime field reads `validate.required` (blueprint §9).
 - Orphaned validators are not rebuilt; they are listed once as dead code in the architecture lesson (blueprint §9).
 - Open point for the rebuild (not decided in the blueprint): where the merged errors are written to state, and a guard for slow schema regexes.
+
+### Date/time rules as built (2026-12-21)
+
+The Field Guide port lives in `src/formjs/runtime/DateTimeValidationEvaluator.ts` (runtime) and `src/formjs/editor/validationRules.ts` (panel) of the Field Guide repository. Same schema key, `validation_rules: [{ expression, message }]`, so source forms load unchanged.
+
+- **Kept:** a rule fails only on `false`; a rule that cannot run also shows its message; the first failing rule wins; empty fields are skipped; `value` is the field's own value; for a time-only field `now()` is the time of day.
+- **One hook instead of three:** it decorates form-js's `validator.validateFieldInstance`. form-js calls that method when a field changes (`_update`) and on `validate()` / `submit()`, so rule errors travel with the built-in ones and need no `form.validate` patch, no timer and no second `validate()` on submit. This also fixes the bug above where date/time errors disappeared after `validate()` without the grid module.
+- **Cross-field re-checks:** when *another* field changes (for example the start time), the Form Logics scheduler re-checks rules and shows or clears their errors (step 4 of its run).
+- **Full context:** rules see every field and the record data, like every other rule, plus `value`. The source gave them only the date fields.
+- **Hidden or disabled fields are not checked.**
+- **Panel:** a "Validation rules" list for date and time fields, drawn by the panel's own `ListGroup` (add, collapse, delete), right after Form Logics. Each add, edit and delete is one undo step. The source drew its own header and rows with 260 lines of SCSS.
+- Pinned by `tests/unit/dateTimeValidation.test.ts` (live and submit errors, cross-field, first rule wins, broken rule, Standard mode ignores rules) and two Playwright tests in `tests/e2e/form-logics.spec.ts`.

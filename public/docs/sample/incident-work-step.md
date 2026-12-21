@@ -86,7 +86,7 @@ Each cell is the raw result of the rule for that data, run on the FEEL engine in
 ## Notes
 
 - The groups have no key, so the table uses their ids (`Field_group_update` …). Hiding a group hides every field inside it.
-- Datetime fields use `timeSerializingFormat: "utc_normalized"`, so stock Form.js passes ISO strings to FEEL. The rules wrap them with `date and time(...)`. The source's context provider instead turns date fields into FEEL temporals, where a direct comparison (`resolved_at > incident_started_at`) works.
+- Datetime fields use `timeSerializingFormat: "utc_normalized"`, so stock Form.js passes ISO strings to FEEL. The rules wrap them with `date and time(...)`. The source's context provider instead turns date fields into FEEL temporals: there a direct comparison (`resolved_at > incident_started_at`) works, and `date and time(resolved_at)` gives `null` in plain FEEL. The Field Guide accepts both forms, so these rules run unchanged in Standard and Extended mode (see `reference/feel-context`).
 - The outage is computed in FEEL with durations. In the production form this was a JavaScript function that only ran through the source's unsafe fallback (see `reference/feel-traps`, trap 6).
 - In the second table, `last_restored_at` is given as input to show the outage rule on its own; in the running form the first expression field computes it.
 - `validation_rules`, `persistentExpression` and `persistent` are extension keys; stock Form.js ignores them. Submit filtering (keep hidden values only when persistent) happens in the host, not in Form.js.

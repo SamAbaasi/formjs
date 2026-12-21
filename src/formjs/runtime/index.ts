@@ -16,6 +16,7 @@ import {
   DisabledEvaluator, HideEvaluator, PersistentEvaluator, ReadonlyEvaluator, RequiredEvaluator, ShowLatestValueEvaluator
 } from './ruleEvaluators';
 import { FormLogicsRuntime } from './FormLogicsRuntime';
+import { DateTimeValidationEvaluator } from './DateTimeValidationEvaluator';
 import { FieldLock } from './FieldLock';
 import '../formLogics.css';
 
@@ -33,6 +34,7 @@ export const FormLogicsRuntimeModule = {
     'requiredEvaluator',
     'persistentEvaluator',
     'showLatestValueEvaluator',
+    'dateTimeValidationEvaluator',
     'formLogics'
   ],
   formAccess: ['type', FormAccess],
@@ -47,6 +49,7 @@ export const FormLogicsRuntimeModule = {
   requiredEvaluator: ['type', RequiredEvaluator],
   persistentEvaluator: ['type', PersistentEvaluator],
   showLatestValueEvaluator: ['type', ShowLatestValueEvaluator],
+  dateTimeValidationEvaluator: ['type', DateTimeValidationEvaluator],
   formLogics: ['type', FormLogicsRuntime]
 };
 
@@ -59,5 +62,5 @@ export const FieldLockModule = {
 export {
   FeelContextProvider, FormAccess, RecordHistory, BindingEvaluator, LatestBindingEvaluator, RecordAutoFillEvaluator,
   DisabledEvaluator, HideEvaluator, PersistentEvaluator, ReadonlyEvaluator, RequiredEvaluator, ShowLatestValueEvaluator,
-  FormLogicsRuntime, FieldLock
+  FormLogicsRuntime, FieldLock, DateTimeValidationEvaluator
 };

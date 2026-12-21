@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 7: The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 7)"
     url: https://dev.to/samabaasi/the-toggle-or-feel-pattern-properties-that-can-be-static-or-dynamic-2gcp
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A7"
   - type: decision
@@ -52,6 +52,8 @@ related: [reference/fx-toggle-pattern, reference/schema-keys, reference/evaluato
 ---
 
 Look at the Form Logics section in these screenshots from my production editor:
+
+> *Field Guide note: the screenshots are in the published article on dev.to and are left out here. Open the Studio and select any field to see the same Form Logics group live.*
 
 - **Read only** — has a FEEL expression input (`fx`) and an `=` prefix field for expressions
 - **Required** — toggle switch with a FEEL (`fx`) button
@@ -162,7 +164,7 @@ Before showing the implementation, it's important to understand which component 
 
 Looking at the screenshots:
 
-```
+```plaintext
 Form Logics
 ├── Read only  fx         ← FeelEntry (expression input only, = prefix)
 │     = [Opened in editor]

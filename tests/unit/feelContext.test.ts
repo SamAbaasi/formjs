@@ -1,7 +1,7 @@
 // Ported from extention/FeelContextProvider.test.ts (names made neutral: ticket -> record),
 // plus the coercion and ordering rules of feel/context.ts.
 import { describe, expect, it } from 'vitest';
-import { date } from 'feelin';
+import { date, evaluate as plainEvaluate } from 'feelin';
 import { evaluateFeel } from '../../src/formjs/feel/engine';
 import { FeelContextProvider, buildFeelContext, coerceFormValue, normalizeHostContext } from '../../src/formjs/feel/context';
 import { createEventBus, createRuntime } from './helpers';
@@ -121,5 +121,32 @@ describe('context order and coercion', () => {
   it('puts every schema key in the context as null for Binding', () => {
     const ctx: any = buildFeelContext({}, { schema: { components: [{ key: 'a', type: 'textfield' }] }, includeSchemaFields: true });
     expect(ctx).toHaveProperty('a', null);
+  });
+});
+
+describe('date and time() on a datetime field (E15)', () => {
+  const fields = [
+    { key: 'resolved_at', type: 'datetime', subtype: 'datetime' },
+    { key: 'incident_started_at', type: 'datetime', subtype: 'datetime' }
+  ];
+  const run = (expr: string, data: Record<string, unknown>) => {
+    const ctx = buildFeelContext(data, { schema: { components: fields } } as any);
+    return evaluateFeel(expr, ctx);
+  };
+
+  it('works when the fields are already FEEL date-times (Extended)', () => {
+    const e15 = '=date and time(resolved_at) > date and time(incident_started_at)';
+    expect(run(e15, { resolved_at: '2026-01-01T18:00', incident_started_at: '2026-01-01T08:00' })).toEqual({ ok: true, value: true });
+    expect(run(e15, { resolved_at: '2026-01-01T07:00', incident_started_at: '2026-01-01T08:00' })).toEqual({ ok: true, value: false });
+    const minutes = '=floor((date and time(resolved_at) - date and time(incident_started_at)) / duration("PT1M"))';
+    expect(run(minutes, { resolved_at: '2026-01-01T09:30', incident_started_at: '2026-01-01T08:00' })).toEqual({ ok: true, value: 90 });
+  });
+
+  it('still works on text (Standard) and keeps the two-argument and null forms', () => {
+    expect(evaluateFeel('=date and time("2026-01-01T18:00") > date and time("2026-01-01T08:00")')).toEqual({ ok: true, value: true });
+    const two = 'string(date and time(date("2026-01-01"), time("10:30")))';
+    expect(evaluateFeel(two)).toEqual({ ok: true, value: plainEvaluate(two, {}) });
+    expect(evaluateFeel('=date and time(x)', { x: null })).toEqual({ ok: true, value: null });
+    expect(evaluateFeel('=date and time("not a date")')).toEqual({ ok: true, value: null });
   });
 });

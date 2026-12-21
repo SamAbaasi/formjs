@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 21: Subclassing Form and FormEditor: Building a Custom Runtime Foundation (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 21)"
     url: https://dev.to/samabaasi/subclassing-form-and-formeditor-building-a-custom-runtime-foundation-3plg
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A21"
   - type: decision

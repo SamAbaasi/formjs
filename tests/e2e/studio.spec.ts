@@ -172,3 +172,15 @@ test('Form.js elements pick up no site CSS by accident (class-name collisions)',
   });
   expect(clashes, 'site classes used inside Form.js: ' + clashes.join(', ')).toEqual([]);
 });
+
+test('a very long value never widens the page (any drawer tab)', async ({ page }) => {
+  // Found by the monkey test (seed 7): a long value in Output made the page 3400px wide.
+  await page.goto('/studio?sample=starter-service-request&mode=extended');
+  await studioReady(page);
+  await page.evaluate(() => (window as any).__fgLab.setData({ customer_ref: 'X'.repeat(4000) }));
+  for (const tab of await page.getByRole('tab').all()) {
+    await tab.click();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, `after the ${await tab.textContent()} tab`).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+  }
+});

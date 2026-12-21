@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 12: Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 12)"
     url: https://dev.to/samabaasi/cascading-configuration-ui-building-dependent-selection-chains-in-the-properties-panel-1ok2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A12"
   - type: decision
@@ -545,7 +545,7 @@ For cascading configuration specifically, the loading state is essential. Betwee
 
 Here is the sequence for a complete configuration:
 
-```
+```plaintext
 Designer selects behavior: "another_record"
   → onChange('behavior')('another_record') called
   → recordType, recordPhase, fieldName all cleared

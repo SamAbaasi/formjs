@@ -62,11 +62,11 @@ describe('validateFeel', () => {
     expect(codes('=list contains(tags, "a")', list)).toEqual([]);
   });
 
-  it('catches date() dropping the time and date and time() on a datetime field', () => {
+  it('catches date() dropping the time; date and time() on a datetime field is fine', () => {
     const dt: FieldInfo[] = [{ key: 'start', type: 'datetime', subtype: 'datetime' }, { key: 'day', type: 'datetime', subtype: 'date' }];
     expect(codes('=date(start) > today()', dt)).toContain('date-drops-time');
     expect(codes('=date(day) > today()', dt)).toEqual([]);
-    expect(codes('=date and time(start) > now()', dt)).toContain('datetime-of-temporal');
+    expect(codes('=date and time(start) > now()', dt)).toEqual([]);
   });
 
   it('catches option literals that match no option, case included', () => {

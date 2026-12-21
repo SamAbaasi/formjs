@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 17: Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 17)"
     url: https://dev.to/samabaasi/replacing-a-built-in-field-type-swapping-form-js-datetime-with-rsuite-datepicker-6o0
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A17"
   - type: decision
@@ -385,7 +385,7 @@ container={
 
 The sequence:
 
-```
+```plaintext
 First render:
   containerReady = false
   containerRef.current = null

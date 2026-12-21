@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 5: The Properties Panel Provider Contract: What the Official Docs Leave Out (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 5)"
     url: https://dev.to/samabaasi/the-properties-panel-provider-contract-what-the-official-docs-leave-out-16n2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A5"
   - type: decision
@@ -199,7 +199,7 @@ Run this against a standard textfield. The console output will show you every gr
 
 For a textfield, you'll see something like:
 
-```
+```yaml
 Group: "general" — General
   Entry ID: "key"
   Entry ID: "label"
@@ -324,7 +324,7 @@ group.entries = group.entries.filter(entry =>
 
 Every entry definition has an `isEdited` property. This controls the blue dot indicator that appears in the properties panel sidebar next to a group name when any entry in that group has been changed from its default value:
 
-```
+```plaintext
 General  ●    ← blue dot means something in this group has been edited
 ```
 

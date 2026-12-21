@@ -35,6 +35,16 @@ async function mount(modules: any[] = [FormLogicsEditorModule]) {
 
 const field = (key: string) => editor.get('formFieldRegistry').getAll().find((f: any) => f.key === key);
 const tick = () => new Promise((r) => setTimeout(r, 30));
+/** Wait until the panel has drawn an element (the panel renders after selection, timing varies). */
+async function waitFor<T extends Element>(find: () => T | null, ms = 2000): Promise<T> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const el = find();
+    if (el) return el;
+    if (Date.now() > end) throw new Error('timed out waiting for the panel');
+    await new Promise((r) => setTimeout(r, 15));
+  }
+}
 
 describe('Form Logics properties group', () => {
   it('adds the group after General and removes the entries it replaces', async () => {
@@ -83,7 +93,7 @@ describe('fx switch in the editor', () => {
     editor.get('modeling').editFormField(note, fxPatch(note, spec, '=false'));
     editor.get('selection').set(note);
     await tick();
-    const entry = panel.querySelector('[data-entry-id="readonlyExpression-f_note"]')!;
+    const entry = await waitFor(() => panel.querySelector('[data-entry-id="readonlyExpression-f_note"]'));
     expect(entry).not.toBeNull();
     const icon = entry.querySelector('.bio-properties-panel-feel-icon') as HTMLElement;
     icon.click();
@@ -97,7 +107,7 @@ describe('fx switch in the editor', () => {
     const note = field('note');
     editor.get('selection').set(note);
     await tick();
-    const entry = panel.querySelector('[data-entry-id="disabledExpression-f_note"]')!;
+    const entry = await waitFor(() => panel.querySelector('[data-entry-id="disabledExpression-f_note"]'));
     const stack = editor.get('commandStack');
     const before = stack._stackIdx;
     (entry.querySelector('.bio-properties-panel-feel-icon') as HTMLElement).click();

@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 3: FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 3)"
     url: https://dev.to/samabaasi/feel-at-runtime-in-form-js-building-an-expression-evaluation-pipeline-from-scratch-1no1
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A3"
   - type: decision

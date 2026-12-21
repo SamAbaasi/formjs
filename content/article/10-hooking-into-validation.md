@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 10: Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 10)"
     url: https://dev.to/samabaasi/hooking-into-form-validation-without-breaking-it-the-merge-errors-pattern-49ka
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A10"
   - type: decision
@@ -256,7 +256,7 @@ Notice that Form-JS errors are keyed by the **full field element ID** (including
 
 Here is the infinite loop that emerges from naive validator hooking:
 
-```
+```plaintext
 form.validate() called by submit handler
   → originalValidate() runs
   → customValidation() runs

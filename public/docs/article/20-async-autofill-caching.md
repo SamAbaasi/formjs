@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 20: Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 20)"
     url: https://dev.to/samabaasi/async-autofill-with-caching-filling-form-fields-from-external-apis-at-runtime-2pdj
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A20"
   - type: decision
@@ -110,7 +110,7 @@ The correct approach needs a watcher map (know what to update when each field ch
 
 ## The Architecture: Four Components
 
-```
+```plaintext
 RecordAutoFillEvaluator
 ├── _watchedFields: Map<fieldKey, Component[]>
 │     Built on form.init — maps each watched field to its dependents

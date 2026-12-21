@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 4: Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 4)"
     url: https://dev.to/samabaasi/preparing-a-feel-context-the-type-coercion-problem-nobody-warns-you-about-44a2
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A4"
   - type: decision

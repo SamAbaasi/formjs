@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 15: Using the Form-JS Event Bus as an Application Communication Layer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 15)"
     url: https://dev.to/samabaasi/using-the-form-js-event-bus-as-an-application-communication-layer-1a7f
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A15"
   - type: decision
@@ -317,7 +317,7 @@ async uploadPendingFiles(taskId: string) {
 
 The event bus is a JavaScript object. Properties on JavaScript objects work universally — no framework involvement. When `CustomForm` attaches `_pendingFilesRef` to the event bus object, that property is accessible anywhere the event bus object is accessible. It doesn't matter whether the accessor is React code, Preact code, or plain JavaScript.
 
-```
+```plaintext
 Form-JS DI container
   └── eventBus instance (JavaScript object)
         └── _pendingFilesRef property

@@ -54,6 +54,11 @@ export class FormAccess {
     this.form._setState({ data });
   }
 
+  /** Replace the error map (private `_setState`; form-js has no public way to show an error). */
+  setErrors(errors: Record<string, any>) {
+    this.form._setState({ errors });
+  }
+
   /** Re-render after the runtime schema copy was changed in place (private `_setState`). */
   rerender() {
     const schema = this.getSchema();

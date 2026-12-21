@@ -98,8 +98,6 @@ function stringLiterals(src: string, n: SyntaxNode | null | undefined): SyntaxNo
  *  - comparing a multi-select (taglist/checklist) to a list or string with `=`, `!=` or `in`,
  *    or passing it to a string function such as contains();
  *  - `date(x)` drops the time of a date-time;
- *  - `date and time(x)` on a datetime field: at runtime x is already a date-time and the
- *    call returns null;
  *  - a string literal that matches no option value of the field (case included).
  */
 export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck {
@@ -197,9 +195,6 @@ export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck 
       const field = argName ? byKey.get(argName) : undefined;
       if (ctorText === 'date' && argName && temporalKind(field) !== 'date') {
         warnings.push({ code: 'date-drops-time', message: `date(${argName}) keeps only the day and drops the time. To compare moments, compare date-times instead.`, from: n.from, to: n.to });
-      }
-      if (/^date\s+and\s+time$/.test(ctorText) && field && temporalKind(field) === 'datetime') {
-        warnings.push({ code: 'datetime-of-temporal', message: `In Form Logics rules ${argName} is already a date-time, and date and time(${argName}) returns null. Use ${argName} directly.`, from: n.from, to: n.to });
       }
     }
 

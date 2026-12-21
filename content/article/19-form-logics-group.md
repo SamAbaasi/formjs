@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 19: The Form Logics Group: Building a Cross-Provider Panel Section (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 19)"
     url: https://dev.to/samabaasi/the-form-logics-group-building-a-cross-provider-panel-section-3kdb
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A19"
   - type: decision
@@ -70,7 +70,7 @@ The solution is the create-if-not-exists pattern: every provider checks for the 
 
 Form-JS's properties panel has four built-in groups for most field types:
 
-```
+```plaintext
 Properties Panel
 ├── General         (key, label, description, disabled, readonly)
 ├── Condition       (hide/show expressions)
@@ -204,7 +204,7 @@ groups.splice(insertIndex, 0, group);
 
 If `general` is at index 0, Form Logics is inserted at index 1. The panel becomes:
 
-```
+```plaintext
 Properties Panel
 ├── General
 ├── Form Logics    ← New group, inserted here
@@ -530,7 +530,7 @@ export class RecordAutoFillPropertiesProvider {
 
 Here is the actual order entries appear in the Form Logics group for a textfield, showing which provider added each entry:
 
-```
+```plaintext
 Form Logics
 ├── Required  fx  [●]    ← RequiredPropertiesProvider (unshift, priority 1000)
 ├── Read only  fx        ← ReadonlyPropertiesProvider (unshift, priority 1000)
@@ -564,7 +564,7 @@ The `push` providers (Binding, ShowLatestValue, Persistent, HideIf, RecordAutoFi
 
 For a textfield, here is the exact sequence when `getGroups` is called:
 
-```
+```plaintext
 Priority 500 providers run first:
   1. Form-JS built-in provider
      → Creates 'general' group with key, label, description, disabled, readonly

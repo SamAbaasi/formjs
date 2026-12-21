@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 11: Dynamic Properties Panels: Three Patterns for Conditional Entry Display (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 11)"
     url: https://dev.to/samabaasi/dynamic-properties-panels-three-patterns-for-conditional-entry-display-6oo
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A11"
   - type: decision
@@ -789,7 +789,7 @@ function RecordAutoFillFieldNameEntry(props) {
 
 Here is a decision guide based on the three situations:
 
-```
+```plaintext
 Q1: Do the entries completely change based on a mode/type selection?
     (e.g., 8 entries disappear and 6 different ones appear)
     

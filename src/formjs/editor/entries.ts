@@ -31,7 +31,7 @@ type EditField = (field: any, key: any, value?: any) => void;
 const LAYOUT = { layout: {}, setLayout() {}, getLayoutForKey() {}, setLayoutForKey() {}, onShow() {} };
 
 /** Gives package entries the editor's eventBus (see the file header). */
-function PanelBridge(props: { testid: string; children: any }) {
+export function PanelBridge(props: { testid: string; children: any }) {
   const eventBus = usePropertiesPanelService('eventBus', true);
   const events = useMemo(() => ({ eventBus }), [eventBus]);
   return jsx('div', {
@@ -41,12 +41,12 @@ function PanelBridge(props: { testid: string; children: any }) {
   });
 }
 
-function useFeelVariables() {
+export function useFeelVariables() {
   const names = useVariables() || [];
   return useMemo(() => feelVariableNames(names).map((name) => ({ name })), [names.join('|')]);
 }
 
-function useDebounce() {
+export function useDebounce() {
   return usePropertiesPanelService('debounce', false) ?? ((fn: any) => fn);
 }
 

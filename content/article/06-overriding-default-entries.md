@@ -10,7 +10,7 @@ sources:
   - type: article
     ref: "Article 6: Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 6)"
     url: https://dev.to/samabaasi/overriding-default-properties-panel-entries-how-to-replace-what-form-js-ships-with-135e
-    note: "text from the author's draft; the published version may differ in small edits"
+    note: "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
   - type: review
     ref: "Article-vs-source review (Field Guide working notes), §2 A6"
   - type: decision
@@ -62,6 +62,8 @@ Except it's not done. You now have **two** entries for `disabled` in the panel: 
 
 ```
 General group — what you see after just adding your entry:
+
+> *Field Guide note: the published article shows screenshots here; this text version keeps the author's draft diagrams.*
   ├── key
   ├── label
   ├── description

@@ -2901,7 +2901,8 @@
     "The monkey-patch chain",
     "Things to know",
     "Orphaned validators",
-    "In the Field Guide rebuild"
+    "In the Field Guide rebuild",
+    "Date/time rules as built (2026-12-21)"
    ],
    "keywords": [
     "validation",
@@ -2926,6 +2927,10 @@
     "datetime.validation.changed"
    ],
    "sources": [
+    {
+     "type": "test",
+     "ref": "tests/unit/dateTimeValidation.test.ts (Field Guide)"
+    },
     {
      "type": "source",
      "ref": "src/formjs/extention/Validation/index.js#L1-L20"
@@ -3297,7 +3302,7 @@
      "type": "article",
      "ref": "Article 1: The bpmn-io Form-JS Module System: Dependency Injection Nobody Explains (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 1)",
      "url": "https://dev.to/samabaasi/the-bpmn-io-form-js-module-system-dependency-injection-nobody-explains-41b8",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3383,7 +3388,7 @@
      "type": "article",
      "ref": "Article 2: Building Your First Custom Field in Form-JS: The Complete Four-Layer Architecture (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 2)",
      "url": "https://dev.to/samabaasi/building-your-first-custom-field-in-form-js-the-complete-four-layer-architecture-5cfc",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3469,7 +3474,7 @@
      "type": "article",
      "ref": "Article 3: FEEL at Runtime in Form-JS: Building an Expression Evaluation Pipeline from Scratch (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 3)",
      "url": "https://dev.to/samabaasi/feel-at-runtime-in-form-js-building-an-expression-evaluation-pipeline-from-scratch-1no1",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3545,7 +3550,7 @@
      "type": "article",
      "ref": "Article 4: Preparing a FEEL Context: The Type Coercion Problem Nobody Warns You About (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 4)",
      "url": "https://dev.to/samabaasi/preparing-a-feel-context-the-type-coercion-problem-nobody-warns-you-about-44a2",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3613,7 +3618,7 @@
      "type": "article",
      "ref": "Article 5: The Properties Panel Provider Contract: What the Official Docs Leave Out (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 5)",
      "url": "https://dev.to/samabaasi/the-properties-panel-provider-contract-what-the-official-docs-leave-out-16n2",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3686,7 +3691,7 @@
      "type": "article",
      "ref": "Article 6: Overriding Default Properties Panel Entries: How to Replace What Form-JS Ships With (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 6)",
      "url": "https://dev.to/samabaasi/overriding-default-properties-panel-entries-how-to-replace-what-form-js-ships-with-135e",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3761,7 +3766,7 @@
      "type": "article",
      "ref": "Article 7: The Toggle-or-FEEL Pattern: Properties That Can Be Static or Dynamic (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 7)",
      "url": "https://dev.to/samabaasi/the-toggle-or-feel-pattern-properties-that-can-be-static-or-dynamic-2gcp",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3852,7 +3857,7 @@
      "type": "article",
      "ref": "Article 8: Five Evaluators, One Pattern: Scaling Conditional Logic Across a Form (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 8)",
      "url": "https://dev.to/samabaasi/five-evaluators-one-pattern-scaling-conditional-logic-across-a-form-3nem",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -3946,7 +3951,7 @@
      "type": "article",
      "ref": "Article 9: React Inside Preact: Mounting React Components in a Form-JS Renderer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 9)",
      "url": "https://dev.to/samabaasi/react-inside-preact-mounting-react-components-in-a-form-js-renderer-2mjh",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4014,7 +4019,7 @@
      "type": "article",
      "ref": "Article 10: Hooking Into Form Validation Without Breaking It: The Merge-Errors Pattern (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 10)",
      "url": "https://dev.to/samabaasi/hooking-into-form-validation-without-breaking-it-the-merge-errors-pattern-49ka",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4091,7 +4096,7 @@
      "type": "article",
      "ref": "Article 11: Dynamic Properties Panels: Three Patterns for Conditional Entry Display (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 11)",
      "url": "https://dev.to/samabaasi/dynamic-properties-panels-three-patterns-for-conditional-entry-display-6oo",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4154,7 +4159,7 @@
      "type": "article",
      "ref": "Article 12: Cascading Configuration UI: Building Dependent Selection Chains in the Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 12)",
      "url": "https://dev.to/samabaasi/cascading-configuration-ui-building-dependent-selection-chains-in-the-properties-panel-1ok2",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4214,7 +4219,7 @@
      "type": "article",
      "ref": "Article 13: The Conditional Options Algorithm: Priority Mode vs Merge Mode (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 13)",
      "url": "https://dev.to/samabaasi/the-conditional-options-algorithm-priority-mode-vs-merge-mode-if4",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4295,7 +4300,7 @@
      "type": "article",
      "ref": "Article 14: Building a Searchable Select Component for the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 14)",
      "url": "https://dev.to/samabaasi/building-a-searchable-select-component-for-the-bpmn-io-properties-panel-3f5a",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4364,7 +4369,7 @@
      "type": "article",
      "ref": "Article 15: Using the Form-JS Event Bus as an Application Communication Layer (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 15)",
      "url": "https://dev.to/samabaasi/using-the-form-js-event-bus-as-an-application-communication-layer-1a7f",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4443,7 +4448,7 @@
      "type": "article",
      "ref": "Article 16: Excel Import and Export in the bpmn-io Properties Panel (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 16)",
      "url": "https://dev.to/samabaasi/excel-import-and-export-in-the-bpmn-io-properties-panel-3j01",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4512,7 +4517,7 @@
      "type": "article",
      "ref": "Article 17: Replacing a Built-In Field Type: Swapping Form-JS DateTime with rsuite DatePicker (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 17)",
      "url": "https://dev.to/samabaasi/replacing-a-built-in-field-type-swapping-form-js-datetime-with-rsuite-datepicker-6o0",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4585,7 +4590,7 @@
      "type": "article",
      "ref": "Article 18: File Handling Across the Form Lifecycle: From Selection to Camunda Task Attachment (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 18)",
      "url": "https://dev.to/samabaasi/file-handling-across-the-form-lifecycle-from-selection-to-camunda-task-attachment-58ko",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4657,7 +4662,7 @@
      "type": "article",
      "ref": "Article 19: The Form Logics Group: Building a Cross-Provider Panel Section (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 19)",
      "url": "https://dev.to/samabaasi/the-form-logics-group-building-a-cross-provider-panel-section-3kdb",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4752,7 +4757,7 @@
      "type": "article",
      "ref": "Article 20: Async AutoFill With Caching: Filling Form Fields From External APIs at Runtime (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 20)",
      "url": "https://dev.to/samabaasi/async-autofill-with-caching-filling-form-fields-from-external-apis-at-runtime-2pdj",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",
@@ -4820,7 +4825,7 @@
      "type": "article",
      "ref": "Article 21: Subclassing Form and FormEditor: Building a Custom Runtime Foundation (series \"Extending bpmn-io Form-JS Beyond Its Limits\", part 21)",
      "url": "https://dev.to/samabaasi/subclassing-form-and-formeditor-building-a-custom-runtime-foundation-3plg",
-     "note": "text from the author's draft; the published version may differ in small edits"
+     "note": "checked against the published text on 2026-12-21: the same apart from neutral names; screenshots of the author's production editor are left out"
     },
     {
      "type": "review",

@@ -11,6 +11,25 @@
  */
 import { evaluate, parseExpression } from 'feelin';
 
+const isDateTime = (v: unknown) => !!v && typeof v === 'object' && (v as any).isLuxonDateTime === true;
+
+/**
+ * `date and time(x)` that also accepts a value that is already a date-time.
+ *
+ * Behaviour change: Form Logics turns datetime fields into FEEL date-times before a rule
+ * runs, and plain FEEL returns null for `date and time(<date-time>)`. Stock form-js keeps
+ * the same field as text, where `date and time(x)` is the right call. Accepting both lets
+ * one rule work in Standard and Extended mode. Every other call goes to the built-in.
+ */
+function dateAndTime(...args: unknown[]): unknown {
+  if (args.length === 1 && isDateTime(args[0])) return args[0];
+  if (args.length === 2) return evaluate('date and time(a, b)', { a: args[0], b: args[1] });
+  return evaluate('date and time(a)', { a: args[0] });
+}
+
+/** Built-ins the Field Guide adds or relaxes. A field never shadows them (keys have no spaces). */
+export const FEEL_BUILTINS: Record<string, unknown> = { 'date and time': dateAndTime };
+
 export type FeelOutcome = { ok: true; value: unknown } | { ok: false; error: string };
 
 /** Trim and remove ONE leading "=" (schema values are stored as "=expression"). */
@@ -33,7 +52,7 @@ export function evaluateFeel(expression: string, context: Record<string, unknown
   if (!body) return { ok: false, error: 'The expression is empty.' };
   if (body.startsWith('=')) return { ok: false, error: 'The expression starts with "=" twice. Remove one "=".' };
   try {
-    const value = evaluate(body, context);
+    const value = evaluate(body, { ...FEEL_BUILTINS, ...context });
     // `==x` and similar parse as a FEEL unary test and return a function, not a value.
     if (typeof value === 'function') return { ok: false, error: 'The result is a function, not a value.' };
     return { ok: true, value };

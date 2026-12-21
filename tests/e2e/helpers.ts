@@ -65,7 +65,21 @@ export async function layoutInvariants(page: Page) {
   const issues = await page.evaluate(() => {
     const out: string[] = [];
     const de = document.documentElement;
-    if (de.scrollWidth > window.innerWidth + 1) out.push(`horizontal overflow: page is ${de.scrollWidth}px wide in a ${window.innerWidth}px window`);
+    if (de.scrollWidth > window.innerWidth + 1) {
+      // name the element that sticks out: wider than the window while its parent is not
+      const vw = window.innerWidth + 1;
+      const name = (el: Element) => {
+        const h = el as HTMLElement;
+        const tid = h.closest('[data-testid]')?.getAttribute('data-testid');
+        return `${el.tagName.toLowerCase()}${h.className && typeof h.className === 'string' ? '.' + h.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}${tid ? ` in [${tid}]` : ''}`;
+      };
+      const culprits = Array.from(document.body.querySelectorAll('*')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        const pr = el.parentElement?.getBoundingClientRect();
+        return r.right > vw && r.width > 0 && pr && pr.right <= vw;
+      }).slice(0, 2).map(name);
+      out.push(`horizontal overflow: page is ${de.scrollWidth}px wide in a ${window.innerWidth}px window (${culprits.join(', ') || 'unknown element'})`);
+    }
     const regions = Array.from(document.querySelectorAll<HTMLElement>('[data-region]')).filter((el) => getComputedStyle(el).display !== 'none' && el.offsetParent !== null);
     const boxes = regions.map((el) => ({ name: el.dataset.region!, r: el.getBoundingClientRect() }));
     for (const b of boxes) if (b.r.width < 2 || b.r.height < 2) out.push(`region "${b.name}" is collapsed (${Math.round(b.r.width)}x${Math.round(b.r.height)})`);
