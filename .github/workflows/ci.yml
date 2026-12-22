@@ -2,12 +2,17 @@
 # screenshot comparisons run on macOS only, where their baselines were approved).
 # Pull requests and other branches run it here; main runs it inside deploy.yml, which
 # publishes the site only when it passes.
+# Pull requests from forks run here too. "pull_request" gives them no secrets and a token that can only
+# read, so never change it to "pull_request_target": that would run the code of strangers with rights.
 name: CI
 on:
   push:
     branches-ignore: [main]
   pull_request:
   workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   checks:
@@ -19,16 +24,23 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Privacy gate (no private names)
-        run: npm run privacy
-      - name: Content (sources, labs, links)
+      - id: install
+        run: npm ci
+      # Every check runs, also after one failed, so a contributor sees all mistakes at once.
+      # Mistakes in a page are shown beside the file in the pull request.
+      - name: Content (header, sources, labs, links)
         run: npm run content
+      - name: Privacy gate (no private names)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run privacy
       - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx tsc --noEmit -p .
       - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:unit
       - name: MCP server (build, then a real client)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm ci --prefix mcp && npm test --prefix mcp
 
   # every browser test runs, split over three machines
@@ -51,6 +63,8 @@ jobs:
       - run: npm ci
       - name: Browser
         run: npx playwright install --with-deps chromium
+      - name: Pages from content/ (a pull request brings only its source file)
+        run: npm run content
       - name: End-to-end tests (no screenshot comparisons)
         run: npx playwright test --grep-invert "visual:" --shard=${{ matrix.shard }}/3
         env:

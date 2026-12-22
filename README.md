@@ -37,6 +37,10 @@ npm run privacy      # no private names in code, samples or docs (hash-based)
 - Replay a monkey run: `MONKEY_SEED=123 MONKEY_MS=30000 npx playwright test monkey`.
 - Approve a new design: `npx playwright test visual --update-snapshots`.
 
+## Add something
+
+Found a form-js problem that has no page, a mistake, or a topic worth an article? Fill in [a short form](https://github.com/SamAbaasi/formjs/issues/new/choose), click **Improve this page** on any page, or write a page: `npm run new:issue -- "Title"`. [CONTRIBUTING.md](CONTRIBUTING.md) explains it step by step, also for maintainers.
+
 ## Licence
 
 The site's own code and content: MIT (see `LICENSE`). The PDF book, by Saman Abbasi: text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code in it under MIT. bpmn-io Form.js is under the [bpmn.io license](https://bpmn.io/license/); its watermark stays visible.

@@ -1,0 +1,52 @@
+name: Suggest an article or lesson
+description: You solved something with form-js that others will meet too, or you miss a topic in the guide.
+labels: ["article"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An idea is enough. If you have the text already, paste it below, or put it straight into a pull request: [how that works](https://github.com/SamAbaasi/formjs/blob/main/CONTRIBUTING.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - An article (text and code)
+        - A lesson (short steps with a running form beside them)
+        - I am not sure
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the reader be able to do afterwards?
+      description: One or two sentences. Say also which problem it solves.
+    validations:
+      required: true
+  - type: dropdown
+    id: writer
+    attributes:
+      label: Who writes it?
+      options:
+        - I want to write it
+        - I can help, but not write all of it
+        - Somebody else, please
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Your text, or the main points
+      description: Markdown is fine. Say which form-js version you used.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Where can a reader check it?
+      description: Links to documentation, code, a report or a running example. Every claim in this guide needs a source.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I wrote this text and code myself, or I may share it. It can be published here under the MIT licence.
+          required: true

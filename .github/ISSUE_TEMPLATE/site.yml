@@ -1,0 +1,33 @@
+name: Something on the site is wrong
+description: A mistake in a text, code that does not run, a page that looks broken, a dead link.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can also repair a text yourself: click **Improve this page** at the end of the page.
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: https://samabaasi.github.io/formjs/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Copy the sentence or the code, or say what you see. A screenshot helps when a page looks broken.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What would be right, and how do you know?
+      description: A link, a line of code or a short test. Leave it empty if you do not know.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Only when the page looks broken or does not react.
+      placeholder: Firefox 140 on Windows

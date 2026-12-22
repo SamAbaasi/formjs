@@ -1,0 +1,50 @@
+name: Report a form-js problem
+description: Something in form-js does not work as you expected, and the guide has no page about it.
+labels: ["issue page"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your report can become a page in [Common issues](https://samabaasi.github.io/formjs/issues/), so that the next person finds the answer.
+        This is a guide, not the form-js project. A bug in form-js itself belongs [over there](https://github.com/bpmn-io/form-js/issues).
+        Everything here is public. Leave out passwords, tokens, and names of customers or colleagues.
+  - type: textarea
+    id: see
+    attributes:
+      label: What do you see?
+      description: What you did, what happened, and what you expected. Copy the exact error text from the browser console.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: form-js, and what is around it (React, Vite, Camunda, browser). "npm ls @bpmn-io/form-js" shows the first one.
+      placeholder: form-js 2.3.0, React 19, Vite 7, Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: The smallest schema or code that shows it
+      description: Paste it as it is. You need no ``` marks here.
+      render: js
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: Also what did not help. If you found the fix, write it here.
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: A forum topic, a report in the form-js project, a page of the documentation, a running example.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I searched the [Common issues](https://samabaasi.github.io/formjs/issues/) for the error text.
+          required: true
+        - label: I wrote this text and code myself, or I may share it. It can be published here under the MIT licence.
+          required: true

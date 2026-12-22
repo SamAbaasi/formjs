@@ -1,0 +1,12 @@
+# Shown when somebody clicks "New issue". An empty issue stays possible, for everything that fits no form.
+blank_issues_enabled: true
+contact_links:
+  - name: A bug or a wish for form-js itself
+    url: https://github.com/bpmn-io/form-js/issues
+    about: The people who make form-js read their own list, not this one.
+  - name: A question about form-js or BPMN
+    url: https://forum.bpmn.io
+    about: More people see your question in the forum.
+  - name: How to add a page yourself
+    url: https://github.com/SamAbaasi/formjs/blob/main/CONTRIBUTING.md
+    about: From a small correction to a whole article.

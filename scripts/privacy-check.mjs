@@ -45,8 +45,8 @@ if (process.argv[2] === '--hash') {
 
 if (!existsSync(hashFile)) { console.error('privacy: scripts/privacy-hashes.json missing'); process.exit(1); }
 const hashes = new Set(JSON.parse(readFileSync(hashFile, 'utf8')).hashes);
-const SCAN = ['content', 'original', 'src', 'public', 'mcp/src', 'mcp/test', 'mcp/README.md', 'mcp/build.mjs', 'tests', 'index.html', 'README.md'];
-const EXT = new Set(['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html', '.txt', '']);
+const SCAN = ['content', 'original', 'src', 'public', 'mcp/src', 'mcp/test', 'mcp/README.md', 'mcp/build.mjs', 'tests', 'index.html', 'README.md', 'CONTRIBUTING.md', '.github', 'scripts/community', 'scripts/contribute'];
+const EXT = new Set(['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html', '.txt', '.yml', '']);
 const files = [];
 const walk = (p) => {
   if (!existsSync(p)) return;
@@ -79,5 +79,6 @@ for (const f of files) {
     }
   }
 }
+if (hits) console.error('privacy: these words belong to the private project behind this guide and must not appear here.\n  Your text used one by chance? Choose a neutral word (record, request, team, site) and run it again.\n  The word number counts from the start of the file, header included.');
 console.log(hits ? `privacy: FAIL — ${hits} hit(s) in ${files.length} files` : `privacy: ok — ${files.length} files, 0 hits`);
 process.exit(hits ? 1 : 0);
