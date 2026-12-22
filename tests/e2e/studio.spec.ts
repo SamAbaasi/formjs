@@ -184,3 +184,13 @@ test('a very long value never widens the page (any drawer tab)', async ({ page }
     expect(width, `after the ${await tab.textContent()} tab`).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
   }
 });
+
+test('Reset in Standard mode says that a type is not supported, and does not break the page', async ({ page }) => {
+  await page.goto('/components/attachment');
+  await page.getByRole('button', { name: 'Open in Studio' }).or(page.getByRole('link', { name: 'Open in Studio' })).click();
+  await page.getByRole('button', { name: 'Standard', exact: true }).click();
+  await page.getByTestId('reset').click();
+  await expect(page.getByText(/fileupload.*not supported/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Extended', exact: true }).click();
+  await expect(page.getByText(/not supported/)).toHaveCount(0);
+});

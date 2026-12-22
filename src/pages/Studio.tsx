@@ -140,7 +140,7 @@ export default function Studio() {
       setBaseline(pretty(labRef.current!.getSchema()));
       setSubmitted(null);
       setInputText(pretty(sample.data || {}));
-    });
+    }).catch((err) => setError(String(err?.message || err))); // e.g. a type of the extension in Standard mode
   };
 
   const applyInput = () => {
