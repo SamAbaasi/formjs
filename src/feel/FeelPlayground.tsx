@@ -13,6 +13,7 @@ import { RECORD_KEYS } from '../formjs/feel/context';
 import { FeelEditorBox, FeelSnippets, type FeelEditorApi } from './FeelEditorBox';
 import { PracticePanel } from './PracticePanel';
 import { FieldEffect } from './FieldEffect';
+import { CopyFeel, KEY_OF_USE, PasteHint, useCopy } from './CopyFeel';
 import { CHALLENGES, asExample, challengeById, solvedIds, type Challenge } from './practice';
 import {
   FEEL_EXAMPLES, USES, autoCases, buildPrompt, buildRule, contextRows, effectSentence, exampleById, namesIn, opsFor,
@@ -78,6 +79,7 @@ export function FeelPlayground(props: PlaygroundProps) {
   const [tab, setTab] = useState<'write' | 'practice' | 'build' | 'ai'>('write');
   const [practice, setPractice] = useState<Challenge | null>(null);
   const editorApi = useRef<FeelEditorApi | null>(null);
+  const { copy, label } = useCopy();
   // while typing in Practice the reader's text is kept per task, so tasks can be left and resumed
   const drafts = useRef<Record<string, string>>({});
   const [jsonMode, setJsonMode] = useState(false);
@@ -274,7 +276,9 @@ export function FeelPlayground(props: PlaygroundProps) {
             <div className="feel-editor-wrap">
               <span className="feel-eq" aria-hidden="true">=</span>
               <FeelEditorBox value={body} onChange={setBody} variables={variables} label="FEEL expression" api={editorApi} />
+              <button type="button" className="feel-editor-copy" disabled={!body.trim()} onClick={() => copy('rule', body.trim())} aria-live="polite" data-testid="feel-copy">{label('rule', 'Copy')}</button>
             </div>
+            <PasteHint body={body.trim()} at={KEY_OF_USE[use]} />
             <FeelSnippets api={editorApi} />
             {issues.length > 0 && (
               <ul className="feel-issues" data-testid="feel-issues">
@@ -500,7 +504,7 @@ function RuleBuilder(props: { fields: PlaygroundField[]; use: UseId; setUse: (u:
           </div>
         )}
       </div>
-      <pre className="feel-built" data-testid="feel-built">{expr}</pre>
+      <CopyFeel body={stripEquals(expr)} at={KEY_OF_USE[props.use]} testid="feel-built" />
       <p className="feel-note">The builder avoids the known traps: <code>not(x in (…))</code> instead of <code>x not in (…)</code>, <code>list contains()</code> for lists, and "empty" means null or "".</p>
       <button type="button" className="btn primary" onClick={() => props.onUse(expr)} disabled={expr === '='} data-testid="feel-use-rule">Use this rule</button>
     </div>
@@ -532,7 +536,7 @@ function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: U
         {!here ? <p className="feel-note">Say what happens to the field and when: “require the comment when priority is high”. The rule appears here, from your words and the fields on the left. Nothing is sent.</p>
           : here.kind === 'rule' ? (
             <>
-              <pre className="feel-built" data-testid="feel-heard-rule">={here.rule.body}</pre>
+              <CopyFeel body={here.rule.body} at={KEY_OF_USE[here.rule.use]} testid="feel-heard-rule" />
               <p className="feel-note">Read as: {here.rule.read.join(' ')}. For the property <b>{USES.find((u) => u.id === here.rule.use)!.label}</b>.</p>
               {here.rule.notes.map((n) => <p key={n} className="feel-note warn">{n}</p>)}
               <button type="button" className="btn primary" onClick={() => props.onUse(here.rule.body, here.rule.use)} data-testid="feel-heard-use">Use this rule</button>

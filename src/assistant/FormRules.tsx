@@ -15,7 +15,7 @@ import { isPersian } from './persian';
 import { FieldPicker } from './FieldPicker';
 import { keep, keptWork, type Work } from './work';
 import type { AnswerRule } from './roundTrip';
-import { Copy } from './Copy';
+import { CopyFeel, useCopy } from '../feel/CopyFeel';
 
 const LiveForm = lazy(() => import('./LiveForm'));
 const OwnAssistant = lazy(() => import('./OwnAssistant'));
@@ -150,6 +150,7 @@ function Existing({ form, onFix }: { form: OpenForm; onFix: (f: OpenForm, did: s
   const rules = useMemo(() => rulesIn(form), [form]);
   const [text, setText] = useState('');
   const [running, setRunning] = useState('');
+  const { copy, label } = useCopy();
   const outside = useMemo(() => [...new Set(rules.flatMap((r) => r.outside))], [rules]);
   const bad = rules.filter((r) => r.problems.length);
   if (!rules.length) return null;
@@ -163,7 +164,7 @@ function Existing({ form, onFix }: { form: OpenForm; onFix: (f: OpenForm, did: s
       <ul tabIndex={0} aria-label="Rules in this form">
         {list.map((r) => (
           <li key={r.field.at + r.key}>
-            <span><b>{KEY_NAMES[r.key]}</b> on {nameOf(form, r.field)}{KEY_EFFECT[r.key] && <button type="button" className="linkish" aria-expanded={running === r.field.at + r.key} onClick={() => setRunning(running === r.field.at + r.key ? '' : r.field.at + r.key)}>{running === r.field.at + r.key ? 'Close' : 'Try it'}</button>}</span>
+            <span><b>{KEY_NAMES[r.key]}</b> on {nameOf(form, r.field)}{KEY_EFFECT[r.key] && <button type="button" className="linkish" aria-expanded={running === r.field.at + r.key} onClick={() => setRunning(running === r.field.at + r.key ? '' : r.field.at + r.key)}>{running === r.field.at + r.key ? 'Close' : 'Try it'}</button>}<button type="button" className="linkish" aria-label={`Copy ${KEY_NAMES[r.key]} of ${r.field.label}`} onClick={() => copy(r.field.at + r.key, r.expression.replace(/^=\s*/, ''))}>{label(r.field.at + r.key, 'Copy')}</button></span>
             <code>{r.expression}</code>
             {r.problems.map((p, i) => <p key={i} className={`fr-problem ${p.level}`}>{p.message}</p>)}
             {r.fixed && <p className="fr-fix"><code>{r.fixed}</code><button type="button" className="btn" onClick={() => onFix(setRule(form, r.field.at, r.key, r.fixed!), `Repair ${KEY_NAMES[r.key]} on ${r.field.label}`)}>Use this instead</button></p>}
@@ -339,7 +340,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
           {check.extension
             ? <p className="ask-note" data-testid="form-extension">Form.js itself has no rule for {draft.effect === 'require' ? 'Required' : draft.effect === 'disable' ? 'Disabled' : 'this key'}. This works in a form that uses the <button type="button" className="linkish" onClick={() => go('/docs/article/19-form-logics-group')}>Form Logics extension</button>.</p>
             : <p className="small">Form.js reads this itself, no extension needed.</p>}
-          <details className="fr-feel"><summary>The FEEL it writes</summary><pre className="ask-code"><code data-testid="form-feel">={check.body}</code></pre><p className="small">On <code>{check.key}</code> of {target!.key ? <code>{target!.key}</code> : target!.label}.</p><Copy text={'=' + check.body} /></details>
+          <div className="fr-feel"><p>Or put it in by hand, on {target!.key ? <code>{target!.key}</code> : target!.label}:</p><CopyFeel body={check.body} at={check.key} testid="form-feel" /></div>
         </div>
       )}
     </div>

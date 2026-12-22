@@ -18,6 +18,7 @@ import { formAtHand, sendToPlayground } from './bridge';
 import { starterFa, startersFor } from './hints';
 import { Mic, readsPersian } from './Mic';
 import { Copy } from './Copy';
+import { COPY_TEXT, CopyFeel, KEY_OF_USE } from '../feel/CopyFeel';
 import FormRules from './FormRules';
 import './ask.css';
 
@@ -175,11 +176,11 @@ function AnswerView({ a, fa, q, go, again, toForm, seeForm, last }: ViewProps) {
       <div className="ask-a" {...own} data-testid="ask-rule">
         {a.lead && <p data-testid="ask-lead">{a.lead} <b>{a.say}</b></p>}
         <p>{T.put} <b>{label}</b>{rule.target ? <> {T.of} <code dir="ltr">{rule.target}</code></> : null}:</p>
-        <pre className="ask-code" dir="ltr"><code data-testid="ask-expression">={rule.body}</code></pre>
+        <CopyFeel body={rule.body} at={KEY_OF_USE[rule.use]} testid="ask-expression" t={COPY_TEXT[fa ? 'fa' : 'en']} />
         <p className="small">{T.read} {rule.read.join(' ')}.{rule.use === 'hide' && T.negative}</p>
         <table className="ask-table"><thead><tr><th>{T.when}</th><th>{rule.use === 'binding' ? T.gets : T.field}</th></tr></thead><tbody>{a.rows.map((r) => <tr key={r.given}><td><bdi>{r.given}</bdi></td><td>{r.result}</td></tr>)}</tbody></table>
         {rule.notes.map((n) => <p key={n} className="ask-note">{n}</p>)}
-        <div className="ask-actions"><Copy label={T.copy} text={'=' + rule.body} /><button type="button" className="btn" onClick={open} data-testid="ask-open-feel">{T.feel}</button>{toForm && <button type="button" className="btn" onClick={() => toForm([a, ...(a.next || [])].map((r) => r.say || q).join('. '))} data-testid="ask-to-form">{T.toForm}</button>}</div>
+        <div className="ask-actions"><button type="button" className="btn" onClick={open} data-testid="ask-open-feel">{T.feel}</button>{toForm && <button type="button" className="btn" onClick={() => toForm([a, ...(a.next || [])].map((r) => r.say || q).join('. '))} data-testid="ask-to-form">{T.toForm}</button>}</div>
         {a.next?.map((n, i) => <AnswerView key={i} a={n} fa={fa} q={q} go={go} again={again} seeForm={seeForm} />)}
       </div>
     );
@@ -190,9 +191,8 @@ function AnswerView({ a, fa, q, go, again, toForm, seeForm, last }: ViewProps) {
         {a.problems.length === 0 ? <p><b>No problem found.</b> It is valid FEEL and has none of the known traps. Try it with real values on the FEEL page.</p> : (
           <ul className="ask-problems">{a.problems.map((p, i) => <li key={i} className={p.level}><b>{p.level === 'error' ? 'Error' : 'Trap'}</b> {p.message}</li>)}</ul>
         )}
-        {a.fixed && <><p>In FEEL:</p><pre className="ask-code"><code data-testid="ask-expression">{a.fixed}</code></pre></>}
+        {a.fixed && <><p>In FEEL:</p><CopyFeel body={a.fixed.replace(/^=\s*/, '')} testid="ask-expression" /></>}
         <div className="ask-actions">
-          {a.fixed && <Copy text={a.fixed} />}
           <button type="button" className="btn" onClick={() => { sendToPlayground({ body: (a.fixed || a.expression).slice(1), use: 'hide', fields: formAtHand()?.fields || [] }); go('/feel'); }}>Try it on the FEEL page</button>
         </div>
       </div>
