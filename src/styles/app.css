@@ -28,6 +28,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-hei
 .agent-link{font:500 12.5px var(--sans);color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap;background:#fff}
 .agent-link::before{content:"{ }";font:600 11px var(--mono);margin-right:6px;color:var(--primary)}
 .agent-link:hover,.agent-link.on{color:var(--ink);border-color:#C9C2B2}
+.star-link{font:500 12.5px var(--sans);color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap;background:#fff}
+.star-link:hover{color:var(--ink);border-color:#C9C2B2}
+.star-icon{color:var(--primary);margin-right:6px}
+@media (max-width:1400px){.star-more{display:none}}
+@media (max-width:1300px){.topbar{gap:12px}.star-text{display:none}.star-icon{margin-right:0}}
 
 main.page{flex:1;width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 60px}
@@ -60,8 +65,6 @@ a.card:hover{border-color:#C9C2B2}
 footer.site{border-top:1px solid var(--line);padding:14px 22px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
 footer.site q{font-style:italic}
 footer.site .heart{color:var(--primary)}
-footer.site .star-link{color:inherit}
-footer.site .star-link:hover{color:var(--primary)}
 
 /* ======== Studio ======== */
 .studio{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 53px);min-height:620px}
@@ -130,9 +133,17 @@ footer.site .star-link:hover{color:var(--primary)}
   .topbar .spacer{display:none}
   .topbar .brand{order:1}
   .topbar .agent-link{order:2;margin-left:auto}
+  .topbar .star-link{order:2;padding:5px 9px}
   .topbar .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 8px;width:calc(100% + 24px)}
   .topbar .nav::-webkit-scrollbar{display:none}
   .nav a{white-space:nowrap}
+}
+
+/* small phones: five things on the first row */
+@media (max-width:389px){
+  .topbar{gap:5px;padding:8px}
+  .topbar .nav{margin:0 -8px;width:calc(100% + 16px)}
+  .topbar .brand{font-size:15px;gap:6px}
 }
 
 /* docs pages */

@@ -22,7 +22,7 @@ export default function Home() {
         <Link to="/articles" className="btn">Read the articles</Link>
         <Link to="/docs" className="btn">Reference</Link>
         <a href={BOOK_PDF} rel="noreferrer" className="btn" data-testid="home-pdf">Free PDF book</a>
-        <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" title="Opens GitHub. Press Star there." data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
+        <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
       </p>
       <div className="grid g2">
         {PATHS.map((p) => (

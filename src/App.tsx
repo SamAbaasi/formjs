@@ -91,6 +91,7 @@ export default function App() {
         <span className="spacer" />
         <SiteSearch />
         <AskButton />
+        <a className="star-link" href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" aria-label="Star this repo on GitHub" data-testid="star-link"><span className="star-icon" aria-hidden="true">☆</span><span className="star-text">Star<span className="star-more"> this repo</span></span></a>
         <Link to="/agents" className={'agent-link' + (path === '/agents' ? ' on' : '')} title="Docs for AI agents: llms.txt, Markdown, JSON index" data-testid="agent-link">For agents</Link>
       </header>
       <main className="page" data-region="page">
@@ -106,7 +107,6 @@ export function Footer() {
     <footer className="site" data-region="footer">
       <div>Made with love by Sami <span className="heart" aria-hidden="true">♥</span></div>
       <div><q>The zakat of knowledge is spreading it.</q> — Imam Ali ibn Abi Talib</div>
-      <div><a className="star-link" href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" data-testid="star-link"><span aria-hidden="true">☆</span> Star this guide</a> (opens GitHub, press Star there)</div>
     </footer>
   );
 }

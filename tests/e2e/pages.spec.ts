@@ -14,6 +14,19 @@ for (const path of PAGES) {
   });
 }
 
+test('the star link sits between Ask and For agents and keeps the top bar on one row', async ({ page }) => {
+  await page.goto('/');
+  const star = page.getByRole('link', { name: 'Star this repo on GitHub' });
+  await expect(star).toHaveAttribute('href', 'https://github.com/SamAbaasi/formjs');
+  for (const width of [1440, 1240, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 700 });
+    const [brand, ask, link, agents] = await Promise.all([page.locator('.topbar .brand'), page.getByTestId('ask-open'), star, page.getByTestId('agent-link')].map((l) => l.boundingBox()));
+    expect(ask!.x + ask!.width, `${width}: Ask is left of the star`).toBeLessThanOrEqual(link!.x);
+    expect(link!.x + link!.width, `${width}: the star is left of For agents`).toBeLessThanOrEqual(agents!.x);
+    expect(Math.abs(brand!.y + brand!.height / 2 - (link!.y + link!.height / 2)), `${width}: same row as the name`).toBeLessThan(8);
+  }
+});
+
 test('main navigation moves between pages without reloading the app', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => ((window as any).__spaMarker = 1));
