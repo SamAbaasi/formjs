@@ -129,4 +129,6 @@ test('Persian: the words around the pages and the reports are Persian', async ({
   await expect(rows(page).first()).toContainText('Select dropdown is empty');
   await expect(rows(page).first()).toContainText('هنوز باز');
   await expect(page.getByTestId('ask-reports')).toContainText('گزارش‌شده به پروژهٔ form-js');
+  await ask(page, 'چطور یک کامپوننت سفارشی بنویسم؟');
+  await expect(page.locator('.ask-turn').last()).toContainText('Write a Preact renderer');
 });

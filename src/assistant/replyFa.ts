@@ -18,7 +18,7 @@ const RESULTS: Record<string, string> = {
 const TOPICS: [RegExp, string][] = [
   [/مخفی|پنهان|نمایش|دیده/, 'hide'], [/اجباری|الزامی/, 'required'], [/فقط[ \u200c]?خواندنی|قفل/, 'read only'], [/غیر[ \u200c]?فعال/, 'disabled'], [/لیست|فهرست/, 'list'], [/تاریخ|زمان/, 'date'],
   [/خطا|ارور/, 'error'], [/گزینه/, 'options'], [/نصب|راه[ \u200c]?انداز/, 'install'], [/جدول/, 'table'], [/عکس|تصویر/, 'image'], [/پیوست|فایل|آپلود/, 'attachment'], [/اعتبار[ \u200c]?سنجی/, 'validation'],
-  [/کامپوننت|فیلد سفارشی/, 'custom component'], [/شرط|منطق|لاجیک/, 'logic'], [/استایل|ظاهر|رنگ/, 'styling'], [/داده|مقدار/, 'value'], [/گروه/, 'group'], [/ریکت|react/i, 'react'], [/ویرایشگر|ادیتور/, 'editor'], [/تست|آزمون/, 'test'], [/ناوبری|پنل/, 'properties panel']
+  [/کامپوننت|فیلد سفارشی/, 'write a custom component'], [/شرط|منطق|لاجیک/, 'logic'], [/استایل|ظاهر|رنگ/, 'styling'], [/داده|مقدار/, 'value'], [/گروه/, 'group'], [/ریکت|react/i, 'react'], [/ویرایشگر|ادیتور/, 'editor'], [/تست|آزمون/, 'test'], [/ناوبری|پنل/, 'properties panel']
 ];
 
 const shown = (rules: ReadRule[], fields: ReaderField[], form: FormContext, lead?: string): ShownRule => {
