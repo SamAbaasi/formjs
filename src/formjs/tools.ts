@@ -117,6 +117,7 @@ export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck 
   const warnOptions = (field: FieldInfo | undefined, literal: SyntaxNode) => {
     if (!field?.options?.length) return;
     const value = unquote(text(body, literal));
+    if (value === '') return; // the test for "nothing chosen"
     const options = field.options.map(String);
     if (options.includes(value)) return;
     const near = options.find((o) => o.toLowerCase() === value.toLowerCase());

@@ -4,6 +4,9 @@ import { getFormFields } from '../formjs/tools';
 
 export interface FormContext { label: string; fields: PlaygroundField[] }
 let current: (() => FormContext | null) | null = null;
+let opened: (() => FormContext | null) | null = null;
+/** The form the reader opened in Ask comes first, on every page. */
+export const provideOpened = (read: () => FormContext | null) => { opened = read; };
 /** The FEEL playground registers its fields; returns the function that takes them back. */
 export function provideForm(read: () => FormContext | null) {
   current = read;
@@ -13,6 +16,8 @@ export function provideForm(read: () => FormContext | null) {
 const NOT_INPUT = ['text', 'html', 'image', 'spacer', 'separator', 'group', 'dynamiclist', 'iframe', 'table', 'documentPreview', 'button', 'default'];
 /** The form at hand: the playground's fields, or the form open in the Studio or in a lesson lab. */
 export function formAtHand(): FormContext | null {
+  const mine = opened?.();
+  if (mine?.fields.length) return mine;
   const own = current?.();
   if (own?.fields.length) return own;
   try {

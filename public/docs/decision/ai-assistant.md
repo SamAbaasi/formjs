@@ -31,6 +31,26 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 | Trap linter | Flags the patterns in `reference/feel-traps`: `x not in (...)`, list equality, `contains()` on a list, `date()` on date-times, comparisons with a value no option has, JavaScript in an fx field, digit-first keys, a double `=`. |
 | Truth table | Runs the rule against generated cases (each option, empty, `null`) on the real form and shows the result per case. |
 
+## 1b · What is built: Ask
+
+**Ask** is the round button at the bottom right of every page (and in the top bar). It has two parts, and both run in the reader's browser without a model.
+
+**Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page. It says so when it does not know.
+
+**Rules for my form.** The reader opens a `.form` or `.json` file, or uses the form on the page.
+
+| Step | What happens |
+|---|---|
+| Open | The file is parsed in the tab. It is not stored and not sent. The rules that are already in it are checked, with a repair where one is known. |
+| Say it | One sentence to fill in: show, hide, require, lock, disable or offer fewer options, and when. Examples are made from the fields of that form. |
+| Check | A table shows the result for each value. A rule that would hide its own source, or two fields that wait for each other, are refused. |
+| Try | The real Form.js form runs beside the rule: only the fields of the rule, or the whole form. Each row of the table can be tried in it. |
+| Take | Add the rule, undo it, open the form in the Studio, or download the file with its formatting unchanged. |
+
+Hide, Read only and the options of a select are written to keys that Form.js 2.3 reads itself (`conditional.hide`, `readonly`, `valuesExpression`). Required and Disabled need the Form Logics extension, and the page says so. In a list row, a field of the same row is written as `this.key`.
+
+**Speaking** is offered only where the browser turns speech into text on the device (`SpeechRecognition` with `processLocally`), in English. Elsewhere there is no microphone button, because the browser could send the sound to a server.
+
 ## 2 · "Copy prompt for your AI" and llms.txt
 
 A button copies a prompt for any chat assistant the reader already uses. It contains the form's field keys, types and the values of the options, the property being written, the reader's sentence, and links to `llms.txt` and the relevant docs (`reference/schema-keys`, `reference/feel-context`, `reference/feel-traps`). The reader pastes the answer back; the validator, linter and truth table check it. The site sends nothing.

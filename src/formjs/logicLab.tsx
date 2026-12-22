@@ -92,6 +92,15 @@ export function LogicLabBody(props: LogicLabProps) {
     };
   }, [sample]);
 
+  // Ask reads the fields of this form too
+  const shown = useRef(schema);
+  shown.current = schema;
+  useEffect(() => {
+    const lab = { getSchema: () => shown.current };
+    if (!(window as any).__fgLab) (window as any).__fgLab = lab;
+    return () => { if ((window as any).__fgLab === lab) delete (window as any).__fgLab; };
+  }, []);
+
   const [submitted, setSubmitted] = useState<string | null>(null);
   const submit = () => {
     const f = form.current;

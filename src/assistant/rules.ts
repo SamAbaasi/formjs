@@ -17,6 +17,9 @@ export interface RuleAnswer {
   /** things to check: a guessed key, a value that is not an option */
   notes: string[];
   fields: PlaygroundField[];
+  /** the condition, part by part; `negate`: the rule is true when it does not match */
+  parts: Part[];
+  negate: boolean;
 }
 export type RuleResult = { ok: true; rule: RuleAnswer } | { ok: false; why: string };
 
@@ -26,7 +29,7 @@ const words = (s: string) => norm(s).replace(FILLER, ' ').split(' ').filter(Bool
 const slug = (s: string) => words(s).join('_') || norm(s).replace(/ /g, '_');
 
 /** one typo is fine in words of five letters or more */
-function near(a: string, b: string) {
+export function near(a: string, b: string) {
   if (a === b) return true;
   if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
   let i = 0;
@@ -86,7 +89,7 @@ const OPS: [RegExp, RuleOp][] = [
 ];
 const NO_VALUE: RuleOp[] = ['is empty', 'is filled', 'is checked', 'is not checked', 'is before now', 'is after now'];
 
-type Part = RuleCondition & { join: 'and' | 'or' | null };
+export type Part = RuleCondition & { join: 'and' | 'or' | null };
 
 /** "priority is critical and phone is empty" -> conditions with their joins, or the part that was not understood. */
 function readConditions(text: string, fields: PlaygroundField[], invent: PlaygroundField[], notes: string[]): Part[] | string {
@@ -252,7 +255,7 @@ export function sentenceToRule(sentence: string, fields: PlaygroundField[] = [])
       body.push(f.key);
     }
     const target = findField(calc.target, fields)?.key || slug(calc.target);
-    return { ok: true, rule: { use: 'binding', target, body: `if ${used.map((k) => `${k} = null`).join(' or ')} then null else ${body.join(' ')}`, read: [`${target} = ${body.join(' ')}`, 'empty while one of them is empty'], notes, fields: [...fields, ...invent] } };
+    return { ok: true, rule: { use: 'binding', target, body: `if ${used.map((k) => `${k} = null`).join(' or ')} then null else ${body.join(' ')}`, read: [`${target} = ${body.join(' ')}`, 'empty while one of them is empty'], notes, fields: [...fields, ...invent], parts: [], negate: false } };
   }
   const split = splitSentence(sentence);
   if (!split) return { ok: false, why: 'I need two things: what happens to the field (show, hide, require, lock, disable) and when.' };
@@ -273,18 +276,18 @@ export function sentenceToRule(sentence: string, fields: PlaygroundField[] = [])
     ok: true,
     rule: {
       use: effect.use, target: targetField?.key || (effect.target ? slug(effect.target) : undefined), body: bare(body),
-      read: parts.map((p, i) => `${i ? `${p.join} ` : ''}${p.key} ${p.op}${NO_VALUE.includes(p.op) ? '' : ` ${Array.isArray(p.value) ? p.value.join(', ') : p.value}`}`), notes, fields: all
+      read: parts.map((p, i) => `${i ? `${p.join} ` : ''}${p.key} ${p.op}${NO_VALUE.includes(p.op) ? '' : ` ${Array.isArray(p.value) ? p.value.join(', ') : p.value}`}`), notes, fields: all, parts, negate: effect.negate
     }
   };
 }
 
-const FLIP: Partial<Record<RuleOp, RuleOp>> = {
+export const FLIP: Partial<Record<RuleOp, RuleOp>> = {
   is: 'is not', 'is not': 'is', 'is one of': 'is none of', 'is none of': 'is one of', 'is empty': 'is filled', 'is filled': 'is empty',
   contains: 'does not contain', 'does not contain': 'contains', 'is checked': 'is not checked', 'is not checked': 'is checked'
 };
 
 /** Without a pair of brackets around the whole text. */
-const bare = (s: string) => s.replace(/^\((.*)\)$/s, (m, inner) => (balanced(inner) ? inner : m));
+export const bare = (s: string) => s.replace(/^\((.*)\)$/s, (m, inner) => (balanced(inner) ? inner : m));
 
 function balanced(s: string) {
   let n = 0;

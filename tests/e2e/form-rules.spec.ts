@@ -1,0 +1,171 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import fs from 'node:fs';
+import { test, expect, layoutInvariants } from './helpers';
+
+// "Rules for my form" in Ask: a file goes in, a checked rule is added, the file comes out.
+const FORM = {
+  type: 'default', id: 'Trip', schemaVersion: 19, components: [
+    { type: 'select', id: 'a', key: 'travel_kind', label: 'Kind of trip', values: [{ label: 'By train', value: 'T' }, { label: 'By plane', value: 'P' }, { label: 'Other', value: 'O' }] },
+    { type: 'textfield', id: 'b', key: 'flight', label: 'Flight number', conditional: { hide: '=travel_kind == "T"' } },
+    { type: 'checkbox', id: 'c', key: 'visa', label: 'Needs a visa' },
+    { type: 'textarea', id: 'd', key: 'why', label: 'Reason' }
+  ]
+};
+const upload = (page: Page, name: string, body: string) => page.getByTestId('form-file').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(body) });
+const openTab = async (page: Page, path = '/') => {
+  await page.goto(path);
+  await page.getByTestId('ask-open').click();
+  await page.getByTestId('ask-tab-form').click();
+};
+/** the searchable field list: a part of the name, then Enter */
+const choose = async (page: Page, id: string, text: string) => { await page.getByTestId(id).fill(text); await page.keyboard.press('Enter'); };
+const picture = async (page: Page) => {
+  await layoutInvariants(page);
+  const axe = await new AxeBuilder({ page }).include('[data-testid=ask]').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
+};
+
+test('open a form, repair a rule, add one by hand, take the file back; nothing is sent @mobile', async ({ page }) => {
+  const sent: string[] = [];
+  page.on('request', (r) => { if (r.method() !== 'GET' || (!r.url().startsWith('http://127.0.0.1') && !r.url().startsWith('http://localhost') && !/^(data|blob):/.test(r.url()))) sent.push(r.url()); });
+  await openTab(page);
+  await picture(page);
+  await upload(page, 'trip.form', JSON.stringify(FORM, null, 2));
+  await expect(page.getByTestId('form-name')).toHaveText('trip.form');
+  await expect(page.getByTestId('form-existing')).toContainText('1 rule in this form, 1 to look at');
+  await page.getByRole('button', { name: 'Use this instead' }).click();
+  await expect(page.getByTestId('form-existing')).toContainText('1 rule in this form, no known problem');
+
+  await choose(page, 'fr-target', 'why');
+  await expect(page.getByTestId('form-missing')).toContainText('depends on');
+  await choose(page, 'fr-field-0', 'travel_kind');
+  await page.getByTestId('fr-value-0').selectOption({ label: 'By plane' });
+  await expect(page.getByTestId('form-result').locator('tbody tr')).toHaveText(['Kind of trip: By planeshownTry', 'Kind of trip: By trainhiddenTry', 'Kind of trip is emptyhiddenTry']);
+  // the same rule, in a real form beside it
+  const now = page.getByTestId('form-now');
+  await page.getByRole('button', { name: 'Try: Kind of trip: By train' }).click();
+  await expect(now).toHaveText('Reason is hidden now');
+  await expect(page.getByTestId('form-live').getByLabel('Reason')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try: Kind of trip: By plane' }).click();
+  await expect(now).toHaveText('Reason is shown now');
+  await expect(page.getByTestId('form-live').getByLabel('Reason')).toBeVisible();
+  await page.getByTestId('fr-more').click();
+  await choose(page, 'fr-field-1', 'visa');
+  await page.getByTestId('fr-join').selectOption('or');
+  await expect(page.getByTestId('form-result')).toContainText('Show Reason only when Kind of trip is By plane or Needs a visa is checked');
+  await picture(page);
+  await page.getByTestId('form-add').click();
+  await expect(page.getByTestId('form-done')).toContainText('Show Reason only when');
+
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('form-download').click()]);
+  expect(file.suggestedFilename()).toBe('trip-with-rules.form');
+  const out = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+  expect(out.components[1].conditional.hide).toBe('=travel_kind = "T"');
+  expect(out.components[3].conditional.hide).toBe('=not(travel_kind = "P" or visa = true)');
+  expect({ ...out, components: out.components.map(({ conditional, ...c }: any) => c) }).toEqual({ ...FORM, components: FORM.components.map(({ conditional, ...c }: any) => c) });
+  await page.getByTestId('form-undo').click();
+  await expect(page.getByTestId('form-done')).not.toContainText('Show Reason');
+  expect(sent).toEqual([]);
+});
+
+test('a typed sentence fills the rule in; the form then runs in the Studio', async ({ page }) => {
+  await openTab(page, '/feel');
+  await upload(page, 'trip.form', JSON.stringify(FORM));
+  await page.getByTestId('form-typed').fill('lock the reason when kind of trip is other');
+  await page.getByTestId('form-read').click();
+  await expect(page.getByTestId('fr-effect')).toHaveValue('lock');
+  await expect(page.getByTestId('form-result')).toContainText('Lock Reason when Kind of trip is Other');
+  await page.getByRole('button', { name: 'Try: Kind of trip: Other' }).click();
+  await expect(page.getByTestId('form-now')).toHaveText('Reason is locked (read only) now');
+  await expect(page.getByTestId('form-live').getByLabel('Reason')).toHaveAttribute('readonly', '');
+  await page.getByTestId('form-add').click();
+  await page.getByTestId('form-typed').fill('make it nice');
+  await page.getByTestId('form-read').click();
+  await expect(page.getByTestId('form-not-read')).toBeVisible();
+  await page.getByTestId('form-studio').click();
+  await expect(page).toHaveURL(/\/studio\?sample=handoff/);
+  await page.waitForFunction(() => (window as any).__fgLab?.getSchema?.().components?.some((c: any) => c.key === 'why' && String(c.readonly).includes('travel_kind = "O"')));
+  // the opened form is also what the question tab knows
+  await page.getByTestId('ask-tab-ask').click();
+  await expect(page.getByTestId('ask')).toContainText('I can see trip.form');
+  await page.getByTestId('ask-input').fill('hide the reason when needs a visa is checked');
+  await page.getByTestId('ask-send').click();
+  await page.getByTestId('ask-to-form').click();
+  await expect(page.getByTestId('form-result')).toContainText('Hide Reason when Needs a visa is checked');
+});
+
+test('files that are not a form, circles and existing rules are explained', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'diagram.bpmn', '<?xml version="1.0"?><definitions/>');
+  await expect(page.getByTestId('form-why')).toContainText('XML');
+  await upload(page, 'x.json', '{"a":1}');
+  await expect(page.getByTestId('form-why')).toContainText('not a Form.js form');
+  await upload(page, 'trip.form', JSON.stringify(FORM).replace('==', '='));
+  await choose(page, 'fr-target', 'travel_kind');
+  await choose(page, 'fr-field-0', 'flight');
+  await page.getByTestId('fr-op-0').selectOption('is filled');
+  await expect(page.getByTestId('form-stop')).toContainText('wait for each other');
+  await expect(page.getByTestId('form-add')).toHaveCount(0);
+  await choose(page, 'fr-target', 'flight');
+  await choose(page, 'fr-field-0', 'visa');
+  await page.getByTestId('fr-op-0').selectOption('is not checked');
+  await page.getByTestId('fr-effect').selectOption('hide');
+  await expect(page.getByTestId('form-has-rule')).toContainText('already has a rule');
+  await page.getByTestId('form-add').click();
+  await expect(page.getByTestId('form-existing')).toContainText('=(travel_kind = "T") or (visa != true)');
+  await page.getByTestId('fr-effect').selectOption('require');
+  await choose(page, 'fr-target', 'why');
+  await choose(page, 'fr-field-0', 'flight');
+  await page.getByTestId('fr-op-0').selectOption('is empty');
+  await expect(page.getByTestId('form-extension')).toContainText('Form Logics extension');
+  await expect(page.getByTestId('form-now')).toHaveText('Reason is required now');
+  await page.getByTestId('form-live').getByLabel('Flight number').fill('AB 12');
+  await expect(page.getByTestId('form-now')).toHaveText('Reason is optional now');
+});
+
+test('a large form: fields are found by typing, rules by filter, and the panel changes its size', async ({ page }) => {
+  const big = { type: 'default', id: 'Big', components: Array.from({ length: 12 }, (_, g) => ({ type: 'group', id: `g${g}`, label: `Part ${g + 1}`, components: Array.from({ length: 10 }, (_, i) => ({ type: i % 3 ? 'textfield' : 'select', id: `f${g}_${i}`, key: `part${g + 1}_item${i}`, label: i === 5 ? 'Remark' : `Item ${g + 1}.${i}`, ...(i % 3 ? { conditional: { hide: `=part${g + 1}_item0 != "a"` } } : { values: [{ label: 'Alpha', value: 'a' }, { label: 'Beta', value: 'b' }] }) })) })) };
+  await openTab(page);
+  const width = async () => (await page.getByTestId('ask').boundingBox())!.width;
+  await upload(page, 'big.form', JSON.stringify(big));
+  await expect(page.getByTestId('form-name')).toHaveText('big.form');
+  await expect.poll(width).toBeGreaterThan(800); // about half of the page and a bit
+  await page.getByTestId('ask-size').click();
+  await expect.poll(width).toBeLessThan(570);
+  await page.getByTestId('ask-size').click();
+  await page.getByTestId('form-existing').locator('summary').click();
+  await page.getByTestId('form-filter').fill('item 7.4');
+  await expect(page.getByTestId('form-existing').locator('li')).toHaveCount(1);
+  await page.getByTestId('form-existing').getByRole('button', { name: 'Try it' }).click();
+  await expect(page.getByTestId('form-now')).toHaveText('Item 7.4 is hidden now');
+  await page.getByTestId('form-existing').locator('summary').click();
+  // twelve fields are called "Remark": the list says which is which
+  await page.getByTestId('fr-target').fill('remark part 9');
+  await expect(page.locator('.fr-list li')).toHaveCount(1);
+  await expect(page.locator('.fr-list li')).toContainText('part9_item5 · textfield · in Part 9');
+  await page.locator('.fr-list li').click();
+  await expect(page.getByTestId('fr-target')).toHaveValue('Remark (part9_item5)');
+  await page.getByTestId('fr-field-0').fill('nothing like this');
+  await expect(page.locator('.fr-list li')).toContainText('No field with');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('ask')).toBeVisible(); // Escape closes the list, not the panel
+  await choose(page, 'fr-field-0', 'part9_item3');
+  await page.getByTestId('fr-value-0').selectOption({ label: 'Beta' });
+  await expect(page.getByTestId('form-has-rule')).toBeVisible();
+  await page.getByTestId('form-try-whole').click();
+  await expect(page.getByTestId('form-live').getByText('Part 12')).toBeVisible();
+  await picture(page);
+});
+
+test('a form with pictures and pages from other servers runs without asking them', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('example.com')) outside.push(r.url()); });
+  await openTab(page);
+  await upload(page, 'remote.form', JSON.stringify({ type: 'default', components: [...FORM.components, { type: 'iframe', label: 'Map', url: 'https://example.com/map' }, { type: 'image', source: 'https://example.com/a.png' }, { type: 'html', content: '<p>Hello<img src="https://example.com/b.png"></p>' }] }));
+  await page.getByTestId('form-examples').locator('button').first().click();
+  await page.getByTestId('form-try-whole').click();
+  await expect(page.getByTestId('form-live').getByText('Hello')).toBeVisible();
+  await expect(page.getByTestId('form-live').getByText('Embedded page: not loaded here.')).toBeVisible();
+  expect(outside).toEqual([]);
+});

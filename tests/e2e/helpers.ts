@@ -3,10 +3,13 @@ import { test as base, expect, type Page, type Locator } from '@playwright/test'
 
 /* ------------------------------------------------------------------ errors
  * Every test fails on console errors, uncaught exceptions and failed requests. */
-type Fixtures = { errors: string[] };
+type Fixtures = { errors: string[]; askHint: boolean };
 
 export const test = base.extend<Fixtures>({
-  errors: [async ({ page }, use) => {
+  /** the note beside the round Ask button comes after a few seconds: only its own tests want it */
+  askHint: [false, { option: true }],
+  errors: [async ({ page, askHint }, use) => {
+    if (!askHint) await page.addInitScript(() => localStorage.setItem('fg-ask-hint-v1', '["*"]'));
     const errors: string[] = [];
     // 'Failed to load resource' is reported with its URL by the response handler below
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text().slice(0, 200)); });

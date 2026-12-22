@@ -31,8 +31,9 @@ const TARGETS = [
   { path: '/book/91-fixture-feel?track=feel', name: 'lesson-feel', fixtures: true },
   { path: '/book/33-required-static-to-fx?track=fx', name: 'real-lesson-33' },
   { path: '/book/34-disabled-vs-read-only?track=fx', name: 'real-lesson-34' },
-  { path: '/book/35-hide-native-vs-custom-rule?track=fx', name: 'real-lesson-35' }
-] as { path: string; name: string; studio?: boolean; fixtures?: boolean }[];
+  { path: '/book/35-hide-native-vs-custom-rule?track=fx', name: 'real-lesson-35' },
+  { path: '/logic', name: 'ask-my-form', ask: true }
+] as { path: string; name: string; studio?: boolean; fixtures?: boolean; ask?: boolean }[];
 
 const WORDS = ['critical', 'low', 'closed', '42', '', '=priority = "critical"', '{"a":1}', 'ünïcødé', 'x'.repeat(80), '-1', '2026-12-21'];
 
@@ -81,7 +82,14 @@ for (const t of TARGETS) {
       step++;
       // stay on the site: if a click left the app, go back to the start page
       if (!page.url().startsWith(info.project.use.baseURL!)) { await page.goto(t.path, { timeout: 15_000 }); log.push('back to start'); }
-      const handles = await page.locator('main button:visible, main a[href^="/"]:not([href$=".md"]):not([href$=".txt"]):not([href$=".json"]):visible, main [role=tab]:visible, main input:visible:not([type=file]), main select:visible, main textarea:visible, main [contenteditable=true]:visible, main .fjs-element:visible, main .fjs-palette-field:visible, main .bio-properties-panel-group-header:visible').all();
+      if (t.ask) {
+        // stay in the panel, with a form open
+        if (!(await page.getByTestId('ask').count())) { await page.getByTestId('ask-float').click(); log.push('open Ask'); }
+        if (!(await page.getByTestId('ask-tab-form').getAttribute('aria-selected').then((a) => a === 'true'))) await page.getByTestId('ask-tab-form').click();
+        if (await page.getByTestId('form-sample').isVisible().catch(() => false)) await page.getByTestId('form-sample').click();
+      }
+      const inside = t.ask ? '.ask button:visible, .ask input:visible:not([type=file]), .ask select:visible, .ask summary:visible, .ask .fr-list li:visible, .ask .fjs-element:visible' : '';
+      const handles = await page.locator(inside || 'main button:visible, main a[href^="/"]:not([href$=".md"]):not([href$=".txt"]):not([href$=".json"]):visible, main [role=tab]:visible, main input:visible:not([type=file]), main select:visible, main textarea:visible, main [contenteditable=true]:visible, main .fjs-element:visible, main .fjs-palette-field:visible, main .bio-properties-panel-group-header:visible').all();
       if (!handles.length) { await page.goto(t.path, { timeout: 15_000 }); log.push('no controls: back to start'); continue; }
       const el = pick(handles);
       const desc = await el.evaluate((e: Element) => `${e.tagName.toLowerCase()}${(e as HTMLElement).dataset.testid ? '[' + (e as HTMLElement).dataset.testid + ']' : ''} "${((e as HTMLElement).innerText || (e as HTMLInputElement).name || '').replace(/\s+/g, ' ').slice(0, 24)}"`).catch(() => 'detached');

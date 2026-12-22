@@ -658,6 +658,7 @@
    "headings": [
     "AI help without a hosted AI chat",
     "1 · Deterministic tools first (no model)",
+    "1b · What is built: Ask",
     "2 · \"Copy prompt for your AI\" and llms.txt",
     "3 · Optional chat with the reader's own model",
     "4 · Rules for any model",

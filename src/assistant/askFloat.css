@@ -1,0 +1,16 @@
+/* the round Ask button at the bottom right, and the one-line note beside it */
+.ask-float{position:fixed;z-index:55;right:18px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.ask-float > *{pointer-events:auto}
+.ask-round{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--primary);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(31,36,33,.28);transition:transform .15s}
+.ask-round:hover{transform:scale(1.06)}
+.ask-round:focus-visible,.ask-hint button:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:2px}
+.ask-hint{position:relative;width:min(270px,calc(100vw - 110px));padding:11px 34px 11px 14px;border:1px solid var(--line);border-radius:14px 14px 4px 14px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(31,36,33,.2);font-size:13.5px;line-height:1.45;animation:ask-hint-in .2s ease-out}
+.ask-hint p{margin:0 0 4px}
+.ask-hint .linkish{font-size:13.5px;font-weight:600}
+.ask-hint-x{position:absolute;top:5px;right:5px;width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.ask-hint-x:hover{background:var(--bg);color:var(--ink)}
+@keyframes ask-hint-in{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:560px){.ask-float{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.ask-round{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){.ask-round,.ask-round:hover{transition:none;transform:none}.ask-hint{animation:none}}
+@media print{.ask-float{display:none}}
+footer.site{padding-right:80px;padding-left:80px}

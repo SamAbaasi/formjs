@@ -256,7 +256,7 @@ export function autoCases(expression: string, fields: PlaygroundField[], base: R
 
 // ---------- rule builder ----------
 
-export type RuleOp = 'is' | 'is not' | 'is one of' | 'is none of' | 'is empty' | 'is filled' | 'contains' | 'does not contain' | '>' | '>=' | '<' | '<=' | 'is checked' | 'is not checked' | 'is before now' | 'is after now';
+export type RuleOp = 'is' | 'is not' | 'is one of' | 'is none of' | 'is empty' | 'is filled' | 'contains' | 'does not contain' | '>' | '>=' | '<' | '<=' | 'is checked' | 'is not checked' | 'is before now' | 'is after now' | 'is before' | 'is after';
 
 export interface RuleCondition {
   key: string;
@@ -278,6 +278,7 @@ const lit = (v: unknown, f?: PlaygroundField) => {
   if (f?.type === 'number' && v !== '' && v !== null && !Number.isNaN(Number(v))) return String(Number(v));
   return JSON.stringify(String(v ?? ''));
 };
+const moment = (k: string, f?: PlaygroundField) => (f?.subtype === 'date' ? `date(${k})` : `date and time(${k})`);
 const list = (v: unknown, f?: PlaygroundField) => (Array.isArray(v) ? v : [v]).map((x) => lit(x, f)).join(', ');
 
 /**
@@ -301,8 +302,12 @@ export function conditionToFeel(c: RuleCondition, f?: PlaygroundField, use?: Use
     case '>': case '>=': case '<': case '<=': return use === 'hide' ? `(${k} != null and ${k} ${c.op} ${lit(c.value, f)})` : `${k} ${c.op} ${lit(c.value, f)}`;
     case 'is checked': return `${k} = true`;
     case 'is not checked': return `${k} != true`;
-    case 'is before now': return `(${k} != null and ${k} < now())`;
-    case 'is after now': return `(${k} != null and ${k} > now())`;
+    // Form.js itself keeps a date as text, so it is turned into a date first (works in both engines)
+    case 'is before now': return `(${k} != null and ${moment(k, f)} < ${f?.subtype === 'date' ? 'today()' : 'now()'})`;
+    case 'is after now': return `(${k} != null and ${moment(k, f)} > ${f?.subtype === 'date' ? 'today()' : 'now()'})`;
+    // the value is the name of the other date field
+    case 'is before': return `(${k} != null and ${c.value} != null and ${moment(k)} < ${moment(String(c.value))})`;
+    case 'is after': return `(${k} != null and ${c.value} != null and ${moment(k)} > ${moment(String(c.value))})`;
   }
 }
 
