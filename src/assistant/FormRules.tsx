@@ -13,9 +13,11 @@ import { readSentences, withChoice, type Sentences } from './formSentence';
 import { SayRule } from './SayRule';
 import { FieldPicker } from './FieldPicker';
 import { keep, keptWork, type Work } from './work';
+import type { AnswerRule } from './roundTrip';
 import { Copy } from './Copy';
 
 const LiveForm = lazy(() => import('./LiveForm'));
+const OwnAssistant = lazy(() => import('./OwnAssistant'));
 const Live = (p: ComponentProps<typeof LiveForm>) => <Suspense fallback={<p className="small" role="status">Starting the form…</p>}><LiveForm {...p} /></Suspense>;
 
 const blank = (): Draft => ({ effect: 'show', target: '', join: 'and', conds: [{ field: '', op: 'is' }], options: [] });
@@ -34,7 +36,8 @@ function useEngine(): Engine | null {
   return engine;
 }
 
-export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; onSentenceUsed?: () => void; onOpened?: () => void }) {
+export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; /** a question for the reader's own assistant */ own?: string; onSentenceUsed?: () => void; onOpened?: () => void }) {
+  const [ownOpen, setOwnOpen] = useState(!!own);
   const [work, setWork] = useState<Work | null>(keptWork);
   const [draft, setDraft] = useState<Draft>(blank);
   const [said, setSaid] = useState('');
@@ -87,9 +90,16 @@ export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { 
       )}
       <Existing form={form} onFix={(next, did) => step(next, did)} />
       <Builder key={work.steps.length} asked={asked} onAsked={() => setAsked('')} more={more} setMore={setMore} go={go} form={form} draft={draft} setDraft={setDraft} onAdd={(next, did) => { step(next, did); setDraft(more[0] || blank()); setMore(more.slice(1)); top.current?.scrollIntoView({ block: 'start' }); }} />
+      <details className="fr-own" open={ownOpen} onToggle={(e) => setOwnOpen(e.currentTarget.open)} data-testid="form-own">
+        <summary>Ask your own ChatGPT or Claude, and check its answer here</summary>
+        {ownOpen && <Suspense fallback={<p className="small" role="status">Loading…</p>}><OwnAssistant form={form} ask={own} onAdd={step} live={(next, r) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />} /></Suspense>}
+      </details>
     </div>
   );
 }
+
+/** What to watch in the running form while a rule of an assistant is tried. */
+const watching = (r: AnswerRule) => { const effect = KEY_EFFECT[r.key]; return effect && { at: r.target, effect }; };
 
 // ---------- open a file ----------
 

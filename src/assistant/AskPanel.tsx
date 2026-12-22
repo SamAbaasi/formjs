@@ -33,6 +33,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   const [big, setBig] = useState(lastBig);
   const grow = (b: boolean) => { lastBig = b; setBig(b); };
   const [sentence, setSentence] = useState<string>();
+  const [own, setOwn] = useState<string>();
   const show = (t: 'ask' | 'form') => { lastTab = t; setTab(t); };
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -80,9 +81,9 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
       </div>
       <div className="ask-tabs" role="tablist" aria-label="What to do" onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { show(tab === 'ask' ? 'form' : 'ask'); (e.currentTarget.querySelector('[aria-selected=false]') as HTMLElement)?.focus(); } }}>
         <button type="button" role="tab" id="ask-tab-ask" aria-selected={tab === 'ask'} aria-controls="ask-body" tabIndex={tab === 'ask' ? 0 : -1} onClick={() => show('ask')} data-testid="ask-tab-ask">Ask a question</button>
-        <button type="button" role="tab" id="ask-tab-form" aria-selected={tab === 'form'} aria-controls="ask-body" tabIndex={tab === 'form' ? 0 : -1} onClick={() => show('form')} data-testid="ask-tab-form">Rules for my form</button>
+        <button type="button" role="tab" id="ask-tab-form" aria-selected={tab === 'form'} aria-controls="ask-body" tabIndex={tab === 'form' ? 0 : -1} onClick={() => { setOwn(undefined); show('form'); }} data-testid="ask-tab-form">Rules for my form</button>
       </div>
-      {tab === 'form' && <div className="ask-log" id="ask-body" role="tabpanel" aria-labelledby="ask-tab-form" tabIndex={0}><FormRules go={go} sentence={sentence} onSentenceUsed={() => setSentence(undefined)} onOpened={() => grow(true)} /></div>}
+      {tab === 'form' && <div className="ask-log" id="ask-body" role="tabpanel" aria-labelledby="ask-tab-form" tabIndex={0}><FormRules go={go} sentence={sentence} own={own} onSentenceUsed={() => setSentence(undefined)} onOpened={() => grow(true)} /></div>}
       {tab === 'ask' && <><div className="ask-log" id="ask-body" ref={log} role="tabpanel" aria-labelledby="ask-tab-ask" tabIndex={0} aria-live="polite" data-testid="ask-log">
         {turns.length === 0 && (
           <div className="ask-start">
@@ -94,7 +95,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
         {turns.map((t, i) => (
           <div className="ask-turn" key={i}>
             <p className="ask-q">{t.q}</p>
-            {t.a ? <AnswerView a={t.a} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={() => show('form')} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
+            {t.a ? <AnswerView a={t.a} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
           </div>
         ))}
       </div>
@@ -127,7 +128,7 @@ function Pages({ title, list, go }: { title: string; list: PageLink[]; go: (to: 
   return <div className="ask-more"><span className="small">{title}</span>{list.map((l) => <button key={l.url} type="button" className="linkish" onClick={() => go(l.url)}>{l.title}</button>)}</div>;
 }
 
-interface ViewProps { a: Answer; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; seeForm: () => void; last?: boolean }
+interface ViewProps { a: Answer; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; /** with a question: to be asked of the reader's own assistant */ seeForm: (question?: string) => void; last?: boolean }
 function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
   if (a.kind === 'say') return <div className="ask-a" data-testid="ask-say"><div className="ask-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} /></div>;
   if (a.kind === 'choose') {
@@ -140,7 +141,7 @@ function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
   if (a.kind === 'added') {
     return (
       <div className="ask-a" data-testid="ask-added"><p><b>Added to {a.form}.</b> {a.did.join('. ')}. {a.steps === 1 ? 'That is one change so far.' : `That is ${a.steps} changes so far.`}</p>
-        <div className="ask-actions"><button type="button" className="btn primary" onClick={seeForm} data-testid="ask-see-form">Try it and download the form</button><button type="button" className="btn" disabled={!last} onClick={() => again('undo')}>Undo</button></div>
+        <div className="ask-actions"><button type="button" className="btn primary" onClick={() => seeForm()} data-testid="ask-see-form">Try it and download the form</button><button type="button" className="btn" disabled={!last} onClick={() => again('undo')}>Undo</button></div>
       </div>
     );
   }
@@ -193,7 +194,7 @@ function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
       <p>{a.why}</p>
       {ruleTrouble && <p className="small">Try: <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
       <Pages title="Closest pages:" list={a.more} go={go} />
-      <div className="ask-actions"><Copy label="Copy as a prompt for your own AI" text={ruleTrouble && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
+      <div className="ask-actions">{ruleTrouble && toForm && <button type="button" className="btn" onClick={() => seeForm(q)} data-testid="ask-own">Ask your own ChatGPT or Claude, and check it here</button>}<Copy label="Copy as a prompt for your own AI" text={ruleTrouble && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
     </div>
   );
 }

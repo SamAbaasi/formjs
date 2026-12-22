@@ -240,3 +240,42 @@ test('a conversation: go on, add it, undo, ask about the form', async ({ page })
   await page.getByTestId('ask-tab-form').click();
   await expect(page.getByTestId('form-done').locator('li')).toHaveCount(1);
 });
+
+test('the own assistant: copy a prompt, paste the answer, try and add the rules', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
+    { type: 'select', key: 'kind', label: 'Kind of trip', values: [{ label: 'By plane', value: 'air' }, { label: 'By train', value: 'rail' }] },
+    { type: 'checkbox', key: 'visa', label: 'Needs a visa' }, { type: 'textfield', key: 'reason', label: 'Reason' }, { type: 'textfield', key: 'hotel', label: 'Hotel' }] }));
+  await page.getByTestId('form-own').locator('> summary').click();
+  await page.getByTestId('own-question').fill('Require the reason for a visa');
+  await page.getByText('What is in it').click();
+  await expect(page.getByTestId('own-prompt')).toContainText('Question: Require the reason for a visa');
+  await expect(page.getByTestId('own-prompt')).toContainText('- kind (select)');
+  const rules = [
+    { target: 'reason', property: 'required', expression: '=visa = true', why: 'A visa <img src=x onerror=alert(1)> needs one' },
+    { target: 'hotel', property: 'hide', expression: '=kind == "air"', why: 'none' },
+    { target: 'hotel', property: 'readonly', expression: '=trip_length > 3', why: 'none' },
+    { target: 'motel', property: 'hide', expression: '=visa = true', why: 'none' }
+  ];
+  await page.getByTestId('own-answer').fill('Sure! Here it is.\n```json\n' + JSON.stringify({ rules }) + '\n```');
+  const cards = page.getByTestId('own-rule');
+  await expect(cards).toHaveCount(3);
+  await expect(page.getByTestId('own-result')).toContainText('"motel" is not a field of this form');
+  await expect(cards.nth(0)).toContainText('Can be added');
+  await expect(cards.nth(1)).toContainText('=kind = "air"');
+  await expect(cards.nth(2)).toContainText('Cannot be added');
+  await expect(cards.nth(2).getByTestId('own-add')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Copy the correction' })).toBeVisible();
+  await cards.nth(0).getByTestId('own-try').click();
+  await expect(cards.nth(0).getByLabel('Needs a visa')).toBeVisible();
+  await cards.nth(0).getByLabel('Needs a visa').check();
+  await expect(cards.nth(0).getByText('*')).toBeVisible();
+  await cards.nth(0).getByTestId('own-add').click();
+  await expect(page.getByTestId('form-said')).toContainText('Added: Required on');
+  await expect(cards.nth(0)).toContainText('In your form');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('form-download').click()]);
+  const { readFileSync } = await import('node:fs');
+  const saved = JSON.parse(readFileSync((await file.path())!, 'utf8'));
+  expect(saved.components[2].requiredExpression).toBe('=visa = true');
+  expect(saved.components[3].conditional).toBeUndefined();
+});

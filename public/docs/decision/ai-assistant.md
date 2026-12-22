@@ -58,7 +58,14 @@ Hide, Read only and the options of a select are written to keys that Form.js 2.3
 
 ## 2 · "Copy prompt for your AI" and llms.txt
 
-A button copies a prompt for any chat assistant the reader already uses. It contains the form's field keys, types and the values of the options, the property being written, the reader's sentence, and links to `llms.txt` and the relevant docs (`reference/schema-keys`, `reference/feel-context`, `reference/feel-traps`). The reader pastes the answer back; the validator, linter and truth table check it. The site sends nothing.
+Under "Rules for my form", **Ask your own ChatGPT or Claude** does the round trip without a server or a key:
+
+1. The reader writes a sentence and copies a prompt. It holds the keys, types and option values of the fields, the rules that are in the form now, how to write FEEL for Form.js, and links to the relevant docs. "What is in it" shows every word.
+2. The reader pastes it into the assistant they already use. The site sends nothing.
+3. The reader pastes the whole answer back. The page finds the rules in it (a JSON block, a whole form, or a bare expression), repairs JavaScript habits such as `==`, checks every rule against the fields of the form, and shows a table of cases. A rule can be tried in the running form, added, and downloaded with the form.
+4. When something is wrong, a second button copies the correction for the assistant: which rule, and why.
+
+The answer is text from outside, so it is treated that way: only named properties are read, nothing in it runs except as FEEL, and it is shown as plain text (`src/assistant/roundTrip.ts`).
 
 ## 3 · Optional chat with the reader's own model
 
@@ -74,7 +81,7 @@ Off by default. The reader chooses one:
 1. **The model only proposes FEEL** (one expression for one property). It never edits the schema or runs code.
 2. **Our code checks every proposal:** parse it with feelin, lint it, run the truth table on the real form.
 3. **If a check fails,** the error and the failing case go back to the model. **At most 3 retries**, then the reader sees the best attempt and the errors.
-4. **Send only what is needed:** field keys, field types and the values of the options. No labels, no form data, no names.
+4. **Send only what is needed:** field keys, field types, the values of the options and the rules that are there. No data of a filled in form. A label only where the key says nothing, such as `textfield_k3x9ab`: without it no model can know which field is meant.
 5. The reader applies the result with one click, as one undoable change.
 
 ## Why
