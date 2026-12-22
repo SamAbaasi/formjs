@@ -10,7 +10,7 @@ describe('getFormFields', () => {
   it('lists keyed fields, nested ones included, with option values', () => {
     const fields = getFormFields(starter);
     expect(fields.map((f) => f.key)).toEqual(['request_type', 'priority', 'status', 'resolution', 'approver_note', 'minutes_spent']);
-    expect(fields.find((f) => f.key === 'priority')).toEqual({ key: 'priority', type: 'radio', label: 'Priority', options: ['low', 'high', 'critical'] });
+    expect(fields.find((f) => f.key === 'priority')).toEqual({ key: 'priority', type: 'radio', label: 'Priority', options: ['low', 'high', 'critical'], optionLabels: ['Low', 'High', 'Critical'] });
   });
 
   it('records the datetime subtype', () => {

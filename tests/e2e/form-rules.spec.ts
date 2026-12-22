@@ -169,3 +169,47 @@ test('a form with pictures and pages from other servers runs without asking them
   await expect(page.getByTestId('form-live').getByText('Embedded page: not loaded here.')).toBeVisible();
   expect(outside).toEqual([]);
 });
+
+test('typing a rule: suggestions from the form, a question back, two rules from one message', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
+    { type: 'select', key: 'kind', label: 'Kind of trip', values: [{ label: 'By plane', value: 'air' }, { label: 'By train', value: 'rail' }] },
+    { type: 'number', key: 'days', label: 'Number of days' }, { type: 'textfield', key: 'reason', label: 'Reason' },
+    { type: 'textfield', key: 'work_phone', label: 'Work phone' }, { type: 'textfield', key: 'home_phone', label: 'Home phone' }] }));
+  const typed = page.getByTestId('form-typed');
+  const next = page.getByTestId('form-next');
+  await typed.click();
+  // only with the keyboard
+  await expect(next.getByRole('option').first()).toHaveText('Show');
+  await typed.press('ArrowDown'); await typed.press('Enter');
+  await typed.pressSequentially('rea');
+  await expect(next.getByRole('option')).toHaveText(['Reason']);
+  await typed.press('ArrowDown'); await typed.press('Enter');
+  // and with the mouse
+  await next.getByRole('option', { name: 'only when' }).click();
+  await next.getByRole('option', { name: 'Kind of trip' }).click();
+  await next.getByRole('option', { name: 'is', exact: true }).click();
+  await next.getByRole('option', { name: 'By train' }).click();
+  await expect(next).toContainText('This is a whole rule');
+  await typed.press('Enter');
+  await expect(next).toHaveCount(0);
+  await expect(page.getByTestId('form-result')).toContainText('Show Reason only when Kind of trip is By train');
+
+  // a field that is not there is said while typing
+  await typed.fill('require the invoice when ');
+  await expect(next).toContainText('no field called "invoice"');
+
+  await typed.fill('hide the phone when number of days is less than 2');
+  await typed.press('Enter');
+  await page.getByTestId('form-not-read').getByRole('button', { name: 'Home phone' }).click();
+  await expect(page.getByTestId('form-result')).toContainText('Hide Home phone when Number of days is less than 2');
+
+  await typed.fill('Hide the work phone unless number of days is more than 3. Require the reason when kind of trip is by plane.');
+  await typed.press('Enter');
+  await expect(page.getByTestId('form-result')).toContainText('Show Work phone only when Number of days is more than 3');
+  await expect(page.getByTestId('form-more')).toContainText('Require Reason when Kind of trip is By plane');
+  await page.getByTestId('form-add').click();
+  await expect(page.getByTestId('form-result')).toContainText('Require Reason when Kind of trip is By plane');
+  await page.getByTestId('form-add').click();
+  await expect(page.getByTestId('form-done').locator('li')).toHaveCount(2);
+});

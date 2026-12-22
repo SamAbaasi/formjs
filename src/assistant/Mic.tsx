@@ -53,8 +53,8 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
       </button>
       {(note || state === 'ask' || state === 'loading' || state === 'on') && (
         <span className="ask-mic-note" role="status" data-testid="ask-mic-note">
-          {state === 'ask' ? <>Your browser can write down what you say on this device, so the sound is not sent anywhere. It first downloads its own English pack. <button type="button" className="linkish" onClick={install}>Download and speak</button></>
-            : state === 'loading' ? 'The browser is getting its English pack. You can go on typing.' : state === 'on' ? 'Listening, in English…' : note}
+          {state === 'ask' ? <>Your browser needs its English speech pack, once. Your voice stays on this device. <button type="button" className="linkish" onClick={install}>Turn on voice</button></>
+            : state === 'loading' ? 'Getting the speech pack. You can go on typing.' : state === 'on' ? 'Listening, in English…' : note}
         </span>
       )}
     </span>

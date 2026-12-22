@@ -35,19 +35,22 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 
 **Ask** is the round button at the bottom right of every page (and in the top bar). It has two parts, and both run in the reader's browser without a model.
 
-**Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page. It says so when it does not know.
+**Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule with the keys and option values of the form at hand, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page. It says so when it does not know.
 
 **Rules for my form.** The reader opens a `.form` or `.json` file, or uses the form on the page.
 
 | Step | What happens |
 |---|---|
 | Open | The file is parsed in the tab. It is not stored and not sent. The rules that are already in it are checked, with a repair where one is known. |
-| Say it | One sentence to fill in: show, hide, require, lock, disable or offer fewer options, and when. Examples are made from the fields of that form. |
+| Say it | Type it in your own words, or fill in one sentence: show, hide, require, lock, disable or offer fewer options, and when. While you type, the page offers what can come next: the fields of that form, the tests that fit them, their options. |
+| Read back | The page shows how it read the sentence before anything is added. One message may hold several rules. If a word fits two fields, or a field is not in the form, it asks and does not guess. |
 | Check | A table shows the result for each value. A rule that would hide its own source, or two fields that wait for each other, are refused. |
 | Try | The real Form.js form runs beside the rule: only the fields of the rule, or the whole form. Each row of the table can be tried in it. |
 | Take | Add the rule, undo it, open the form in the Studio, or download the file with its formatting unchanged. |
 
 Hide, Read only and the options of a select are written to keys that Form.js 2.3 reads itself (`conditional.hide`, `readonly`, `valuesExpression`). Required and Disabled need the Form Logics extension, and the page says so. In a list row, a field of the same row is written as `this.key`.
+
+**How it reads a sentence.** No model is involved. A small parser (`src/assistant/ruleReader.ts`) looks for the effect, the field and the condition, and matches the words with the labels, keys and options of the form. It knows "and", "or", "not", "unless", "either … or", comparisons, dates and empty fields, and it forgives small typing errors. What it cannot place, it reports.
 
 **Speaking** is offered only where the browser turns speech into text on the device (`SpeechRecognition` with `processLocally`), in English. Elsewhere there is no microphone button, because the browser could send the sound to a server.
 

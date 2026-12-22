@@ -22,6 +22,8 @@ export interface FormField {
   /** the key, with the path of its groups (inside a list: from the row on) */
   name: string;
   label: string;
+  /** the label as it is in the file, when it is too long to show */
+  whole?: string;
   type: string;
   subtype?: string;
   options?: FormOption[];
@@ -71,6 +73,8 @@ function listFields(schema: any): FormField[] {
     const type = String(c.type || 'unknown');
     const key = typeof c.key === 'string' && c.key ? c.key : undefined;
     const f: FormField = { at: here, key, name: [...path, key || ''].filter(Boolean).join('.'), label: labelOf(c, type, key), type, scope, parents };
+    const whole = textOf(c);
+    if (whole.length > MOST_LABEL) f.whole = whole;
     const options = optionsOf(c);
     if (options) f.options = options;
     if (LISTS.includes(type) || c.dropdown_config?.is_multi === true) f.many = true;
@@ -86,10 +90,15 @@ function listFields(schema: any): FormField[] {
   return out;
 }
 
-function labelOf(c: any, type: string, key?: string) {
+const MOST_LABEL = 40;
+function textOf(c: any): string {
   const plain = (s: unknown) => (typeof s === 'string' && !s.trim().startsWith('=') ? s.replace(/<[^>]*>|[#*_`]/g, ' ').replace(/\s+/g, ' ').trim() : '');
-  const text = plain(c.label) || plain(c.dateLabel) || plain(c.timeLabel) || plain(c.text) || plain(c.content) || plain(c.alt);
-  if (text) return text.length > 40 ? `${text.slice(0, 38)}…` : text;
+  return plain(c.label) || plain(c.dateLabel) || plain(c.timeLabel) || plain(c.text) || plain(c.content) || plain(c.alt);
+}
+
+function labelOf(c: any, type: string, key?: string) {
+  const text = textOf(c);
+  if (text) return text.length > MOST_LABEL ? `${text.slice(0, 38)}…` : text;
   return key || `${TYPE_NAMES[type] || type} ${c.id || ''}`.trim();
 }
 
@@ -127,7 +136,7 @@ export function nameIn(s: FormField, target?: FormField): string | null {
   return `${up ? 'parent' : 'this'}.${s.name}`;
 }
 
-const feelField = (f: FormField, name = f.name): PlaygroundField => ({ key: name, label: f.label, type: f.many ? 'taglist' : f.type, subtype: f.subtype, options: f.options?.map((o) => o.value) });
+const feelField = (f: FormField, name = f.name): PlaygroundField => ({ key: name, label: f.label, type: f.many ? 'taglist' : f.type, subtype: f.subtype, options: f.options?.map((o) => o.value), optionLabels: f.options?.map((o) => o.label) });
 /** The fields as the linter wants them: by the names a rule on `target` uses. */
 const feelFields = (form: OpenForm, target?: FormField) => sourcesFor(form, target).map((f) => feelField(f, nameIn(f, target)!));
 /** Every field, for the sentence reader. */
@@ -139,7 +148,7 @@ export const valueOf = (f: FormField, said: unknown) => (f.options?.some((o) => 
 
 export type Effect = 'show' | 'hide' | 'lock' | 'require' | 'disable' | 'offer';
 /** `key` (and the value of "is before" / "is after") is the place of a field, see FormField.at */
-export type Part = RuleCondition & { join: 'and' | 'or' | null; /** also true while the field is empty */ orEmpty?: boolean };
+export type Part = RuleCondition & { join: 'and' | 'or' | null; /** also true while the field is empty */ orEmpty?: boolean; /** the opposite of the test, which is also true while the field is empty */ not?: boolean };
 const twoDates = (p: Part) => p.op === 'is before' || p.op === 'is after';
 export interface Change {
   target: string;
@@ -176,7 +185,7 @@ export function conditionBody(form: OpenForm, target: FormField | undefined, par
     // "in" reads everything after it as one test, so it gets brackets as soon as something follows
     const say = (q: Part) => conditionToFeel({ ...q, key: name(q.key), ...(twoDates(q) ? { value: name(q.value) } : {}) }, field && feelField(field), 'hide');
     const inList = (x: string) => (p.op === 'is one of' && (parts.length > 1 || p.orEmpty) ? `(${x})` : x);
-    const feel = p.orEmpty ? `(${inList(say(p))} or ${bare(say({ ...p, op: 'is empty' }))})` : inList(say(p));
+    const feel = p.not ? `not(${bare(say(p))})` : p.orEmpty ? `(${inList(say(p))} or ${bare(say({ ...p, op: 'is empty' }))})` : inList(say(p));
     if (p.join === 'and' && groups.length) groups[groups.length - 1].push(feel);
     else groups.push([feel]);
   }
@@ -193,6 +202,7 @@ export function changeBody(form: OpenForm, c: Change): string {
     return `if ${bare(body)} then ${list(all.filter((o) => c.options?.includes(o.value)))} else ${list(all)}`;
   }
   if (c.effect !== 'show') return bare(body);
+  if (c.parts.length === 1 && c.parts[0].not) return bare(conditionBody(form, target, [{ ...c.parts[0], not: false }]));
   const flipped = c.parts.length === 1 && !c.parts[0].orEmpty && FLIP[c.parts[0].op];
   return flipped ? bare(conditionBody(form, target, [{ ...c.parts[0], op: flipped }])) : `not(${bare(body)})`;
 }
@@ -209,7 +219,11 @@ export function describe(form: OpenForm, c: Change): string {
     const options = fieldAt(form, p.key)?.options;
     return (Array.isArray(p.value) ? p.value : [p.value]).map((v) => options?.find((o) => o.value === v)?.label ?? String(v)).join(', ');
   };
-  const when = c.parts.map((p) => `${p.join ? `${p.join} ` : ''}${label(p.key)} ${OP_WORDS[p.op] || p.op} ${valueOf(p)}`.trim() + (p.orEmpty ? ' or is still empty' : '')).join(' ');
+  const say = (p: Part) => `${label(p.key)} ${(p.not && NOT_WORDS[p.op]) || OP_WORDS[p.op] || p.op} ${valueOf(p)}`.trim() + (p.orEmpty ? ' or is still empty' : '');
+  // "and" binds first, so a mix of the two is said with brackets
+  const groups: string[][] = [];
+  for (const p of c.parts) { if (p.join === 'and' && groups.length) groups[groups.length - 1].push(say(p)); else groups.push([say(p)]); }
+  const when = groups.map((g) => (g.length > 1 && groups.length > 1 ? `(${g.join(' and ')})` : g.join(' and '))).join(' or ');
   if (c.effect === 'offer') return `Offer only ${(target?.options || []).filter((o) => c.options?.includes(o.value)).map((o) => o.label).join(', ')} in ${label(c.target)} when ${when}`;
   const e = effectOf(c.effect);
   return `${e.verb} ${label(c.target)} ${e.when} ${when}`;
@@ -218,6 +232,15 @@ export const OP_WORDS: Partial<Record<RuleOp, string>> = {
   '>': 'is more than', '>=': 'is at least', '<': 'is less than', '<=': 'is at most', 'is filled': 'is filled in', contains: 'includes', 'does not contain': 'does not include',
   'is before now': 'is in the past', 'is after now': 'is in the future'
 };
+
+/** The opposite of a test on a number or a date. It is no plain "less than": it holds for an empty field too. */
+export const NOT_WORDS: Partial<Record<RuleOp, string>> = {
+  '>': 'is not more than', '>=': 'is not at least', '<': 'is not less than', '<=': 'is not at most',
+  'is before now': 'is not in the past', 'is after now': 'is not in the future', 'is before': 'is not before', 'is after': 'is not after'
+};
+const NOT = 'not ';
+/** The op of a draft without its "not ". */
+export const plainOp = (op: string) => (op.startsWith(NOT) ? op.slice(NOT.length) : op);
 
 // ---------- what is in the form already ----------
 
@@ -470,12 +493,14 @@ export function rowsFor(form: OpenForm, c: Change, engine: Engine, max = 12): Ro
 // ---------- the sentence the reader fills in ----------
 
 /** One condition as the page edits it. */
-export interface Cond { field: string; op: string; value?: unknown }
+export interface Cond { field: string; op: string; value?: unknown; /** how it joins the condition before it, when that differs from the draft's own join */ join?: 'and' | 'or' }
 export interface Draft { effect: Effect; target: string; join: 'and' | 'or'; conds: Cond[]; options: unknown[] }
 export const OR_EMPTY = 'is or empty';
 
 /** The comparisons offered for a field, in the words of the page. */
-export function opsOf(form: OpenForm, f: FormField | undefined, target?: FormField): { op: string; words: string }[] {
+export function opsOf(form: OpenForm, f: FormField | undefined, target?: FormField, now = ''): { op: string; words: string }[] {
+  // the opposites are only listed where a typed sentence brought one in
+  if (plainOp(now) !== now) return [...opsOf(form, f, target), { op: now, words: NOT_WORDS[plainOp(now) as RuleOp] || now }];
   const say = (...ops: string[]) => ops.map((op) => ({ op, words: OP_WORDS[op as RuleOp] || op }));
   const empty = say('is empty', 'is filled');
   if (!f) return say('is');
@@ -486,7 +511,7 @@ export function opsOf(form: OpenForm, f: FormField | undefined, target?: FormFie
   return [...say('is', 'is not', 'is one of', 'is none of'), { op: OR_EMPTY, words: 'is still empty, or is' }, ...empty];
 }
 export const otherDates = (form: OpenForm, f: FormField, target?: FormField) => sourcesFor(form, target).filter((x) => x.type === 'datetime' && x.subtype !== 'time' && x.at !== f.at);
-export const needsValue = (op: string) => !['is empty', 'is filled', 'is checked', 'is not checked', 'is before now', 'is after now'].includes(op);
+export const needsValue = (op: string) => !['is empty', 'is filled', 'is checked', 'is not checked', 'is before now', 'is after now'].includes(plainOp(op));
 
 /** The filled-in sentence, or what is still missing in it. */
 export function draftToChange(form: OpenForm, d: Draft): { change: Change } | { missing: string } {
@@ -496,13 +521,13 @@ export function draftToChange(form: OpenForm, d: Draft): { change: Change } | { 
   for (const [i, c] of d.conds.entries()) {
     const f = fieldAt(form, c.field);
     if (!f) return { missing: 'Choose the field it depends on.' };
-    const op = c.op === OR_EMPTY ? 'is' : c.op;
+    const op = c.op === OR_EMPTY ? 'is' : plainOp(c.op);
     if (needsValue(op)) {
       const none = c.value === undefined || c.value === '' || (Array.isArray(c.value) && !c.value.length);
       if (none || ((op === 'is one of' || op === 'is none of') !== Array.isArray(c.value))) return { missing: `Choose a value for ${f.label}.` };
       if (f.type === 'number' && Number.isNaN(Number(c.value))) return { missing: `${f.label} needs a number.` };
     }
-    parts.push({ key: f.at, op: op as RuleOp, ...(needsValue(op) ? { value: c.value } : {}), join: i ? d.join : null, ...(c.op === OR_EMPTY ? { orEmpty: true } : {}) });
+    parts.push({ key: f.at, op: op as RuleOp, ...(needsValue(op) ? { value: c.value } : {}), join: i ? c.join || d.join : null, ...(c.op === OR_EMPTY ? { orEmpty: true } : {}), ...(op !== c.op && c.op !== OR_EMPTY ? { not: true } : {}) });
   }
   if (!parts.length) return { missing: 'Choose the field it depends on.' };
   if (d.effect === 'offer') {

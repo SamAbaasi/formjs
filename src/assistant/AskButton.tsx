@@ -7,6 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from '../router';
 import { hintFor, hintSeen, markHint } from './hints';
+import { ASK_EVENT } from './openAsk';
 import './askFloat.css';
 
 const load = () => import('./AskPanel');
@@ -38,6 +39,11 @@ export function AskButton() {
 
   const start = (tab: 'ask' | 'form' | 'last', e?: { currentTarget: HTMLElement }) => { from.current = e?.currentTarget || null; markHint('*'); setHint(false); setOpen(tab); };
   const close = () => { setOpen(false); requestAnimationFrame(() => (from.current?.isConnected ? from.current : float.current)?.focus()); };
+  useEffect(() => {
+    const ask = (e: Event) => { const { tab, from: el } = (e as CustomEvent).detail; start(tab, el && { currentTarget: el }); };
+    window.addEventListener(ASK_EVENT, ask);
+    return () => window.removeEventListener(ASK_EVENT, ask);
+  }, []);
   const warm = () => { load().catch(() => {}); };
 
   return (

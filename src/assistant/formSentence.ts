@@ -1,29 +1,116 @@
-/** A typed sentence, read with the fields of the opened form, as the draft the page shows for checking. */
-import { draftToChange, fieldAt, readerFields, valueOf, type Cond, type Draft, type Effect, type OpenForm } from './formFile';
-import { sentenceToRule } from './rules';
+/** Sentences typed in Ask, read with the fields of the opened form, as drafts the page shows for checking. */
+import { draftToChange, fieldAt, nameOf, plainOp, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type FormField, type OpenForm } from './formFile';
+import { readRequest, type Cond as Tree, type Leaf, type LeafOp, type Problem, type ReaderField, type ReadRule } from './ruleReader';
 
-const EFFECT: Record<string, Effect> = { hide: 'hide', readonly: 'lock', required: 'require', disabled: 'disable' };
+export interface Sentences {
+  drafts: Draft[];
+  /** what was not understood, in words, with the choices when something fits twice */
+  problems: { message: string; text: string; choices: string[] }[];
+}
 
-export function readSentence(form: OpenForm, text: string): { draft: Draft } | { why: string } {
-  const r = sentenceToRule(text, readerFields(form));
-  if (!r.ok) return { why: r.why };
-  const { rule } = r;
-  const at = (key: unknown) => form.fields.find((f) => f.name === key)?.at;
-  const effect = rule.use === 'hide' && rule.negate ? 'show' : EFFECT[rule.use];
-  const target = at(rule.target);
-  if (!effect) return { why: 'I can show, hide, require, lock or disable a field. Fill in the sentence below for the rest.' };
-  if (!target) return { why: `I did not find the field that should change${rule.target ? ` ("${rule.target}")` : ''}. Name it as it is in your form, or pick it below.` };
-  if (rule.negate && effect !== 'show') return { why: 'Say when it applies, not when it does not: for example "lock the date when status is closed".' };
-  const joins = new Set(rule.parts.map((p) => p.join).filter(Boolean));
-  if (joins.size > 1) return { why: 'This mixes "and" with "or". Add it as two rules, or fill in the sentence below.' };
-  const conds: Cond[] = [];
-  for (const p of rule.parts) {
-    const field = at(p.key);
-    if (!field) return { why: `"${p.key}" is not a field of this form.` };
-    const f = fieldAt(form, field)!;
-    conds.push({ field, op: p.op, value: Array.isArray(p.value) ? p.value.map((v) => valueOf(f, v)) : valueOf(f, p.value) });
+/** 'no field called "the invoice"' reads better without the article. */
+export const sayProblem = (message: string) => message.replace(/called "(?:the|an?|my|our|this) /i, 'called "');
+
+const cache = new WeakMap<OpenForm, { fields: ReaderField[]; at: Map<string, string> }>();
+/** The fields as the reader wants them. Names are unique: two lists may both have a "count". */
+export function wordsOf(form: OpenForm) {
+  const known = cache.get(form);
+  if (known) return known;
+  const at = new Map<string, string>();
+  const fields = form.fields.filter((f) => f.key).map((f): ReaderField => {
+    let key = f.name;
+    if (at.has(key)) key = `${f.name}_in_${f.scope.join('_') || 'form'}`;
+    while (at.has(key)) key += '_';
+    at.set(key, f.at);
+    // a long label is typed as it is on the form, unless another field has the same one
+    const label = f.whole && !form.fields.some((x) => x !== f && x.whole === f.whole) ? f.whole : nameOf(form, f);
+    return { key, label, type: kind(f), subtype: f.subtype, options: f.options?.map((o) => ({ label: o.label, value: o.value })), ...(f.scope.length ? { list: f.scope.join('/') } : {}) };
+  });
+  const out = { fields, at };
+  cache.set(form, out);
+  return out;
+}
+const kind = (f: FormField) => (f.many ? 'taglist' : f.options?.length ? 'select' : f.type === 'datetime' && f.subtype === 'time' ? 'textfield' : f.type);
+
+const OPS: Record<LeafOp, [string, string]> = {
+  eq: ['is', 'is not'], in: ['is one of', 'is none of'], empty: ['is empty', 'is filled'], filled: ['is filled', 'is empty'],
+  on: ['is checked', 'is not checked'], off: ['is not checked', 'is checked'], has: ['contains', 'does not contain'],
+  gt: ['>', 'not >'], ge: ['>=', 'not >='], lt: ['<', 'not <'], le: ['<=', 'not <='],
+  past: ['is before now', 'not is before now'], future: ['is after now', 'not is after now'], before: ['is before', 'not is before'], after: ['is after', 'not is after']
+};
+const MAX_CONDITIONS = 12;
+
+/** The condition tree as groups joined by "or", each a list joined by "and": the shape of the sentence on the page. */
+function groups(x: Tree, not: boolean): [Leaf, boolean][][] {
+  if ('not' in x) return groups(x.not, !not);
+  if ('and' in x || 'or' in x) {
+    const kids = ('and' in x ? x.and : x.or).map((y) => groups(y, not));
+    if (('or' in x) !== not) return kids.flat();
+    return kids.reduce((all, k) => all.flatMap((a) => k.map((b) => [...a, ...b])), [[]] as [Leaf, boolean][][]);
   }
-  const draft: Draft = { effect, target, join: joins.has('or') ? 'or' : 'and', conds, options: [] };
+  return [[[x, not]]];
+}
+
+/** "kind is A or kind is B" is said shorter as "kind is one of A, B". */
+function shorter(x: Tree, choice: (field: string) => boolean): Tree {
+  if ('not' in x) return { not: shorter(x.not, choice) };
+  if ('and' in x) return { and: x.and.map((y) => shorter(y, choice)) };
+  if (!('or' in x)) return x;
+  const out: Tree[] = [];
+  for (const y of x.or.map((k) => shorter(k, choice))) {
+    const same = 'op' in y && (y.op === 'eq' || y.op === 'in') && choice(y.field) ? out.findIndex((o) => 'op' in o && (o.op === 'eq' || o.op === 'in') && o.field === y.field) : -1;
+    if (same < 0) { out.push(y); continue; }
+    const list = (l: Leaf) => (Array.isArray(l.value) ? l.value : [l.value]);
+    out[same] = { field: (y as Leaf).field, op: 'in', value: [...new Set([...list(out[same] as Leaf), ...list(y as Leaf)])] };
+  }
+  return out.length === 1 ? out[0] : { or: out };
+}
+
+/** What the reader found, as an effect of the page and whether the condition counts the other way round. */
+const EFFECT: Record<ReadRule['effect'], [Effect, boolean]> = {
+  show: ['show', false], hide: ['hide', false], require: ['require', false], lock: ['lock', false], disable: ['disable', false],
+  optional: ['require', true], unlock: ['lock', true], enable: ['disable', true]
+};
+
+export function ruleToDraft(form: OpenForm, rule: ReadRule): Draft | { why: string } {
+  const { at } = wordsOf(form);
+  let [effect, not] = EFFECT[rule.effect];
+  let tree = rule.said;
+  // "show A unless B" is "hide A when B"
+  while ((effect === 'show' || effect === 'hide') && 'not' in tree) { tree = tree.not; effect = effect === 'show' ? 'hide' : 'show'; }
+  const target = fieldAt(form, at.get(rule.target))!;
+  if (!targetsFor(form, effect).includes(target)) return { why: `${target.label} is a ${target.type}. It can be shown or hidden, but not ${effect === 'require' ? 'required' : effect === 'lock' ? 'locked' : 'disabled'}.` };
+  const all = groups(shorter(tree, (k) => !!fieldAt(form, at.get(k))?.options), not);
+  if (all.flat().length > MAX_CONDITIONS) return { why: 'This rule has too many parts for one sentence. Say it as two rules.' };
+  const can = sourcesFor(form, target);
+  const conds: Cond[] = [];
+  for (const [g, group] of all.entries()) for (const [i, [leaf, neg]] of group.entries()) {
+    const f = fieldAt(form, at.get(leaf.field))!;
+    if (!can.includes(f)) return { why: f.at === target.at ? `${f.label} cannot decide about itself.` : `${f.label} is in a list. Only a field in the same row can read it.` };
+    const op = OPS[leaf.op][neg ? 1 : 0];
+    const other = plainOp(op) === 'is before' || plainOp(op) === 'is after';
+    conds.push({ field: f.at, op, ...(leaf.value !== undefined ? { value: other ? at.get(String(leaf.value)) : leaf.value } : {}), ...(g || i ? { join: i ? 'and' : 'or' } : {}) });
+  }
+  const joins = new Set(conds.slice(1).map((c) => c.join));
+  const join = joins.size === 1 && joins.has('or') ? 'or' : 'and';
+  const draft: Draft = { effect, target: target.at, join, conds: joins.size > 1 ? conds : conds.map(({ join: _, ...c }) => c), options: [] };
   const done = draftToChange(form, draft);
-  return 'missing' in done && !conds.length ? { why: done.missing } : { draft };
+  return 'missing' in done ? { why: done.missing } : draft;
+}
+
+export function readSentences(form: OpenForm, text: string): Sentences {
+  const r = readRequest(text, wordsOf(form).fields);
+  const out: Sentences = { drafts: [], problems: r.problems.map((p: Problem) => ({ message: sayProblem(p.message), text: p.text, choices: p.choices || [] })) };
+  for (const rule of r.rules) {
+    const d = ruleToDraft(form, rule);
+    if ('why' in d) out.problems.push({ message: d.why, text: '', choices: [] }); else out.drafts.push(d);
+  }
+  return out;
+}
+
+/** The sentence with the words that fit twice replaced by the field that was meant. */
+export function withChoice(sentence: string, words: string, choice: string): string | null {
+  const plain = words.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+  const at = plain ? sentence.search(new RegExp(plain, 'i')) : -1;
+  return at < 0 ? null : sentence.replace(new RegExp(plain, 'i'), () => `"${choice}"`);
 }

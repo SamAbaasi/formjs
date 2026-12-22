@@ -7,6 +7,7 @@ import { useRouter } from '../router';
 import { renderMarkdown, routeLinks } from '../markdown';
 import { USES, buildPrompt } from '../feel/playground';
 import { ask, type Answer, type Link as PageLink } from './ask';
+import { looksLikeRule } from './rules';
 import { formAtHand, sendToPlayground } from './bridge';
 import { startersFor } from './hints';
 import { Mic } from './Mic';
@@ -116,10 +117,12 @@ function AnswerView({ a, q, go, again, toForm }: { a: Answer; q: string; go: (to
       <div className="ask-a" data-testid="ask-rule">
         <p>Put this on <b>{label}</b>{rule.target ? <> of <code>{rule.target}</code></> : null}:</p>
         <pre className="ask-code"><code data-testid="ask-expression">={rule.body}</code></pre>
+        {a.missed && <p className="ask-note" data-testid="ask-missed">The rest I did not understand: {a.missed}</p>}
         <p className="small">I read: {rule.read.join(' ')}.{rule.use === 'hide' && ' Hide is negative logic: the rule is true when the field must be hidden.'}</p>
         <table className="ask-table"><thead><tr><th>When</th><th>The field {rule.use === 'binding' ? 'gets' : ''}</th></tr></thead><tbody>{a.rows.map((r) => <tr key={r.given}><td>{r.given}</td><td>{r.result}</td></tr>)}</tbody></table>
         {rule.notes.map((n) => <p key={n} className="ask-note">{n}</p>)}
         <div className="ask-actions"><Copy text={'=' + rule.body} /><button type="button" className="btn" onClick={open} data-testid="ask-open-feel">Try it on the FEEL page</button>{toForm && <button type="button" className="btn" onClick={toForm} data-testid="ask-to-form">Put it in my form</button>}</div>
+        {a.next?.map((n, i) => <AnswerView key={i} a={n} q={q} go={go} again={again} />)}
       </div>
     );
   }
@@ -148,13 +151,14 @@ function AnswerView({ a, q, go, again, toForm }: { a: Answer; q: string; go: (to
   }
   const f = formAtHand();
   const example = startersFor('/feel', f)[0];
+  const ruleTrouble = looksLikeRule(q);
   const prompt = `${q}\n\nAnswer for bpmn-io Form.js 2.3. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
   return (
     <div className="ask-a" data-testid="ask-unknown">
       <p>{a.why}</p>
-      {a.why.includes('condition') && <p className="small">Try: <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
+      {ruleTrouble && <p className="small">Try: <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
       <Pages title="Closest pages:" list={a.more} go={go} />
-      <div className="ask-actions"><Copy label="Copy as a prompt for your own AI" text={a.why.includes('condition') && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
+      <div className="ask-actions"><Copy label="Copy as a prompt for your own AI" text={ruleTrouble && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
     </div>
   );
 }

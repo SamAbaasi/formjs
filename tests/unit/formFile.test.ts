@@ -214,6 +214,15 @@ describe('the sentence to fill in', () => {
       expect(rulesIn(applyChange(f, c, { existing: 'both', upstream: true })).flatMap((r) => r.problems)).toEqual([]);
     }
   });
+  it('each condition has its own and / or: "and" is read first, and the sentence shows it with brackets', async () => {
+    const f = open();
+    const r = draftToChange(f, { effect: 'show', target: at(f, 'reason'), join: 'and', options: [], conds: [{ field: at(f, 'kind'), op: 'is', value: 'new' }, { field: at(f, 'size'), op: 'is', value: 'l' }, { field: at(f, 'agree'), op: 'is checked', join: 'or' }] });
+    if (!('change' in r)) throw new Error(r.missing);
+    expect(say(f, r.change)).toBe('Show Reason only when (Kind is New and Size is Large) or Agree is checked');
+    for (const [data, visible] of [[{ kind: 'new', size: 'l' }, true], [{ kind: 'new', size: 's' }, false], [{ kind: 'change', agree: true }, true], [{}, false]] as [any, boolean][]) {
+      expect([data, (await run(applyChange(f, r.change, { existing: 'both', upstream: true }).schema, data)).shows('Reason')]).toEqual([data, visible]);
+    }
+  });
   it('"still empty, or is" stays together with other conditions', async () => {
     const f = open();
     const r = draftToChange(f, { effect: 'hide', target: at(f, 'reason'), join: 'and', options: [], conds: [{ field: at(f, 'kind'), op: OR_EMPTY, value: 'new' }, { field: at(f, 'size'), op: 'is', value: 'l' }] });

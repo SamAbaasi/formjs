@@ -5,15 +5,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from 'react';
 import { saveHandoff, SAMPLES } from '../samples';
 import {
-  EFFECTS, OR_EMPTY, applyChange, describe, downloadName, draftToChange, effectOf, examplesFor, nameOf, fieldAt, formText, needsValue, openForm,
+  EFFECTS, OR_EMPTY, applyChange, describe, downloadName, draftToChange, effectOf, examplesFor, nameOf, fieldAt, formText, needsValue, openForm, plainOp,
   opsOf, otherDates, readerFields, review, rowsFor, rulesIn, setRule, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
 } from './formFile';
 import { fieldsAround } from './formPreview';
-import { readSentence } from './formSentence';
+import { readSentences, withChoice, type Sentences } from './formSentence';
+import { SayRule } from './SayRule';
 import { FieldPicker } from './FieldPicker';
 import { provideOpened } from './bridge';
 import { Copy } from './Copy';
-import { Mic } from './Mic';
 
 interface Step { form: OpenForm; did: string }
 interface Work { first: OpenForm; steps: Step[] }
@@ -47,16 +47,19 @@ export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { 
   const [work, setWork] = useState<Work | null>(kept);
   const [draft, setDraft] = useState<Draft>(blank);
   const [said, setSaid] = useState('');
+  /** a sentence that comes from the other tab */
+  const [asked, setAsked] = useState('');
+  /** more rules from the same sentence, still to be added */
+  const [more, setMore] = useState<Draft[]>([]);
   const [whole, setWhole] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const save = (w: Work | null) => { kept = w; setWork(w); };
   const form = work ? work.steps[work.steps.length - 1]?.form || work.first : null;
-  const start = (f: OpenForm) => { save({ first: f, steps: [] }); setDraft(blank()); setSaid(''); onOpened?.(); };
+  const start = (f: OpenForm) => { save({ first: f, steps: [] }); setDraft(blank()); setMore([]); setSaid(''); onOpened?.(); };
 
   useEffect(() => {
     if (!sentence || !form) return;
-    const r = readSentence(form, sentence);
-    if ('draft' in r) setDraft(r.draft);
+    setAsked(sentence);
     onSentenceUsed?.();
   }, [sentence]);
 
@@ -92,7 +95,7 @@ export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { 
         </div>
       )}
       <Existing form={form} onFix={(next, did) => step(next, did)} />
-      <Builder key={work.steps.length} go={go} form={form} draft={draft} setDraft={setDraft} onAdd={(next, did) => { step(next, did); setDraft(blank()); top.current?.scrollIntoView({ block: 'start' }); }} />
+      <Builder key={work.steps.length} asked={asked} onAsked={() => setAsked('')} more={more} setMore={setMore} go={go} form={form} draft={draft} setDraft={setDraft} onAdd={(next, did) => { step(next, did); setDraft(more[0] || blank()); setMore(more.slice(1)); top.current?.scrollIntoView({ block: 'start' }); }} />
     </div>
   );
 }
@@ -180,12 +183,16 @@ function Pick({ label, value, onChange, children, id }: { label: string; value: 
   return <select className="fr-pick" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} data-testid={id}>{children}</select>;
 }
 
-function Builder({ go, form, draft, setDraft, onAdd }: { go: (to: string) => void; form: OpenForm; draft: Draft; setDraft: (d: Draft) => void; onAdd: (f: OpenForm, did: string) => void }) {
+interface BuilderProps {
+  go: (to: string) => void; form: OpenForm; draft: Draft; setDraft: (d: Draft) => void; onAdd: (f: OpenForm, did: string) => void;
+  asked: string; onAsked: () => void; more: Draft[]; setMore: (d: Draft[]) => void;
+}
+function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMore }: BuilderProps) {
   const engine = useEngine();
   const [both, setBoth] = useState(true);
   const [upstream, setUpstream] = useState(true);
   const [typed, setTyped] = useState('');
-  const [why, setWhy] = useState('');
+  const [why, setWhy] = useState<Sentences['problems']>([]);
   const target = fieldAt(form, draft.target);
   const sources = useMemo(() => sourcesFor(form, target), [form, draft.target]);
   const targets = useMemo(() => targetsFor(form, draft.effect), [form, draft.effect]);
@@ -201,7 +208,7 @@ function Builder({ go, form, draft, setDraft, onAdd }: { go: (to: string) => voi
   useEffect(() => setTryData(null), [draft]);
   const untouched = !draft.target && !draft.conds[0]?.field;
 
-  const set = (d: Partial<Draft>) => { setWhy(''); setDraft({ ...draft, ...d }); };
+  const set = (d: Partial<Draft>) => { setWhy([]); setDraft({ ...draft, ...d }); };
   const setCond = (i: number, c: Partial<Cond>) => set({ conds: draft.conds.map((x, n) => (n === i ? { ...x, ...c } : x)) });
   const setEffect = (effect: Effect) => {
     const fits = targetsFor(form, effect).some((f) => f.at === draft.target);
@@ -212,29 +219,40 @@ function Builder({ go, form, draft, setDraft, onAdd }: { go: (to: string) => voi
     set({ target: at, options: [], conds: draft.conds.map((c) => (!c.field || can.includes(c.field) ? c : { field: '', op: 'is' })) });
   };
   const setField = (i: number, at: string) => setCond(i, { field: at, op: opsOf(form, fieldAt(form, at), target)[0].op, value: undefined });
+  const setJoin = (i: number, join: 'and' | 'or') => set({ conds: draft.conds.map((c, n) => (n === i ? { ...c, join } : n ? { ...c, join: c.join || draft.join } : c)) });
+  const joins = new Set(draft.conds.slice(1).map((c) => c.join || draft.join));
   const setOp = (i: number, op: string) => {
     const many = (o: string) => o === 'is one of' || o === 'is none of';
-    const date = (o: string) => o === 'is before' || o === 'is after';
+    const date = (o: string) => ['is before', 'is after'].includes(plainOp(o));
     const old = draft.conds[i];
     const keep = many(op) === many(old.op) && date(op) === date(old.op) && needsValue(op) === needsValue(old.op);
     setCond(i, { op, value: keep ? old.value : many(op) && old.value !== undefined && needsValue(old.op) && !Array.isArray(old.value) ? [old.value] : undefined });
   };
-  const read = () => {
-    const r = readSentence(form, typed);
-    if ('draft' in r) { setDraft(r.draft); setWhy(''); } else setWhy(r.why);
+  const read = (text: string) => {
+    const r = readSentences(form, text);
+    setTyped(text);
+    if (r.drafts.length) setDraft(r.drafts[0]);
+    setMore(r.drafts.slice(1));
+    setWhy(r.problems);
   };
+  useEffect(() => { if (asked) { read(asked); onAsked(); } }, [asked]);
   const effect = effectOf(draft.effect);
 
   return (
     <div className={`fr-build ${next ? 'split' : ''}`}>
       <div className="fr-a">
       <h3>What should happen?</h3>
-      <form className="fr-type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) read(); }}>
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Say it in your own words" placeholder="Say it: lock the end date when the status is closed" data-testid="form-typed" />
-        <Mic onText={setTyped} />
-        <button type="submit" className="btn" disabled={!typed.trim()} data-testid="form-read">Fill in</button>
-      </form>
-      {why && <p className="ask-note" role="alert" data-testid="form-not-read">{why}</p>}
+      <SayRule form={form} text={typed} setText={setTyped} onRead={read} />
+      {why.length > 0 && (
+        <div className="ask-note" role="alert" data-testid="form-not-read">
+          {why.map((w, i) => (
+            <div key={i}>{w.message}
+              {w.choices.length > 0 && <span className="fr-choices">{w.choices.map((c) => { const t = withChoice(typed, w.text, c); return t && <button key={c} type="button" className="btn" onClick={() => read(t)}>{c}</button>; })}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+      {more.length > 0 && <div className="fr-more small" data-testid="form-more">After this one, from the same sentence:<ul>{more.map((d, i) => { const r = draftToChange(form, d); return <li key={i}>{'change' in r ? describe(form, r.change) : r.missing}</li>; })}</ul></div>}
 
       <div className="fr-sentence" role="group" aria-label="The rule">
         <div className="fr-line">
@@ -250,17 +268,17 @@ function Builder({ go, form, draft, setDraft, onAdd }: { go: (to: string) => voi
           const f = fieldAt(form, c.field);
           return (
             <div className="fr-line" key={i}>
-              {i === 0 ? <span className="fr-word">{effect.when}</span> : i === 1
-                ? <Pick id="fr-join" label="And or or" value={draft.join} onChange={(v) => set({ join: v as 'and' | 'or' })}><option value="and">and</option><option value="or">or</option></Pick>
-                : <span className="fr-word">{draft.join}</span>}
+              {i === 0 ? <span className="fr-word">{effect.when}</span>
+                : <Pick id={i === 1 ? 'fr-join' : `fr-join-${i}`} label="And or or" value={c.join || draft.join} onChange={(v) => setJoin(i, v as 'and' | 'or')}><option value="and">and</option><option value="or">or</option></Pick>}
               <FieldPicker id={`fr-field-${i}`} label="The field it depends on" form={form} list={sources} value={c.field} onChange={(v) => setField(i, v)} empty="this field…" />
-              <Pick id={`fr-op-${i}`} label="Comparison" value={c.op} onChange={(v) => setOp(i, v)}>{opsOf(form, f, target).map((o) => <option key={o.op} value={o.op}>{o.words}</option>)}</Pick>
+              <Pick id={`fr-op-${i}`} label="Comparison" value={c.op} onChange={(v) => setOp(i, v)}>{opsOf(form, f, target, c.op).map((o) => <option key={o.op} value={o.op}>{o.words}</option>)}</Pick>
               {f && needsValue(c.op) && <Value i={i} form={form} field={f} target={target} cond={c} onChange={(value) => setCond(i, { value })} />}
               {draft.conds.length > 1 && <button type="button" className="fr-x" aria-label={`Remove condition ${i + 1}`} onClick={() => set({ conds: draft.conds.filter((_, n) => n !== i) })}>×</button>}
             </div>
           );
         })}
-        <button type="button" className="linkish" onClick={() => set({ conds: [...draft.conds, { field: '', op: 'is' }] })} data-testid="fr-more">+ one more condition</button>
+        <button type="button" className="linkish" onClick={() => set({ conds: [...draft.conds, { field: '', op: 'is', join: draft.conds.length > 1 ? draft.conds[draft.conds.length - 1].join || draft.join : draft.join }] })} data-testid="fr-more">+ one more condition</button>
+        {joins.size > 1 && <p className="small" data-testid="form-mixed">Conditions joined with "and" are read together first. The sentence below shows it with brackets.</p>}
       </div>
 
       {untouched && examples.length > 0 && (
@@ -316,7 +334,7 @@ function Value({ i, form, field, target, cond, onChange }: { i: number; form: Op
   const many = cond.op === 'is one of' || cond.op === 'is none of';
   const [text, setText] = useState(Array.isArray(cond.value) ? cond.value.join(', ') : String(cond.value ?? ''));
   useEffect(() => { if (!many) setText(String(cond.value ?? '')); }, [cond.value]);
-  if (cond.op === 'is before' || cond.op === 'is after') return <FieldPicker id={`fr-value-${i}`} label="The other date" form={form} list={otherDates(form, field, target)} value={String(cond.value ?? '')} onChange={onChange} empty="this date…" />;
+  if (['is before', 'is after'].includes(plainOp(cond.op))) return <FieldPicker id={`fr-value-${i}`} label="The other date" form={form} list={otherDates(form, field, target)} value={String(cond.value ?? '')} onChange={onChange} empty="this date…" />;
   if (field.options?.length) {
     const options = field.options;
     if (many) {

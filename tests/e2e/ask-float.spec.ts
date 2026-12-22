@@ -100,9 +100,9 @@ test('speaking: only with recognition on the device, asks before the download, f
   await page.goto('/feel');
   await page.getByTestId('ask-float').click();
   await page.getByTestId('ask-mic').click();
-  await expect(page.getByTestId('ask-mic-note')).toContainText('not sent anywhere');
+  await expect(page.getByTestId('ask-mic-note')).toContainText('stays on this device');
   expect(await page.evaluate(() => (window as any).__speech.map((x: any) => x[0]))).not.toContain('install');
-  await page.getByRole('button', { name: 'Download and speak' }).click();
+  await page.getByRole('button', { name: 'Turn on voice' }).click();
   await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment when status is closed');
   expect(await page.evaluate(() => (window as any).__speech.filter((x: any) => x[1] !== true))).toEqual([]);
 });

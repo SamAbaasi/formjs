@@ -12,11 +12,14 @@ import { loadSearchData } from '../search/searchData';
 import type { SearchDoc } from '../search/searchIndex';
 import { buildIndex, excerpt, type AnswerIndex } from './answer';
 import type { FormContext } from './bridge';
-import { looksLikeRule, repairFeel, sentenceToRule, type RuleAnswer } from './rules';
+import { condToFeel, describeRule, leavesOf, readRequest, type ReaderField } from './ruleReader';
+import { bare, looksLikeRule, repairFeel, sentenceToRule, type RuleAnswer } from './rules';
 
 export interface Link { title: string; url: string; kind: string }
+/** `next`: more rules from the same message */
+export interface ShownRule { kind: 'rule'; rule: RuleAnswer; form: string | null; rows: { given: string; result: string }[]; next?: ShownRule[]; /** what was not understood next to them */ missed?: string }
 export type Answer =
-  | { kind: 'rule'; rule: RuleAnswer; form: string | null; rows: { given: string; result: string }[] }
+  | ShownRule
   | { kind: 'check'; expression: string; problems: { level: 'error' | 'warning'; message: string }[]; fixed: string | null }
   | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[] }
   | { kind: 'unknown'; why: string; more: Link[] };
@@ -34,10 +37,52 @@ export function checkFeel(text: string, fields: PlaygroundField[]): Answer {
   return { kind: 'check', expression, problems, fixed };
 }
 
+const MULTI = ['checklist', 'taglist'];
+const readerField = (f: PlaygroundField): ReaderField => ({
+  key: f.key, label: f.label, subtype: f.subtype,
+  type: MULTI.includes(f.type) ? f.type : f.options?.length ? 'select' : f.type === 'datetime' && f.subtype === 'time' ? 'textfield' : f.type,
+  options: f.options?.map((value, i) => ({ value, label: f.optionLabels?.[i] ?? String(value) }))
+});
+const USE = { hide: 'hide', required: 'required', readonly: 'readonly', disabled: 'disabled' } as const;
+
+/** A request in plain words for the form at hand: one rule, several, or what was not understood. */
 export function answerRule(sentence: string, form: FormContext | null): Answer {
-  const r = sentenceToRule(sentence, form?.fields || []);
-  if (!r.ok) return { kind: 'unknown', why: r.why, more: [] };
-  const { rule } = r;
+  if (!form?.fields.length) return guessRule(sentence, []);
+  let fields = form.fields.map(readerField);
+  let { rules, problems } = readRequest(sentence, fields);
+  const notes: string[] = [];
+  // only the field that should change is missing: the condition is still written with the real fields
+  const gone = problems.length === 1 && problems[0].kind === 'unknown-field' ? problems[0].text.trim().replace(/^(the|a|an|my|our|this)\s+/i, '') : '';
+  if (gone) {
+    const key = gone.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_');
+    const more = [...fields, { key, label: gone, type: 'textfield' }];
+    const again = readRequest(sentence, more);
+    if (again.rules.length && !again.problems.length && again.rules.every((r) => !leavesOf(r.when).some((l) => l.field === key || l.value === key))) {
+      ({ rules, problems } = again);
+      fields = more;
+      notes.push(`There is no field called "${gone}" here; put the rule on the one you mean.`);
+    }
+  }
+  if (rules.length) {
+    const [first, ...next] = rules.map((r) => showRule({ use: USE[r.property], target: r.target, body: condToFeel(r.when, fields, r.target).replace(/^not\((.*)\)$/s, (_, inner) => `not(${bare(inner)})`), read: [describeRule(r, fields)], notes, fields: form.fields, parts: [], negate: false }, form));
+    return { ...first, ...(next.length ? { next } : {}), ...(problems.length ? { missed: problems.map((p) => p.message).join(' ') } : {}) };
+  }
+  // a calculation is not a condition, and a sentence about other fields is still worth an example
+  const other = guessRule(sentence, form.fields);
+  if (other.kind === 'rule' && other.rule.use === 'binding') return other;
+  if (problems.every((p) => p.kind === 'unknown-field')) {
+    const example = guessRule(sentence, []);
+    if (example.kind === 'rule') { example.rule.notes.unshift(`${problems[0]?.message || ''} This is an example with the names you typed.`.trim()); return example; }
+  }
+  return { kind: 'unknown', why: problems.map((p) => p.message).join(' '), more: [] };
+}
+
+function guessRule(sentence: string, fields: PlaygroundField[]): Answer {
+  const r = sentenceToRule(sentence, fields);
+  return r.ok ? showRule(r.rule, null) : { kind: 'unknown', why: r.why, more: [] };
+}
+
+function showRule(rule: RuleAnswer, form: FormContext | null): ShownRule {
   const read = namesIn(rule.body).filter((n) => rule.fields.some((f) => f.key === n));
   const seen = new Set<string>();
   const rows = autoCases(rule.body, rule.fields).map(({ data }) => {
@@ -51,11 +96,13 @@ let index: Promise<AnswerIndex> | null = null;
 const loadIndex = () => (index ??= loadSearchData().then((d) => buildIndex(d.docs, d.chunks)).catch((e) => { index = null; throw e; }));
 const link = (d: SearchDoc): Link => ({ title: d.title, url: d.url, kind: d.kind });
 
+const QUESTION = /^(how|what|why|which|who|where|when|can|could|does|do|is|are|should)\b.*\?\s*$/i;
+
 export async function ask(question: string, form: FormContext | null): Promise<Answer> {
   const q = question.trim();
   if (looksLikeFeel(q)) return checkFeel(q, form?.fields || []);
   let ruleFailed: Answer | null = null;
-  if (looksLikeRule(q)) {
+  if (looksLikeRule(q) || (form?.fields.length && !QUESTION.test(q) && readRequest(q, form.fields.map(readerField)).rules.length)) {
     const a = answerRule(q, form);
     if (a.kind === 'rule') return a;
     ruleFailed = a;

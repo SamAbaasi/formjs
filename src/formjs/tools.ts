@@ -26,6 +26,8 @@ export interface FieldInfo {
   label?: string;
   /** the static options of a select, radio, checklist or taglist */
   options?: unknown[];
+  /** what the reader of the form sees for each of them */
+  optionLabels?: string[];
   /** datetime subtype: 'date' | 'time' | 'datetime' */
   subtype?: string;
 }
@@ -36,7 +38,10 @@ export function getFormFields(schema: { components?: any[] } | null | undefined)
     .filter((c) => typeof c.key === 'string' && c.key && c.type !== 'default')
     .map((c) => {
       const info: FieldInfo = { key: c.key!, type: String(c.type), label: c.label };
-      if (Array.isArray(c.values)) info.options = c.values.map((v: any) => (v && typeof v === 'object' ? v.value : v));
+      if (Array.isArray(c.values)) {
+        info.options = c.values.map((v: any) => (v && typeof v === 'object' ? v.value : v));
+        info.optionLabels = c.values.map((v: any) => String(v && typeof v === 'object' ? v.label ?? v.value : v));
+      }
       if (c.type === 'datetime') info.subtype = c.subtype || 'datetime';
       return info;
     });
