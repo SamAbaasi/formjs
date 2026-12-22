@@ -10,9 +10,33 @@ on:
   workflow_call:
 
 jobs:
-  test:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Privacy gate (no private names)
+        run: npm run privacy
+      - name: Content (sources, labs, links)
+        run: npm run content
+      - name: Types
+        run: npx tsc --noEmit -p .
+      - name: Unit tests
+        run: npm run test:unit
+
+  # every browser test runs, split over three machines
+  e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     env:
       CI: 'true'
       MONKEY_MS: '10000'
@@ -23,23 +47,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Privacy gate (no private names)
-        run: npm run privacy
-      - name: Content (sources, labs, checks)
-        run: npm run content
-      - name: Types
-        run: npx tsc --noEmit -p .
-      - name: Unit tests
-        run: npm run test:unit
       - name: Browser
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests (no screenshot comparisons)
-        run: npx playwright test --grep-invert "visual:"
+        run: npx playwright test --grep-invert "visual:" --shard=${{ matrix.shard }}/3
         env:
           PW_CHANNEL: chromium
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results
           retention-days: 7

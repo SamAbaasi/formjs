@@ -34,7 +34,7 @@ npm run privacy      # no private names in code, samples or docs (hash-based)
 
 ## Licence
 
-The site's own code and content: MIT (see `LICENSE`). bpmn-io Form.js is under the [bpmn.io license](https://bpmn.io/license/); its watermark stays visible.
+The site's own code and content: MIT (see `LICENSE`). The PDF book, by Saman Abbasi: text under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code in it under MIT. bpmn-io Form.js is under the [bpmn.io license](https://bpmn.io/license/); its watermark stays visible.
 
 ---
 

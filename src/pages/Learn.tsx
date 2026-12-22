@@ -63,7 +63,7 @@ export default function Learn({ path }: { path: string }) {
         )}
 
         <h2 className="learn-h" id="book">The book</h2>
-        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab. To read offline, <a href={BOOK_PDF} rel="noreferrer" data-testid="book-pdf">download the whole book as a PDF</a>: free, no sign-up.</p>
+        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab. To read offline, <a href={BOOK_PDF} rel="noreferrer" data-testid="book-pdf">download the whole book as a PDF</a>: free under CC BY 4.0, no sign-up.</p>
         <div className="book-toc" data-testid="book-toc">
           {parts.map((p, _i, all) => {
             // open the part with the reader's next lesson (the first not finished); the rest stay folded
