@@ -75,7 +75,7 @@ ${headers}</style></head><body>
 <section class="colophon" style="page:plain"><div><p class="quote">“The zakat of knowledge is spreading it.”<br><span>Imam Ali ibn Abi Talib</span></p>
 <p><b>Form.js Field Guide</b>, edition of ${EDITION}. Written for Form.js 1.21.2.</p>
 <p>The live site, with the labs, the FEEL playground and the Studio: <a href="${SITE}/">${SITE.replace('https://', '')}</a><br>Source: <a href="https://github.com/SamAbaasi/formjs">github.com/SamAbaasi/formjs</a></p>
-<p>© 2026 ${AUTHOR}. The text of this book is free to share and adapt under the Creative Commons Attribution 4.0 licence (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>): name the author and the book, and link to the site. The code in it is under the MIT licence.</p>
+<p>© 2026 ${AUTHOR}. This book is free: you may read, copy, share and adapt it. Its text and code are under the MIT licence, like the site they come from (<a href="https://github.com/SamAbaasi/formjs/blob/main/LICENSE">LICENSE</a>). If you share it, please keep the author’s name and the link to the site.</p>
 <p>This is an independent guide. It is not made or endorsed by bpmn.io or Camunda; Form.js, bpmn.io and Camunda are names of their owners. Form.js itself comes with its own licence.</p>
 <p>Found a mistake? Please open an issue: <a href="https://github.com/SamAbaasi/formjs/issues">github.com/SamAbaasi/formjs/issues</a></p><p>Made with love by Sami ♥</p></div></section>
 ${toc(n)}
