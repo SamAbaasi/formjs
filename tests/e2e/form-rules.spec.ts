@@ -322,13 +322,12 @@ test('Persian: a rule is read, shown right to left, and put in the form', async 
 
 test.describe('a reader with a Persian browser', () => {
   test.use({ locale: 'fa-IR' });
-  test('is told that Persian works, and has a whole conversation in it', async ({ page }) => {
+  test('gets a Persian example, and has a whole conversation in it', async ({ page }) => {
     await openTab(page);
     await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
       { type: 'select', key: 'kind', label: 'Kind of trip', values: [{ label: 'By plane', value: 'air' }, { label: 'By train', value: 'rail' }] },
       { type: 'textfield', key: 'reason', label: 'Reason' }, { type: 'textfield', key: 'phone', label: 'Phone' }] }));
     await page.getByTestId('ask-tab-ask').click();
-    await expect(page.getByTestId('ask-fa')).toBeVisible();
     await page.locator('.ask-chip[lang=fa]').click();
     const last = page.locator('.ask-turn:last-child');
     await expect(last.getByTestId('ask-expression')).toHaveText('=kind != "air"');

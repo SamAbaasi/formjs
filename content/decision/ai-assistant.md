@@ -58,7 +58,7 @@ Hide, Read only and the options of a select are written to keys that Form.js 2.3
 
 **How it reads a sentence.** No model is involved. A small parser (`src/assistant/ruleReader.ts`) looks for the effect, the field and the condition, and matches the words with the labels, keys and options of the form. It knows "and", "or", "not", "unless", "either … or", comparisons, dates and empty fields, and it forgives small typing errors. What it cannot place, it reports.
 
-**Speaking** uses the browser's own speech recognition, in English or Persian. Where the browser can do it on the device (`SpeechRecognition` with `processLocally`), the sound stays there. Where it cannot, the browser would send the sound to its own speech service, so the page says that first and starts only when the reader agrees. The browser must be told the language: the page guesses it, and one click changes it.
+**Speaking** uses the browser's own speech recognition, in English or Persian. The words appear in the text box while you speak; you can change them before you send. The browser sends the sound to its own speech service, so the page says that first and starts only when the reader agrees. If the browser already has a speech pack on the device (`SpeechRecognition` with `processLocally`), the page uses that and the sound stays there; it never downloads one. The browser must be told the language: the page guesses it, and one click changes it.
 
 ## 2 · "Copy prompt for your AI" and llms.txt
 

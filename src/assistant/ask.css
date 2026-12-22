@@ -37,7 +37,7 @@
 .ask-more{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .ask-more .linkish{text-align:left;font-size:13px}
 .ask-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
-.ask-form textarea{flex:1;min-width:0;resize:none;font:14px/1.4 var(--sans);padding:7px 10px;border:1px solid #D9D4C8;border-radius:9px;background:#fff;color:var(--ink)}
+.ask-form textarea{flex:1;min-width:0;resize:none;field-sizing:content;min-height:calc(2lh + 16px);max-height:38vh;font:14px/1.4 var(--sans);padding:7px 10px;border:1px solid #D9D4C8;border-radius:9px;background:#fff;color:var(--ink)}
 .ask-form textarea:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:0}
 
 /* two things to do: ask, or add rules to a form of your own */

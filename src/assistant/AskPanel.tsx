@@ -94,7 +94,6 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
             <p>Tell me what a field should do, and go on from there: “also when …”, “the same for the phone”, “undo”. Paste a FEEL expression and I check it. Or ask about Form.js: I answer from this guide, with the page.</p>
             <p className="small">{form ? `I can see ${form.label}: ${form.fields.slice(0, 5).map((f) => f.key).join(', ')}${form.fields.length > 5 ? '…' : ''}.` : 'Open a form in the Studio or the FEEL page and I use its fields.'} I am not a language model: I do not make things up, but I miss some questions.</p>
             {startersFor(path, form).map((s) => <button key={s} type="button" className="ask-chip" onClick={() => send(s, form)}>{s}</button>)}
-            {persianToo && <p className="small" dir="rtl" lang="fa" data-testid="ask-fa">فارسی هم می‌توانید بنویسید. اگر فرمتان باز باشد، قانون را می‌سازم و به فارسی جواب می‌دهم. متن‌های راهنما به انگلیسی است.</p>}
             {persianToo && starterFa(form) && <button type="button" className="ask-chip" dir="rtl" lang="fa" onClick={() => send(starterFa(form)!, form)}>{starterFa(form)}</button>}
           </div>
         )}
