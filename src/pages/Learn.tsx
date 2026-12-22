@@ -5,7 +5,7 @@ import { Link } from '../router';
 import { lessonSlug, lessonsOf, loadCurriculum, loadDocsIndex, type LessonEntry, type Part } from '../docsIndex';
 import { lessonStatus, readProgress } from '../book/progress';
 import { TRACKS, trackById } from '../book/tracks';
-import { BOOK_PDF } from '../book/pdf';
+import { BOOK_LEANPUB, BOOK_PDF } from '../book/pdf';
 import '../book/book.css';
 
 const LAB_NAMES: Record<string, string> = { studio: 'Studio lab', feel: 'FEEL lab', inspector: 'Logic lab', compare: 'Compare lab' };
@@ -63,7 +63,7 @@ export default function Learn({ path }: { path: string }) {
         )}
 
         <h2 className="learn-h" id="book">The book</h2>
-        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab. To read offline, <a href={BOOK_PDF} rel="noreferrer" data-testid="book-pdf">download the whole book as a PDF</a>: free under CC BY 4.0, no sign-up.</p>
+        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab. To read offline, <a href={BOOK_PDF} rel="noreferrer" data-testid="book-pdf">download the whole book as a PDF</a>: free under CC BY 4.0, no sign-up. It is also free <a href={BOOK_LEANPUB} rel="noreferrer" data-testid="book-leanpub">on Leanpub</a>.</p>
         <div className="book-toc" data-testid="book-toc">
           {parts.map((p, _i, all) => {
             // open the part with the reader's next lesson (the first not finished); the rest stay folded

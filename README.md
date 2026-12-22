@@ -6,7 +6,7 @@ Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) 1.21.2 with 
 - **Logic lab** (`/logic`): "Why is this field locked?"
 - **Docs** (`/docs`): Markdown docs: 71 lessons, common issues, 23 articles with corrections from the source, reference pages with source line refs, decisions and samples.
 
-- **The book**: all lessons and common issues as one free PDF, in [Releases](https://github.com/SamAbaasi/formjs/releases/latest). Build it with `npm run content && npm run book` (needs Chrome, python3 and pypdf).
+- **The book**: all lessons and common issues as one free PDF, in [Releases](https://github.com/SamAbaasi/formjs/releases/latest) and on [Leanpub](https://leanpub.com/formjs-extensions). Build it with `npm run content && npm run book` (needs Chrome, python3 and pypdf).
 
 ## For AI agents
 
