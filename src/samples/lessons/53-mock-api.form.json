@@ -1,0 +1,16 @@
+{
+  "$comment": "Lesson 53 (Data adapters and a mock API). Synthetic. Three Dropdown+ fields on the in-browser mock API: teams, regions, and sites filtered by the region (cascading).",
+  "type": "default",
+  "id": "lesson_53_mock_api",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/teams", "is_searchable": true } },
+    { "type": "dropdown", "id": "f_region", "key": "region", "label": "Region",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/regions", "is_searchable": true } },
+    { "type": "dropdown", "id": "f_site", "key": "site", "label": "Site",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/sites", "is_searchable": true,
+        "filter_options": [ { "fieldKey": "region", "filterKey": "region" } ] } }
+  ]
+}

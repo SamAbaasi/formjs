@@ -6,25 +6,25 @@ export const TRACKS: Track[] = [
     id: 'fx',
     title: 'Add an fx property',
     summary: 'Take a property from a static switch to a FEEL rule: the toggle in the Properties Panel, the schema it writes, and the runtime that reads it.',
-    lessons: '32–36'
+    lessons: '32–37'
   },
   {
     id: 'feel',
     title: 'FEEL at runtime',
     summary: 'What a rule sees when the form runs: the context, the types, the traps, and how to test a rule before it ships.',
-    lessons: '26–30'
+    lessons: '26–31'
   },
   {
     id: 'component',
     title: 'Build a component',
-    summary: 'Your own field, end to end: its config, a Preact renderer, a Palette entry and its own group in the Properties Panel.',
-    lessons: '7–11, 14'
+    summary: 'Your own field, end to end: its config, a Preact renderer, a Palette entry, its own group in the Properties Panel, and how to wrap or replace a built-in.',
+    lessons: '7–14'
   },
   {
     id: 'evaluator',
     title: 'Build an evaluator',
     summary: 'From the FEEL context to your own rule: read a schema key, evaluate it at the right time and change the running form.',
-    lessons: '27, 38, 40, 41, 45, 48, 66'
+    lessons: '38, 40, 41, 45, 48, 66'
   },
   {
     id: 'panel',

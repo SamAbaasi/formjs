@@ -148,3 +148,15 @@ describe('applyExpression', () => {
     expect(() => applyExpression(starter, 'resolution', 'hide', true)).toThrow(/only takes a FEEL/);
   });
 });
+
+describe('validateFeel: JavaScript equality', () => {
+  it('warns on ==, === and !==, not on = and !=', () => {
+    for (const e of ['status == "open"', 'n === 1', 'status !== "closed"']) {
+      const w = validateFeel(e).warnings.find((x) => x.code === 'js-equality');
+      expect(w, e).toBeTruthy();
+    }
+    expect(validateFeel('status == "open"').warnings.find((x) => x.code === 'js-equality')!.message).toContain('"=="');
+    expect(validateFeel('status !== "closed"').warnings.find((x) => x.code === 'js-equality')!.message).toContain('always true');
+    for (const e of ['status = "open"', 'status != "closed"', 'n >= 1']) expect(codes(e)).not.toContain('js-equality');
+  });
+});

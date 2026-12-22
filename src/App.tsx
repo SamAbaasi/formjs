@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, useRouter } from './router';
 import Home from './pages/Home';
 import Docs from './pages/Docs';
+import { SiteSearch } from './search/SiteSearch';
 
 // The Studio and the Logic lab load Form.js, so they are split out and loaded on demand.
 const Studio = lazy(() => import('./pages/Studio'));
@@ -10,12 +11,16 @@ const Feel = lazy(() => import('./pages/Feel'));
 const Book = lazy(() => import('./pages/Book'));
 const Learn = lazy(() => import('./pages/Learn'));
 const Articles = lazy(() => import('./pages/Articles'));
+const Components = lazy(() => import('./pages/Components'));
+const Issues = lazy(() => import('./pages/Issues'));
 
 // Read and practise first, then the tools.
 const NAV = [
   { to: '/learn', label: 'Learn', also: ['/book'] },
   { to: '/articles', label: 'Articles', also: ['/docs/article/'] },
   { to: '/docs', label: 'Reference', also: ['/reference', '/agents'] },
+  { to: '/components', label: 'Components', also: [] },
+  { to: '/issues', label: 'Issues', also: [] },
   { to: '/studio', label: 'Studio', also: [] },
   { to: '/logic', label: 'Logic', also: [] },
   { to: '/feel', label: 'FEEL', also: [] }
@@ -31,6 +36,8 @@ export default function App() {
   if (path === '/' || path === '') page = <Home />;
   else if (path.startsWith('/studio')) page = <Studio />;
   else if (path.startsWith('/logic')) page = <Logic />;
+  else if (path.startsWith('/components')) page = <Components path={path} />;
+  else if (path.startsWith('/issues')) page = <Issues path={path} />;
   else if (path.startsWith('/feel')) page = <Feel />;
   else if (path.startsWith('/learn')) page = <Learn path={path} />;
   else if (path.startsWith('/book')) page = <Book path={path} />;
@@ -48,6 +55,7 @@ export default function App() {
           ))}
         </nav>
         <span className="spacer" />
+        <SiteSearch />
         <Link to="/agents" className={'agent-link' + (path === '/agents' ? ' on' : '')} title="Docs for AI agents: llms.txt, Markdown, JSON index" data-testid="agent-link">For agents</Link>
       </header>
       <main className="page" data-region="page">

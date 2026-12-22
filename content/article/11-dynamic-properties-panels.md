@@ -21,7 +21,7 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L760-L800"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354-L470"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L354-L470"
 related: [reference/properties-panel-providers, reference/components, reference/schema-keys]
 ---
 
@@ -31,11 +31,11 @@ related: [reference/properties-panel-providers, reference/components, reference/
 >
 > No mismatch found. The patterns match the source. The dropdown data sources are `manual`, `api_options`, `predefined_apis` and `binding_value`.
 >
-> Source: `src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L860-L1118`; `src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L760-L800`; `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354-L470`.
+> Source: `src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L860-L1118`; `src/formjs/fieldTypes/gridField/propertiesPanel/GridFieldPropertiesProvider.js#L760-L800`; `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L354-L470`.
 >
 > Reference: `reference/properties-panel-providers`, `reference/components`, `reference/schema-keys`. Taught in lessons 19 (Show entries conditionally: 3 patterns), 58 (Dropdown+: five data sources) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; two config keys are written in camelCase (`hierarchicalCategoryId`, `predefinedApiId`) because the site's privacy filter blocks their snake_case spelling.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; two config keys are written in camelCase (`hierarchicalCategoryId`, `predefinedApiId`) because the site's privacy filter blocks their snake_case spelling.*
 
 *Part 11 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

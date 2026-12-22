@@ -152,7 +152,7 @@ const lessonFixtures = JSON.parse(readFileSync(new URL('./fixtures/lessons.json'
 
 export async function useLessonFixtures(page: Page) {
   await page.route('**/docs/index.json', (r) => r.fulfill({ json: { docs: lessonFixtures.entries } }));
-  await page.route(/\/docs\/lesson\/9[0-3]-fixture-[a-z]+\.md$/, (r) => {
+  await page.route(/\/docs\/lesson\/9[0-5]-fixture-[a-z]+\.md$/, (r) => {
     const id = new URL(r.request().url()).pathname.replace(/^.*\/docs\//, '').replace(/\.md$/, '');
     return r.fulfill({ body: lessonFixtures.md[id], contentType: 'text/markdown' });
   });

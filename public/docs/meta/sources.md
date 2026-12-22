@@ -36,7 +36,7 @@ Every doc lists its own sources in its frontmatter. This page lists every origin
 | Ref format | `src/formjs/<path>#Lx-Ly`, e.g. `src/formjs/extention/FieldLock/FieldLock.ts#L35-L44`. The folder name `extention` is spelled as in the source. |
 | Host files | A few refs point to the host application around the folder (`src/pages/…`, `src/api/…`, `src/utils/…`) where the host owns the behaviour (submit filtering, uploads, the builder preview). |
 | Rule | The code wins over any article. Docs with status `verified-against-source` were checked against it. |
-| Names | Identifiers with the old domain word are renamed in prose ("ticket" → "record"); the original names appear only in source ref paths (`decision/naming-and-privacy`). |
+| Names | Identifiers with the old domain word are renamed to "record"; in source ref paths the masked part is described in parentheses (`decision/naming-and-privacy`). |
 
 The source itself is private; only these docs and the neutral rebuild are public.
 

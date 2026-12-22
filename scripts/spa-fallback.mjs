@@ -11,7 +11,9 @@ const html = readFileSync('dist/index.html', 'utf8');
 const { docs } = JSON.parse(readFileSync('dist/docs/index.json', 'utf8'));
 const tracks = [...new Set(docs.flatMap((d) => d.tracks || []))];
 
-const routes = new Set(['studio', 'logic', 'feel', 'learn', 'book', 'docs', 'agents', 'articles', 'reference']);
+const routes = new Set(['studio', 'logic', 'feel', 'learn', 'book', 'docs', 'agents', 'articles', 'reference', 'components', 'issues']);
+// Component pages: the slugs of src/components/catalog.ts.
+for (const [, slug] of readFileSync('src/components/catalog.ts', 'utf8').matchAll(/^    slug: '([a-z0-9-]+)'/gm)) routes.add(`components/${slug}`);
 for (const t of tracks) routes.add(`learn/${t}`);
 for (const d of docs) {
   routes.add(d.url.replace(/^\//, ''));

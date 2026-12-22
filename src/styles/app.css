@@ -120,12 +120,12 @@ footer.site .heart{color:var(--primary)}
   .palette-host{display:none}
   .panel-host{border-top:1px solid var(--line);max-height:460px}
   .g2,.g3{grid-template-columns:1fr}
-  .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px}
-  .topbar .spacer{display:none}
   .wrap{padding:24px 14px 40px}
 }
-/* phones: brand and "For agents" on the first row, the menu on its own scrolling row */
-@media (max-width:760px){
+/* phones and tablets: brand and "For agents" on the first row, the menu on its own scrolling row */
+@media (max-width:1020px){
+  .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .topbar .spacer{display:none}
   .topbar .brand{order:1}
   .topbar .agent-link{order:2;margin-left:auto}
   .topbar .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 8px;width:calc(100% + 24px)}

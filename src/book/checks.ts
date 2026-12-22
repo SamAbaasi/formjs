@@ -8,7 +8,7 @@ import type { PlaygroundRun } from '../feel/playground';
 export type StateProperty = 'required' | 'readonly' | 'disabled' | 'hidden';
 
 export interface Check {
-  kind: 'selected' | 'schema' | 'data' | 'submitErrors' | 'state' | 'feelResult' | 'feelExpression' | 'feelClean';
+  kind: 'selected' | 'schema' | 'data' | 'submitErrors' | 'state' | 'feelResult' | 'feelExpression' | 'feelClean' | 'build' | 'palette' | 'labError';
   field?: string;
   path?: string;
   equals?: unknown;
@@ -29,7 +29,11 @@ export interface Step {
 }
 
 export interface Lab {
-  type: 'studio' | 'feel' | 'inspector' | 'compare';
+  type: 'studio' | 'feel' | 'inspector' | 'compare' | 'build';
+  /** build lab: what is built, a component (rating.ts, the default) or an evaluator (evaluator.ts) */
+  kit?: 'component' | 'evaluator';
+  /** build lab: the choices it starts with */
+  start?: Record<string, unknown>;
   sample?: string;
   mode?: 'standard' | 'extended';
   select?: string;
@@ -46,6 +50,10 @@ export interface CheckContext {
   lastSubmit?: { errors: Record<string, unknown> } | null;
   state?: (field: string, property: StateProperty, side?: 'standard' | 'extended') => boolean | undefined;
   feel?: { expression: string; run: PlaygroundRun } | null;
+  /** build lab: the reader's choices, the Palette labels and the lab's error (if any) */
+  build?: Record<string, unknown>;
+  palette?: string[];
+  labError?: string | null;
   /** bumped by a lab when the running form re-evaluated, so checks that read it run again */
   tick?: number;
 }
@@ -118,6 +126,12 @@ export function runCheck(check: Check, ctx: CheckContext): boolean {
       const f = ctx.feel;
       return !!f && squash(f.expression.replace(/^=/, '')) !== '' && f.run.check.errors.length === 0 && f.run.check.warnings.length === 0;
     }
+    case 'build':
+      return !!ctx.build && sameValue(ctx.build[check.path!], check.equals);
+    case 'palette':
+      return !!ctx.palette && ctx.palette.some((l) => l.toLowerCase() === String(check.includes).toLowerCase());
+    case 'labError':
+      return check.absent ? !ctx.labError : !!ctx.labError && ctx.labError.toLowerCase().includes(String(check.includes).toLowerCase());
     default:
       return false;
   }

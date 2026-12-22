@@ -58,12 +58,16 @@ SCAN.forEach((s) => walk(join(root, s)));
 
 let hits = 0;
 for (const f of files) {
-  const words = norm(readFileSync(f, 'utf8'));
-  for (let i = 0; i < words.length; i++) {
-    for (let n = 1; n <= 10 && i + n <= words.length; n++) {
-      if (hashes.has(sha(words.slice(i, i + n).join(' ')))) {
-        hits++;
-        if (hits <= 10) console.error(`privacy: private term in ${relative(root, f)} (word ${i + 1}, ${n}-gram)`);
+  const text = readFileSync(f, 'utf8');
+  // twice: as written, and with camelCase split ("FooBarBaz" -> "foo bar baz"), so a private
+  // word inside an identifier is found too
+  for (const words of [norm(text), norm(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))]) {
+    for (let i = 0; i < words.length; i++) {
+      for (let n = 1; n <= 10 && i + n <= words.length; n++) {
+        if (hashes.has(sha(words.slice(i, i + n).join(' ')))) {
+          hits++;
+          if (hits <= 10) console.error(`privacy: private term in ${relative(root, f)} (word ${i + 1}, ${n}-gram)`);
+        }
       }
     }
   }

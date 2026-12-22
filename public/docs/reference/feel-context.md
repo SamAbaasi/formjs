@@ -21,7 +21,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L235-L249"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
   - type: upstream
     ref: "feelin 4.x date() — checked with feelin 4.6.0 in field-guide/node_modules"
   - type: article
@@ -109,7 +109,7 @@ A `textfield` holding an identifier such as `"00123"` therefore reaches FEEL as 
 
 ## Host context (`record.context.set`)
 
-The host fires `record.context.set` with the record's general information. The provider keeps the last payload after normalising it. `src/formjs/extention/FeelContextProvider.js#L90-L118`; host `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L869`
+The host fires `record.context.set` with the record's general information. The provider keeps the last payload after normalising it. `src/formjs/extention/FeelContextProvider.js#L90-L118`; host `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L869`
 
 | Context key | From payload | Normalisation | Ref |
 |---|---|---|---|
@@ -120,7 +120,7 @@ The host fires `record.context.set` with the record's general information. The p
 | `create_time` | same name | a FEEL temporal (`datetime` if the string contains `T`, else `date`) | `src/formjs/extention/FeelContextProvider.js#L100-L103`, `#L113` |
 
 - Before the first event, every host key is `null`. `src/formjs/extention/FeelContextProvider.js#L88`, `#L151`
-- The host also fires `record.variables.set` and then calls `evaluateAll()` on nine evaluators. The context provider itself does not listen to `record.variables.set`. `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L870-L892`
+- The host also fires `record.variables.set` and then calls `evaluateAll()` on nine evaluators. The context provider itself does not listen to `record.variables.set`. `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L870-L892`
 
 ## Who calls it, and with which options
 

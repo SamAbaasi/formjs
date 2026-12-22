@@ -1,4 +1,4 @@
-// Ported from extention/FeelContextProvider.test.ts (names made neutral: ticket -> record),
+// Ported from extention/FeelContextProvider.test.ts (names made neutral),
 // plus the coercion and ordering rules of feel/context.ts.
 import { describe, expect, it } from 'vitest';
 import { date, evaluate as plainEvaluate } from 'feelin';

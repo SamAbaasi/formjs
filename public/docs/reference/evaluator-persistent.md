@@ -17,10 +17,10 @@ sources:
   - type: source
     ref: "src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L1-L68"
   - type: source
-    ref: "src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L200"
+    ref: "src/pages/(new record)/components/StartProcessForm/index.tsx#L81-L200"
     note: "host app: hidden + persistent fields are still submitted"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440"
     note: "host app: workflow steps collect the same states"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -29,7 +29,7 @@ related: [reference/evaluator-hide, reference/evaluator-show-latest-value, refer
 
 # Persistent evaluator
 
-"Persistent" means: keep and submit this field's value even when the field is hidden. Form-js has no such key, so the evaluator only **signals**. It computes a state per field, marks the DOM, and the host uses the state when it builds the submitted data (`src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L94-L138`; `src/pages/CreateTicket/components/StartProcessForm/index.tsx#L171-L196`).
+"Persistent" means: keep and submit this field's value even when the field is hidden. Form-js has no such key, so the evaluator only **signals**. It computes a state per field, marks the DOM, and the host uses the state when it builds the submitted data (`src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L94-L138`; `src/pages/(new record)/components/StartProcessForm/index.tsx#L171-L196`).
 
 > Naming: domain identifiers from the source are renamed to neutral "record" words in this doc. The original names appear only in source ref paths. Refs without a file name below point to `PersistentEvaluator.js`.
 
@@ -53,13 +53,13 @@ related: [reference/evaluator-hide, reference/evaluator-show-latest-value, refer
 
 ## How the host uses it
 
-- Start form: the host collects `disabled`, `hidden` and `persistent` lists through `form.get('<name>Evaluator')` (`src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L124`).
+- Start form: the host collects `disabled`, `hidden` and `persistent` lists through `form.get('<name>Evaluator')` (`src/pages/(new record)/components/StartProcessForm/index.tsx#L81-L124`).
 - It then builds the submit data (`#L126-L200`):
   - fields in a disabled group, and disabled fields, are dropped;
   - fields in a hidden group are dropped unless that group is persistent;
   - hidden fields are dropped unless they are persistent;
   - everything else is kept.
-- Workflow steps collect the same states, keyed by key, id and data path (`src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440`).
+- Workflow steps collect the same states, keyed by key, id and data path (`src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440`).
 
 ## The panel side
 

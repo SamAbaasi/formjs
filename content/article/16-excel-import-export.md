@@ -37,7 +37,7 @@ related: [reference/components, reference/properties-panel-providers]
 >
 > Reference: `reference/components`, `reference/properties-panel-providers`. Taught in lessons 25 (Excel import & export of options) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
 
 *Part 16 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

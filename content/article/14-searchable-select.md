@@ -21,7 +21,7 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64-L180"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L63-L180"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L63-L180"
 related: [reference/properties-panel-providers, reference/autofill]
 ---
 
@@ -31,11 +31,11 @@ related: [reference/properties-panel-providers, reference/autofill]
 >
 > The source code (`src/formjs`, form-js 1.21.2) wins where this article differs. The article text below is unchanged apart from neutral names.
 >
-> 1. **Article:** The component was extracted to `src/formjs/shared/ui/SearchableSelect.js`. **Source:** That file does not exist. There are three local copies, in the dropdown, API-autofill and record-autofill providers. (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304`; `src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64`; `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L63`)
+> 1. **Article:** The component was extracted to `src/formjs/shared/ui/SearchableSelect.js`. **Source:** That file does not exist. There are three local copies, in the dropdown, API-autofill and record-autofill providers. (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304`; `src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64`; `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L63`)
 >
 > Reference: `reference/properties-panel-providers`, `reference/autofill`. Taught in lessons 23 (A searchable select in the panel) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; two config keys are written in camelCase (`predefinedApiId`) because the site's privacy filter blocks their snake_case spelling.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; two config keys are written in camelCase (`predefinedApiId`) because the site's privacy filter blocks their snake_case spelling.*
 
 *Part 14 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

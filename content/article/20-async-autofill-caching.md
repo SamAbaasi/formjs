@@ -17,7 +17,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §8 (Articles → lessons), article 20"
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1063"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L1-L1063"
   - type: source
     ref: "src/formjs/logics/useFormLogicEngine.ts#L1-L235"
   - type: source
@@ -31,14 +31,14 @@ related: [reference/autofill, reference/evaluator-record-autofill, reference/eve
 >
 > The source code (`src/formjs`, form-js 1.21.2) wins where this article differs. The article text below is unchanged apart from neutral names.
 >
-> 1. **Article:** The cache prevents duplicate requests. **Source:** The cache stores resolved values, not in-flight promises, so concurrent calls are not de-duplicated, and there is no stale-response guard. (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L14`; `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L294-L295`)
-> 2. **Article:** The `changed` handler passes the keys that changed. **Source:** It passes every data key as "changed" (`Object.keys(event.data)`). `_evaluating` is released 100 ms after the promises settle. (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L42-L51`; `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L244-L249`)
-> 3. **Not in the article:** Whether the `current_record` behaviour runs. **Source:** Only `another_record` fields enter the watch map, so the `current_record` behaviour is never reached at runtime. (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L36`; `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L181-L210`)
+> 1. **Article:** The cache prevents duplicate requests. **Source:** The cache stores resolved values, not in-flight promises, so concurrent calls are not de-duplicated, and there is no stale-response guard. (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L14`; `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L294-L295`)
+> 2. **Article:** The `changed` handler passes the keys that changed. **Source:** It passes every data key as "changed" (`Object.keys(event.data)`). `_evaluating` is released 100 ms after the promises settle. (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L51`; `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L244-L249`)
+> 3. **Not in the article:** Whether the `current_record` behaviour runs. **Source:** Only `another_record` fields enter the watch map, so the `current_record` behaviour is never reached at runtime. (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L36`; `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L181-L210`)
 > 4. **Not in the article:** API autofill. **Source:** The separate API autofill (`autoFillLogic`) runs in a host React hook, matches `filterBy === "=" + changedKey` as a string, shows loading by rewriting the description and re-importing the schema, and has no cache or stale guard. (`src/formjs/logics/useFormLogicEngine.ts#L95`; `src/formjs/logics/useFormLogicEngine.ts#L145-L156`; `src/formjs/logics/useFormLogicEngine.ts#L195`)
 >
 > Reference: `reference/autofill`, `reference/evaluator-record-autofill`, `reference/events`. Taught in lessons 55 (Record AutoFill: watch, map, fill), 56 (Cache, cancel and stale responses) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
 
 *Part 20 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

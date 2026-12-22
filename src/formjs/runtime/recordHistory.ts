@@ -2,10 +2,10 @@
  * An in-memory, mock "record history" for the viewer: the current record's host keys, its
  * variable history, and other records that Record auto-fill can read from.
  *
- * Source: replaces the host calls in extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js
- * (record lookup by number, variable history) and the host events `ticket.context.set` /
- * `ticket.variables.set` used by FeelContextProvider.js and LatestBindingEvaluator.js.
- * Renamed: ticket -> record. Nothing here talks to a server.
+ * Source: replaces the host calls in extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js
+ * (record lookup by number, variable history) and the host events `record.context.set` /
+ * `record.variables.set` used by FeelContextProvider.js and LatestBindingEvaluator.js.
+ * Renamed to the neutral domain word "record". Nothing here talks to a server.
  *
  * Events it fires (on `form.init`, and whenever `load()` is called):
  *   record.context.set    { context }     -> FeelContextProvider (host keys, `record`)

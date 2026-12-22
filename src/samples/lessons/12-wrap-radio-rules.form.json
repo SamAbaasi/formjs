@@ -1,0 +1,14 @@
+{
+  "type": "default",
+  "id": "lesson_12_wrap",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "select", "id": "f_category", "key": "category", "label": "Category", "values": [{ "label": "Hardware", "value": "hardware" }, { "label": "Software", "value": "software" }, { "label": "Access", "value": "access" }] },
+    { "type": "radio", "id": "f_urgency", "key": "urgency", "label": "Urgency", "validate": { "required": true },
+      "values": [{ "label": "Low", "value": "low" }, { "label": "Normal", "value": "normal" }, { "label": "High", "value": "high" }, { "label": "Outage", "value": "outage" }],
+      "radio_config": { "priority_mode": true, "conditional_rules": [
+        { "condition": "=category = \"hardware\"", "visible_options": ["normal", "high", "outage"] },
+        { "condition": "=category = \"software\"", "visible_options": ["low", "normal", "high"] }
+      ] } }
+  ]
+}

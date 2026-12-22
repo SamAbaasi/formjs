@@ -111,7 +111,7 @@ There is also no way to compute the value of a *visible* input field, and no "ke
 ## How Form.js runs it
 
 - A value is FEEL when it is a string that starts with `=` (`#L228-L230`). Form.js cuts off the `=` and runs the rest with its own engine, @bpmn-io/feelin (`#L262-L277`).
-- Hide if and a FEEL Read only run as **unary tests** (`#L287-L302`, `#L2081`, `#L1293-L1306`). A boolean expression gives its boolean.
+- Hide if and a FEEL Read only run as **unary tests** (`#L287-L302`, `#L2081`, `#L1293-L1306`). A boolean expression gives its boolean, with one trap: a comparison with an **empty** field gives `null`, and a unary test counts `null` as a match. So Hide if `visitors > 10` hides the field while *Visitors* is empty (feelin 4.6.0: `unaryTest('visitors > 10', { visitors: null })` is `true`; lesson 49). Write `visitors != null and visitors > 10` when empty must mean "show".
 - An error does not stop the form. Form.js fires an `error` event and uses `null` (`#L262-L302`). A `null` Hide if shows the field; a FEEL Read only counts only when the result is exactly `true` (`#L1303-L1305`).
 - The context is the form data, with hidden fields' values removed (lesson 27). No host record, no type changes, dates as text.
 - A template is a text that starts with `=` or contains `{{ }}` (`#L316-L318`), so `**Record {{record_number}}**` in a text field works when the data has `record_number`.

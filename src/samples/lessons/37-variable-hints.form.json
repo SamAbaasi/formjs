@@ -1,0 +1,21 @@
+{
+  "$comment": "Lesson 37 (Variable hints in fx fields). Synthetic. Two answers a rule can read (status, priority), two fields to put rules on (approver_note, resolution), and a dynamic list whose row keys are not offered as hints (only the list path is).",
+  "type": "default",
+  "id": "lesson_variable_hints",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "select", "id": "f_status", "key": "status", "label": "Status",
+      "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ],
+      "defaultValue": "open" },
+    { "type": "radio", "id": "f_priority", "key": "priority", "label": "Priority",
+      "values": [ { "label": "Low", "value": "low" }, { "label": "High", "value": "high" } ] },
+    { "type": "textfield", "id": "f_approver_note", "key": "approver_note", "label": "Approver note" },
+    { "type": "textarea", "id": "f_resolution", "key": "resolution", "label": "Resolution details" },
+    { "type": "dynamiclist", "id": "f_visits", "path": "visits", "label": "Site visits",
+      "isRepeating": true, "allowAddRemove": true, "defaultRepetitions": 1, "showOutline": true,
+      "components": [
+        { "type": "textfield", "id": "f_visit_note", "key": "visit_note", "label": "Visit note" }
+      ] }
+  ]
+}

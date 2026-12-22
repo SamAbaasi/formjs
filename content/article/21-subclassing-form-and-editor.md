@@ -38,7 +38,7 @@ related: [reference/modules-and-di, reference/field-lock, reference/events]
 >
 > Reference: `reference/modules-and-di`, `reference/field-lock`, `reference/events`. Taught in lessons 1 (Editor, viewer and why we extend them), 68 (The full architecture map) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 21 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

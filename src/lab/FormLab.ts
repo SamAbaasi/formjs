@@ -34,8 +34,11 @@ export class FormLab {
   private previewTimer: number | undefined;
   private destroyed = false;
   private previewToken = 0;
+  /** The schema the Preview last imported, to skip re-imports when the editor changed nothing. */
+  private previewed = '';
 
-  constructor(private hosts: LabHosts, private mode: LabMode, private cb: LabCallbacks = {}) {}
+  /** `extra`: modules added after the mode's own (e.g. a component built in the "build" lab). */
+  constructor(private hosts: LabHosts, private mode: LabMode, private cb: LabCallbacks = {}, private extra: { editor?: any[]; viewer?: any[] } = {}) {}
 
   async mount(schema: Schema, data: Record<string, unknown> = {}) {
     this.data = { ...data };
@@ -44,18 +47,24 @@ export class FormLab {
       container: this.hosts.canvas,
       palette: this.hosts.palette ? { parent: this.hosts.palette } : undefined,
       propertiesPanel: { parent: this.hosts.panel },
-      additionalModules: extended ? editorModules : [],
+      additionalModules: [...(extended ? editorModules : []), ...(this.extra.editor || [])],
       exporter: { name: 'Form.js Field Guide', version: '0.1.0' }
     });
+    // the viewer's log listens from a module: form.init fires inside new Form(), before a
+    // listener added afterwards could hear it (lessons 6 and 66)
+    const log = (name: string, e: any) => this.log('viewer', name, e);
+    class LabEventLog {
+      static $inject = ['eventBus'];
+      constructor(eventBus: any) { for (const name of VIEWER_EVENTS) eventBus.on(name, (e: any) => log(name, e)); }
+    }
     this.viewer = new Form({
       container: this.hosts.preview,
-      additionalModules: extended ? viewerModules : []
+      additionalModules: [...(extended ? viewerModules : []), ...(this.extra.viewer || []), { __init__: ['labEventLog'], labEventLog: ['type', LabEventLog] }]
     });
 
     this.editor.on('changed', () => this.schedulePreview());
     this.editor.on('selection.changed', (e: any) => this.cb.onSelection?.(e.selection || null));
     for (const name of EDITOR_EVENTS) this.editor.on(name, (e: any) => this.log('editor', name, e));
-    for (const name of VIEWER_EVENTS) this.viewer.on(name, (e: any) => this.log('viewer', name, e));
     this.viewer.on('changed', (e: any) => {
       this.data = { ...(e.data || {}) };
       this.cb.onData?.(this.data);
@@ -126,6 +135,9 @@ export class FormLab {
   private schedulePreview() {
     window.clearTimeout(this.previewTimer);
     this.previewTimer = window.setTimeout(() => {
+      // the editor fires "changed" after its own import too: same schema, nothing to redo
+      // (a re-import would remount every field, and API fields would ask again)
+      if (JSON.stringify(this.getSchema()) === this.previewed) return;
       this.renderPreview();
       this.cb.onSchema?.(this.getSchema());
     }, 120);
@@ -143,6 +155,7 @@ export class FormLab {
     this.releaseFocus();
     const token = ++this.previewToken;
     const schema = this.getSchema();
+    this.previewed = JSON.stringify(schema);
     try {
       await this.viewer.importSchema(schema, this.data);
     } catch (err: any) {

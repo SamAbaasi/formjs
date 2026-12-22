@@ -1,0 +1,16 @@
+{
+  "type": "default",
+  "id": "lesson_60_table_visits",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "checkbox", "id": "f_show_closed", "key": "show_closed", "label": "Show closed visits" },
+    {
+      "type": "datatable", "id": "f_visits_done", "key": "visits_done", "label": "Visits",
+      "table_config": {
+        "data_source": "expression", "rows_expression": "=visits", "row_filter": "=show_closed or row.status != \"closed\"",
+        "columns": [{ "key": "id", "label": "Visit" }, { "key": "site", "label": "Site" }, { "key": "status", "label": "Status" }, { "key": "hours", "label": "Hours" }],
+        "page_size": 4, "searchable": true, "select_mode": "multi", "id_key": "id"
+      }
+    }
+  ]
+}

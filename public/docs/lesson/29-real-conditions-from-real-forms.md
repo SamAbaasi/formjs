@@ -17,7 +17,7 @@ sources:
   - type: upstream
     ref: "feelin 4.6.0 and @bpmn-io/feelin 6.1.1 (field-guide/node_modules): the E19 cases run on both"
   - type: source
-    ref: "src/formjs/tools.ts#L93-L216 (Field Guide)"
+    ref: "src/formjs/tools.ts#L93-L223 (Field Guide)"
     note: "validateFeel, the trap linter of the playground"
   - type: sample
     ref: "sample/field-visit-accept"
@@ -96,7 +96,7 @@ E10 reads a host list, `assigned_groups` (its second name is `assignees`; see le
 
 ## Why the linter helps
 
-These traps parse without an error and give a plausible answer, so nobody notices. The playground runs the Field Guide's linter, `validateFeel` (`src/formjs/tools.ts#L93-L216`). It warns about `x not in (...)`, `not contains(...)`, `=` or `in` on a list field, text functions on a list, `date(x)`, unknown names, and texts that match no option (with a hint when only the case differs).
+These traps parse without an error and give a plausible answer, so nobody notices. The playground runs the Field Guide's linter, `validateFeel` (`src/formjs/tools.ts#L93-L223`). It warns about `x not in (...)`, `not contains(...)`, `=` or `in` on a list field, text functions on a list, `date(x)`, unknown names, and texts that match no option (with a hint when only the case differs).
 
 In the lab, the rule from E19 never hides anything: it is `false` for every request type. After the fix the truth table is right (cases from `reference/feel-examples`, run on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1):
 

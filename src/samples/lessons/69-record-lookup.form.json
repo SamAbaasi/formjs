@@ -1,0 +1,13 @@
+{
+  "$comment": "Lesson 69 (API AutoFill: from host hook to module). Synthetic. A field that holds a record reference, and two fields that Record auto-fill fills from that record. The records come from the mock record service (REC-0999 exists, other references do not).",
+  "type": "default",
+  "id": "lesson_record_lookup",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "textfield", "id": "f_linked_record", "key": "linked_record", "label": "Linked record", "description": "Try REC-0999" },
+    { "type": "textarea", "id": "f_previous_resolution", "key": "previous_resolution", "label": "Resolution of the linked record",
+      "recordAutoFill": { "behavior": "another_record", "recordFieldKey": "linked_record", "fieldName": "resolution" } },
+    { "type": "textfield", "id": "f_work_note", "key": "work_note", "label": "Your note" }
+  ]
+}

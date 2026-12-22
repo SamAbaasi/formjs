@@ -1,0 +1,20 @@
+{
+  "$comment": "Lesson 54 (What actually gets submitted). Synthetic, built-in field types only, so the Standard and Extended forms can run it side by side. A required address that Form.js hides for remote visits, a field with the static Disabled switch, a field a rule disables, and a note that only the Form Logics context can hide (it reads the mock record).",
+  "type": "default",
+  "id": "lesson_54_what_gets_submitted",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "radio", "id": "f_visit_type", "key": "visit_type", "label": "Visit type",
+      "values": [ { "label": "On site", "value": "on_site" }, { "label": "Remote", "value": "remote" } ] },
+    { "type": "textfield", "id": "f_site_address", "key": "site_address", "label": "Site address (hidden for remote visits)",
+      "validate": { "required": true },
+      "conditional": { "hide": "=visit_type = \"remote\"" } },
+    { "type": "textfield", "id": "f_cost_center", "key": "cost_center", "label": "Cost center (a rule disables it for remote visits)",
+      "disabledExpression": "=visit_type = \"remote\"" },
+    { "type": "textfield", "id": "f_internal_ref", "key": "internal_ref", "label": "Internal reference (static Disabled)",
+      "disabled": true },
+    { "type": "textfield", "id": "f_courier_note", "key": "courier_note", "label": "Courier note (hidden while the record is open)",
+      "conditional": { "hide": "=record.record_status = \"open\"" } }
+  ]
+}

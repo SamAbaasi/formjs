@@ -1,0 +1,12 @@
+{
+  "type": "default",
+  "id": "lesson_10_values",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "number", "id": "f_hours", "key": "hours", "label": "Hours spent" },
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team", "dropdown_config": { "data_source": "manual", "static_values": [{ "label": "Service desk", "value": "desk" }, { "label": "Field crew", "value": "field" }] } },
+    { "type": "dropdown", "id": "f_skills", "key": "skills", "label": "Skills", "dropdown_config": { "data_source": "manual", "is_multi": true, "static_values": [{ "label": "Networking", "value": "networking" }, { "label": "Security", "value": "security" }, { "label": "Cloud", "value": "cloud" }] } },
+    { "type": "datetime", "id": "f_visit_at", "key": "visit_at", "label": "Visit at", "subtype": "datetime", "dateLabel": "Visit at" },
+    { "type": "fileupload", "id": "f_evidence", "key": "evidence", "label": "Evidence" }
+  ]
+}

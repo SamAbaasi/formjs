@@ -1,0 +1,11 @@
+{
+  "type": "default",
+  "id": "lesson_63_annotate_plan",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "type": "imageannotate", "id": "f_site_marks", "key": "site_marks", "label": "Where is the fault?",
+      "annotate_config": { "image_source": "expression", "image_expression": "=plan", "max_marks": 40 }
+    }
+  ]
+}

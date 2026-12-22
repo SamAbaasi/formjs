@@ -1,220 +1,352 @@
 {
- "entries": [
-  {
-   "id": "lesson/90-fixture-studio",
-   "title": "Fixture: studio lab",
-   "kind": "lesson",
-   "status": "decision",
-   "summary": "Fixture lesson for the lesson page tests.",
-   "url": "/book/90-fixture-studio",
-   "md": "/docs/lesson/90-fixture-studio.md",
-   "headings": [
-    "Fixture: studio lab"
-   ],
-   "keywords": [],
-   "sources": [
+  "entries": [
     {
-     "type": "test",
-     "ref": "tests/e2e/lessons.spec.ts"
-    }
-   ],
-   "related": [],
-   "order": 90,
-   "part": 5,
-   "tracks": [
-    "fx"
-   ],
-   "minutes": 3,
-   "lab": {
-    "type": "studio",
-    "sample": "starter-service-request",
-    "mode": "extended"
-   },
-   "steps": [
-    {
-     "title": "Read the panel",
-     "text": "Look at the **Properties Panel**."
+      "id": "lesson/90-fixture-studio",
+      "title": "Fixture: studio lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the lesson page tests.",
+      "url": "/book/90-fixture-studio",
+      "md": "/docs/lesson/90-fixture-studio.md",
+      "headings": [
+        "Fixture: studio lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 90,
+      "part": 5,
+      "tracks": [
+        "fx"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "studio",
+        "sample": "starter-service-request",
+        "mode": "extended"
+      },
+      "steps": [
+        {
+          "title": "Read the panel",
+          "text": "Look at the **Properties Panel**."
+        },
+        {
+          "title": "Select Resolution details",
+          "text": "Pick `resolution` in the field list.",
+          "check": {
+            "kind": "selected",
+            "field": "resolution"
+          }
+        },
+        {
+          "title": "Make it optional",
+          "text": "In the preview, set **Priority** to Low.",
+          "check": {
+            "kind": "state",
+            "field": "resolution",
+            "property": "required",
+            "equals": false
+          }
+        },
+        {
+          "title": "Submit",
+          "text": "Press **Submit**: no error on Resolution.",
+          "check": {
+            "kind": "submitErrors",
+            "excludes": "resolution"
+          }
+        },
+        {
+          "title": "Rename a field",
+          "text": "Set the label of Approver note to `Note`.",
+          "hint": "Select **approver_note**, then edit **Field label**.",
+          "check": {
+            "kind": "schema",
+            "field": "approver_note",
+            "path": "label",
+            "equals": "Note"
+          }
+        }
+      ]
     },
     {
-     "title": "Select Resolution details",
-     "text": "Pick `resolution` in the field list.",
-     "check": {
-      "kind": "selected",
-      "field": "resolution"
-     }
+      "id": "lesson/91-fixture-feel",
+      "title": "Fixture: FEEL lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the lesson page tests.",
+      "url": "/book/91-fixture-feel",
+      "md": "/docs/lesson/91-fixture-feel.md",
+      "headings": [
+        "Fixture: FEEL lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 91,
+      "part": 5,
+      "tracks": [
+        "feel"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "feel",
+        "example": "E05"
+      },
+      "steps": [
+        {
+          "title": "Show the upload",
+          "text": "Set `service_line` to Desktop.",
+          "check": {
+            "kind": "feelResult",
+            "equals": true
+          }
+        },
+        {
+          "title": "Keep the or",
+          "check": {
+            "kind": "feelExpression",
+            "includes": "or not("
+          }
+        },
+        {
+          "title": "Clean",
+          "check": {
+            "kind": "feelClean"
+          }
+        }
+      ]
     },
     {
-     "title": "Make it optional",
-     "text": "In the preview, set **Priority** to Low.",
-     "check": {
-      "kind": "state",
-      "field": "resolution",
-      "property": "required",
-      "equals": false
-     }
+      "id": "lesson/92-fixture-inspector",
+      "title": "Fixture: Logic lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the lesson page tests.",
+      "url": "/book/92-fixture-inspector",
+      "md": "/docs/lesson/92-fixture-inspector.md",
+      "headings": [
+        "Fixture: Logic lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 92,
+      "part": 5,
+      "tracks": [
+        "feel"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "inspector"
+      },
+      "steps": [
+        {
+          "title": "Close the record",
+          "text": "Press **Status: closed**.",
+          "check": {
+            "kind": "state",
+            "field": "approver_note",
+            "property": "readonly",
+            "equals": true
+          }
+        }
+      ]
     },
     {
-     "title": "Submit",
-     "text": "Press **Submit**: no error on Resolution.",
-     "check": {
-      "kind": "submitErrors",
-      "excludes": "resolution"
-     }
+      "id": "lesson/93-fixture-compare",
+      "title": "Fixture: compare lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the lesson page tests.",
+      "url": "/book/93-fixture-compare",
+      "md": "/docs/lesson/93-fixture-compare.md",
+      "headings": [
+        "Fixture: compare lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 93,
+      "part": 5,
+      "tracks": [
+        "fx"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "compare",
+        "select": "resolution"
+      },
+      "steps": [
+        {
+          "title": "Lower the priority",
+          "text": "Set **Priority** to Low on either side.",
+          "check": {
+            "kind": "state",
+            "field": "resolution",
+            "property": "required",
+            "equals": false
+          }
+        }
+      ]
     },
     {
-     "title": "Rename a field",
-     "text": "Set the label of Approver note to `Note`.",
-     "hint": "Select **approver_note**, then edit **Field label**.",
-     "check": {
-      "kind": "schema",
-      "field": "approver_note",
-      "path": "label",
-      "equals": "Note"
-     }
-    }
-   ]
-  },
-  {
-   "id": "lesson/91-fixture-feel",
-   "title": "Fixture: FEEL lab",
-   "kind": "lesson",
-   "status": "decision",
-   "summary": "Fixture lesson for the lesson page tests.",
-   "url": "/book/91-fixture-feel",
-   "md": "/docs/lesson/91-fixture-feel.md",
-   "headings": [
-    "Fixture: FEEL lab"
-   ],
-   "keywords": [],
-   "sources": [
-    {
-     "type": "test",
-     "ref": "tests/e2e/lessons.spec.ts"
-    }
-   ],
-   "related": [],
-   "order": 91,
-   "part": 5,
-   "tracks": [
-    "feel"
-   ],
-   "minutes": 3,
-   "lab": {
-    "type": "feel",
-    "example": "E05"
-   },
-   "steps": [
-    {
-     "title": "Show the upload",
-     "text": "Set `service_line` to Desktop.",
-     "check": {
-      "kind": "feelResult",
-      "equals": true
-     }
+      "id": "lesson/94-fixture-build",
+      "title": "Fixture: Build lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the build lab tests.",
+      "url": "/book/94-fixture-build",
+      "md": "/docs/lesson/94-fixture-build.md",
+      "headings": [
+        "Fixture: Build lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 94,
+      "part": 2,
+      "tracks": [
+        "component"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "build",
+        "start": {
+          "style": "buttons"
+        }
+      },
+      "steps": [
+        {
+          "title": "Rate the visit",
+          "text": "Click 4.",
+          "check": {
+            "kind": "data",
+            "field": "score",
+            "equals": 4
+          }
+        },
+        {
+          "title": "Rename the palette entry",
+          "text": "Set the label to Score.",
+          "check": {
+            "kind": "palette",
+            "includes": "Score"
+          }
+        },
+        {
+          "title": "Register in the viewer only",
+          "text": "The editor cannot import the form.",
+          "check": {
+            "kind": "labError",
+            "includes": "not supported"
+          }
+        },
+        {
+          "title": "Add the group",
+          "text": "Register in both and tick Properties group.",
+          "check": {
+            "kind": "build",
+            "path": "panelGroup",
+            "equals": true
+          }
+        }
+      ]
     },
     {
-     "title": "Keep the or",
-     "check": {
-      "kind": "feelExpression",
-      "includes": "or not("
-     }
-    },
-    {
-     "title": "Clean",
-     "check": {
-      "kind": "feelClean"
-     }
+      "id": "lesson/95-fixture-evaluator",
+      "title": "Fixture: Evaluator lab",
+      "kind": "lesson",
+      "status": "decision",
+      "summary": "Fixture lesson for the evaluator kit.",
+      "url": "/book/95-fixture-evaluator",
+      "md": "/docs/lesson/95-fixture-evaluator.md",
+      "headings": [
+        "Fixture: Evaluator lab"
+      ],
+      "keywords": [],
+      "sources": [
+        {
+          "type": "test",
+          "ref": "tests/e2e/lessons.spec.ts"
+        }
+      ],
+      "related": [],
+      "order": 95,
+      "part": 6,
+      "tracks": [
+        "evaluator"
+      ],
+      "minutes": 3,
+      "lab": {
+        "type": "build",
+        "kit": "evaluator",
+        "start": {
+          "guard": "none"
+        }
+      },
+      "steps": [
+        {
+          "title": "See the loop",
+          "text": "Change Quantity.",
+          "check": {
+            "kind": "build",
+            "path": "loopStopped",
+            "equals": true
+          }
+        },
+        {
+          "title": "Turn the guard on",
+          "text": "Guard: write only when a value changed.",
+          "check": {
+            "kind": "build",
+            "path": "guard",
+            "equals": "equal"
+          }
+        },
+        {
+          "title": "Edit again",
+          "text": "Quantity 4: the total is 14.",
+          "check": {
+            "kind": "data",
+            "field": "total",
+            "equals": 14
+          }
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "lesson/92-fixture-inspector",
-   "title": "Fixture: Logic lab",
-   "kind": "lesson",
-   "status": "decision",
-   "summary": "Fixture lesson for the lesson page tests.",
-   "url": "/book/92-fixture-inspector",
-   "md": "/docs/lesson/92-fixture-inspector.md",
-   "headings": [
-    "Fixture: Logic lab"
-   ],
-   "keywords": [],
-   "sources": [
-    {
-     "type": "test",
-     "ref": "tests/e2e/lessons.spec.ts"
-    }
-   ],
-   "related": [],
-   "order": 92,
-   "part": 5,
-   "tracks": [
-    "feel"
-   ],
-   "minutes": 3,
-   "lab": {
-    "type": "inspector"
-   },
-   "steps": [
-    {
-     "title": "Close the record",
-     "text": "Press **Status: closed**.",
-     "check": {
-      "kind": "state",
-      "field": "approver_note",
-      "property": "readonly",
-      "equals": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "lesson/93-fixture-compare",
-   "title": "Fixture: compare lab",
-   "kind": "lesson",
-   "status": "decision",
-   "summary": "Fixture lesson for the lesson page tests.",
-   "url": "/book/93-fixture-compare",
-   "md": "/docs/lesson/93-fixture-compare.md",
-   "headings": [
-    "Fixture: compare lab"
-   ],
-   "keywords": [],
-   "sources": [
-    {
-     "type": "test",
-     "ref": "tests/e2e/lessons.spec.ts"
-    }
-   ],
-   "related": [],
-   "order": 93,
-   "part": 5,
-   "tracks": [
-    "fx"
-   ],
-   "minutes": 3,
-   "lab": {
-    "type": "compare",
-    "select": "resolution"
-   },
-   "steps": [
-    {
-     "title": "Lower the priority",
-     "text": "Set **Priority** to Low on either side.",
-     "check": {
-      "kind": "state",
-      "field": "resolution",
-      "property": "required",
-      "equals": false
-     }
-    }
-   ]
+  ],
+  "md": {
+    "lesson/90-fixture-studio": "---\nid: lesson/90-fixture-studio\ntitle: \"Fixture: studio lab\"\nkind: lesson\n---\n\n# Fixture: studio lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
+    "lesson/91-fixture-feel": "---\nid: lesson/91-fixture-feel\ntitle: \"Fixture: FEEL lab\"\nkind: lesson\n---\n\n# Fixture: FEEL lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
+    "lesson/92-fixture-inspector": "---\nid: lesson/92-fixture-inspector\ntitle: \"Fixture: Logic lab\"\nkind: lesson\n---\n\n# Fixture: Logic lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
+    "lesson/93-fixture-compare": "---\nid: lesson/93-fixture-compare\ntitle: \"Fixture: compare lab\"\nkind: lesson\n---\n\n# Fixture: compare lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
+    "lesson/94-fixture-build": "---\nid: lesson/94-fixture-build\ntitle: \"Fixture: Build lab\"\nkind: lesson\n---\n\n# Fixture: Build lab\n\nA fixture lesson.\n\n## What to remember\n\n- One\n- Two\n- Three\n",
+    "lesson/95-fixture-evaluator": "---\nid: lesson/95-fixture-evaluator\ntitle: \"Fixture: Evaluator lab\"\nkind: lesson\n---\n\n# Fixture: Evaluator lab\n\nA fixture lesson.\n\n## What to remember\n\n- One\n- Two\n- Three\n"
   }
- ],
- "md": {
-  "lesson/90-fixture-studio": "---\nid: lesson/90-fixture-studio\ntitle: \"Fixture: studio lab\"\nkind: lesson\n---\n\n# Fixture: studio lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
-  "lesson/91-fixture-feel": "---\nid: lesson/91-fixture-feel\ntitle: \"Fixture: FEEL lab\"\nkind: lesson\n---\n\n# Fixture: FEEL lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
-  "lesson/92-fixture-inspector": "---\nid: lesson/92-fixture-inspector\ntitle: \"Fixture: Logic lab\"\nkind: lesson\n---\n\n# Fixture: Logic lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n",
-  "lesson/93-fixture-compare": "---\nid: lesson/93-fixture-compare\ntitle: \"Fixture: compare lab\"\nkind: lesson\n---\n\n# Fixture: compare lab\n\nA fixture lesson. See the [FEEL playground](/feel) and the [lesson format](/docs/meta/lesson-format).\n\n## What to remember\n\n- One\n- Two\n- Three\n"
- }
 }

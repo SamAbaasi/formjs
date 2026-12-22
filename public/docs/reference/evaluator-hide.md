@@ -22,7 +22,7 @@ sources:
     ref: "src/formjs/index.ts#L105-L118"
     note: "CustomForm fires form.rendered after importSchema"
   - type: source
-    ref: "src/pages/CreateTicket/components/StartProcessForm/index.tsx#L81-L200"
+    ref: "src/pages/(new record)/components/StartProcessForm/index.tsx#L81-L200"
     note: "host app: hidden fields are dropped on submit unless persistent"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1239-L1243, #L2081-L2082, #L6693"
@@ -71,7 +71,7 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 
 ## What the host does with it
 
-- At submit the host reads `isFieldHidden(...)` and drops hidden fields, and fields of hidden groups, **unless** the field (or group) is persistent (`src/pages/CreateTicket/components/StartProcessForm/index.tsx#L109-L112`, `#L171-L196`).
+- At submit the host reads `isFieldHidden(...)` and drops hidden fields, and fields of hidden groups, **unless** the field (or group) is persistent (`src/pages/(new record)/components/StartProcessForm/index.tsx#L109-L112`, `#L171-L196`).
 - That is why `reference/evaluator-persistent` exists.
 
 ## The panel side

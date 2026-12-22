@@ -1,0 +1,41 @@
+{
+  "type": "default",
+  "id": "lesson_58_dropdown_sources",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "type": "select", "id": "f_category", "key": "category", "label": "Category",
+      "values": [{ "label": "Hardware", "value": "hardware" }, { "label": "Software", "value": "software" }, { "label": "Access", "value": "access" }]
+    },
+    {
+      "type": "dropdown", "id": "f_team", "key": "team", "label": "Team", "description": "Static list, filtered by option rules.",
+      "dropdown_config": {
+        "data_source": "manual", "is_multi": false, "is_searchable": true, "priority_mode": true,
+        "static_values": [
+          { "label": "Field crew", "value": "field" }, { "label": "Service desk", "value": "desk" },
+          { "label": "Platform team", "value": "platform" }, { "label": "Access office", "value": "access" }
+        ],
+        "conditional_rules": [
+          { "condition": "=category = \"hardware\"", "visible_options": ["field", "desk"] },
+          { "condition": "=category = \"software\"", "visible_options": ["platform", "desk"] },
+          { "condition": "=category = \"access\"", "visible_options": ["access"] }
+        ]
+      }
+    },
+    {
+      "type": "dropdown", "id": "f_owner", "key": "owner", "label": "Owner team", "description": "Starts as a static list.",
+      "dropdown_config": {
+        "data_source": "manual", "is_multi": false, "is_searchable": true,
+        "static_values": [{ "label": "Unassigned", "value": "none" }]
+      }
+    },
+    {
+      "type": "dropdown", "id": "f_region", "key": "region", "label": "Region",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/regions", "is_searchable": false }
+    },
+    {
+      "type": "dropdown", "id": "f_site", "key": "site", "label": "Site", "description": "Mock API, filtered by Region.",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/sites", "is_searchable": true, "filter_options": [{ "fieldKey": "region", "filterKey": "region" }] }
+    }
+  ]
+}

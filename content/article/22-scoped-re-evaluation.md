@@ -35,7 +35,7 @@ related: [reference/validation, reference/events, reference/known-risks]
 >
 > Reference: `reference/validation`, `reference/events`, `reference/known-risks`. Taught in lessons 46 (Scoped re-evaluation for big forms), 51 (Date & time rules in FEEL) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 22 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

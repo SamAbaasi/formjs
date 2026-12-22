@@ -172,7 +172,7 @@
   "reads": [
    "record_number (HOST)"
   ],
-  "plain_english": "Display ticket metadata provided by the host.",
+  "plain_english": "Display record metadata provided by the host.",
   "stock_alternative": "{{record_number}} in a text component",
   "sample": "sample-02-incident-work-step.form.json"
  },

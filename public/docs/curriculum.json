@@ -11,21 +11,24 @@
       "article/21-subclassing-form-and-editor"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/01-editor-viewer-and-why-we-extend-them"
     },
     {
      "order": 2,
      "title": "Embed a form: import, data, submit",
      "articles": [],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/02-embed-a-form-import-data-submit"
     },
     {
      "order": 3,
      "title": "What the editor writes: schema round-trip",
      "articles": [],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/03-what-the-editor-writes-schema-round-trip"
     },
     {
      "order": 4,
@@ -34,7 +37,8 @@
       "article/01-module-system"
      ],
      "lab": "DI",
-     "optional": false
+     "optional": false,
+     "url": "/book/04-modules-and-dependency-injection"
     },
     {
      "order": 5,
@@ -44,7 +48,8 @@
       "article/10-hooking-into-validation"
      ],
      "lab": "DI",
-     "optional": true
+     "optional": true,
+     "url": "/book/05-start-up-order-and-service-name-collisions"
     },
     {
      "order": 6,
@@ -53,7 +58,8 @@
       "article/15-event-bus-communication-layer"
      ],
      "lab": "Trace",
-     "optional": false
+     "optional": false,
+     "url": "/book/06-lifecycle-events"
     }
    ]
   },
@@ -68,7 +74,8 @@
       "article/02-custom-field-four-layers"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/07-anatomy-of-a-field-config"
     },
     {
      "order": 8,
@@ -77,7 +84,8 @@
       "article/02-custom-field-four-layers"
      ],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/08-write-a-preact-renderer"
     },
     {
      "order": 9,
@@ -86,7 +94,8 @@
       "article/02-custom-field-four-layers"
      ],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/09-register-it-see-it-in-the-palette"
     },
     {
      "order": 10,
@@ -95,7 +104,8 @@
       "article/02-custom-field-four-layers"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/10-values-onchange-and-value-shape"
     },
     {
      "order": 11,
@@ -105,14 +115,16 @@
       "article/05-properties-panel-contract"
      ],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/11-give-it-its-own-properties-group"
     },
     {
      "order": 12,
      "title": "Wrap, don't replace: extend a built-in",
      "articles": [],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/12-wrap-dont-replace-extend-a-built-in"
     },
     {
      "order": 13,
@@ -121,7 +133,8 @@
       "article/17-replacing-datetime"
      ],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/13-replace-a-built-in-type-date-and-time"
     },
     {
      "order": 14,
@@ -130,7 +143,8 @@
       "article/09-react-inside-preact"
      ],
      "lab": "Timeline",
-     "optional": true
+     "optional": true,
+     "url": "/book/14-react-inside-preact-one-root-per-field"
     }
    ]
   },
@@ -145,7 +159,8 @@
       "article/05-properties-panel-contract"
      ],
      "lab": "Chain",
-     "optional": false
+     "optional": false,
+     "url": "/book/15-the-provider-contract"
     },
     {
      "order": 16,
@@ -156,7 +171,8 @@
       "article/06-overriding-default-entries"
      ],
      "lab": "Chain",
-     "optional": false
+     "optional": false,
+     "url": "/book/16-priority-and-ordering-corrected"
     },
     {
      "order": 17,
@@ -166,7 +182,8 @@
       "article/06-overriding-default-entries"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/17-add-an-entry-to-a-built-in-group"
     },
     {
      "order": 18,
@@ -175,7 +192,8 @@
       "article/06-overriding-default-entries"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/18-replace-or-remove-a-default-entry"
     },
     {
      "order": 19,
@@ -184,7 +202,8 @@
       "article/11-dynamic-properties-panels"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/19-show-entries-conditionally-3-patterns"
     },
     {
      "order": 20,
@@ -193,7 +212,8 @@
       "article/05-properties-panel-contract"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/20-the-entry-toolkit"
     },
     {
      "order": 21,
@@ -202,7 +222,8 @@
       "article/19-form-logics-group"
      ],
      "lab": "Chain",
-     "optional": false
+     "optional": false,
+     "url": "/book/21-one-shared-form-logics-group"
     },
     {
      "order": 22,
@@ -211,7 +232,8 @@
       "article/12-cascading-configuration-ui"
      ],
      "lab": "Timeline",
-     "optional": true
+     "optional": true,
+     "url": "/book/22-cascading-config-with-async-data"
     },
     {
      "order": 23,
@@ -220,14 +242,16 @@
       "article/14-searchable-select"
      ],
      "lab": "Build",
-     "optional": true
+     "optional": true,
+     "url": "/book/23-a-searchable-select-in-the-panel"
     },
     {
      "order": 24,
      "title": "List editors: rules you add and remove",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/24-list-editors-rules-you-add-and-remove"
     },
     {
      "order": 25,
@@ -236,7 +260,8 @@
       "article/16-excel-import-export"
      ],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/25-excel-import-and-export-of-options"
     }
    ]
   },
@@ -298,7 +323,8 @@
       "article/03-feel-at-runtime"
      ],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/31-feel-only-the-javascript-fallback-story"
     }
    ]
   },
@@ -362,7 +388,8 @@
      "title": "Variable hints in fx fields",
      "articles": [],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/37-variable-hints-in-fx-fields"
     }
    ]
   },
@@ -377,7 +404,8 @@
       "article/08-five-evaluators-one-pattern"
      ],
      "lab": "Inspector",
-     "optional": false
+     "optional": false,
+     "url": "/book/38-anatomy-of-an-evaluator"
     },
     {
      "order": 39,
@@ -387,14 +415,16 @@
       "article/23-full-architecture"
      ],
      "lab": "Inspector",
-     "optional": false
+     "optional": false,
+     "url": "/book/39-one-pattern-nine-evaluators"
     },
     {
      "order": 40,
      "title": "FieldLock: form, static and rule locks",
      "articles": [],
      "lab": "Inspector",
-     "optional": false
+     "optional": false,
+     "url": "/book/40-fieldlock-form-static-and-rule-locks"
     },
     {
      "order": 41,
@@ -403,14 +433,16 @@
       "article/08-five-evaluators-one-pattern"
      ],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/41-required-at-runtime-and-validation"
     },
     {
      "order": 42,
      "title": "Latest Binding: values from history",
      "articles": [],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/42-latest-binding-values-from-history"
     },
     {
      "order": 43,
@@ -419,7 +451,8 @@
       "article/08-five-evaluators-one-pattern"
      ],
      "lab": "Trace",
-     "optional": false
+     "optional": false,
+     "url": "/book/43-persistent-and-show-latest-value"
     },
     {
      "order": 44,
@@ -428,7 +461,8 @@
       "article/13-conditional-options-algorithm"
      ],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/44-conditional-options-priority-vs-merge"
     },
     {
      "order": 45,
@@ -437,7 +471,8 @@
       "article/08-five-evaluators-one-pattern"
      ],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/45-scheduling-guards-and-loops"
     },
     {
      "order": 46,
@@ -446,21 +481,24 @@
       "article/22-scoped-re-evaluation"
      ],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/46-scoped-re-evaluation-for-big-forms"
     },
     {
      "order": 47,
      "title": "Groups, dynamic lists and scope",
      "articles": [],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/47-groups-dynamic-lists-and-scope"
     },
     {
      "order": 48,
      "title": "Build an evaluator from scratch",
      "articles": [],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/48-build-an-evaluator-from-scratch"
     }
    ]
   },
@@ -475,7 +513,8 @@
       "article/10-hooking-into-validation"
      ],
      "lab": "Chain",
-     "optional": false
+     "optional": false,
+     "url": "/book/49-how-formjs-validates"
     },
     {
      "order": 50,
@@ -484,7 +523,8 @@
       "article/10-hooking-into-validation"
      ],
      "lab": "Chain",
-     "optional": false
+     "optional": false,
+     "url": "/book/50-the-merge-errors-pattern"
     },
     {
      "order": 51,
@@ -494,7 +534,8 @@
       "article/22-scoped-re-evaluation"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/51-date-and-time-rules-in-feel"
     },
     {
      "order": 52,
@@ -503,7 +544,8 @@
       "article/02-custom-field-four-layers"
      ],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/52-grid-cell-validation"
     }
    ]
   },
@@ -516,7 +558,8 @@
      "title": "Data adapters and a mock API",
      "articles": [],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/53-data-adapters-and-a-mock-api"
     },
     {
      "order": 54,
@@ -526,7 +569,8 @@
       "article/15-event-bus-communication-layer"
      ],
      "lab": "Trace",
-     "optional": false
+     "optional": false,
+     "url": "/book/54-what-actually-gets-submitted"
     },
     {
      "order": 55,
@@ -535,7 +579,8 @@
       "article/20-async-autofill-caching"
      ],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/55-record-autofill-watch-map-fill"
     },
     {
      "order": 56,
@@ -544,7 +589,8 @@
       "article/20-async-autofill-caching"
      ],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/56-cache-cancel-and-stale-responses"
     },
     {
      "order": 57,
@@ -553,7 +599,8 @@
       "article/18-file-handling-lifecycle"
      ],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/57-files-from-selection-to-upload"
     }
    ]
   },
@@ -569,42 +616,48 @@
       "article/12-cascading-configuration-ui"
      ],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/58-dropdown-five-data-sources"
     },
     {
      "order": 59,
      "title": "Grid",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/59-grid"
     },
     {
      "order": 60,
      "title": "Table",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/60-table"
     },
     {
      "order": 61,
      "title": "Dynamic list with limits",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/61-dynamic-list-with-limits"
     },
     {
      "order": 62,
      "title": "HTML with data",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/62-html-with-data"
     },
     {
      "order": 63,
      "title": "Image capture and annotation",
      "articles": [],
      "lab": "Studio",
-     "optional": true
+     "optional": true,
+     "url": "/book/63-image-capture-and-annotation"
     }
    ]
   },
@@ -620,28 +673,32 @@
       "article/23-full-architecture"
      ],
      "lab": "Trace",
-     "optional": false
+     "optional": false,
+     "url": "/book/64-feeding-host-context-and-re-evaluating"
     },
     {
      "order": 65,
      "title": "Forms in a workflow: tasks and variables",
      "articles": [],
      "lab": "Studio",
-     "optional": false
+     "optional": false,
+     "url": "/book/65-forms-in-a-workflow-tasks-and-variables"
     },
     {
      "order": 66,
      "title": "Debugging with the event trace",
      "articles": [],
      "lab": "Trace",
-     "optional": false
+     "optional": false,
+     "url": "/book/66-debugging-with-the-event-trace"
     },
     {
      "order": 67,
      "title": "Testing extensions with Vitest",
      "articles": [],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/67-testing-extensions-with-vitest"
     },
     {
      "order": 68,
@@ -651,28 +708,32 @@
       "article/23-full-architecture"
      ],
      "lab": "Map",
-     "optional": false
+     "optional": false,
+     "url": "/book/68-the-full-architecture-map"
     },
     {
      "order": 69,
      "title": "API AutoFill: from host hook to module",
      "articles": [],
      "lab": "Timeline",
-     "optional": false
+     "optional": false,
+     "url": "/book/69-api-autofill-from-host-hook-to-module"
     },
     {
      "order": 70,
      "title": "FEEL in forms vs JUEL in gateways",
      "articles": [],
      "lab": "B/A",
-     "optional": false
+     "optional": false,
+     "url": "/book/70-feel-in-forms-vs-juel-in-gateways"
     },
     {
      "order": 71,
      "title": "Use it in your own project",
      "articles": [],
      "lab": "Build",
-     "optional": false
+     "optional": false,
+     "url": "/book/71-use-it-in-your-own-project"
     }
    ]
   }

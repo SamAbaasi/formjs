@@ -148,6 +148,13 @@ export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck 
       const leftName = rootName(body, left);
       const rightName = rootName(body, right);
       const opText = op ? text(body, op) : '';
+      // trap: JavaScript `==`, `===`, `!==`: FEEL reads the second `=` as a unary test, so
+      // `a == "x"` is never true (null) and `a !== "x"` is always true
+      if (right?.name === 'SimplePositiveUnaryTest' && (opText === '=' || opText === '!=')) {
+        const js = body.slice(op!.from, right.from + 1 + (text(body, right).startsWith('==') ? 1 : 0));
+        const feelOp = opText === '=' ? '=' : '!=';
+        warnings.push({ code: 'js-equality', message: `"${js.replace(/\s+/g, '')}" is JavaScript. In FEEL, write "${feelOp}": ${opText === '=' ? 'this one is never true (null)' : 'this one is always true'}.`, from: n.from, to: n.to });
+      }
       // trap: `x not in (...)`
       if (left?.name === 'VariableName' && /\snot$/.test(leftName || '') && opText === 'in') {
         const real = leftName!.replace(/\s+not$/, '');

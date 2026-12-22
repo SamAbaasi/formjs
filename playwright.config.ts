@@ -6,7 +6,7 @@ const PORT = Number(process.env.E2E_PORT || 4310);
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  outputDir: 'test-results',
+  outputDir: process.env.E2E_OUT || 'test-results', // E2E_OUT: a folder of its own for runs that happen at the same time
   timeout: 45_000,
   expect: { timeout: 6_000, toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
   fullyParallel: true,

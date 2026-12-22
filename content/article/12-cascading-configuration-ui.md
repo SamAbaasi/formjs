@@ -17,7 +17,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §8 (Articles → lessons), article 12"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L1-L1147"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L1-L1147"
 related: [reference/autofill, reference/properties-panel-providers, reference/evaluator-record-autofill]
 ---
 
@@ -27,11 +27,11 @@ related: [reference/autofill, reference/properties-panel-providers, reference/ev
 >
 > No mismatch found. The structure matches the record-autofill provider, including the reset of dependent entries. The site uses a mock API instead of the real endpoints.
 >
-> Source: `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L1-L1147`.
+> Source: `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L1-L1147`.
 >
 > Reference: `reference/autofill`, `reference/properties-panel-providers`, `reference/evaluator-record-autofill`. Taught in lessons 22 (Cascading config with async data), 58 (Dropdown+: five data sources) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 12 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

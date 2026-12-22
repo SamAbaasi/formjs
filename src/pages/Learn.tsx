@@ -38,7 +38,7 @@ export default function Learn({ path }: { path: string }) {
               <div key={t.id} className="card track-card" data-testid={`track-${t.id}`}>
                 <h2>{t.title}</h2>
                 <p>{t.summary}</p>
-                <p className="small">Lessons {t.lessons} · {list.length} lessons · {finished} done</p>
+                <p className="small">Lessons {t.lessons} · {list.length} {list.length === 1 ? 'lesson' : 'lessons'} · {finished} done</p>
                 <div className="track-bar" role="progressbar" aria-label={`${t.title} progress`} aria-valuemin={0} aria-valuemax={list.length || 1} aria-valuenow={finished}><span style={{ width: `${list.length ? (finished / list.length) * 100 : 0}%` }} /></div>
                 <p className="track-actions">
                   <Link to={`/learn/${t.id}`} className="btn">See the lessons</Link>
@@ -61,12 +61,14 @@ export default function Learn({ path }: { path: string }) {
         )}
 
         <h2 className="learn-h" id="book">The book</h2>
-        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Ready lessons open with their lab; the rest show which article they come from.</p>
+        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab.</p>
         <div className="book-toc" data-testid="book-toc">
-          {parts.map((p) => {
+          {parts.map((p, _i, all) => {
+            // open the part with the reader's next lesson (the first not finished); the rest stay folded
+            const next = all.find((q) => q.lessons.some((l) => { const x = lessons.find((y) => y.order === l.order); return x && !lessonStatus(x, progress).complete; }));
             const readyCount = p.lessons.filter((l) => l.url).length;
             return (
-              <details key={p.part} className="book-part" open={readyCount > 0} data-testid={`book-part-${p.part}`}>
+              <details key={p.part} className="book-part" open={readyCount > 0 && p.part === (next || all[0]).part} data-testid={`book-part-${p.part}`}>
                 <summary>
                   <span className="part-num">Part {p.part}</span>
                   <span className="part-title">{p.title}</span>

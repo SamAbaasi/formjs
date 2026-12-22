@@ -27,7 +27,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L235-L280"
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L991-L1053"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L991-L1053"
   - type: source
     ref: "src/formjs/utils/conditionalRules.js#L113-L184"
   - type: source
@@ -96,7 +96,7 @@ So "invalid" FEEL sometimes throws and sometimes quietly returns `null`. Upstrea
 | 6 | ShowLatestValueEvaluator | throws or `null`/`undefined` | same as Disabled | live | `src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L205-L232`, `#L242-L265` (call at `#L257`) |
 | 7 | BindingEvaluator | FEEL **throws** only, or the text *looks like* JS (starts with `(()`, `(function`, `(async`, `function`, `async function`, `async ()`, `async(`); a FEEL `null` is kept | `new Function('__ctx__', prelude + "try { return (expr) } catch { return undefined }")`, one `const k = __ctx__["k"]` per identifier-safe key; temporals passed as form strings | live | `src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L526-L569`, `#L583-L634` (call at `#L617`) |
 | 8 | LatestBindingEvaluator | FEEL throws or returns `undefined`; a FEEL `null` is kept | `new Function(...keys, "'use strict'; try { return (expr) } catch { return null }")` | live | `src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L251-L280` (call at `#L272`) |
-| 9 | RecordAutoFill evaluator | throws or `null`/`undefined` | like Disabled, catch → `undefined` | live | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L991-L1021`, `#L1030-L1053` (call at `#L1045`) |
+| 9 | RecordAutoFill evaluator | throws or `null`/`undefined` | like Disabled, catch → `undefined` | live | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L991-L1021`, `#L1030-L1053` (call at `#L1045`) |
 | 10 | `utils/conditionalRules.js` (radio/checklist rules) | FEEL **throws** only; a FEEL result is turned into `!!result` | like Disabled | live | `src/formjs/utils/conditionalRules.js#L113-L184` (call at `#L169`) |
 | 11 | `FormStaticSelectDropdown` (static dropdown rules) | FEEL throws only | like Disabled | live | `src/formjs/components/FormStaticSelectDropdown/FormStaticSelectDropdown.tsx#L45-L107` (call at `#L98`) |
 | 12 | `FormStaticTable` (`table_config.conditional_rules`) | **always** — no FEEL attempt at all | `new Function(...Object.keys(data), "return " + expr)`, no `'use strict'`; try/catch → `false` | live | `src/formjs/components/FormStaticTable/FormStaticTable.tsx#L182-L191`, used at `#L254-L266` |

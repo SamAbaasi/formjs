@@ -1,0 +1,23 @@
+{
+  "type": "default",
+  "id": "lesson_40_fieldlock_locks",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "select", "key": "status", "label": "Status", "id": "f_status", "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ] },
+    { "type": "textfield", "key": "site_code", "label": "Site code", "id": "f_site_code", "readonly": true, "readonlyExpression": "=status = \"closed\"" },
+    { "type": "number", "key": "budget", "label": "Budget", "id": "f_budget", "readonlyExpression": "=budget_approved" },
+    { "type": "checkbox", "key": "budget_approved", "label": "Budget approved", "id": "f_budget_approved" },
+    {
+      "type": "group",
+      "label": "Site access",
+      "id": "f_site_access",
+      "showOutline": true,
+      "disabledExpression": "=budget > 1000",
+      "components": [
+        { "type": "textfield", "key": "gate_code", "label": "Gate code", "id": "f_gate_code" },
+        { "type": "radio", "key": "escort", "label": "Escort", "id": "f_escort", "disabledExpression": "=budget > 1000", "values": [ { "label": "Site staff", "value": "staff" }, { "label": "Contractor", "value": "contractor" } ] }
+      ]
+    },
+    { "type": "textarea", "key": "open_items", "label": "Open items", "id": "f_open_items", "conditional": { "hide": "=record_status = \"closed\"" } }
+  ]
+}

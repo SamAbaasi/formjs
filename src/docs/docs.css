@@ -113,7 +113,7 @@ a.lesson-chip::after{content:"→";margin-left:auto;color:var(--ok)}
 .sources li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dotted #E3DDCF}
 .sources li:last-child{border-bottom:0}
 .src-type{flex:none;width:72px;font:600 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.src-type.t-source{color:#2D4C8C}.src-type.t-article{color:#8A3120}.src-type.t-decision{color:#6E5A2A}.src-type.t-upstream{color:#5B3B7A}
+.src-type.t-community{color:#1E6B34}.src-type.t-history{color:#7A4B00}.src-type.t-source{color:#2D4C8C}.src-type.t-article{color:#8A3120}.src-type.t-decision{color:#6E5A2A}.src-type.t-upstream{color:#5B3B7A}
 .src-ref{min-width:0;overflow-wrap:anywhere}
 .src-note{color:var(--muted)}
 .src-md{margin:10px 0 0}

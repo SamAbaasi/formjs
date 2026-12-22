@@ -23,7 +23,7 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L283-L480"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354-L970"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L354-L970"
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L36-L363"
   - type: source
@@ -120,9 +120,9 @@ Written as one object. `src/formjs/fieldTypes/gridField/propertiesPanel/GridFiel
 | Object | Keys | Entry | Runtime |
 |---|---|---|---|
 | `autoFillLogic` (API AutoFill, on textfield, number, textarea, dropdown) | a predefined-API key ending in `_id`, `predefined_api_details`, `endpoint`, `mapResult`, `filterKey`, `filterBy` (`"=<watched key>"`) | `src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L283-L290`, `#L316-L332`, `#L466-L477` | host hook `src/formjs/logics/useFormLogicEngine.ts#L116-L226` |
-| `recordAutoFillLogic` (RecordAutoFill) | `behavior` (`''`, `current_record`, `another_record`), `condition` (FEEL), `currentRecordFieldName`, `recordFieldKey`, `recordType`, `recordTypeDetails`, `recordPhase`, `recordPhaseDetails`, `fieldName`, `populateOptions` | `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354`, `#L431-L440`, `#L468`, `#L676-L678`, `#L847`, `#L963` | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L132-L137`, `#L387-L403`, `#L558`, `#L579-L627` |
+| `recordAutoFillLogic` (RecordAutoFill) | `behavior` (`''`, `current_record`, `another_record`), `condition` (FEEL), `currentRecordFieldName`, `recordFieldKey`, `recordType`, `recordTypeDetails`, `recordPhase`, `recordPhaseDetails`, `fieldName`, `populateOptions` | `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L354`, `#L431-L440`, `#L468`, `#L676-L678`, `#L847`, `#L963` | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L132-L137`, `#L387-L403`, `#L558`, `#L579-L627` |
 
-With `populateOptions`, RecordAutoFill writes the choices it found **into the runtime schema**: `dropdown_config.static_values`, or `values` for radio and checklist. `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L691`, `#L727`, `#L760`
+With `populateOptions`, RecordAutoFill writes the choices it found **into the runtime schema**: `dropdown_config.static_values`, or `values` for radio and checklist. `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L691`, `#L727`, `#L760`
 
 ## Validation keys
 
@@ -136,7 +136,7 @@ With `populateOptions`, RecordAutoFill writes the choices it found **into the ru
 
 | Key | On | Entry | Runtime |
 |---|---|---|---|
-| `tabTitle` | every field except the form root (`default` is skipped) | `src/formjs/fieldTypes/common/propertiesPanel/TabTitlePropertiesProvider.js#L15`, `#L20-L23`, `#L47`, `#L73` | host page only, which groups fields into tabs: `src/pages/TicketDetail/components/BasicInformation/index.tsx#L384`, `#L425-L431` |
+| `tabTitle` | every field except the form root (`default` is skipped) | `src/formjs/fieldTypes/common/propertiesPanel/TabTitlePropertiesProvider.js#L15`, `#L20-L23`, `#L47`, `#L73` | host page only, which groups fields into tabs: `src/pages/(record detail)/components/BasicInformation/index.tsx#L384`, `#L425-L431` |
 | `minimumRepetitions`, `maximumRepetitions` | `dynamiclist` | `src/formjs/fieldTypes/dynamicList/propertiesPanel/DynamicListPropertiesProvider.js#L41`, `#L49`, `#L102-L105`, `#L161-L164` | `src/formjs/fieldTypes/dynamicList/render/index.js#L12`, `#L22`, `#L36-L42` |
 | `key` on `html` | `html` | `src/formjs/fieldTypes/html/propertiesPanel/HtmlPropertiesProvider.js#L25-L35`, `#L62` | a non-empty data value at that key replaces `content`: `src/formjs/fieldTypes/html/render/index.js#L41-L53` |
 | `key` on the image-form field | image form | `src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/ImageViewPropertiesProvider.js#L25-L35`, `#L62` | — |

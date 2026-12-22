@@ -42,7 +42,7 @@ related: [reference/events, reference/field-lock, reference/feel-context]
 >
 > Reference: `reference/events`, `reference/field-lock`, `reference/feel-context`. Taught in lessons 6 (Lifecycle events), 54 (What actually gets submitted), 64 (Feeding host context and re-evaluating) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 15 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

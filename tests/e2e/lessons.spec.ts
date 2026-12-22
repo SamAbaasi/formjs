@@ -87,6 +87,35 @@ test('compare lab: both forms share the data; only Extended runs the rule', asyn
   await expect(page.getByTestId('lesson-complete')).toBeVisible();
 });
 
+test('build lab: the choices register a real component; palette, data, error and code follow @mobile', async ({ page }) => {
+  await page.goto('/book/94-fixture-build');
+  const preview = page.getByTestId('preview');
+  await expect(preview.getByTestId('rating').getByRole('radio')).toHaveCount(5);
+  await expect(count(page)).toHaveText('0 of 4 done');
+  await preview.getByRole('radio', { name: '4 of 5' }).click();
+  await expect(step(page, 0)).toHaveAttribute('data-done', 'true');
+  await page.getByTestId('build-label').fill('Score');
+  await expect(step(page, 1)).toHaveAttribute('data-done', 'true');
+  await page.getByTestId('build-view-palette').click();
+  await expect(page.getByTestId('palette')).toContainText('Score');
+  await page.getByTestId('build-register').selectOption('viewer');
+  await expect(page.getByTestId('build-error')).toContainText('not supported');
+  await expect(step(page, 2)).toHaveAttribute('data-done', 'true');
+  await page.getByTestId('build-register').selectOption('both');
+  await expect(page.getByTestId('build-error')).toBeHidden();
+  await page.getByTestId('build-panel').check();
+  await page.getByTestId('build-view-canvas').click();
+  await page.getByTestId('canvas').locator('.fg-rating button').first().click({ force: true }); // a click on the stars selects the field
+  const group = page.getByTestId('panel').locator('.bio-properties-panel-group-header', { hasText: 'Rating' });
+  await group.click();
+  await expect(page.getByTestId('panel').getByTestId('build-entry-max').locator('input')).toHaveValue('5');
+  await page.getByTestId('build-view-code').click();
+  await expect(page.getByTestId('build-code')).toContainText('registerProvider');
+  await expect(page.getByTestId('build-code')).toContainText("label: 'Score'");
+  await expect(page.getByTestId('lesson-complete')).toBeVisible();
+  await layoutInvariants(page);
+});
+
 test('lesson text: site links open inside the app with the base path', async ({ page }) => {
   await page.goto('/book/90-fixture-studio');
   await page.evaluate(() => { (window as any).__stay = 1; });
@@ -118,8 +147,9 @@ test.describe('real lessons', () => {
     test(`${lesson.id}: loads, its lab runs, its first checked step is not done yet`, async ({ page }) => {
       await page.goto(lesson.url);
       await expect(page.getByTestId('lesson-body').locator('h1')).toBeVisible();
-      const lab = { studio: 'lab-studio', feel: 'lab-feel', inspector: 'lab-inspector', compare: 'lab-compare' }[lesson.lab.type as string]!;
-      await expect(page.getByTestId(lab)).toBeVisible();
+      const lab = { studio: 'lab-studio', feel: 'lab-feel', inspector: 'lab-inspector', compare: 'lab-compare', build: 'lab-build' }[lesson.lab.type as string];
+      expect(lab, `unknown lab type "${lesson.lab.type}"`).toBeTruthy();
+      await expect(page.getByTestId(lab!)).toBeVisible();
       if (lesson.lab.type === 'studio') await expect(page.getByTestId('preview').locator('.fjs-form-field').first()).toBeVisible();
       if (lesson.lab.type === 'feel') await expect(page.getByTestId('feel-result')).not.toHaveText('');
       await page.waitForTimeout(600);
@@ -128,4 +158,39 @@ test.describe('real lessons', () => {
       await layoutInvariants(page);
     });
   }
+});
+
+test('evaluator kit: the loop is stopped and shown; the guard fixes it; files download as a zip', async ({ page }) => {
+  await useLessonFixtures(page);
+  await page.goto('/book/95-fixture-evaluator');
+  const lab = page.getByTestId('lab-build');
+  const preview = lab.getByTestId('preview');
+  await expect(preview.getByLabel('Total', { exact: true })).toHaveValue('7');
+  await preview.getByLabel('Quantity', { exact: true }).fill('3');
+  await expect(lab.getByTestId('ev-loop')).toBeVisible();
+  await expect(step(page, 0)).toHaveAttribute('data-done', 'true');
+  await lab.getByTestId('ev-guard').selectOption('equal');
+  await expect(lab.getByTestId('ev-loop')).toHaveCount(0);
+  await expect(step(page, 1)).toHaveAttribute('data-done', 'true');
+  await lab.getByTestId('preview').getByLabel('Quantity', { exact: true }).fill('4');
+  await expect(lab.getByTestId('preview').getByLabel('Total', { exact: true })).toHaveValue('14');
+  await expect(lab.getByTestId('preview').getByLabel(/VAT/)).toHaveValue('2.8');
+  await expect(lab.getByTestId('ev-stats')).toContainText('1 write');
+  await expect(step(page, 2)).toHaveAttribute('data-done', 'true');
+  // a broken rule: kept, then cleared
+  await lab.getByTestId('ev-expression').fill('quantity * ');
+  await expect(lab.getByTestId('preview').getByLabel('Quantity', { exact: true })).toBeVisible();
+  await lab.getByTestId('preview').getByLabel('Quantity', { exact: true }).fill('5');
+  await expect(lab.getByTestId('ev-rule-error')).toContainText('kept');
+  // the files
+  await lab.getByTestId('build-view-files').click();
+  await expect(lab.getByTestId('build-code')).toContainText("eventBus.on('changed'");
+  await expect(lab.getByTestId('build-code')).toContainText('sameValues(fields, next, data)');
+  const download = page.waitForEvent('download');
+  await lab.getByTestId('build-download').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('compute-evaluator.zip');
+  const bytes = await (await import('node:fs/promises')).readFile(await file.path());
+  expect(bytes.subarray(0, 4).toString('hex')).toBe('504b0304');
+  expect(bytes.includes(Buffer.from('compute-evaluator.js'))).toBe(true);
 });

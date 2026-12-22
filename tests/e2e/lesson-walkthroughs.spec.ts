@@ -1,72 +1,194 @@
-import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './helpers';
+import {
+  done, notDone, complete, open, replaceText, typeFeel, result, editJson, panel, preview, studioLabReady, group, entry, fx, feelBox, toggle, pickOption, submit, schemaOf, labData, star, buildReady, buildView, side, compareReady, pickSelect, sent
+} from './walkthrough-helpers';
 
 // Every lesson, done step by step in the real UI, the way the step text says. A lesson that
 // cannot be finished, or a step that passes for the wrong reason, fails here.
-const SELECT_ALL = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
-
-const done = (page: Page, i: number) => expect(page.getByTestId(`step-${i}`), `step ${i + 1}`).toHaveAttribute('data-done', 'true');
-const notDone = (page: Page, i: number) => expect(page.getByTestId(`step-${i}`), `step ${i + 1}`).toHaveAttribute('data-done', 'false');
-const complete = (page: Page) => expect(page.getByTestId('lesson-complete')).toBeVisible();
-
-async function open(page: Page, slug: string) {
-  await page.addInitScript(() => localStorage.setItem('fg-hint-studio-v1', '1'));
-  await page.goto(`/book/${slug}`);
-  await expect(page.getByTestId('lesson-body').locator('h1')).toBeVisible();
-}
-
-async function replaceText(page: Page, editable: Locator, text: string) {
-  await editable.click();
-  // Backspace in an EMPTY optional-FEEL box switches the entry back to static (form-js), so clear only text
-  if ((await editable.textContent())?.length) {
-    await page.keyboard.press(SELECT_ALL);
-    await page.keyboard.press('Backspace');
-  }
-  if (text) await page.keyboard.insertText(text);
-}
-
-// ---------- FEEL lab ----------
-const feelInput = (page: Page) => page.getByTestId('lab-feel').getByTestId('feel-input');
-const typeFeel = (page: Page, text: string) => replaceText(page, feelInput(page), text);
-const result = (page: Page) => page.getByTestId('feel-result');
-async function editJson(page: Page, change: (v: any) => any) {
-  await page.getByTestId('feel-json-open').click();
-  const box = page.getByTestId('feel-json');
-  const next = change(JSON.parse(await box.inputValue()));
-  await box.fill(JSON.stringify(next));
-  await page.getByTestId('feel-json-apply').click();
-}
-
-// ---------- studio lab ----------
-const panel = (page: Page) => page.getByTestId('panel');
-const preview = (page: Page) => page.getByTestId('preview');
-async function studioLabReady(page: Page) {
-  await expect(preview(page).locator('.fjs-form-field').first()).toBeVisible();
-  await expect(panel(page).locator('.bio-properties-panel')).toBeVisible();
-}
-async function group(page: Page, name: string) {
-  const header = panel(page).locator('.bio-properties-panel-group-header', { hasText: name }).first();
-  await header.waitFor();
-  if (!(await header.evaluate((h) => h.classList.contains('open')))) await header.click();
-  return panel(page).locator('.bio-properties-panel-group').filter({ has: page.locator('.bio-properties-panel-group-header', { hasText: name }) }).first();
-}
-const entry = (g: Locator, label: string) => g.locator('.bio-properties-panel-entry', { hasText: label }).first();
-const fx = (e: Locator) => e.getByRole('button', { name: /dynamic value/ }).click();
-const feelBox = (e: Locator) => e.locator('[contenteditable=true]').first();
-const toggle = (e: Locator) => e.locator('.bio-properties-panel-toggle-switch__switcher').click();
-async function pickOption(scope: Locator, page: Page, label: string, option: string) {
-  const field = scope.locator('.fjs-form-field', { hasText: label }).first();
-  await field.locator('input, .fjs-input-group').first().click();
-  await page.locator('.fjs-dropdownlist-item', { hasText: option }).first().click();
-}
-const submit = (page: Page) => page.getByTestId('lab-submit').click();
-const schemaOf = (page: Page, key: string) => page.evaluate((k) => {
-  const walk = (list: any[]): any => { for (const c of list || []) { if (c.key === k) return c; const i = walk(c.components); if (i) return i; } };
-  return walk((window as any).__fgLab.getSchema().components);
-}, key);
-
 test.describe('lesson walkthroughs', () => {
   test.describe.configure({ timeout: 60_000 });
+
+  test('07 Anatomy of a field config', async ({ page }) => {
+    await open(page, '07-anatomy-of-a-field-config');
+    await studioLabReady(page);
+    await notDone(page, 0);
+    await page.getByTestId('lab-field-picker').selectOption('reference');
+    await expect(panel(page)).toContainText(/text field/i);
+    await done(page, 0);
+    const key = entry(await group(page, 'General'), 'Key').locator('input');
+    await key.fill('case_ref');
+    await expect.poll(async () => (await page.evaluate(() => (window as any).__fgLab.getSchema().components.find((c: any) => c.id === 'f_reference')))?.key).toBe('case_ref');
+    await done(page, 1);
+    await preview(page).getByLabel('Reference').fill('A-100');
+    await done(page, 2);
+    expect(await labData(page)).toMatchObject({ case_ref: 'A-100' });
+    await page.getByTestId('lab-field-picker').selectOption('f_intro');
+    await done(page, 3);
+    await expect(panel(page).locator('.bio-properties-panel-label', { hasText: /^Text$/ })).toBeVisible();
+    await expect(panel(page).locator('.bio-properties-panel-label', { hasText: /^Key$/ })).toHaveCount(0); // keyed: false
+    await page.getByTestId('lab-field-picker').selectOption('team');
+    await expect(entry(await group(page, 'General'), 'Field label')).toBeVisible();
+    await done(page, 4);
+    await page.getByTestId('lab-show-canvas').click();
+    const palette = page.locator('.fjs-palette');
+    await expect(palette.locator('.fjs-palette-group', { hasText: 'Selection' })).toContainText('Dropdown+');
+    await expect(palette.locator('.fjs-palette-group', { hasText: 'Input' })).toContainText('Date & time');
+    await page.getByTestId('step-5-read').click();
+    await complete(page);
+  });
+
+  test('08 Write a Preact renderer', async ({ page }) => {
+    await open(page, '08-write-a-preact-renderer');
+    await buildReady(page);
+    await notDone(page, 1);
+    await buildView(page, 'code');
+    await expect(page.getByTestId('build-code')).toContainText('onChange');
+    await buildView(page, 'preview');
+    await star(page, 4).click();
+    await done(page, 1);
+    await done(page, 0);
+    await expect(star(page, 4)).toHaveAttribute('aria-checked', 'true');
+    await star(page, 4).click();
+    await done(page, 2);
+    await page.getByTestId('build-empty').selectOption('0');
+    await done(page, 3);
+    await page.getByTestId('build-style').selectOption('buttons');
+    await complete(page);
+    await expect(star(page, 3)).toHaveText('3');
+  });
+
+  test('09 Register it, see it in the Palette', async ({ page }) => {
+    await open(page, '09-register-it-see-it-in-the-palette');
+    await buildReady(page);
+    await notDone(page, 1);
+    await buildView(page, 'palette');
+    const palette = page.getByTestId('palette');
+    await expect(palette.locator('.fjs-palette-group', { hasText: 'Selection' })).toContainText('Rating');
+    await page.getByTestId('build-label').fill('Score');
+    await expect(palette).toContainText('Score');
+    await done(page, 1);
+    await done(page, 0);
+    await page.getByTestId('build-group').selectOption('basic-input');
+    await expect(palette.locator('.fjs-palette-group', { hasText: 'Input' })).toContainText('Score');
+    await done(page, 2);
+    await page.getByTestId('build-register').selectOption('viewer');
+    await expect(page.getByTestId('build-error')).toContainText('not supported');
+    await done(page, 3);
+    await page.getByTestId('build-register').selectOption('editor');
+    await expect(page.getByTestId('build-error')).toContainText('not supported');
+    await done(page, 4);
+    await page.getByTestId('build-register').selectOption('both');
+    await expect(page.getByTestId('build-error')).toHaveCount(0);
+    await buildView(page, 'preview');
+    await star(page, 3).click();
+    await complete(page);
+  });
+
+  test('10 Values, onChange and value shape', async ({ page }) => {
+    await open(page, '10-values-onchange-and-value-shape');
+    await studioLabReady(page);
+    await notDone(page, 0);
+    await preview(page).getByLabel('Hours spent').fill('2,5');
+    await done(page, 0);
+    expect((await labData(page)).hours).toBe(2.5);
+    await page.getByTestId('lab-field-picker').selectOption('hours');
+    await group(page, 'Serialization');
+    await panel(page).getByLabel('Output as string').click();
+    await done(page, 1);
+    expect((await labData(page)).hours).toBe('2.5');
+    await preview(page).getByLabel('Skills').click();
+    await page.locator('[role=option]', { hasText: 'Networking' }).click();
+    await page.locator('[role=option]', { hasText: 'Security' }).click();
+    await page.keyboard.press('Escape');
+    await done(page, 2);
+    await page.getByTestId('lab-field-picker').selectOption('skills');
+    await group(page, 'Options');
+    await panel(page).getByLabel('Allow several values').click();
+    await done(page, 3);
+    await preview(page).getByLabel('Visit at').fill('2026-05-04T14:30');
+    await done(page, 4);
+    await preview(page).locator('input[type=file]').setInputFiles({ name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('abc') });
+    await expect.poll(async () => (await labData(page)).evidence?.[0]).toMatchObject({ name: 'note.txt', size: 3, type: 'text/plain', pending: true });
+    await page.getByTestId('step-5-read').click();
+    await complete(page);
+  });
+
+  test('11 Give it its own properties group', async ({ page }) => {
+    await open(page, '11-give-it-its-own-properties-group');
+    await buildReady(page);
+    await notDone(page, 1);
+    await buildView(page, 'canvas');
+    await page.getByTestId('canvas').locator('.fg-rating button').first().click({ force: true });
+    await expect(panel(page).locator('.bio-properties-panel-group-header', { hasText: 'General' })).toBeVisible();
+    await expect(panel(page).locator('.bio-properties-panel-group-header', { hasText: 'Rating' })).toHaveCount(0);
+    await page.getByTestId('build-panel').check();
+    await done(page, 1);
+    await done(page, 0);
+    await buildView(page, 'canvas');
+    await page.getByTestId('canvas').locator('.fg-rating button').first().click({ force: true });
+    const headers = panel(page).locator('.bio-properties-panel-group-header');
+    await expect(headers.nth(1)).toContainText('Rating'); // right after General
+    await headers.nth(1).click();
+    const max = page.getByTestId('build-entry-max').locator('input');
+    await max.fill('7');
+    await done(page, 2);
+    await buildView(page, 'preview');
+    await expect(preview(page).getByRole('radio')).toHaveCount(7);
+    await star(page, 7, 7).click();
+    await complete(page);
+  });
+
+  test("12 Wrap, don't replace: extend a built-in", async ({ page }) => {
+    await open(page, '12-wrap-dont-replace-extend-a-built-in');
+    await compareReady(page);
+    const std = side(page, 'standard');
+    const ext = side(page, 'extended');
+    await notDone(page, 1);
+    await expect(std.locator('.fjs-form-field-radio label')).toHaveCount(5); // the group label and 4 options
+    await expect(ext.getByLabel('Low', { exact: true })).toHaveCount(0);
+    await expect(ext.getByLabel('Outage', { exact: true })).toBeVisible();
+    await pickSelect(std, page, 'Category', 'Software');
+    await expect(ext.getByLabel('Low', { exact: true })).toBeVisible();
+    await expect(ext.getByLabel('Outage', { exact: true })).toHaveCount(0);
+    await done(page, 1);
+    await done(page, 0);
+    await ext.getByLabel('Low', { exact: true }).check();
+    await done(page, 2);
+    await expect(std.getByLabel('Low', { exact: true })).toBeChecked();
+    await pickSelect(ext, page, 'Category', 'Hardware');
+    await done(page, 3);
+    await expect(std.getByLabel('Low', { exact: true })).not.toBeChecked();
+    await pickSelect(ext, page, 'Category', 'Access');
+    await expect(ext.getByTestId('options-note')).toHaveText('No options for the current answers.');
+    await done(page, 4);
+    await page.getByTestId('compare-extended-submit').click();
+    await expect(sent(page, 'extended')).toContainText('1 field with errors');
+    await complete(page);
+  });
+
+  test('13 Replace a built-in type: date & time', async ({ page }) => {
+    await open(page, '13-replace-a-built-in-type-date-and-time');
+    await compareReady(page);
+    const std = side(page, 'standard');
+    const ext = side(page, 'extended');
+    await notDone(page, 1);
+    await expect(ext.getByLabel('Shift starts')).toHaveValue('07:45:00'); // the built-in's "07:45", read by the replacement
+    await ext.getByLabel('Visit at').fill('2026-03-15T10:00');
+    await done(page, 1);
+    await done(page, 0);
+    await page.waitForTimeout(600); // the mirror to Standard has run
+    await expect(ext.getByLabel('Visit at')).toHaveValue('2026-03-15T10:00');
+    await done(page, 1);
+    await page.getByTestId('compare-standard-submit').click();
+    await page.getByTestId('compare-extended-submit').click();
+    await expect(sent(page, 'standard')).toContainText('"visit_at": null');
+    await expect(sent(page, 'extended')).toContainText('"visit_at": "2026-03-15 10:00:00"');
+    await ext.getByLabel('Visit day').fill('');
+    await page.getByTestId('compare-extended-submit').click();
+    await expect(sent(page, 'extended')).toContainText('1 field with errors');
+    await complete(page);
+    await expect(std.locator('.fjs-form-field-datetime').first()).toBeVisible();
+  });
 
   test('26 FEEL in ten minutes', async ({ page }) => {
     await open(page, '26-feel-in-ten-minutes');

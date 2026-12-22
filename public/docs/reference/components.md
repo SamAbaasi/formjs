@@ -9,6 +9,9 @@ summary: The 12 field types the source registers (4 new, 8 overrides of form-js 
 keywords: [components, field types, dropdown, gridfield, fileupload, newImageView, select, taglist, radio, checklist, html, dynamiclist, datetime, table, image, react island, createRoot, wrapper service, formFields.register, config, emptyValue, keyed, orphan]
 sources:
   - type: source
+    ref: "src/formjs/fields/*.ts (Field Guide)"
+    note: "the tier-1 components as built for this site"
+  - type: source
     ref: "src/formjs/index.ts#L49-L90"
   - type: source
     ref: "src/formjs/fieldTypes/dropdown/render/index.js#L5-L81"
@@ -250,3 +253,19 @@ Decisions from the blueprint, not facts about the source:
 - Both bridge patterns get their own lesson, because every custom field reuses one of them (§9).
 - Orphaned files are not rebuilt; they are listed once in the architecture lesson (§9).
 - The editor and React islands share one Preact instance; React 19 only inside islands (§3).
+
+What is built (both tiers, on [/components](/components)): `src/formjs/fields/`.
+
+| Type | File | New or override | What changed on purpose |
+|---|---|---|---|
+| `dropdown` | `dropdown.ts` | new | one Preact combobox for static, FEEL and API options; the API value is the id; stale answers dropped; read-only loads labels |
+| `datetime` | `datetime.ts` | override | native inputs; stored `YYYY-MM-DD`, `HH:mm:ss`, `YYYY-MM-DD HH:mm:ss`; reads `validate.required` |
+| `radio`, `checklist` | `choice.ts` | override (wrapper) | the built-in renders as a child; option rules shared with the dropdown (`optionRules.ts`); priority mode applied |
+| `dynamiclist` | `dynamicList.ts` | override | min/max rows by passing `allowAddRemove: false` to form-js's own row and footer renderers; no DOM patching |
+| `html` | `htmlField.ts` | override (wrapper) | content from a data key, still templated and sanitised by the built-in |
+| `fileupload` | `attachment.ts` | new | pending files kept by an `attachments` service, uploaded by the host at submit; object URLs revoked |
+| `datatable` | `datatable.ts` | new (the built-in `table` stays) | rows from FEEL or the API; row filter in FEEL with `row`; the value is the selected ids; read-only still loads rows |
+| `gridfield` | `grid.ts` | new | rows stored row by row; typed columns; cell rules in FEEL join form-js validation (`GridValidation`); CSV with a formula guard, no xlsx |
+| `imageannotate` | `annotate.ts` | new | plain SVG marks in image pixels, kept as data; a list of marks with Remove buttons; no React root, no camera or location |
+
+The Properties Panel groups for all of them are in `panel.ts`; the editor registers only the new types and the pure renderers (`index.ts`).

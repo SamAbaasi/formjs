@@ -44,6 +44,12 @@ describe('BindingEvaluator', () => {
     expect(rt.data().minutes).toBe(1530);
   });
 
+  it('writes nothing on a read-only form (a completed step keeps what it submitted)', () => {
+    const schema = { components: [{ key: 'qty', type: 'number' }, { key: 'total', type: 'number', feelExpression: '=qty * 2' }] };
+    expect(createRuntime(schema, { qty: 3, total: 4 }).data().total).toBe(6);
+    expect(createRuntime(schema, { qty: 3, total: 4 }, { properties: { readOnly: true } }).data().total).toBe(4);
+  });
+
   it('still evaluates parenthesised FEEL', () => {
     const rt = createRuntime({ components: [] });
     expect(rt.bindingEvaluator.evaluateFeel('=(action = "Update")', { action: 'Update' })).toBe(true);

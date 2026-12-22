@@ -22,8 +22,10 @@ export default class CompactReporter implements Reporter {
   onEnd(result: FullResult) {
     const count = (s: string) => this.rows.filter((r) => r.status === s).length;
     mkdirSync('test-results', { recursive: true });
-    writeFileSync('test-results/summary.json', JSON.stringify({ status: result.status, rows: this.rows }, null, 1));
-    console.log(`e2e: ${result.status} — passed ${count('passed')}, failed ${count('failed') + count('timedOut')}, skipped ${count('skipped')} (details: test-results/summary.json)`);
+    const out = process.env.E2E_OUT || 'test-results';
+    mkdirSync(out, { recursive: true });
+    writeFileSync(`${out}/summary.json`, JSON.stringify({ status: result.status, rows: this.rows }, null, 1));
+    console.log(`e2e: ${result.status} — passed ${count('passed')}, failed ${count('failed') + count('timedOut')}, skipped ${count('skipped')} (details: ${out}/summary.json)`);
   }
 
   printsToStdio() { return true; }

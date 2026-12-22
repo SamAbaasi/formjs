@@ -108,7 +108,7 @@ export function CopyMarkdown({ raw, md }: { raw: string; md: string }) {
   );
 }
 
-const TYPE_LABEL: Record<string, string> = { source: 'source', article: 'article', sample: 'sample', decision: 'decision', upstream: 'upstream', test: 'test', review: 'review' };
+const TYPE_LABEL: Record<string, string> = { source: 'source', article: 'article', sample: 'sample', decision: 'decision', upstream: 'upstream', test: 'test', review: 'review', community: 'community', history: 'history' };
 
 export function Sources({ entry }: { entry: Entry }) {
   return (
@@ -118,7 +118,7 @@ export function Sources({ entry }: { entry: Entry }) {
         {entry.sources.map((s, i) => (
           <li key={i}>
             <span className={'src-type t-' + s.type}>{TYPE_LABEL[s.type] || s.type}</span>
-            <span className="src-ref">{s.url ? <a href={s.url} rel="noreferrer">{s.ref}</a> : <code>{s.ref}</code>}{s.note ? <span className="src-note"> — {s.note}</span> : null}</span>
+            <span className="src-ref">{s.url ? <a href={s.url} rel="noreferrer" target={/^https?:/.test(s.url) ? '_blank' : undefined}>{s.ref}</a> : <code>{s.ref}</code>}{s.note ? <span className="src-note"> — {s.note}</span> : null}</span>
           </li>
         ))}
       </ul>

@@ -1,0 +1,18 @@
+{
+  "type": "default",
+  "id": "lesson_05_start_up_order",
+  "schemaVersion": 19,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "select", "id": "f_status", "key": "status", "label": "Record status", "defaultValue": "open",
+      "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ] },
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team",
+      "readonlyExpression": "=status = \"closed\"",
+      "dropdown_config": { "data_source": "manual", "is_searchable": true,
+        "static_values": [ { "label": "Service desk", "value": "desk" }, { "label": "Field crew", "value": "field" } ] } },
+    { "type": "datetime", "id": "f_visit_day", "key": "visit_day", "label": "Visit day", "subtype": "date", "dateLabel": "Visit day",
+      "readonlyExpression": "=status = \"closed\"" },
+    { "type": "textfield", "id": "f_summary", "key": "summary", "label": "Summary",
+      "readonlyExpression": "=status = \"closed\"" }
+  ]
+}

@@ -5,6 +5,8 @@ declare module '@bpmn-io/properties-panel' {
   export const SelectEntry: any;
   export const TextFieldEntry: any;
   export const CheckboxEntry: any;
+  export const NumberFieldEntry: any;
+  export function isNumberFieldEntryEdited(node: any): boolean;
   export const EventContext: any;
   export const LayoutContext: any;
   export const ListGroup: any;

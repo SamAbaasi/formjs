@@ -17,7 +17,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js#L1-L67"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440, #L637-L722, #L742-L830"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L355-L440, #L637-L722, #L742-L830"
     note: "host app: collects the states and pre-fills from latest values"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -50,7 +50,7 @@ related: [reference/evaluator-persistent, reference/evaluator-latest-binding, re
 
 ## How the host uses it
 
-- On a workflow step the host collects the keys whose state is `true`, falling back to the static flag when the service is missing (`src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L428-L439`).
+- On a workflow step the host collects the keys whose state is `true`, falling back to the static flag when the service is missing (`src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L428-L439`).
 - When a key **newly** becomes `true`, it looks up the record variable with that name and writes its `latest_value` into the form data through `form._setState` (`#L742-L830`, `#L637-L722`).
 - Empty values and the engine's empty-string marker are not written (`#L686-L690`, `#L710-L716`).
 - For a cell of a grid field, the whole grid value is restored from the grid's variable (`#L680-L706`).
@@ -74,5 +74,5 @@ related: [reference/evaluator-persistent, reference/evaluator-latest-binding, re
 Decisions from the blueprint (§10), not source facts:
 
 - FEEL only; one truthiness rule; form-scoped lookups.
-- The record history comes from a mock record-history provider, so the lab shows the pre-fill without a host app.
-- Compare with `reference/evaluator-latest-binding`, which computes a value from history instead of copying one.
+- The evaluator computes the state only, as in the source; nothing in the Field Guide pre-fills the field yet (no code reads `isFieldShowingLatestValue`). The Inspector shows the state; to fill a field from history today, use Latest Binding (`reference/evaluator-latest-binding`).
+- Compare with `reference/evaluator-latest-binding`, which computes a value from history and writes it.

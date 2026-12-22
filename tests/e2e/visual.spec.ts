@@ -9,6 +9,8 @@ const SHOTS = [
   { name: 'articles', path: '/articles' },
   { name: 'article', path: '/articles/07-toggle-or-feel' },
   { name: 'reference-page', path: '/docs/reference/feel-context' },
+  { name: 'components', path: '/components' },
+  { name: 'component-dropdown', path: '/components/dropdown', wait: '[data-testid=panel] .bio-properties-panel-header' },
   { name: 'agents', path: '/agents' },
   { name: 'studio', path: '/studio?sample=starter-service-request&mode=extended', wait: '[data-testid=canvas] .fjs-form-field' },
   { name: 'logic', path: '/logic' },

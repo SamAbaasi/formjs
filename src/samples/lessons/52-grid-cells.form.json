@@ -1,0 +1,15 @@
+{
+  "$comment": "Lesson 52 (Grid cell validation). Synthetic. Meter readings per asset: Asset is required with a pattern, Planned is a required number, Done has no rule yet (the reader adds a FEEL rule that reads the row).",
+  "type": "default",
+  "id": "lesson_52_grid_cells",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "gridfield", "id": "f_readings", "key": "readings", "label": "Meter readings",
+      "grid_config": { "min_rows": 1, "max_rows": 20, "totals": true, "csv": true, "columns": [
+        { "key": "asset", "label": "Asset", "type": "text", "required": true, "pattern": "^AS-[0-9]{4}$", "message": "Use an asset id such as AS-0001" },
+        { "key": "planned", "label": "Planned", "type": "number", "required": true },
+        { "key": "done", "label": "Done", "type": "number" }
+      ] } }
+  ]
+}

@@ -1,0 +1,124 @@
+/* Field Guide components inside Form.js (viewer and editor canvas). Uses Form.js's own CSS
+   variables where they exist, so the fields follow its theme. */
+
+/* ---------- Dropdown+ ---------- */
+.fg-dd{position:relative}
+.fg-dd-control{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:36px;padding:3px 30px 3px 6px !important;position:relative;cursor:text;background:var(--cds-field,var(--color-background,#fff))}
+.fg-dd.locked .fg-dd-control{cursor:default;background:var(--color-background-disabled,#F4F4F4)}
+.fg-dd-input.fjs-input{flex:1;min-width:80px;border:0 !important;outline:0 !important;box-shadow:none !important;background:transparent !important;padding:4px 4px !important;height:auto}
+.fg-dd-caret{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--color-text-light,#6F6F6F);pointer-events:none;font-size:12px}
+.fg-dd-clear{position:absolute;right:26px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--color-text-light,#6F6F6F);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
+.fg-dd-chips{display:contents}
+.fg-dd-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 4px 2px 8px;border-radius:12px;background:var(--color-grey-225-10-90,#E8EAF0);font-size:13px;line-height:1.4}
+.fg-dd-chip button{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;padding:0 3px;color:inherit}
+.fg-dd-list{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:50;max-height:240px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--color-borders,#C6C6C6);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fg-dd-list.in-dialog{position:static;max-height:min(50vh,420px);box-shadow:none;margin-top:8px}
+.fg-dd-option{display:flex;gap:8px;align-items:center;padding:7px 12px;cursor:pointer;font-size:14px}
+.fg-dd-option.active{background:var(--color-grey-225-10-95,#F0F2F6)}
+.fg-dd-option.selected{font-weight:600}
+.fg-dd-check{width:14px;color:var(--color-accent,#1A56DB);font-weight:700}
+.fg-dd-state{padding:7px 12px;font-size:13px;color:var(--color-text-light,#6F6F6F)}
+.fg-dd-state.error{color:var(--color-warning,#B42318)}
+.fg-dd-retry{margin-left:6px;font:inherit;border:1px solid currentColor;background:none;border-radius:4px;padding:1px 8px;cursor:pointer;color:inherit}
+.fg-dd-hint{font-size:12.5px;color:var(--color-text-light,#6F6F6F);margin-top:4px}
+.fg-dd-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(20,20,30,.35);display:grid;place-items:center;padding:16px}
+.fg-dd-dialog{width:min(560px,100%);background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.fg-dd-dialog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.fg-dd-count{font-size:12.5px;color:var(--color-text-light,#6F6F6F)}
+.fg-dd-dialog-foot{display:flex;justify-content:flex-end;margin-top:10px}
+.fg-dd-done{font:600 13px inherit;padding:6px 16px;border-radius:6px;border:0;background:var(--color-accent,#1A56DB);color:#fff;cursor:pointer}
+
+/* ---------- options note (rules match nothing) ---------- */
+.fg-options-note{font-size:12.5px;color:var(--color-text-light,#6F6F6F);margin:-4px 0 8px;font-style:italic}
+
+/* ---------- dynamic list limits ---------- */
+.fg-list-limit{font-size:12px;color:var(--color-text-light,#6F6F6F);margin:2px 0 0;padding:0 8px 6px}
+
+/* ---------- Attachment ---------- */
+.fg-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px;border:1.5px dashed var(--color-borders,#C6C6C6);border-radius:8px;text-align:center;font-size:14px;background:var(--color-background,#fff)}
+.fg-drop.over{border-color:var(--color-accent,#1A56DB);background:#F2F6FF}
+.fg-drop.locked{border-style:solid;background:var(--color-background-disabled,#F4F4F4)}
+.fg-drop-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.fg-drop.locked .fg-drop-input{cursor:default;display:none}
+.fg-drop-input:focus-visible + .fg-drop-text{outline:2px solid var(--color-accent,#1A56DB);outline-offset:3px}
+.fg-drop-link{color:var(--color-accent,#1A56DB);text-decoration:underline}
+.fg-drop-hint{font-size:12px;color:var(--color-text-light,#6F6F6F)}
+.fg-files{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.fg-files li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--color-borders,#E0E0E0);border-radius:6px;background:#fff}
+.fg-files img,.fg-file-icon{grid-row:1 / 3;width:40px;height:40px;border-radius:4px;object-fit:cover}
+.fg-file-icon{display:grid;place-items:center;background:#EEF0F4;font:700 10px var(--font-family,sans-serif);color:#445}
+.fg-file-name{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fg-file-meta{grid-column:2;font-size:12px;color:var(--color-text-light,#6F6F6F)}
+.fg-files li.pending .fg-file-meta{color:#8A5A00}
+.fg-file-remove{grid-row:1 / 3;grid-column:3;border:0;background:none;font-size:18px;cursor:pointer;color:var(--color-text-light,#6F6F6F);padding:4px 8px}
+.fg-file-problems{margin-top:6px;font-size:12.5px;color:var(--color-warning,#B42318)}
+
+/* ---------- panel: which options a rule shows ---------- */
+.fg-visible-options{display:flex;flex-direction:column;gap:4px}
+.fg-visible-option{display:flex;align-items:center;gap:6px;font-size:13px}
+.fg-visible-option code{font-size:11px;color:#6F6F6F}
+
+/* ---------- editor canvas: a click anywhere on a field selects it ----------
+   Disabled controls swallow clicks, so the editor's element never sees them. */
+.fjs-editor-container .fg-dd-control,
+.fjs-editor-container .fg-drop,
+.fjs-editor-container .fg-rating button{pointer-events:none}
+
+/* ---------- Table+ ---------- */
+.fg-table-search.fjs-input{display:block;width:100%;max-width:320px;margin:2px 0 8px;padding:6px 10px;border:1px solid var(--color-borders,#C6C6C6);border-radius:4px;font-size:14px;background:#fff}
+.fg-table-wrap{overflow-x:auto;border:1px solid var(--color-borders,#E0E0E0);border-radius:6px}
+.fg-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.fg-table th,.fg-table td{padding:7px 10px;text-align:left;border-bottom:1px solid #EEE;white-space:nowrap}
+.fg-table th{background:#F7F7F9;font-weight:600;color:#3A3A40}
+.fg-table th.sel,.fg-table td.sel{width:34px;padding-right:0}
+.fg-table tbody tr{cursor:default}
+.fg-table tbody tr.selected{background:#EEF3FF}
+.fg-table-empty{color:var(--color-text-light,#6F6F6F);font-style:italic;text-align:center !important}
+.fg-table-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--color-text-light,#6F6F6F);margin-top:6px}
+.fg-table-pager{display:inline-flex;align-items:center;gap:6px}
+.fg-table-pager button{border:1px solid var(--color-borders,#C6C6C6);background:#fff;border-radius:4px;width:26px;height:24px;cursor:pointer;font-size:14px;line-height:1}
+.fg-table-pager button:disabled{opacity:.45;cursor:default}
+.fg-table-error{color:var(--color-warning,#B42318)}
+.fg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fjs-editor-container .fg-table-wrap,.fjs-editor-container .fg-table-pager{pointer-events:none}
+
+/* ---------- Grid ---------- */
+.fg-grid td{padding:4px 6px;vertical-align:top}
+.fg-grid th.num,.fg-grid td.num{width:28px;color:#8A8A90;text-align:right}
+.fg-grid th.act,.fg-grid td.act{width:30px;padding:2px}
+.fg-cell{width:100%;min-width:90px;font:inherit;font-size:13.5px;padding:5px 7px;border:1px solid transparent;border-radius:4px;background:transparent}
+.fg-cell:hover{border-color:#D8D8DE}
+.fg-cell:focus{outline:none;border-color:var(--color-accent,#1A56DB);background:#fff}
+.fg-cell.bad{border-color:#E9A59E;background:#FDF3F2}
+.fg-cell:disabled,.fg-cell[readonly]{color:#55555C}
+.fg-cell-error{display:block;font-size:11.5px;color:var(--color-warning,#B42318);padding:2px 2px 0;white-space:normal}
+.fg-grid td.total{font-weight:600;padding-left:13px}
+.fg-grid-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.fg-grid-btn{font:500 13px inherit;padding:5px 10px;border:1px solid var(--color-borders,#C6C6C6);border-radius:5px;background:#fff;cursor:pointer;color:#22242A}
+.fg-grid-btn:disabled{opacity:.5;cursor:default}
+.fg-grid-count{font-size:12.5px;color:var(--color-text-light,#6F6F6F);margin-left:auto}
+.fg-grid-count .bad{color:var(--color-warning,#B42318)}
+.fjs-editor-container .fg-grid,.fjs-editor-container .fg-grid-bar{pointer-events:none}
+
+/* ---------- Image annotation ---------- */
+.fg-ann-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border:1px solid var(--color-borders,#E0E0E0);border-bottom:0;border-radius:6px 6px 0 0;background:#F7F7F9}
+.fg-ann-tool{min-width:32px;height:32px;border:1px solid transparent;border-radius:5px;background:transparent;font-size:16px;cursor:pointer;color:#22242A}
+.fg-ann-tool:hover{background:#ECECF0}
+.fg-ann-tool.on{background:#fff;border-color:#B9B9C2;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fg-ann-tool:disabled{opacity:.4;cursor:default}
+.fg-ann-swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #C6C6C6;cursor:pointer;padding:0}
+.fg-ann-swatch.on{box-shadow:0 0 0 2px #22242A}
+.fg-ann-sep{width:1px;height:22px;background:#D8D8DE;margin:0 4px}
+.fg-ann-size{font-size:12.5px;color:#55555C;display:inline-flex;gap:4px;align-items:center}
+.fg-ann-text{font:inherit;font-size:13px;padding:4px 7px;border:1px solid #C6C6C6;border-radius:4px;width:120px}
+.fg-ann-stage{position:relative;border:1px solid var(--color-borders,#E0E0E0);border-radius:0 0 6px 6px;overflow:hidden;background:#fafafa;line-height:0}
+.fjs-readonly .fg-ann-stage,.fjs-disabled .fg-ann-stage{border-radius:6px}
+.fg-ann-stage img{display:block;width:100%;height:auto;user-select:none}
+.fg-ann-empty{display:grid;place-items:center;width:100%;color:#6F6F6F;font-size:13.5px;line-height:1.4}
+.fg-ann-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.fg-ann-svg[class*="tool-"]{cursor:crosshair}
+.fg-ann-svg.tool-text{cursor:text}
+.fg-ann-list{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+.fg-ann-list li{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:2px 4px 2px 8px;border:1px solid #E0E0E0;border-radius:12px;background:#fff}
+.fg-ann-list .dot{width:8px;height:8px;border-radius:50%}
+.fjs-editor-container .fg-ann-tools,.fjs-editor-container .fg-ann-stage,.fjs-editor-container .fg-grid-bar{pointer-events:none}

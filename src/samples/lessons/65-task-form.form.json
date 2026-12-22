@@ -1,0 +1,19 @@
+{
+  "$comment": "Lesson 65 (Forms in a workflow: tasks and variables). Synthetic. The form of a user task 'Review the site visit'. The lab opens it with the task's variables as data; `decision` is the variable the gateway after the task reads.",
+  "type": "default",
+  "id": "lesson_task_form",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "text", "id": "f_intro", "text": "### Review the site visit\nThe values below come from the process. Decide, then submit to complete the task." },
+    { "type": "textfield", "id": "f_visit_id", "key": "visit_id", "label": "Visit", "readonly": true },
+    { "type": "textfield", "id": "f_site", "key": "site", "label": "Site", "readonly": true },
+    { "type": "number", "id": "f_estimated_cost", "key": "estimated_cost", "label": "Estimated cost", "readonly": true, "decimalDigits": 2 },
+    { "type": "radio", "id": "f_decision", "key": "decision", "label": "Decision",
+      "values": [ { "label": "Approve", "value": "approve" }, { "label": "Reject", "value": "reject" } ],
+      "validate": { "required": true } },
+    { "type": "textarea", "id": "f_rejection_reason", "key": "rejection_reason", "label": "Reason for the rejection",
+      "validate": { "required": true },
+      "conditional": { "hide": "=decision != \"reject\"" } }
+  ]
+}

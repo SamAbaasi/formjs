@@ -1,0 +1,16 @@
+{
+  "type": "default",
+  "id": "lesson_46_cross_field_date_rule",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "radio", "id": "f_priority", "key": "priority", "label": "Priority", "values": [{ "label": "Low", "value": "low" }, { "label": "Normal", "value": "normal" }, { "label": "High", "value": "high" }] },
+    {
+      "type": "datetime", "id": "f_due_date", "key": "due_date", "label": "Due date", "subtype": "date", "dateLabel": "Due date",
+      "description": "Rule: due today or later, unless the priority is Low.",
+      "validation_rules": [
+        { "expression": "=value >= today() or priority = \"low\"", "message": "Only a low-priority task may be due in the past." }
+      ]
+    },
+    { "type": "textarea", "id": "f_task_note", "key": "task_note", "label": "Task note" }
+  ]
+}

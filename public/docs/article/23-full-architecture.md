@@ -35,14 +35,14 @@ related: [reference/modules-and-di, reference/components, reference/known-risks,
 >
 > 1. **Article:** Five evaluators (seven listed). **Source:** Nine evaluators in `evaluations.ts` plus the FEEL context provider and a data provider, then two validation pairs and FieldLock. Missing from the list: Readonly, Latest Binding, Show Latest Value, FieldLock, the context provider. (`src/formjs/extention/evaluations.ts#L15-L41`; `src/formjs/index.ts#L56-L74`)
 > 2. **Article:** Three validators, including FeelValidator and RequiredValidator. **Source:** Only the date/time and grid validators are registered; FeelValidator and RequiredValidator are orphaned. (`src/formjs/extention/Validation/index.js#L15`; `src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L7`)
-> 3. **Article:** `form.uploadPendingFiles(taskId)` posts each file. **Source:** No such method exists; the host uploads pending files with its own helper. (`src/formjs/index.ts#L139-L175`; `src/api/ticketFiles/index.ts#L129`)
+> 3. **Article:** `form.uploadPendingFiles(taskId)` posts each file. **Source:** No such method exists; the host uploads pending files with its own helper. (`src/formjs/index.ts#L139-L175`; `src/api/(record files)/index.ts#L129`)
 > 4. **Article:** Shared `SearchableSelect`, `PANEL_GROUPS`/`FORM_EVENTS`, `excelUtils`, a `src/formjs/shared/` folder. **Source:** None of these exist in the source; the article's folder tree and `AbstractEvaluator` are proposals. SearchableSelect has three copies. (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304`; `src/formjs/utils/constants.js#L1-L8`)
 > 5. **Article:** The React bridge uses a generation counter (from Article 9). **Source:** There is no counter; unmount is deferred and checks the container. (`src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L214-L243`)
 > 6. **Not in the article:** Other parts of the system. **Source:** `readonly.states.changed`, `record.variables.set`, the select/taglist override, and the API autofill host hook. (`src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L65`; `src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L49`; `src/formjs/fieldTypes/select/render/index.js#L1-L30`; `src/formjs/logics/useFormLogicEngine.ts#L1-L235`)
 >
 > Reference: `reference/modules-and-di`, `reference/components`, `reference/known-risks`, `reference/events`, `reference/field-lock`. Taught in lessons 39 (One pattern, nine evaluators), 64 (Feeding host context and re-evaluating), 68 (The full architecture map) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
 
 *Part 23 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

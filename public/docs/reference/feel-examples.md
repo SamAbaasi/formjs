@@ -397,7 +397,7 @@ Test cases (truth table; the expression is evaluated without the leading `=`):
 | Rules | `=region = "multi_region"` → ["None"]<br>`=areas != null and (some a in areas satisfies a in ["Capital Area", "South Area"])` → ["Branch Site","Data Center","Partner Site"]<br>`=areas != null and count(areas) > 0` → ["Branch Site","Data Center"] |
 | Seen in the forms (buggy) | `=areas in ["Capital Area", "South Area"]` |
 | Plain English | Which site access types are offered depends on the region and on the selected areas. |
-| What it teaches | First matching rule wins (priority mode); no match shows all options. |
+| What it teaches | First matching rule wins (priority mode); when no rule matches, no option is offered. |
 
 Test cases (truth table; the expression is evaluated without the leading `=`):
 
@@ -414,7 +414,7 @@ Test cases (truth table; the expression is evaluated without the leading `=`):
 | `E16-r3` | `{"areas":null}` | `false` | `false` |
 | `E16-r3` | `{"areas":[]}` | `false` | `false` |
 
-Source behaviour differs: the Binding evaluator merges **all** matching rules, so "first match wins" (priority mode) is ignored at runtime, and the static dropdown shows no options when no rule matches (`src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L286-L290`, `src/formjs/utils/conditionalRules.js#L17-L47`). The Field Guide applies priority mode and shows all options on no match. See `reference/evaluator-binding`.
+Source behaviour differs: the Binding evaluator merges **all** matching rules, so "first match wins" (priority mode) is ignored at runtime, and the static dropdown shows no options when no rule matches (`src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L286-L290`, `src/formjs/utils/conditionalRules.js#L17-L47`). The Field Guide applies priority mode, and when no rule matches it shows no options in the dropdown, radio and checklist alike, with a note saying why (`src/formjs/fields/optionRules.ts (Field Guide)`, header). To offer something by default, add a last rule with the condition `true`. See `reference/evaluator-binding`.
 
 ## E17 · keep hidden values conditionally
 

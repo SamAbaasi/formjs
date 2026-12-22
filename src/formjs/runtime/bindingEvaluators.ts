@@ -42,6 +42,9 @@ export function toFormValue(c: Component, value: unknown): unknown {
  * - the context has every schema key as null first (`includeSchemaFields`).
  *
  * Changed:
+ * - nothing is written on a read-only form, as Latest Binding already did. The source re-ran
+ *   Binding there, so a binding such as `=now()` changed a completed step on every render
+ *   (the project history has several fixes for read-only forms that were re-evaluated);
  * - FEEL only. The source ran expressions that looked like JavaScript functions (IIFEs)
  *   with `new Function`; such an expression is now simply a FEEL error and writes nothing.
  *   Rewrite it in FEEL, for example a duration: `string(end - start)`.
@@ -86,6 +89,8 @@ export class BindingEvaluator {
 
   /** Evaluate and write. Returns true when data changed. */
   evaluateAll(): boolean {
+    // A read-only form shows a completed step: keep what it submitted (like Latest Binding).
+    if (this.access.isReadOnly()) return false;
     const updates = this.computeUpdates();
     if (!Object.keys(updates).length) return false;
     this.access.setData(updates);
@@ -103,7 +108,7 @@ export class BindingEvaluator {
  * - a user's edit is kept (dirty tracking) until a live key (default `action`) changes;
  * - nothing runs on a read-only form: a completed step must keep the value it submitted.
  *
- * Renamed: host event `ticket.variables.set` -> `record.variables.set`.
+ * Renamed: the host event is `record.variables.set`.
  * Changed: FEEL only (the source also tried `new Function` when FEEL threw or returned
  * undefined); the live key is configurable (the source hard-coded one domain key).
  */

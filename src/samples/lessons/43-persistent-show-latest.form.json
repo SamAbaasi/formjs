@@ -1,0 +1,12 @@
+{
+  "type": "default",
+  "id": "lesson_43_persistent",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "select", "id": "f_visit_type", "key": "visit_type", "label": "Visit type",
+      "values": [{ "label": "On site", "value": "onsite" }, { "label": "Remote", "value": "remote" }] },
+    { "type": "textarea", "id": "f_site_notes", "key": "site_notes", "label": "Site access notes",
+      "conditional": { "hide": "=visit_type != \"onsite\"" } },
+    { "type": "number", "id": "f_minutes", "key": "minutes_spent", "label": "Minutes spent", "validate": { "min": 0 } }
+  ]
+}

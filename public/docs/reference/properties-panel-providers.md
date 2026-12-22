@@ -29,7 +29,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/BindingEntry/PropertiesProvider.js#L5-L61"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L347-L411"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L347-L411"
   - type: source
     ref: "src/formjs/propertiesPanel.js#L2202-L2300"
   - type: upstream
@@ -108,7 +108,7 @@ There is no shared helper and no constants file for group ids; `utils/constants.
 | ShowLatestValue | 1000 | `push` | `showLatestValueExpression-<id>` | `FeelToggleSwitchEntry`, optional | `showLatestValueExpression` / `showLatestValue` | `src/formjs/extention/ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js#L50-L58`, `src/formjs/extention/ShowLatestValueEntry/ShowLatestValueEntry.js#L19`, `#L70-L73` |
 | Persistent | 1000 | `push` | `persistentExpression-<id>` | `FeelToggleSwitchEntry`, optional | `persistentExpression` / `persistent` | `src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L51-L59`, `src/formjs/extention/PersistentEntry/PersistentEntry.js#L20`, `#L81-L84` |
 | HideIf | 1000 | `push` | `hideIfExpression-<id>` | `FeelEntry`, `feel: 'required'`, label "Hide if" | `conditional.hide` | `src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L59-L67`, `src/formjs/extention/HideIfEntry/HideIfEntry.js#L15`, `#L65-L72` |
-| RecordAutoFill | 1000 | `push` | `record-autofill-*-<id>` (9 entries) | local select, searchable select, `FeelEntry` | `recordAutoFillLogic.*` | `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L393-L401`, `#L487-L593` |
+| RecordAutoFill | 1000 | `push` | `record-autofill-*-<id>` (9 entries) | local select, searchable select, `FeelEntry` | `recordAutoFillLogic.*` | `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L393-L401`, `#L487-L593` |
 | LatestBinding | 750 | `unshift` | `latest-binding-expression-<id>` | `FeelEntry`, required | `latestBindingExpression` | `src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L40-L48`, `src/formjs/extention/LatestBindingEntry/LatestBindingEntry.js#L20`, `#L44-L47` |
 | Binding | 500 | `push` | `feel-expression` (**the same id for every field**) | `FeelEntry`, required, label "Binding" | `feelExpression` | `src/formjs/extention/BindingEntry/PropertiesProvider.js#L43-L49`, `src/formjs/extention/BindingEntry/BindingEntry.js#L21`, `#L39-L46` |
 
@@ -136,7 +136,7 @@ Each provider has its own inline list. They differ:
 
 | List | Types | Used by | Source |
 |---|---|---|---|
-| 17 inputs | textfield, textarea, number, select, radio, checkbox, checklist, taglist, datetime, date, time, dropdown, datagrid, button, gridfield, fileupload, newImageView | Disabled, Required, Readonly, ShowLatestValue, Binding, RecordAutoFill | `src/formjs/extention/DisabledEntry/PropertiesProvider.js#L18-L22`, `src/formjs/extention/BindingEntry/PropertiesProvider.js#L16-L20`, `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L360-L365` |
+| 17 inputs | textfield, textarea, number, select, radio, checkbox, checklist, taglist, datetime, date, time, dropdown, datagrid, button, gridfield, fileupload, newImageView | Disabled, Required, Readonly, ShowLatestValue, Binding, RecordAutoFill | `src/formjs/extention/DisabledEntry/PropertiesProvider.js#L18-L22`, `src/formjs/extention/BindingEntry/PropertiesProvider.js#L16-L20`, `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L360-L365` |
 | 17 + containers | the 17 plus `group`, `dynamiclist` | Persistent | `src/formjs/extention/PersistentEntry/PersistentPropertiesProvider.js#L17-L23` |
 | 16 | the 17 without `button` | LatestBinding | `src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L17-L22` |
 | 28 | all inputs plus filepicker, expression, iframe, group, dynamiclist, html, text, table, spacer, image, documentPreview, separator | HideIf (`SUPPORTED_TYPES`) | `src/formjs/utils/constants.js#L1-L9` |
@@ -199,7 +199,7 @@ Switching `data_source` deletes the keys of the other sources (`src/formjs/field
 
 - `src/formjs/propertiesPanel.js` (4420 lines) is the `@bpmn-io/properties-panel` ESM build; it ends with the package's export list and source-map comment (`src/formjs/propertiesPanel.js#L4419-L4420`).
 - Main change: the FEEL text field reads `eventBus` from **props**. The `useContext(EventContext)` lines are commented out (`src/formjs/propertiesPanel.js#L2202-L2232`), and the prop is used to fire `propertiesPanel.openPopup` (`src/formjs/propertiesPanel.js#L2297-L2299`).
-- That is why every custom `FeelEntry` / `FeelToggleSwitchEntry` call passes `eventBus` (example: `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L622-L635`).
+- That is why every custom `FeelEntry` / `FeelToggleSwitchEntry` call passes `eventBus` (example: `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L622-L635`).
 - `FeelEntry` is at `#L2663`, `FeelToggleSwitchEntry` at `#L2826` (`src/formjs/propertiesPanel.js#L2663`, `#L2826`).
 - Most entries import from this file (26 files import `@/formjs/propertiesPanel`); four providers also import helpers from the real package (Dropdown, Grid, Image list, Table).
 
@@ -211,8 +211,8 @@ Switching `data_source` deletes the keys of the other sources (`src/formjs/field
 
 ## Other notes
 
-- A `getGroups` middleware can call hooks only inside entry components. The RecordAutoFill entry components call hooks after an early `return null` (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L783-L792`); see `reference/known-risks`.
-- The searchable select used in panel entries exists as three local copies (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304`, `src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64`, `src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L63`).
+- A `getGroups` middleware can call hooks only inside entry components. The RecordAutoFill entry components call hooks after an early `return null` (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L783-L792`); see `reference/known-risks`.
+- The searchable select used in panel entries exists as three local copies (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L304`, `src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L64`, `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L63`).
 - Excel import/export (exceljs) is inlined in the dropdown provider (`src/formjs/fieldTypes/dropdown/propertiesPanel/DropdownPropertiesProvider.js#L19`, `#L704-L705`, `#L1436`).
 
 ## In the Field Guide rebuild

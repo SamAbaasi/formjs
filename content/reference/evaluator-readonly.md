@@ -81,7 +81,7 @@ The Readonly evaluator decides, for every field, whether a rule makes it read-on
 
 - FieldLock subscribes to `readonly.states.changed` and reads `isFieldReadonly(key || id)` (`src/formjs/extention/FieldLock/FieldLock.ts#L4`, `#L83-L87`).
 - If the whole form is read-only, FieldLock makes every field read-only and none disabled, whatever the rules say. See `reference/field-lock`.
-- A read-only field is still submitted. The host filters only disabled and hidden fields (`src/pages/CreateTicket/components/StartProcessForm/index.tsx#L171-L196`).
+- A read-only field is still submitted. The host filters only disabled and hidden fields (`src/pages/(new record)/components/StartProcessForm/index.tsx#L171-L196`).
 
 ## Known issues
 

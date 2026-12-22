@@ -38,7 +38,7 @@ related: [reference/properties-panel-providers, reference/fx-toggle-pattern, ref
 >
 > Reference: `reference/properties-panel-providers`, `reference/fx-toggle-pattern`, `reference/schema-keys`. Taught in lessons 11 (Give it its own properties group), 15 (The provider contract), 16 (Priority and ordering (corrected)), 17 (Add an entry to a built-in group), 20 (The entry toolkit) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 5 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

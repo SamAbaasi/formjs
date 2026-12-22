@@ -1,11 +1,11 @@
 /**
  * Record auto-fill: copy a value from a record into a field.
  *
- * Source: extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js (and its editor side,
- * fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js).
- * Renamed: schema key `ticketAutoFillLogic` -> `recordAutoFill`; behaviours
- * `current_ticket` / `another_ticket` -> `current_record` / `another_record`;
- * `currentTicketFieldName` -> `currentRecordFieldName`; `ticketFieldKey` -> `recordFieldKey`.
+ * Source: extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js (and its editor side,
+ * fieldTypes/common/propertiesPanel/(record auto-fill provider).js).
+ * Renamed to the neutral domain word: the schema key is `recordAutoFill`; the behaviours
+ * are `current_record` / `another_record`; the keys are `currentRecordFieldName` and
+ * `recordFieldKey`.
  *
  * Schema (all optional except `behavior`):
  *   recordAutoFill: {
@@ -96,6 +96,7 @@ function readField(record: MockRecord | null, name: string): unknown {
 export class RecordAutoFillEvaluator {
   static $inject = ['eventBus', 'formAccess', 'feelContextProvider', 'recordHistory'];
   private lastIds = new Map<string, string | null>();
+  private fetched = new Map<string, string>(); // the record and mapping each target last looked up
   private cache = new Map<string, Promise<MockRecord | null>>();
   private pending = 0;
   private filledCurrent = new WeakSet<object>();
@@ -128,6 +129,8 @@ export class RecordAutoFillEvaluator {
 
   /** Sync part, called on every change. Starts lookups; they write when they resolve. */
   evaluateAll(): boolean {
+    // A read-only form shows a completed step: no lookups, no writes.
+    if (this.access.isReadOnly()) return false;
     const data = this.access.getData();
     const context = this.contextProvider.buildContext(data, { schema: this.access.getSchema() });
     const updates: Record<string, unknown> = {};
@@ -152,12 +155,17 @@ export class RecordAutoFillEvaluator {
         const id = recordId(data[pickerKey]);
         const seenKey = `${c.key}<-${pickerKey}`;
         const last = this.lastIds.get(seenKey);
-        if (last === id) continue;
-        this.lastIds.set(seenKey, id);
-        // A different record: clear first, like the source.
-        if (last !== undefined && !isEmptyValue(data[c.key!])) updates[c.key!] = null;
+        if (last !== id) {
+          this.lastIds.set(seenKey, id);
+          this.fetched.delete(seenKey);
+          // A different record: clear first, like the source.
+          if (last !== undefined && !isEmptyValue(data[c.key!])) updates[c.key!] = emptyFor(c);
+        }
         if (!id || !config.fieldName) continue;
-        if (!this.conditionHolds(config, context)) continue;
+        // Once per record and mapping, when the condition holds: a mapping finished later still fills.
+        const wanted = `${id}|${config.fieldName}`;
+        if (this.fetched.get(seenKey) === wanted || !this.conditionHolds(config, context)) continue;
+        this.fetched.set(seenKey, wanted);
         this.fetchAndFill(c, config, id);
       }
     }
@@ -182,7 +190,7 @@ export class RecordAutoFillEvaluator {
         this.access.rerender();
         return;
       }
-      const formatted = formatForField(value, c);
+      const formatted = formatForField(value, c) ?? emptyFor(c);
       if (!sameValue(this.access.getData()[c.key!], formatted)) this.access.setData({ [c.key!]: formatted });
     } finally {
       this.pending--;
@@ -194,4 +202,10 @@ export class RecordAutoFillEvaluator {
   isBusy() {
     return this.pending > 0;
   }
+}
+
+/** The cleared value: '' for a text field, whose input keeps showing the old text when given null
+ *  (form-js 1.21.2); null for the rest, which clear on null. */
+function emptyFor(c: Component): unknown {
+  return c.type === 'textfield' ? '' : null;
 }

@@ -1,0 +1,17 @@
+{
+  "$comment": "Lesson 49 (How Form.js validates). Synthetic. Plain Form.js validation: a required text field with a pattern and its own message, a number with min and max, and a required note that a Form.js condition hides when there are more than 10 visitors.",
+  "type": "default",
+  "id": "lesson_49_how_formjs_validates",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "textfield", "id": "f_site_code", "key": "site_code", "label": "Site code",
+      "description": "Two capital letters, a dash, three digits",
+      "validate": { "required": true, "pattern": "^[A-Z]{2}-[0-9]{3}$", "patternErrorMessage": "Use two capital letters, a dash and three digits, e.g. AB-123." } },
+    { "type": "number", "id": "f_visitors", "key": "visitors", "label": "Visitors",
+      "validate": { "min": 1, "max": 20 } },
+    { "type": "textfield", "id": "f_internal_note", "key": "internal_note", "label": "Internal note (hidden above 10 visitors)",
+      "validate": { "required": true },
+      "conditional": { "hide": "=visitors > 10" } }
+  ]
+}

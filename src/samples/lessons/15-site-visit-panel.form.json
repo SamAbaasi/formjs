@@ -1,0 +1,22 @@
+{
+  "$comment": "Lessons 15, 16, 18, 19 and 21 (Part 3, the Properties Panel). Synthetic. One field of each kind the panel providers treat differently: a text view, a text field, a radio with static options, a Dropdown+ with static options, a number, a checkbox, a group with a field inside, an Attachment and a text area.",
+  "type": "default",
+  "id": "lesson_site_visit_panel",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "text", "id": "f_intro", "text": "#### Site visit" },
+    { "type": "textfield", "id": "f_site_name", "key": "site_name", "label": "Site name" },
+    { "type": "radio", "id": "f_visit_type", "key": "visit_type", "label": "Visit type",
+      "values": [ { "label": "Inspection", "value": "inspection" }, { "label": "Repair", "value": "repair" }, { "label": "Install", "value": "install" } ] },
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team",
+      "dropdown_config": { "data_source": "manual", "is_searchable": true,
+        "static_values": [ { "label": "Field support", "value": "field" }, { "label": "Network", "value": "network" }, { "label": "Facilities", "value": "facilities" } ] } },
+    { "type": "number", "id": "f_asset_count", "key": "asset_count", "label": "Assets checked" },
+    { "type": "checkbox", "id": "f_visit_confirmed", "key": "visit_confirmed", "label": "Visit confirmed" },
+    { "type": "group", "id": "f_access", "label": "Access", "showOutline": true,
+      "components": [ { "type": "textfield", "id": "f_gate_code", "key": "gate_code", "label": "Gate code" } ] },
+    { "type": "fileupload", "id": "f_photos", "key": "photos", "label": "Photos" },
+    { "type": "textarea", "id": "f_notes", "key": "notes", "label": "Notes" }
+  ]
+}

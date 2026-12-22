@@ -1,0 +1,29 @@
+{
+  "type": "default",
+  "id": "lesson_47_groups_and_lists",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "radio", "id": "f_site_status", "key": "site_status", "label": "Site status", "values": [{ "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" }] },
+    {
+      "type": "group", "id": "f_site_contact", "label": "Site contact", "showOutline": true,
+      "components": [
+        { "type": "textfield", "id": "f_contact_name", "key": "contact_name", "label": "Contact name", "readonlyExpression": "=site_status = \"closed\"" },
+        {
+          "type": "group", "id": "f_backup", "label": "Backup", "showOutline": true,
+          "components": [
+            { "type": "textfield", "id": "f_backup_contact", "key": "backup_contact", "label": "Backup contact", "readonlyExpression": "=site_status = \"closed\"" }
+          ]
+        }
+      ]
+    },
+    { "type": "checkbox", "id": "f_lock_visits", "key": "lock_visits", "label": "Lock the visit notes" },
+    {
+      "type": "dynamiclist", "id": "f_visits", "path": "visits", "label": "Visits", "isRepeating": true, "allowAddRemove": true, "defaultRepetitions": 2, "showOutline": true,
+      "components": [
+        { "type": "radio", "id": "f_visit_kind", "key": "visit_kind", "label": "Kind", "values": [{ "label": "Inspection", "value": "inspection" }, { "label": "Repair", "value": "repair" }] },
+        { "type": "textfield", "id": "f_part_number", "key": "part_number", "label": "Part number", "validate": { "required": true }, "conditional": { "hide": "=this.visit_kind != \"repair\"" } },
+        { "type": "textfield", "id": "f_visit_note", "key": "visit_note", "label": "Visit note", "disabledExpression": "=lock_visits = true" }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@
  * ShowLatestValueEntry/ShowLatestValuePropertiesProvider.js,
  * HideIfEntry/HideIfPropertiesProvider.js, BindingEntry/PropertiesProvider.js,
  * LatestBindingEntry/LatestBindingPropertiesProvider.js) and the auto-fill provider in
- * fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js; the "Validation rules"
+ * fieldTypes/common/propertiesPanel/(record auto-fill provider).js; the "Validation rules"
  * list for date and time fields comes from extention/Validation/ (see validationRules.ts).
  *
  * Changed: one provider instead of nine, each repeating "find or create the group"; a

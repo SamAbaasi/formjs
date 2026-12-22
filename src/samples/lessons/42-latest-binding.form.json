@@ -1,0 +1,12 @@
+{
+  "type": "default",
+  "id": "lesson_42_latest_binding",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "text", "id": "f_intro", "text": "**Verify step.** The fix was written in an earlier step. This form starts empty; the record history still has the answer." },
+    { "type": "radio", "id": "f_action", "key": "action", "label": "What are you doing in this step?",
+      "values": [{ "label": "Confirm the fix", "value": "confirm" }, { "label": "Reopen the record", "value": "reopen" }] },
+    { "type": "textarea", "id": "f_resolution", "key": "resolution", "label": "Resolution" },
+    { "type": "number", "id": "f_minutes", "key": "minutes_spent", "label": "Minutes spent", "validate": { "min": 0 } }
+  ]
+}

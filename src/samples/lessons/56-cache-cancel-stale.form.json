@@ -1,0 +1,14 @@
+{
+  "$comment": "Lesson 56 (Cache, cancel and stale responses). Synthetic. Two Dropdown+ fields on the mock API: a site, and an asset list of 480 items that is searched and paged on the server and filtered by the site.",
+  "type": "default",
+  "id": "lesson_56_cache_cancel_stale",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "dropdown", "id": "f_site", "key": "site", "label": "Site",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/sites", "is_searchable": true } },
+    { "type": "dropdown", "id": "f_asset", "key": "asset", "label": "Asset",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/assets", "is_searchable": true,
+        "filter_options": [ { "fieldKey": "site", "filterKey": "site" } ] } }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$comment": "Lesson 25 (Import and export). Synthetic. A Grid of parts with CSV import and export switched off.",
+  "type": "default",
+  "id": "lesson_grid_csv",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "gridfield", "id": "f_parts", "key": "parts", "label": "Parts used",
+      "grid_config": { "columns": [ { "key": "item", "label": "Item", "type": "text", "required": true }, { "key": "qty", "label": "Quantity", "type": "number" } ],
+        "min_rows": 0, "max_rows": 20, "totals": false, "csv": false } }
+  ]
+}

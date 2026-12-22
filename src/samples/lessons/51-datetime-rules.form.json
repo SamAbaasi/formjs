@@ -1,0 +1,14 @@
+{
+  "$comment": "Lesson 51 (Date & time rules in FEEL). Synthetic. A planned day, a visit day without a rule (the reader adds one) and two times; Ends at already has a rule that reads Starts at.",
+  "type": "default",
+  "id": "lesson_51_datetime_rules",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "datetime", "id": "f_planned_day", "key": "planned_day", "label": "Planned day", "subtype": "date" },
+    { "type": "datetime", "id": "f_visit_day", "key": "visit_day", "label": "Visit day", "subtype": "date" },
+    { "type": "datetime", "id": "f_start_time", "key": "start_time", "label": "Starts at", "subtype": "time" },
+    { "type": "datetime", "id": "f_end_time", "key": "end_time", "label": "Ends at", "subtype": "time",
+      "validation_rules": [ { "expression": "=value > start_time", "message": "The end must be after the start." } ] }
+  ]
+}

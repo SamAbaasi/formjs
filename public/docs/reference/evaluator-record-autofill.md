@@ -9,16 +9,16 @@ summary: "The Record AutoFill evaluator watches a record-picker field, resets de
 keywords: [recordAutoFillLogic, RecordAutoFill, record autofill, another_record, current_record, recordFieldKey, fieldName, populateOptions, condition, watch map, cache, stale response, field.updated, record.context.set]
 sources:
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1064"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L1-L1064"
   - type: source
     ref: "src/formjs/extention/evaluations.ts#L10, #L27, #L40"
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js#L1-L7"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator module).js#L1-L7"
     note: "a second module for the same service; nothing imports it"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L340-L640, #L660-L1147"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L340-L640, #L660-L1147"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
     note: "host app: fires the record context; this evaluator is not in the re-evaluation list"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844"
@@ -30,7 +30,7 @@ related: [reference/autofill, reference/schema-keys, reference/feel-context, ref
 
 # Record AutoFill evaluator
 
-The Record AutoFill evaluator fills fields from **another record**. A picker field holds a record reference. When it changes, the evaluator clears the dependent fields, fetches that record's variables, checks an optional FEEL condition, and writes one variable into each dependent field. For a dropdown, radio or checklist it can instead replace the options (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L181-L250`, `#L578-L664`).
+The Record AutoFill evaluator fills fields from **another record**. A picker field holds a record reference. When it changes, the evaluator clears the dependent fields, fetches that record's variables, checks an optional FEEL condition, and writes one variable into each dependent field. For a dropdown, radio or checklist it can instead replace the options (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L181-L250`, `#L578-L664`).
 
 > Naming: the source uses a domain word for the record everywhere. This doc uses neutral names: config key `recordAutoFillLogic`, behaviours `current_record` / `another_record`, sub-keys `recordFieldKey`, `recordType`, `recordPhase`, `currentRecordFieldName`, event `record.context.set`. Each is the source name with that one word replaced. The original names appear only in source ref paths. Refs without a file name below point to the evaluator file. API addresses are described, not quoted.
 
@@ -40,7 +40,7 @@ The Record AutoFill evaluator fills fields from **another record**. A picker fie
 |---|---|
 | Service name | the record autofill evaluator, last in `__init__` (`src/formjs/extention/evaluations.ts#L27`, `#L40`) |
 | Loaded in | the viewer only |
-| File | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js` (1,064 lines) |
+| File | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js` (1,064 lines) |
 | `$inject` | `['eventBus', 'form', 'feelContextProvider']` (`#L1064`) |
 | Schema key read | `recordAutoFillLogic` on keyed fields: `behavior`, `condition`, `currentRecordFieldName`, `recordFieldKey`, `recordType`, `recordPhase`, `fieldName`, `populateOptions` (`#L132-L147`, `#L386-L405`, `#L557-L586`) |
 | Events in | `form.init` → build the watch map after 50 ms (`#L33-L37`); `record.context.set` → store the payload (`#L38-L40`); `changed` → evaluate after 10 ms (`#L41-L54`); `propertiesPanel.updated` → rebuild the watch map (`#L56-L62`) |
@@ -79,7 +79,7 @@ For each watched picker key (`#L192-L221`):
 ## `current_record`
 
 - The current-record method evaluates `currentRecordFieldName` as FEEL to get a field name and returns that key from the **current form data** (`#L557-L573`).
-- At runtime this path is not reached. Only `another_record` fields enter the watch map (`#L135`), and fields are evaluated only as dependents of a watched key (`#L192-L216`). The evaluator has no `evaluateAll()`, and the host's re-evaluation list does not include it (`src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891`).
+- At runtime this path is not reached. Only `another_record` fields enter the watch map (`#L135`), and fields are evaluated only as dependents of a watched key (`#L192-L216`). The evaluator has no `evaluateAll()`, and the host's re-evaluation list does not include it (`src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891`).
 
 ## The cache
 
@@ -88,7 +88,7 @@ For each watched picker key (`#L192-L221`):
 
 ## The panel side
 
-- Provider at priority 1000; it `push`es its entries into "Form Logics" for 17 types (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L354`, `#L360-L370`, `#L401`).
+- Provider at priority 1000; it `push`es its entries into "Form Logics" for 17 types (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L354`, `#L360-L370`, `#L401`).
 - Entry ids end in `-autofill-<part>-<field id>`, unique per field (`#L489-L590`).
 - Changing a setting resets the ones below it: a new behaviour clears the other behaviour's keys (and `condition` when switching to `current_record`), a new type clears phase and field, a new phase clears the field (`#L420-L469`).
 - The condition is a `FeelEntry` with `feel: 'required'`, label "Condition (If)" (`#L600-L635`).
@@ -101,10 +101,10 @@ For each watched picker key (`#L192-L221`):
 - **Unreachable `current_record` mode** (above).
 - **Date values become UTC ISO strings.** A `YYYY-MM-DD HH:mm:ss` value is parsed as local time and returned with `toISOString()`, which can move the date and does not match the date field's own format (`#L883-L895`).
 - **Schema mutation** for options, plus an editor event name (`field.updated`) reused in the viewer (`#L689-L699`).
-- **Hooks after an early `return null`** in the panel entries, for example the condition entry returns before `useService` (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L607-L612`).
+- **Hooks after an early `return null`** in the panel entries, for example the condition entry returns before `useService` (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L607-L612`).
 - **Debug logging is on** (`_debug = true`) (`#L20`).
 - **JavaScript fallback** (`#L1045`).
-- **Duplicate module.** A second module file registers the same service again; nothing imports it (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js#L1-L7`).
+- **Duplicate module.** A second module file registers the same service again; nothing imports it (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator module).js#L1-L7`).
 
 ## In the Field Guide rebuild
 

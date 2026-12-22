@@ -590,7 +590,7 @@
   "on": null,
   "fieldType": "textfield / text",
   "pattern": "plain context reference",
-  "plain": "Display ticket metadata provided by the host.",
+  "plain": "Display record metadata provided by the host.",
   "lesson": null,
   "expression": "record_number",
   "alternatives": [],

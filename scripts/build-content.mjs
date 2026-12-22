@@ -17,9 +17,9 @@ const outDir = join(root, 'public');
 const docsOut = join(outDir, 'docs');
 const SITE = process.env.SITE_URL || 'https://samabaasi.github.io/formjs';
 
-const KINDS = ['guide', 'lesson', 'article', 'reference', 'sample', 'decision', 'meta'];
+const KINDS = ['guide', 'lesson', 'article', 'reference', 'sample', 'decision', 'meta', 'issue'];
 const STATUSES = ['verified-against-source', 'article-differs-source-wins', 'planned', 'decision', 'original-article'];
-const SOURCE_TYPES = ['source', 'article', 'sample', 'decision', 'upstream', 'test', 'review'];
+const SOURCE_TYPES = ['source', 'article', 'sample', 'decision', 'upstream', 'test', 'review', 'community', 'history'];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -53,15 +53,23 @@ for (const file of walk(contentDir).sort()) {
 }
 
 // Lessons: the lab and steps the lesson page runs (content/meta/lesson-format.md).
-const LAB_TYPES = ['studio', 'feel', 'inspector', 'compare'];
+const LAB_TYPES = ['studio', 'feel', 'inspector', 'compare', 'build'];
 const CHECK_KEYS = {
   selected: ['field'], schema: ['field', 'path'], data: ['field'], submitErrors: [], state: ['field', 'property'],
-  feelResult: [], feelExpression: ['includes'], feelClean: []
+  feelResult: [], feelExpression: ['includes'], feelClean: [],
+  build: ['path'], palette: ['includes'], labError: []
 };
+const BUILD_CHOICES = ['type', 'label', 'group', 'keyed', 'emptyValue', 'style', 'registerIn', 'panelGroup'];
+// the evaluator kit (src/book/build/evaluator.ts): its choices, then the stats a check may read
+const EVALUATOR_CHOICES = ['property', 'expression', 'trigger', 'guard', 'passes', 'onError'];
+const EVALUATOR_PATHS = [...EVALUATOR_CHOICES, 'runs', 'writes', 'passesRun', 'loopStopped', 'ruleError'];
 const STATE_PROPERTIES = ['required', 'readonly', 'disabled', 'hidden'];
 const sampleIds = new Set(readdirSync(join(root, 'src/samples')).filter((f) => f.endsWith('.form.json')).map((f) => f.replace('.form.json', '')));
 try {
-  for (const m of readFileSync(join(root, 'src/samples/lessons/index.ts'), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) sampleIds.add(m[1]);
+  const dir = join(root, 'src/samples/lessons');
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
+    for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/\bid:\s*'([^']+)'/g)) sampleIds.add(m[1]);
+  }
 } catch { /* no lesson samples */ }
 const exampleIds = new Set(JSON.parse(readFileSync(join(root, 'src/data/feel-examples.json'), 'utf8')).map((e) => e.id));
 for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
@@ -73,6 +81,10 @@ for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
   if (!LAB_TYPES.includes(lab.type)) at(`lab.type "${lab.type}" not in ${LAB_TYPES.join('|')}`);
   if (lab.sample && !sampleIds.has(lab.sample)) at(`lab.sample "${lab.sample}" is not a sample (${[...sampleIds].join(', ')})`);
   if (lab.example && !exampleIds.has(lab.example)) at(`lab.example "${lab.example}" is not in src/data/feel-examples.json`);
+  const evaluatorKit = lab.type === 'build' && lab.kit === 'evaluator';
+  if (lab.kit && (lab.type !== 'build' || !['component', 'evaluator'].includes(lab.kit))) at(`lab.kit "${lab.kit}" needs type build and component|evaluator`);
+  const startKeys = evaluatorKit ? EVALUATOR_CHOICES : BUILD_CHOICES;
+  if (lab.type === 'build' && lab.start && Object.keys(lab.start).some((k) => !startKeys.includes(k))) at(`lab.start keys must be in ${startKeys.join('|')}`);
   if (lab.type === 'feel' && !lab.example && !lab.expression && !lab.sample) at('a feel lab needs "example", "expression" or "sample"');
   if (lab.mode && !['standard', 'extended'].includes(lab.mode)) at(`lab.mode "${lab.mode}" not standard|extended`);
   if (!Array.isArray(steps) || !steps.length) { at('"steps" must be a non-empty list'); continue; }
@@ -87,8 +99,25 @@ for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
     if ((c.kind === 'data' || c.kind === 'feelResult' || c.kind === 'state') && c.equals === undefined) at(`steps[${i}].check (${c.kind}) needs "equals"`);
     if (c.kind === 'submitErrors' && !c.includes && !c.excludes) at(`steps[${i}].check (submitErrors) needs "includes" or "excludes"`);
     if (['feelResult', 'feelExpression', 'feelClean'].includes(c.kind) && lab.type !== 'feel') at(`steps[${i}].check (${c.kind}) needs a feel lab`);
-    if (['selected', 'schema'].includes(c.kind) && lab.type !== 'studio') at(`steps[${i}].check (${c.kind}) needs a studio lab`);
+    if (['selected', 'schema'].includes(c.kind) && !['studio', 'build'].includes(lab.type)) at(`steps[${i}].check (${c.kind}) needs a studio or build lab`);
+    if (['build', 'palette', 'labError'].includes(c.kind) && lab.type !== 'build') at(`steps[${i}].check (${c.kind}) needs a build lab`);
+    const buildPaths = evaluatorKit ? EVALUATOR_PATHS : BUILD_CHOICES;
+    if (c.kind === 'build' && !buildPaths.includes(c.path)) at(`steps[${i}].check.path "${c.path}" not in ${buildPaths.join('|')}`);
+    if (c.kind === 'build' && c.equals === undefined) at(`steps[${i}].check (build) needs "equals"`);
+    if (c.kind === 'labError' && !c.includes && !c.absent) at(`steps[${i}].check (labError) needs "includes" or "absent: true"`);
   });
+}
+
+// Common issues: an area each, the symptom in one line, and how often it was seen.
+const ISSUE_AREAS = ['Registration & DI', 'Event bus', 'Properties Panel', 'Rendering', 'FEEL', 'Lock & visibility', 'Validation & data', 'Build & packages'];
+for (const d of docs.filter((x) => x.meta.kind === 'issue')) {
+  const at = (msg) => errors.push(`${d.file}: ${msg}`);
+  if (!ISSUE_AREAS.includes(d.meta.area)) at(`area "${d.meta.area}" not in ${ISSUE_AREAS.join(' | ')}`);
+  if (typeof d.meta.symptom !== 'string' || !d.meta.symptom.trim()) at('"symptom" (one line: what you see) is required');
+  if (typeof d.meta.seen !== 'string' || !d.meta.seen.trim()) at('"seen" (how often, and where) is required');
+  if (typeof d.meta.order !== 'number') at('"order" is required');
+  for (const h of ['## What you see', '## Why it happens', '## The fix']) if (!d.body.includes(h)) at(`needs the section "${h}"`);
+  for (const s of d.meta.sources || []) if (s.type === 'community' && !/^https:\/\//.test(s.url || '')) at(`a community source needs its https "url" (${s.ref})`);
 }
 
 // Articles: a topic each (the series page filters by it); reference docs: a sidebar group.
@@ -132,7 +161,7 @@ if (errors.length) {
   process.exit(1);
 }
 
-const ORDER = { meta: 0, guide: 1, decision: 2, reference: 3, lesson: 4, sample: 5, article: 6 };
+const ORDER = { meta: 0, guide: 1, decision: 2, reference: 3, issue: 4, lesson: 5, sample: 6, article: 7 };
 docs.sort((a, b) => (ORDER[a.meta.kind] - ORDER[b.meta.kind]) || String(a.meta.order ?? a.meta.id).localeCompare(String(b.meta.order ?? b.meta.id), 'en', { numeric: true }));
 
 rmSync(docsOut, { recursive: true, force: true });
@@ -153,6 +182,7 @@ for (const d of docs) {
     Object.assign(entry, { url: `/articles/${id.replace(/^article\//, '')}`, order: d.meta.order, topic: d.meta.topic, minutes: Math.max(1, Math.round(words / 230)), corrections: (box.match(/^> \d+\. /gm) || []).length, lessons });
   }
   if (kind === 'reference') Object.assign(entry, { group: d.meta.group, groupOrder: d.meta.group_order ?? 99 });
+  if (kind === 'issue') Object.assign(entry, { url: `/issues/${id.replace(/^issue\//, '')}`, area: d.meta.area, symptom: d.meta.symptom, seen: d.meta.seen, order: d.meta.order });
   if (kind === 'lesson') {
     const { order, part, tracks = [], minutes, lab, steps } = d.meta;
     Object.assign(entry, { url: `/book/${id.replace(/^lesson\//, '')}`, order, part, tracks, minutes, lab, steps });
@@ -173,7 +203,7 @@ const written = new Map(index.filter((d) => d.kind === 'lesson').map((d) => [d.o
 for (const p of curriculum) for (const l of p.lessons) if (written.has(l.order)) l.url = written.get(l.order);
 writeFileSync(join(docsOut, 'curriculum.json'), JSON.stringify({ parts: curriculum }, null, 1));
 
-const label = { meta: 'About these docs', guide: 'Guides', decision: 'Decisions', reference: 'Reference', lesson: 'Lessons', sample: 'Samples', article: 'Articles (original text, with corrections)' };
+const label = { meta: 'About these docs', guide: 'Guides', decision: 'Decisions', reference: 'Reference', issue: 'Common issues (symptom, cause, fix)', lesson: 'Lessons', sample: 'Samples', article: 'Articles (original text, with corrections)' };
 let llms = `# Form.js Field Guide
 
 > Learn to extend bpmn-io Form.js 1.21.2: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. Every claim is checked against the source code; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.

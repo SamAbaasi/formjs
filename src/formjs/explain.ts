@@ -10,7 +10,7 @@ import { isTemporal } from './feel/temporal';
 import { feelString } from './feel/engine';
 import type { RuleState } from './runtime/BooleanRuleEvaluator';
 import { allComponents, identifierOf } from './runtime/schema';
-import { resolveFieldLock } from './runtime/lock';
+import { isLockable, resolveFieldLock } from './runtime/lock';
 
 export type LogicProperty = 'disabled' | 'readonly' | 'required' | 'hidden' | 'persistent';
 export const LOGIC_PROPERTIES: LogicProperty[] = ['disabled', 'readonly', 'required', 'hidden', 'persistent'];
@@ -67,7 +67,7 @@ function ruleText(s: RuleState) {
 }
 
 /** One row for one field and property, or null when nothing is set. */
-function explain(property: LogicProperty, s: RuleState, c: any, formReadonly: boolean, formDisabled: boolean, all: boolean): LogicRow | null {
+function explain(property: LogicProperty, s: RuleState, c: any, formReadonly: boolean, formDisabled: boolean, all: boolean, lockable = true): LogicRow | null {
   if (!all && !s.static && !s.expression && !(formReadonly && property === 'readonly' && c.key)) return null;
   const row = {
     id: s.id, label: c.label || c.text || s.id, type: c.type, property,
@@ -75,6 +75,10 @@ function explain(property: LogicProperty, s: RuleState, c: any, formReadonly: bo
   };
   const on = (yes: string, no: string, effective: boolean, why: string): LogicRow => ({ ...row, effective, effectiveText: effective ? yes : no, why });
 
+  if ((property === 'readonly' || property === 'disabled') && !lockable) {
+    // FieldLock wraps only fields a user edits (FieldLock.ts, lock.ts isLockable)
+    return on('', 'not locked', false, `A ${c.type} is not locked: it only shows something or holds other fields, so FieldLock does not wrap it. Each field inside follows its own settings and rules.`);
+  }
   if (property === 'readonly' || property === 'disabled') {
     const lock = resolveFieldLock({
       formReadonly,
@@ -133,7 +137,8 @@ export function collectLogicRows(get: GetService, options: { properties?: LogicP
     for (const property of properties) {
       const state: RuleState | undefined = get(EVALUATOR[property])?.getState(id);
       if (!state) continue;
-      const row = explain(property, state, c, formReadonly, formDisabled, all);
+      const lockable = isLockable(c.type || '', get('formFields')?.get?.(c.type)?.config || {});
+      const row = explain(property, state, c, formReadonly, formDisabled, all, lockable);
       if (row) rows.push(row);
     }
   }

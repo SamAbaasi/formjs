@@ -2,9 +2,9 @@
  * The FEEL context every Form Logics rule sees.
  *
  * Source: extention/FeelContextProvider.js and extention/feelContextVariables.js.
- * Renamed: the host's "ticket" keys are "record" keys here (ticket -> record,
- * ticket_info -> record_info, and the record_* keys). The host event
- * `ticket.context.set` is `record.context.set`.
+ * Renamed: the host's keys use the neutral domain word "record" here
+ * (record, record_info and the record_* keys). The host event
+ * is `record.context.set`.
  *
  * Build order (later steps win):
  *   1. host keys, only where no form field (and no data key) has the same key;

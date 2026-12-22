@@ -1,0 +1,10 @@
+{
+  "type": "default",
+  "id": "lesson_13_datetime",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "datetime", "id": "f_visit_day", "key": "visit_day", "label": "Visit day", "subtype": "date", "dateLabel": "Visit day", "validate": { "required": true } },
+    { "type": "datetime", "id": "f_shift", "key": "shift", "label": "Shift starts", "subtype": "time", "timeLabel": "Shift starts", "timeSerializingFormat": "no_timezone", "readonly": true, "description": "Saved earlier by the built-in field." },
+    { "type": "datetime", "id": "f_visit_at", "key": "visit_at", "label": "Visit at", "subtype": "datetime", "dateLabel": "Visit at", "timeLabel": "Time", "timeSerializingFormat": "no_timezone" }
+  ]
+}

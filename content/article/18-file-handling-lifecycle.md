@@ -31,7 +31,7 @@ related: [reference/components, reference/events]
 >
 > The source code (`src/formjs`, form-js 1.21.2) wins where this article differs. The article text below is unchanged apart from neutral names.
 >
-> 1. **Article:** `CustomForm.uploadPendingFiles` uploads the files. **Source:** `CustomForm` has no such method. The host uploads with its own helper, which returns file references per field. (`src/formjs/index.ts#L80-L180`; `src/api/ticketFiles/index.ts#L129`)
+> 1. **Article:** `CustomForm.uploadPendingFiles` uploads the files. **Source:** `CustomForm` has no such method. The host uploads with its own helper, which returns file references per field. (`src/formjs/index.ts#L80-L180`; `src/api/(record files)/index.ts#L129`)
 > 2. **Article:** `registerFileUploadHandler` wires uploads. **Source:** It is legacy: it queries the DOM, uses `alert()`, and its only call site is commented out. (`src/formjs/index.ts#L157-L175`; `src/formjs/components/FormViewer/FormViewer.tsx#L1-L34`)
 >
 > Reference: `reference/components`, `reference/events`. Taught in lessons 57 (Files: from selection to upload) — see `guide/curriculum`.

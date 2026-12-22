@@ -1,0 +1,21 @@
+{
+  "$comment": "Lesson 64 (Feeding host context and re-evaluating). Synthetic. Two read-only rules that look alike: one reads the form field `status`, the other the host key `record_status`, which no field owns. A Binding shows the host value. The inspector's 'Status' buttons stand in for the host: they send a new record context.",
+  "type": "default",
+  "id": "lesson_host_context",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "select", "id": "f_status", "key": "status", "label": "Status (a form field)",
+      "values": [ { "label": "Open", "value": "open" }, { "label": "Closed", "value": "closed" } ],
+      "defaultValue": "open" },
+    { "type": "textfield", "id": "f_approver_note", "key": "approver_note", "label": "Approver note (reads status)",
+      "defaultValue": "Checked by Team A",
+      "readonlyExpression": "=status = \"closed\"" },
+    { "type": "textfield", "id": "f_closing_note", "key": "closing_note", "label": "Closing note (reads record_status)",
+      "defaultValue": "Parts ordered",
+      "readonlyExpression": "=record_status = \"closed\"" },
+    { "type": "textfield", "id": "f_host_status", "key": "host_status", "label": "Record status from the host (Binding)",
+      "readonly": true,
+      "feelExpression": "=record_status" }
+  ]
+}

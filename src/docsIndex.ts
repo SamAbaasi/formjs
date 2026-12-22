@@ -15,6 +15,9 @@ export type Entry = {
   // reference only: sidebar group
   group?: string; groupOrder?: number;
 };
+export type IssueEntry = Entry & { area: string; symptom: string; seen: string; order: number };
+export const issuesOf = (docs: Entry[]) => docs.filter((d): d is IssueEntry => d.kind === 'issue').sort((a, b) => a.order - b.order);
+export const issueSlug = (d: Entry) => d.id.replace(/^issue\//, '');
 export type ArticleEntry = Entry & { order: number; topic: string; minutes: number; corrections: number; lessons: number[] };
 export type PlannedLesson = { order: number; title: string; articles: string[]; lab: string; optional: boolean; url?: string };
 export type Part = { part: number; title: string; lessons: PlannedLesson[] };

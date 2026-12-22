@@ -1,0 +1,12 @@
+{
+  "type": "default",
+  "id": "lesson_07_field_config",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "textfield", "id": "f_reference", "key": "reference", "label": "Reference" },
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team", "dropdown_config": { "data_source": "manual", "is_searchable": true, "static_values": [{ "label": "Service desk", "value": "desk" }, { "label": "Field crew", "value": "field" }] } },
+    { "type": "datetime", "id": "f_visit_day", "key": "visit_day", "label": "Visit day", "subtype": "date", "dateLabel": "Visit day" },
+    { "type": "fileupload", "id": "f_evidence", "key": "evidence", "label": "Evidence", "validate": { "maxFileNumber": 3, "maxTotalSize": 10 } },
+    { "type": "text", "id": "f_intro", "text": "A text view has no key: it shows, it never holds a value." }
+  ]
+}

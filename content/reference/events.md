@@ -19,13 +19,13 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L38-L70"
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L32-L60"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L32-L60"
   - type: source
     ref: "src/formjs/extention/FieldLock/FieldLock.ts#L4"
   - type: source
     ref: "src/formjs/components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx#L346-L356"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L932"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L932"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9563-L9572 (form.init fires in the constructor)"
   - type: upstream
@@ -64,8 +64,8 @@ form-js gives every form one `eventBus` service (from diagram-js). The extension
 | `form.rendered` | the extension's `CustomForm.importSchema` | Required, Hide, Persistent, ShowLatestValue | `src/formjs/index.ts#L106-L126` |
 | `submit` | form-js `submit()` | Required, DateTimeValidation validator | upstream `dist/index.es.js#L9643-L9659` |
 | `disabled.states.changed`, `readonly.states.changed` | Disabled, Readonly | FieldLock | `src/formjs/extention/FieldLock/FieldLock.ts#L4` |
-| `record.context.set` | host page | FeelContextProvider, LatestBinding, RecordAutoFill | `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L866-L869` |
-| `record.variables.set` | host page | LatestBinding | `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L870-L872` |
+| `record.context.set` | host page | FeelContextProvider, LatestBinding, RecordAutoFill | `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L866-L869` |
+| `record.variables.set` | host page | LatestBinding | `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L870-L872` |
 | `dropdown:labelSelected` (DOM) | API single-select dropdown | Binding (on `document`) | `src/formjs/components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx#L346-L356` |
 
 ## form-js events the extension relies on
@@ -94,7 +94,7 @@ All delays are `setTimeout` in milliseconds. "pp.updated" is `propertiesPanel.up
 | ShowLatestValue | yes | 10 | pp.updated, `form.rendered` | `src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L30-L58` |
 | Binding | yes | 10 | DOM `dropdown:labelSelected` | `src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L21-L58` |
 | LatestBinding | 60 | 10 | `import.done` 80, `record.variables.set` 20, `record.context.set` 20 | `src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L40-L70` |
-| RecordAutoFill | 50 (builds its watch map) | yes, checks **all** data keys | `record.context.set`, pp.updated | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L34-L60` |
+| RecordAutoFill | 50 (builds its watch map) | yes, checks **all** data keys | `record.context.set`, pp.updated | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L60` |
 | DateTimeValidation evaluator | 50 | gated on `event.field` | pp.updated | `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L63-L90` |
 | DateTimeValidation validator | yes | — | `datetime.validation.changed`, `submit` | `src/formjs/extention/Validation/DateTimeValidationValidator.js#L11-L25` |
 | Grid validation evaluator / validator | yes | yes | pp.updated | `src/formjs/extention/GridFieldValidation/GridFieldValidationEvaluator.js#L15-L42`, `src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L9` |
@@ -104,7 +104,7 @@ All delays are `setTimeout` in milliseconds. "pp.updated" is `propertiesPanel.up
 Notes:
 
 - **The date-validation gate never filters.** It skips work unless `!field || isDateTimeField(field.id)`, but `changed` has no `field`, so it re-runs on every change. `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L80`; upstream `dist/index.es.js#L9838-L9844`
-- **RecordAutoFill treats every data key as changed** on each `changed` event, because it reads `Object.keys(event.data)`. `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L42-L52`
+- **RecordAutoFill treats every data key as changed** on each `changed` event, because it reads `Object.keys(event.data)`. `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L52`
 - **Nothing unsubscribes.** Evaluators never call `off`, and `CustomForm.destroy` only calls the base `destroy`. `src/formjs/index.ts#L131-L134`
 - Field wrappers also listen to `changed`: dropdown (`#L13`, plus `form.init` `#L27`), table (`#L12`, `#L26`), radio, checklist, html (on/off inside the component), attachment, image list. `src/formjs/fieldTypes/dropdown/render/index.js#L13-L30`, `src/formjs/fieldTypes/radio/render/index.js#L13-L37`, `src/formjs/fieldTypes/ImageViewField/render/index.js#L29-L54`
 - The host hook `useFormLogicEngine` adds its own `changed` handler for `autoFillLogic` and removes it on cleanup. `src/formjs/logics/useFormLogicEngine.ts#L116-L226`
@@ -120,7 +120,7 @@ Notes:
 | `hidden.states.changed` | Hide | the states | none | `src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L124` |
 | `persistent.states.changed` | Persistent | the states | none | `src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L135` |
 | `showLatestValue.states.changed` | ShowLatestValue | the states | none | `src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L132` |
-| `field.updated` | RecordAutoFill, after it fills the choices of a dropdown, checklist or radio | `{ field }` only (not the upstream shape) | form-js internals | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L699`, `#L733`, `#L766` |
+| `field.updated` | RecordAutoFill, after it fills the choices of a dropdown, checklist or radio | `{ field }` only (not the upstream shape) | form-js internals | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L699`, `#L733`, `#L766` |
 | `propertiesPanel.getSchema` | table properties provider | — | none | `src/formjs/fieldTypes/table/propertiesPanel/TablePropertiesProvider.js#L745` |
 | `conditionChecker.remove`, `error` | `utils/ConditionChecker.js` (an orphan file) | — | — | `src/formjs/utils/ConditionChecker.js#L63-L100` |
 | `changed` | orphan `Useformlogicengine1.ts` | — | — | `src/formjs/logics/Useformlogicengine1.ts#L528` |
@@ -129,13 +129,13 @@ Hide, Persistent and ShowLatestValue fire their events but nobody listens. They 
 
 ## Host events
 
-The host detail page, after creating each form, does this in order. `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892`
+The host detail page, after creating each form, does this in order. `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892`
 
 1. Fires `record.context.set` with the record id and its general information (see `reference/feel-context` for the keys).
 2. Fires `record.variables.set` with `{ variables }` from the process.
 3. Calls `form.get(name, false)?.evaluateAll?.()` on nine services: latestBinding, binding, dateTimeValidation, disabled, hide, persistent, readonly, required, showLatestValue.
 
-Listeners: FeelContextProvider stores the context (`src/formjs/extention/FeelContextProvider.js#L90-L92`); LatestBinding stores the variables and re-runs after 20 ms on either event (`src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L49-L63`); RecordAutoFill re-runs on the context event (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L38-L41`).
+Listeners: FeelContextProvider stores the context (`src/formjs/extention/FeelContextProvider.js#L90-L92`); LatestBinding stores the variables and re-runs after 20 ms on either event (`src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L49-L63`); RecordAutoFill re-runs on the context event (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L38-L41`).
 
 ## The one DOM CustomEvent
 
@@ -159,7 +159,7 @@ Some components need to share state that is not a DI service, so they hang it on
 | Property | Set by | Read by | Ref |
 |---|---|---|---|
 | `_pendingFilesRef` (`{ current: Map }`, files picked but not yet uploaded) | `CustomForm` constructor; again by the attachment and image-list render modules if missing; the host page | `FileUpload`, `FormImageUploader` | `src/formjs/index.ts#L82-L89`, `src/formjs/fieldTypes/attachment/render/index.js#L11-L15`, `src/formjs/fieldTypes/ImageViewField/render/index.js#L21-L25`, `src/formjs/components/FileUpload/FileUpload.tsx#L91-L104`, `src/formjs/components/FormImageUploader/FormImageUploader.tsx#L156-L181` |
-| `_nativeContext` (record id and task id for uploads) | the host page only | `FileUpload`, `FormImageUploader` | `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L927-L932`, `src/formjs/components/FileUpload/FileUpload.tsx#L312`, `src/formjs/components/FormImageUploader/FormImageUploader.tsx#L327` |
+| `_nativeContext` (record id and task id for uploads) | the host page only | `FileUpload`, `FormImageUploader` | `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L927-L932`, `src/formjs/components/FileUpload/FileUpload.tsx#L312`, `src/formjs/components/FormImageUploader/FormImageUploader.tsx#L327` |
 
 ## In the Field Guide rebuild (decision)
 

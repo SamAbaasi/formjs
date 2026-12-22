@@ -41,7 +41,7 @@ related: [reference/evaluator-binding, reference/components, reference/schema-ke
 >
 > Reference: `reference/evaluator-binding`, `reference/components`, `reference/schema-keys`, `reference/known-risks`. Taught in lessons 44 (Conditional options: priority vs merge), 54 (What actually gets submitted) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs; a few words were reworded for the privacy filter or to avoid loading remote images.*
 
 *Part 13 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

@@ -49,7 +49,7 @@ related: [reference/properties-panel-providers, reference/fx-toggle-pattern, ref
 >
 > Reference: `reference/properties-panel-providers`, `reference/fx-toggle-pattern`, `reference/schema-keys`. Taught in lessons 21 (One shared "Form Logics" group), 35 (Hide: native condition vs custom rule) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 19 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

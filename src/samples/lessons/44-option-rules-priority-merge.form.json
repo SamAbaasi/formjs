@@ -1,0 +1,24 @@
+{
+  "type": "default",
+  "id": "lesson_44_option_rules",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "select", "id": "f_site_type", "key": "site_type", "label": "Site type",
+      "values": [{ "label": "Office", "value": "office" }, { "label": "Warehouse", "value": "warehouse" }, { "label": "Data center", "value": "datacenter" }] },
+    { "type": "checkbox", "id": "f_after_hours", "key": "after_hours", "label": "Work after hours" },
+    { "type": "radio", "id": "f_crew_first", "key": "crew_first", "label": "Crew · first matching rule",
+      "values": [{ "label": "Day team", "value": "day_team" }, { "label": "Night team", "value": "night_team" }, { "label": "Security escort", "value": "escort" }, { "label": "Cooling specialist", "value": "cooling" }],
+      "radio_config": { "priority_mode": true, "conditional_rules": [
+        { "condition": "=after_hours = true", "visible_options": ["night_team", "escort"] },
+        { "condition": "=site_type = \"datacenter\"", "visible_options": ["day_team", "cooling"] },
+        { "condition": "=true", "visible_options": ["day_team"] }
+      ] } },
+    { "type": "checklist", "id": "f_crew_all", "key": "crew_all", "label": "Crew · every matching rule",
+      "values": [{ "label": "Day team", "value": "day_team" }, { "label": "Night team", "value": "night_team" }, { "label": "Security escort", "value": "escort" }, { "label": "Cooling specialist", "value": "cooling" }],
+      "checklist_config": { "priority_mode": false, "conditional_rules": [
+        { "condition": "=after_hours = true", "visible_options": ["night_team", "escort"] },
+        { "condition": "=site_type = \"datacenter\"", "visible_options": ["day_team", "cooling"] },
+        { "condition": "=true", "visible_options": ["day_team"] }
+      ] } }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "default",
+  "id": "lesson_41_required_at_runtime",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "radio", "key": "outcome", "label": "Visit outcome", "id": "f_outcome", "values": [ { "label": "Completed", "value": "completed" }, { "label": "Follow-up needed", "value": "follow_up" } ] },
+    { "type": "textarea", "key": "open_work", "label": "What is still open?", "id": "f_open_work", "requiredExpression": "=outcome = \"follow_up\"" },
+    { "type": "textfield", "key": "closing_photo", "label": "Closing photo reference", "id": "f_closing_photo", "validate": { "required": true }, "conditional": { "hide": "=record_status = \"open\"" } }
+  ]
+}

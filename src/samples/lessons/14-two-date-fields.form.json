@@ -1,0 +1,12 @@
+{
+  "type": "default",
+  "id": "lesson_14_two_date_fields",
+  "schemaVersion": 19,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "datetime", "id": "f_visit_day", "key": "visit_day", "label": "Visit day", "subtype": "date", "dateLabel": "Visit day" },
+    { "type": "checkbox", "id": "f_plan_return", "key": "plan_return", "label": "Plan a return visit", "defaultValue": true },
+    { "type": "datetime", "id": "f_return_day", "key": "return_day", "label": "Return day", "subtype": "date", "dateLabel": "Return day",
+      "conditional": { "hide": "=plan_return = false" } }
+  ]
+}

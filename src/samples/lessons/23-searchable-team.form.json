@@ -1,0 +1,13 @@
+{
+  "$comment": "Lesson 23 (A searchable select). Synthetic. A Dropdown+ on the mock API's 12 teams, not searchable yet, and one on its 480 assets.",
+  "type": "default",
+  "id": "lesson_searchable_team",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "dropdown", "id": "f_team", "key": "team", "label": "Team",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/teams", "is_searchable": false } },
+    { "type": "dropdown", "id": "f_asset", "key": "asset", "label": "Asset",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/assets", "is_searchable": true } }
+  ]
+}

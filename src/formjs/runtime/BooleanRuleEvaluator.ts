@@ -96,8 +96,13 @@ export abstract class BooleanRuleEvaluator {
     const ctx = context ?? this.buildContext();
     const next = new Map<string, RuleState>();
     let changed = false;
+    const rows = rowScoped(schema.components || []);
     for (const c of allComponents(schema.components || [])) {
       if (!this.applies(c)) continue;
+      // A rule inside a dynamic list that reads its row (`this.x`, `parent`, `_i_`) has one
+      // answer per row; one form-wide state would be wrong for every row. Hide is left to
+      // form-js, which evaluates conditional.hide per row; the other rules do not apply.
+      if (rows.has(c) && LOCAL_NAMES.test(this.readExpression(c) || '')) continue;
       const state = this.computeState(c, ctx);
       next.set(state.id, state);
       if (this.states.get(state.id)?.value !== state.value) changed = true;
@@ -140,4 +145,16 @@ export function expressionAt(c: Component, key: string): string | null {
   if (typeof v !== 'string' || !v.trim()) return null;
   const text = v.trim();
   return text.startsWith('=') ? text : `=${text}`;
+}
+
+/** form-js's names for the current row and its parents inside a dynamic list. */
+const LOCAL_NAMES = /(^|[^\w.])(this|parent|_this_|_parent_|_i_)\b/;
+
+/** The components inside a dynamic list (one copy per row at run time). */
+function rowScoped(components: Component[], inRow = false, out = new Set<Component>()) {
+  for (const c of components) {
+    if (inRow) out.add(c);
+    if (Array.isArray(c.components)) rowScoped(c.components, inRow || c.type === 'dynamiclist', out);
+  }
+  return out;
 }

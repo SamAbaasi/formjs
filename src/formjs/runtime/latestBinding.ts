@@ -4,7 +4,7 @@
  *
  * Source: ../utils/latestBinding.ts (a host helper next to src/formjs/), used by
  * extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js.
- * Renamed: "ticket variables" are "record variables"; `activity_id` is `step_id`.
+ * Renamed: the variables are "record variables"; `activity_id` is `step_id`.
  * Changed: the "live" keys (always read from the form, never from history) are passed in
  * instead of being one hard-coded domain key. The default is `action`.
  */

@@ -1,0 +1,13 @@
+{
+  "type": "default",
+  "id": "lesson_39_nine_evaluators",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "radio", "key": "visit_type", "label": "Visit type", "id": "f_visit_type", "values": [ { "label": "Inspection", "value": "inspection" }, { "label": "Repair", "value": "repair" } ] },
+    { "type": "number", "key": "crew_size", "label": "Crew size", "id": "f_crew_size" },
+    { "type": "number", "key": "crew_hours", "label": "Crew hours (8 per person)", "id": "f_crew_hours", "readonly": true, "feelExpression": "=crew_size * 8" },
+    { "type": "textfield", "key": "supervisor", "label": "Supervisor", "id": "f_supervisor", "requiredExpression": "=crew_hours > 24" },
+    { "type": "textarea", "key": "parts_used", "label": "Parts used", "id": "f_parts_used", "conditional": { "hide": "=visit_type != \"repair\"" }, "requiredExpression": "=crew_size > 2" },
+    { "type": "textarea", "key": "last_fix", "label": "Last fix on this record", "id": "f_last_fix", "readonly": true, "latestBindingExpression": "=resolution" }
+  ]
+}

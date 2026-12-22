@@ -1,0 +1,19 @@
+{
+  "$comment": "Lesson 50 (The merge-errors pattern). Synthetic. Two custom validators decorate the same Form.js validator: a date and time rule on Visit ends, and cell rules plus a minimum row count on the grid. Parts used is also required, so Form.js and the grid add a message to the same field.",
+  "type": "default",
+  "id": "lesson_50_merge_errors",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "datetime", "id": "f_visit_start", "key": "visit_start", "label": "Visit starts", "subtype": "datetime" },
+    { "type": "datetime", "id": "f_visit_end", "key": "visit_end", "label": "Visit ends", "subtype": "datetime",
+      "validate": { "required": true },
+      "validation_rules": [ { "expression": "=value > visit_start", "message": "The visit must end after it starts." } ] },
+    { "type": "gridfield", "id": "f_parts", "key": "parts", "label": "Parts used",
+      "validate": { "required": true },
+      "grid_config": { "min_rows": 1, "max_rows": 10, "totals": false, "csv": false, "columns": [
+        { "key": "item", "label": "Item", "type": "text", "required": true },
+        { "key": "qty", "label": "Quantity", "type": "number", "rule": "=value > 0", "message": "Quantity must be more than 0" }
+      ] } }
+  ]
+}

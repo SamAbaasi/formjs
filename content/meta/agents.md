@@ -51,5 +51,5 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 1. Answer from these docs and cite the doc id and its sources.
 2. If an article and the source disagree, the source wins; say so.
 3. Never guess schema keys: they are listed in the reference docs.
-4. Use the neutral names ("record", not "ticket"); original source identifiers appear only in source refs.
+4. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
 5. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.

@@ -46,7 +46,7 @@ related: [reference/fx-toggle-pattern, reference/schema-keys, reference/evaluato
 >
 > Reference: `reference/fx-toggle-pattern`, `reference/schema-keys`, `reference/evaluator-readonly`, `reference/evaluator-show-latest-value`. Taught in lessons 32 (The fx toggle: static or expression), 33 (Required: from static to fx), 34 (Disabled vs read-only) — see `guide/curriculum`.
 
-> *Names neutralised: the domain word "ticket" is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
+> *Names neutralised: the original domain word is written "record" (code included, e.g. `RecordAutoFillEvaluator`, `record.context.set`); the original identifiers appear only in the source refs.*
 
 *Part 7 of the series: "Extending bpmn-io Form-JS Beyond Its Limits"*
 

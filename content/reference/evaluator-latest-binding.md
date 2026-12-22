@@ -26,7 +26,7 @@ sources:
     ref: "src/formjs/extention/LatestBindingEvaluator.test.ts#L1-L335"
     note: "original tests: never clears on else null; Binding skips owned fields; read-only guard"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
     note: "host app: fires the context and variables events, then calls evaluateAll()"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -88,7 +88,7 @@ For each owned field (`#L120-L184`):
 
 ## Host side
 
-- The host fires `record.context.set` and `record.variables.set` (variables with `name`, `latest_value`, `last_updated`, `history[{ value, time }]`), then calls `evaluateAll()` on nine services, Latest Binding first (`src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892`).
+- The host fires `record.context.set` and `record.variables.set` (variables with `name`, `latest_value`, `last_updated`, `history[{ value, time }]`), then calls `evaluateAll()` on nine services, Latest Binding first (`src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892`).
 - On submit, empty Latest Binding fields are left out, so the engine keeps the previous variable value (`src/utils/latestBinding.ts#L249-L268`).
 
 ## The panel side

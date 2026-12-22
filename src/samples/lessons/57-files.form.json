@@ -1,0 +1,12 @@
+{
+  "$comment": "Lesson 57 (Files: from selection to upload). Synthetic. A required Attachment with limits: two files, 5 MB in total, PNG, JPG or PDF only.",
+  "type": "default",
+  "id": "lesson_57_files",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "fileupload", "id": "f_site_photos", "key": "site_photos", "label": "Site photos",
+      "validate": { "required": true, "maxFileNumber": 2, "maxTotalSize": 5, "attachedValidationType": "whitelist", "whitelistAttachment": "png, jpg, pdf", "blacklistAttachment": "" } },
+    { "type": "textfield", "id": "f_photo_note", "key": "photo_note", "label": "Note" }
+  ]
+}

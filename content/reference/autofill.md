@@ -9,9 +9,9 @@ summary: The two AutoFill paths in the source - the RecordAutoFill evaluator (wa
 keywords: [autofill, record autofill, recordAutoFillLogic, autoFillLogic, current_record, another_record, watch map, cache, in-flight, stale response, race condition, populateOptions, filterBy, filterKey, mapResult, predefined_api_details, endpoint, loading, importSchema, useFormLogicEngine, record.context.set]
 sources:
   - type: source
-    ref: "src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1-L1064"
+    ref: "src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L1-L1064"
   - type: source
-    ref: "src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L347-L1147"
+    ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L347-L1147"
   - type: source
     ref: "src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L281-L661"
   - type: source
@@ -21,7 +21,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/evaluations.ts#L15-L41"
   - type: source
-    ref: "src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890"
+    ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (form.init fires once, in the constructor)"
   - type: upstream
@@ -61,13 +61,13 @@ Source identifiers are quoted as in the code, except that the domain word for th
 | In-flight dedupe | no | no |
 | Stale-response guard | no (changes during a fetch are dropped) | no |
 | Writes with | `form._setState({ data })` | `form._getState()` + `form._setState(...)` |
-| Sources | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L34-L250` | `src/formjs/logics/useFormLogicEngine.ts#L111-L233` |
+| Sources | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L250` | `src/formjs/logics/useFormLogicEngine.ts#L111-L233` |
 
 ## RecordAutoFill
 
 ### Schema
 
-`recordAutoFillLogic` holds (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L416-L470`):
+`recordAutoFillLogic` holds (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L416-L470`):
 
 | Key | Used by | Meaning |
 |---|---|---|
@@ -80,11 +80,11 @@ Source identifiers are quoted as in the code, except that the domain word for th
 | `fieldName` | `another_record` | the process variable to copy |
 | `populateOptions` | `another_record`, dropdown/checklist/radio only | use the variable as the field's options instead of its value |
 
-The panel resets dependants: changing `behavior` deletes the other behaviour's keys (and, for `current_record`, also `condition` and `populateOptions`); changing `recordType` clears phase and field name; changing `recordPhase` clears the field name (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L429-L466`).
+The panel resets dependants: changing `behavior` deletes the other behaviour's keys (and, for `current_record`, also `condition` and `populateOptions`); changing `recordType` clears phase and field name; changing `recordPhase` clears the field name (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L429-L466`).
 
 ### Panel entries
 
-Nine entries, all pushed into Form Logics (`src/formjs/fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js#L487-L593`):
+Nine entries, all pushed into Form Logics (`src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L487-L593`):
 
 | Entry (id prefix in source) | Shown when | Source |
 |---|---|---|
@@ -102,14 +102,14 @@ Each entry component returns `null` before it calls its hooks; see `reference/kn
 
 ### Runtime flow
 
-1. **Init.** On `form.init` the watch map is built after 50 ms (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L34-L37`). `form.init` fires once, in the `Form` constructor, before any schema import (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9572`). If the host imports the schema more than 50 ms later, the map stays empty.
-2. **Watch map.** Only fields with `behavior: another_record` and a `recordFieldKey` are added, keyed by that key with a leading `=` removed. It is a string strip, not a FEEL evaluation. Only `group` children are searched (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L101-L149`).
-3. **Rebuild.** The map is rebuilt only on `propertiesPanel.updated`, an editor event, so in the viewer it is never rebuilt after a re-import (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L57-L62`).
-4. **Trigger.** On every `changed` (unless `_evaluating`), all keys of `event.data` are treated as changed and `evaluateChangedFields` runs after 10 ms (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L42-L54`). `changed` carries the full state, so this is every data key, not the changed ones (upstream: `dist/index.es.js#L9838-L9844`).
-5. **Reset.** For each watched key, if the extracted record reference differs from the last one seen, all dependants are set to `null` with `_setState` first (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L194-L209`, `#L162-L176`).
-6. **Evaluate.** For a non-empty reference, every dependant is evaluated in parallel with `Promise.all` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L212-L226`).
-7. **Write.** Non-null results are merged into the *current* data and written with `_setState({ data })` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L228-L240`).
-8. **Release.** `_evaluating` is released **100 ms** after the evaluation settles (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L246-L248`).
+1. **Init.** On `form.init` the watch map is built after 50 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L37`). `form.init` fires once, in the `Form` constructor, before any schema import (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9572`). If the host imports the schema more than 50 ms later, the map stays empty.
+2. **Watch map.** Only fields with `behavior: another_record` and a `recordFieldKey` are added, keyed by that key with a leading `=` removed. It is a string strip, not a FEEL evaluation. Only `group` children are searched (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L101-L149`).
+3. **Rebuild.** The map is rebuilt only on `propertiesPanel.updated`, an editor event, so in the viewer it is never rebuilt after a re-import (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L57-L62`).
+4. **Trigger.** On every `changed` (unless `_evaluating`), all keys of `event.data` are treated as changed and `evaluateChangedFields` runs after 10 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L54`). `changed` carries the full state, so this is every data key, not the changed ones (upstream: `dist/index.es.js#L9838-L9844`).
+5. **Reset.** For each watched key, if the extracted record reference differs from the last one seen, all dependants are set to `null` with `_setState` first (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L194-L209`, `#L162-L176`).
+6. **Evaluate.** For a non-empty reference, every dependant is evaluated in parallel with `Promise.all` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L212-L226`).
+7. **Write.** Non-null results are merged into the *current* data and written with `_setState({ data })` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L228-L240`).
+8. **Release.** `_evaluating` is released **100 ms** after the evaluation settles (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L246-L248`).
 
 Consequences:
 - Steps 4–7 run on every change anywhere in the form, so dependants are filled again after each edit. A user edit to an auto-filled field is overwritten by the next change while the reference stays set.
@@ -117,37 +117,37 @@ Consequences:
 
 ### Reading the reference
 
-- A string is used as is. An object gives its record id, uid or number property, in that order (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L255-L270`).
-- A reference that is not already a process-instance id is resolved to one through a host lookup API; the result is cached under `uid_<ref>` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L284-L321`).
+- A string is used as is. An object gives its record id, uid or number property, in that order (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L255-L270`).
+- A reference that is not already a process-instance id is resolved to one through a host lookup API; the result is cached under `uid_<ref>` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L284-L321`).
 
 ### Per-field evaluation
 
-`_evaluateRecordAutoFill` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L386-L412`):
+`_evaluateRecordAutoFill` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L386-L412`):
 
 1. If `condition` is set, it must be truthy (`!!result`). Otherwise the field gets `null` (no update).
 2. `current_record` → `_evaluateCurrentRecord`; `another_record` → `_evaluateAnotherRecord`.
 3. Any error → `null`.
 
-**The condition** (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L443-L503`):
+**The condition** (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L443-L503`):
 - The context is the form data, plus the *current* record's fields (only where the form value is missing or `null`), plus each variable's `latest_value` (only if the name is free), plus the raw record and variables list under two extra keys.
-- The current record id comes from the `record.context.set` event, then `form._options.externalData`, then form data (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L67-L99`). Neither form-js 1.21.2 nor `CustomForm` sets `_options`, so the second step always finds nothing (upstream: no `_options` in `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`; `src/formjs/index.ts`).
-- The full record is cached under `full_<id>` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L417-L438`).
+- The current record id comes from the `record.context.set` event, then `form._options.externalData`, then form data (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L67-L99`). Neither form-js 1.21.2 nor `CustomForm` sets `_options`, so the second step always finds nothing (upstream: no `_options` in `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`; `src/formjs/index.ts`).
+- The full record is cached under `full_<id>` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L417-L438`).
 - A thrown error counts as false.
 
-**`another_record`** (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L578-L664`):
+**`another_record`** (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L578-L664`):
 - Requires `recordFieldKey`, `recordType`, `recordPhase` and `fieldName`, but only `fieldName` affects the result. Type and phase are not used to filter (`#L579-L585`).
-- Loads the other record's variables, cached under the raw reference and under the uid (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L512-L544`). The payload is normalised from four response shapes to `{ data: { variables: [{ name, value }] } }` (`#L326-L381`).
+- Loads the other record's variables, cached under the raw reference and under the uid (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L512-L544`). The payload is normalised from four response shapes to `{ data: { variables: [{ name, value }] } }` (`#L326-L381`).
 - Finds the variable by `name === fieldName`. The marker `'!emptyString!'` becomes `''` (`#L612-L624`).
 - With `populateOptions` on a dropdown, checklist or radio, it rewrites the field's options and returns `null` (`#L627-L638`).
 - Otherwise it formats the value for the field type (`#L641`, `#L815-L952`). For a dropdown, a value that is not among the options is dropped (`#L644-L651`, `#L957-L985`).
 
-**`current_record`** (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L557-L573`):
+**`current_record`** (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L557-L573`):
 - Evaluates `currentRecordFieldName` to a key and returns `data[key]`.
-- **Never runs.** The watch map holds only `another_record` fields, the evaluator has no `evaluateAll`, and the host's list of evaluators to run after the record context is set does not include this one (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L134`; `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890`).
+- **Never runs.** The watch map holds only `another_record` fields, the evaluator has no `evaluateAll`, and the host's list of evaluators to run after the record context is set does not include this one (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L134`; `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890`).
 
 ### Value formatting
 
-`_formatValueForComponent` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L815-L952`):
+`_formatValueForComponent` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L815-L952`):
 
 | Field type | Result |
 |---|---|
@@ -162,27 +162,27 @@ The date path can move a date by one day in timezones east of UTC, and the datet
 
 ### Populate options
 
-- Dropdown: sets `dropdown_config.static_values` and forces `data_source = 'manual'` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L669-L701`).
-- Checklist and radio: replace `values` with `{ label, value: String(v) }` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L706-L767`).
-- The live schema component is changed in place with `Object.assign` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L784-L792`).
+- Dropdown: sets `dropdown_config.static_values` and forces `data_source = 'manual'` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L669-L701`).
+- Checklist and radio: replace `values` with `{ label, value: String(v) }` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L706-L767`).
+- The live schema component is changed in place with `Object.assign` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L784-L792`).
 - Each fires `field.updated` with `{ field: component }` (`#L699`, `#L733`, `#L766`). In form-js 1.21.2 `field.updated` carries `{ fieldInstance, value }` and its only built-in listener resets the expression loop guard, so nothing re-renders for this (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6870-L6879`, `#L9800-L9822`). The new options appear at the next render.
 
 ### Cache
 
-- One `Map` holds three kinds of entries: `uid_<ref>` → uid, `full_<id>` → full record, `<ref>` and `<uid>` → normalised variables (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L14`, `#L292`, `#L422`, `#L514`).
+- One `Map` holds three kinds of entries: `uid_<ref>` → uid, `full_<id>` → full record, `<ref>` and `<uid>` → normalised variables (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L14`, `#L292`, `#L422`, `#L514`).
 - Values are stored **after** `await`, so two requests for the same reference that start together both go to the network (no in-flight dedupe) (`#L306`, `#L430`, `#L534-L537`).
 - Failures return `null` and are not cached, so a failing reference is requested again on every change.
 - There is no expiry. `clearCache()` empties the map and the last-seen references; it is defined twice with the same body (`#L549-L552`, `#L1058-L1061`).
 
 ### FEEL
 
-- Expressions go through `evaluateFeel`: FEEL first; if FEEL throws or returns `null`/`undefined`, the same text is run as JavaScript with `new Function` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L991-L1021`, `#L1030-L1050`).
+- Expressions go through `evaluateFeel`: FEEL first; if FEEL throws or returns `null`/`undefined`, the same text is run as JavaScript with `new Function` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L991-L1021`, `#L1030-L1050`).
 - The context comes from the shared provider with `includeSchemaFields: false` (`#L1023-L1028`). See `reference/feel-context`.
 
 ### Module
 
-- Registered in the shared evaluator module (`src/formjs/extention/evaluations.ts#L27`, `#L40`). The separate one-service module file next to the evaluator is not imported (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js#L5-L8`).
-- `$inject`: `eventBus`, `form`, `feelContextProvider` (`src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js#L1064`).
+- Registered in the shared evaluator module (`src/formjs/extention/evaluations.ts#L27`, `#L40`). The separate one-service module file next to the evaluator is not imported (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator module).js#L5-L8`).
+- `$inject`: `eventBus`, `form`, `feelContextProvider` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L1064`).
 
 ## API AutoFill
 

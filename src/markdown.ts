@@ -96,7 +96,7 @@ const md = new Marked({
       return `<figure class="codeblock${fold ? ' foldable folded' : ''}" data-lang="${esc(language || 'text')}">`
         + `<div class="codebar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lang">${esc(label)}</span>`
         + `<span class="code-actions"><button type="button" data-code-theme-toggle aria-label="Switch code colours (light or dark)" title="Light or dark code">◐</button><button type="button" class="copy" data-copy>Copy</button></span></div>`
-        + `<pre><code class="hljs${language ? ` language-${esc(language)}` : ''}">${highlight(text, language)}</code></pre>`
+        + `<pre tabindex="0"><code class="hljs${language ? ` language-${esc(language)}` : ''}">${highlight(text, language)}</code></pre>`
         + (fold ? `<button type="button" class="code-more" data-code-more aria-expanded="false">Show all ${lines} lines</button>` : '')
         + `</figure>\n`;
     },

@@ -29,7 +29,7 @@ export function identifierOf(c: Component): string | undefined {
 /** Field types that hold a value a user can edit (the targets of most Form Logics rules). */
 export const INPUT_TYPES = [
   'textfield', 'textarea', 'number', 'select', 'radio', 'checkbox', 'checklist', 'taglist',
-  'datetime', 'filepicker'
+  'datetime', 'filepicker', 'dropdown', 'fileupload', 'datatable', 'gridfield', 'imageannotate'
 ];
 
 /** Multi-select types: their value is a list. */

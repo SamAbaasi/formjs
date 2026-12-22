@@ -45,6 +45,7 @@ steps: [ ... ]                            # see "Steps and checks"
 | `feel` | The FEEL playground: typed context (an object value is edited key by key; "edit as JSON" adds keys or sets a number), expression, result, linter, truth table. | `example` (an id from `reference/feel-examples`, e.g. `E01`), or `expression` + `context` (an object of values; field types are guessed from the values), or `sample` (the fields of a Studio sample) |
 | `inspector` | The Form Logics lab: every rule, its result and the effective state ("Why is this field locked?"). Buttons: form editable / read-only, Status open / closed (when the form has a `status` field), Submit (refused on a read-only form, as Form.js refuses it). | `sample` (default the starter) |
 | `compare` | The same form side by side: Standard (official modules only) and Extended (with Form Logics). Values are mirrored between the two; each side has its own Submit and shows the data it sends. | `sample`, `select` (the field to watch) |
+| `build` | A workshop: the reader makes choices and the lab builds the real modules from them, runs them in the editor and the viewer, shows the generated files and downloads them as a zip. Two kits. **component** (the default): a Rating field; views Preview, Canvas, Palette, Code. **evaluator** (`kit: evaluator`): a Compute evaluator on an order form (Quantity, Unit price, VAT, Total); views Preview, Canvas, Files; a status line with runs, writes and passes for the last edit; a loop is stopped after 25 runs and reported. | `kit` (`component` or `evaluator`), `start` (the choices it starts with). Component choices: `type`, `label`, `group`, `keyed`, `emptyValue`, `style`, `registerIn`, `panelGroup`. Evaluator choices: `property`, `expression`, `trigger` (`changed`, `import`), `guard` (`equal`, `none`), `passes` (`stable`, `one`), `onError` (`keep`, `clear`) |
 
 `sample` is a Studio sample id (`starter-service-request`, `incident-work-step`, `field-visit-accept`, `change-request-scoping`, `notification-recipients`) or a lesson sample from `src/samples/lessons/`.
 
@@ -71,6 +72,9 @@ steps:
 | `feelResult` | the playground's result equals a value | `equals` |
 | `feelExpression` | the playground's expression contains a text | `includes` |
 | `feelClean` | the expression parses and the trap linter finds nothing | — |
+| `build` | a value of the build lab: a choice, or (evaluator kit) a stat of the last edit | `path`, `equals`. Component paths: the component choices. Evaluator paths: the evaluator choices, `runs`, `writes`, `passesRun`, `loopStopped`, `ruleError` |
+| `palette` | the editor's Palette shows an entry with this label (component kit) | `includes` |
+| `labError` | the lab shows an error containing this text, or none | `includes`, or `absent: true` |
 
 ## Writing rules
 

@@ -1,5 +1,5 @@
-// Record auto-fill (renamed from the source's ticket auto-fill) with the mock record history.
-// Source: extention/FeelRuntimeEvaluator/TicketAutoFillEvaluator.js
+// Record auto-fill (renamed from the source's auto-fill) with the mock record history.
+// Source: extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js
 import { describe, expect, it } from 'vitest';
 import { formatForField } from '../../src/formjs/runtime/RecordAutoFillEvaluator';
 import { recordAutoFillPatch } from '../../src/formjs/editor/fxProperties';
@@ -62,6 +62,35 @@ describe('another_record', () => {
     rt.setValue('linked', 'REC-3');
     await flush();
     expect(rt.data().resolution).toBe('Rebooted');
+  });
+
+  it('still looks up when the mapping is finished after the record was picked', async () => {
+    const partial = { components: [
+      { key: 'linked', type: 'textfield' },
+      { key: 'resolution', type: 'textfield', recordAutoFill: { behavior: 'another_record', recordFieldKey: 'linked' } }
+    ] };
+    const rt = createRuntime(partial, {}, { record });
+    rt.setValue('linked', 'REC-2');
+    await flush();
+    expect(rt.data().resolution ?? null).toBeNull();
+    // the author finishes the mapping; the picked record stays the same
+    rt.schema().components[1].recordAutoFill.fieldName = 'resolution';
+    rt.setValue('note', 'any change');
+    await flush();
+    expect(rt.data().resolution).toBeTruthy();
+  });
+
+  it('clears a text field with an empty string, so its input empties too', async () => {
+    const text = { components: [
+      { key: 'linked', type: 'textfield' },
+      { key: 'resolution', type: 'textfield', recordAutoFill: { behavior: 'another_record', recordFieldKey: 'linked', fieldName: 'resolution' } }
+    ] };
+    const rt = createRuntime(text, {}, { record });
+    rt.setValue('linked', 'REC-2');
+    await flush();
+    expect(rt.data().resolution).toBeTruthy();
+    rt.setValue('linked', 'REC-404');
+    expect(rt.data().resolution).toBe('');
   });
 });
 

@@ -1,0 +1,18 @@
+{
+  "type": "default",
+  "id": "lesson_59_grid_work_log",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "type": "gridfield", "id": "f_work_log", "key": "work_log", "label": "Work log", "description": "One row per task. Hours: at most 12 a day.",
+      "grid_config": {
+        "min_rows": 1, "max_rows": 6, "totals": true, "csv": true,
+        "columns": [
+          { "key": "task", "label": "Task", "type": "text", "required": true },
+          { "key": "day", "label": "Day", "type": "date" },
+          { "key": "hours", "label": "Hours", "type": "number", "rule": "=value <= 12", "message": "At most 12 hours a day" }
+        ]
+      }
+    }
+  ]
+}

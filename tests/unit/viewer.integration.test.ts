@@ -88,3 +88,26 @@ describe('Standard mode ignores Form Logics keys', () => {
     expect(Object.keys(form.validate())).not.toContain('f_resolution');
   });
 });
+
+describe('a hide rule that reads its row (dynamic list)', () => {
+  const schema = { type: 'default', components: [{
+    type: 'dynamiclist', id: 'f_rows', path: 'rows', isRepeating: true, allowAddRemove: true, label: 'Rows',
+    components: [
+      { type: 'select', id: 'f_action', key: 'action', label: 'Action', values: [{ label: 'Check', value: 'check' }, { label: 'Replace', value: 'replace' }] },
+      { type: 'textfield', id: 'f_serial', key: 'serial', label: 'Serial', conditional: { hide: '=this.action != "replace"' }, validate: { required: true } }
+    ]
+  }] };
+  const serials = () => [...container.querySelectorAll('label')].filter((l) => l.textContent?.startsWith('Serial')).length;
+
+  it('shows the field in the rows that match, like form-js does', async () => {
+    await mount({ rows: [{ action: 'check' }, { action: 'replace' }] }, true, schema);
+    expect(serials()).toBe(1);
+    await mount({ rows: [{ action: 'check' }, { action: 'replace' }] }, false, schema);
+    expect(serials()).toBe(1);
+  });
+
+  it('keeps it required in the row where it shows', async () => {
+    await mount({ rows: [{ action: 'check' }, { action: 'replace' }] }, true, schema);
+    expect(Object.keys(form.validate()).some((k) => k.includes('f_serial'))).toBe(true);
+  });
+});

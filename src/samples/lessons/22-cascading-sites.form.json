@@ -1,0 +1,14 @@
+{
+  "$comment": "Lesson 22 (Cascading config with async data). Synthetic. A region from the mock API, and a site field that still has a static list; the reader points it at the mock API and makes it depend on the region.",
+  "type": "default",
+  "id": "lesson_cascading_sites",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "dropdown", "id": "f_region", "key": "region", "label": "Region",
+      "dropdown_config": { "data_source": "api", "api_endpoint": "/regions", "is_searchable": false } },
+    { "type": "dropdown", "id": "f_site", "key": "site", "label": "Site",
+      "dropdown_config": { "data_source": "manual", "is_searchable": true,
+        "static_values": [ { "label": "Main office", "value": "main" } ] } }
+  ]
+}

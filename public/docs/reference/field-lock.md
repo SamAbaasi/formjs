@@ -115,7 +115,7 @@ Browsers ignore `readonly` on checkboxes, radios and file inputs. A click, Space
 ## What FieldLock does not do
 
 - It does not hide fields and does not touch `required`. Those stay with their own evaluators. `src/formjs/extention/FieldLock/FieldLock.ts#L4`
-- It does not change what is submitted. Dropping disabled fields at submit is done by host pages, outside `src/formjs`. `src/pages/CreateTicket/components/StartProcessForm/index.tsx#L85-L185`
+- It does not change what is submitted. Dropping disabled fields at submit is done by host pages, outside `src/formjs`. `src/pages/(new record)/components/StartProcessForm/index.tsx#L85-L185`
 - A lock is UI state, not a permission check. The server must validate. (Decision: blueprint §6 S3.)
 
 ## In the Field Guide rebuild (decision)

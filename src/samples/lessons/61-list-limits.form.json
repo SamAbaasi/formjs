@@ -1,0 +1,16 @@
+{
+  "type": "default",
+  "id": "lesson_61_list_limits",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "type": "dynamiclist", "id": "f_parts", "path": "parts", "label": "Parts used",
+      "isRepeating": true, "allowAddRemove": true, "defaultRepetitions": 2,
+      "minimumRepetitions": 2, "maximumRepetitions": 4,
+      "components": [
+        { "type": "textfield", "id": "f_part_name", "key": "name", "label": "Part" },
+        { "type": "number", "id": "f_part_qty", "key": "qty", "label": "Quantity" }
+      ]
+    }
+  ]
+}

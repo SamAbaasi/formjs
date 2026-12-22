@@ -1,0 +1,21 @@
+{
+  "type": "default",
+  "id": "lesson_38_evaluator_anatomy",
+  "schemaVersion": 18,
+  "components": [
+    { "type": "number", "key": "visitors", "label": "Expected visitors", "id": "f_visitors" },
+    { "type": "textfield", "key": "site_contact", "label": "Site contact", "id": "f_site_contact", "requiredExpression": "=visitors > 10" },
+    { "type": "checkbox", "key": "escort_needed", "label": "Visitors need an escort", "id": "f_escort_needed" },
+    { "type": "textarea", "key": "security_note", "label": "Security note", "id": "f_security_note", "validate": { "required": true }, "requiredExpression": "=escort_needed" },
+    {
+      "type": "group",
+      "label": "Access",
+      "id": "f_access",
+      "showOutline": true,
+      "components": [
+        { "type": "textfield", "key": "gate_pass", "label": "Gate pass number", "id": "f_gate_pass", "disabledExpression": "=visitors >= 50" }
+      ]
+    },
+    { "type": "number", "key": "parking_spaces", "label": "Parking spaces", "id": "f_parking_spaces", "readonlyExpression": "=visitors >" }
+  ]
+}

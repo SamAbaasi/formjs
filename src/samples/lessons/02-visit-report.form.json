@@ -1,0 +1,15 @@
+{
+  "type": "default",
+  "id": "lesson_02_visit_report",
+  "schemaVersion": 19,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "text", "id": "f_intro", "text": "#### Site visit report\nThe host page passed the site and the team reference in the data." },
+    { "type": "textfield", "id": "f_site", "key": "site", "label": "Site", "validate": { "required": true } },
+    { "type": "radio", "id": "f_outcome", "key": "outcome", "label": "Outcome", "validate": { "required": true },
+      "values": [ { "label": "Done", "value": "done" }, { "label": "Follow-up needed", "value": "follow_up" } ] },
+    { "type": "number", "id": "f_visitors", "key": "visitors", "label": "Visitors on site", "validate": { "min": 0 } },
+    { "type": "textfield", "id": "f_team_ref", "key": "team_ref", "label": "Team reference", "disabled": true, "description": "Disabled: shown, never validated, never submitted." },
+    { "type": "textarea", "id": "f_notes", "key": "notes", "label": "Notes" }
+  ]
+}

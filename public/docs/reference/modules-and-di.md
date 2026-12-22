@@ -68,7 +68,7 @@ form-js builds every `Form` and `FormEditor` from **didi** modules. The extensio
 | `['type', Class]` builds one instance on first `get`. `['value', x]` stores `x`. | Every evaluator is one instance per form. | upstream `didi dist/index.js#L405-L424` |
 | Dependencies come from `$inject`; without it, didi parses the constructor's argument names. | Parsing breaks after minification, so every class sets `$inject`. | upstream `didi dist/index.js#L81-L100`, `#L198-L205` |
 | A dotted name such as `config.renderer` resolves the service, then the property. | FieldLock gets the form's container this way. | upstream `didi dist/index.js#L150-L160` |
-| `get(name, false)` returns `null` for a missing service instead of throwing. | The host calls `form.get?.(name, false)?.evaluateAll?.()`. | upstream `didi dist/index.js#L119-L126`; `src/pages/TicketDetail/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891` |
+| `get(name, false)` returns `null` for a missing service instead of throwing. | The host calls `form.get?.(name, false)?.evaluateAll?.()`. | upstream `didi dist/index.js#L119-L126`; `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891` |
 | `loadModule` writes `providers[key]` for each key; **a later module with the same key overwrites the earlier one**. | See the collision below. | upstream `didi dist/index.js#L405-L424` |
 | `bootstrap` loads **all** modules first, then runs every module's `__init__` in module order. | Constructors in `__init__` run in the order of the `additionalModules` array. | upstream `didi dist/index.js#L455-L470`, `#L342-L357` |
 | A module object listed twice is loaded once. | — | upstream `didi dist/index.js#L435-L448` |
@@ -161,7 +161,7 @@ No file imports these (checked by search), or they are registered but never read
 |---|---|---|
 | `fieldTypes/{number,textarea,textfield}/propertiesPanel/index.js` | per-type autofill provider modules | `src/formjs/fieldTypes/number/propertiesPanel/index.js#L6-L7` |
 | `fieldTypes/gridField/render/GridFieldEditorModule.js` + `render/GridFieldPropertiesProvider.js` | an older grid panel module | `src/formjs/fieldTypes/gridField/render/GridFieldEditorModule.js#L18-L19` |
-| `extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js` | a second registration of the RecordAutoFill evaluator | `src/formjs/extention/FeelRuntimeEvaluator/TicketAutoFillEvaluatorModule.js#L6-L7` |
+| `extention/FeelRuntimeEvaluator/(record auto-fill evaluator module).js` | a second registration of the RecordAutoFill evaluator | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator module).js#L6-L7` |
 | `RequiredValidator.js`, `FeelValidator.js` | validators, never registered | `src/formjs/extention/FeelRuntimeEvaluator/RequiredValidator.js#L11-L19`, `src/formjs/extention/FeelRuntimeEvaluator/FeelValidator.js#L19-L28` |
 | `utils/ConditionChecker.js`, `utils/schemaSerializer.js` | helpers with no importer | `src/formjs/utils/ConditionChecker.js#L63-L100` |
 | `fieldTypes/common/render/AutoFillFieldRenderer.js` | the only reader of `<key>_label` | `src/formjs/fieldTypes/common/render/AutoFillFieldRenderer.js#L94` |

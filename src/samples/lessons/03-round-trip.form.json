@@ -1,0 +1,17 @@
+{
+  "type": "default",
+  "id": "lesson_03_round_trip",
+  "schemaVersion": 19,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "textfield", "id": "f_serial", "key": "serial", "label": "Serial number",
+      "validate": { "required": true }, "layout": { "row": "Row_1", "columns": null } },
+    { "type": "select", "id": "f_condition", "key": "condition", "label": "Condition", "defaultValue": "good",
+      "values": [ { "label": "Good", "value": "good" }, { "label": "Damaged", "value": "damaged" } ],
+      "layout": { "row": "Row_2", "columns": null } },
+    { "type": "textarea", "id": "f_damage_note", "key": "damage_note", "label": "Damage details",
+      "conditional": { "hide": "=condition != \"damaged\"" },
+      "requiredExpression": "=condition = \"damaged\"",
+      "layout": { "row": "Row_3", "columns": null } }
+  ]
+}

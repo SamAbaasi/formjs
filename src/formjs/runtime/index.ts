@@ -3,7 +3,7 @@
  *
  * Source: extention/evaluations.ts (the evaluator module) and
  * extention/FieldLock/FieldLock.ts (the FieldLock module), wired in index.ts (CustomForm).
- * Renamed: ticketAutoFillEvaluator -> recordAutoFillEvaluator. Added: formAccess,
+ * Renamed: the auto-fill service is recordAutoFillEvaluator. Added: formAccess,
  * recordHistory (mock) and formLogics (the scheduler). Dropped: formDataProvider, which had
  * no consumer in the source.
  */

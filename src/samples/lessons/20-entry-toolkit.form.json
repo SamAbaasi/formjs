@@ -1,0 +1,13 @@
+{
+  "$comment": "Lesson 20 (The entry toolkit). Synthetic. A Table+ whose one Properties Panel group uses five kinds of entry: select, FEEL, number, checkbox and text. The visits come from the form data.",
+  "type": "default",
+  "id": "lesson_entry_toolkit",
+  "schemaVersion": 18,
+  "exporter": { "name": "Form.js Field Guide", "version": "0.1.0" },
+  "components": [
+    { "type": "datatable", "id": "f_visits_done", "key": "visits_done", "label": "Visits",
+      "table_config": { "data_source": "expression", "rows_expression": "=visits",
+        "columns": [ { "key": "id", "label": "Visit" }, { "key": "site", "label": "Site" }, { "key": "status", "label": "Status" } ],
+        "page_size": 5, "searchable": true, "select_mode": "none", "id_key": "id" } }
+  ]
+}

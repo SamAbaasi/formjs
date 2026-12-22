@@ -121,17 +121,21 @@ test('learn: the book lists every part; ready lessons and article chips open @mo
   await page.goto('/learn');
   const toc = page.getByTestId('book-toc');
   await expect(toc.locator('.book-part')).toHaveCount(10);
-  await expect(page.getByTestId('book-part-5')).toHaveAttribute('open', '');
-  await expect(page.getByTestId('book-part-1')).not.toHaveAttribute('open', '');
-  await page.getByTestId('book-part-1').locator('summary').click();
-  await expect(page.getByTestId('book-part-1').locator('li').first()).toBeVisible();
+  // every lesson is ready: only the part with the next lesson (part 1 for a new reader) is open
+  await expect(page.getByTestId('book-part-1')).toHaveAttribute('open', '');
+  await expect(page.getByTestId('book-part-5')).not.toHaveAttribute('open', '');
+  await page.getByTestId('book-part-5').locator('summary').click();
+  await expect(page.getByTestId('book-part-5').locator('li').first()).toBeVisible();
   await page.getByTestId('book-part-5').getByRole('link', { name: 'A7' }).first().click();
   await expect(page.getByTestId('article-page')).toBeVisible();
   await page.goBack();
-  await page.getByTestId('book-part-5').getByRole('link', { name: 'Required: from static to fx' }).click();
+  const part5 = page.getByTestId('book-part-5');
+  if ((await part5.getAttribute('open')) === null) await part5.locator('summary').click();
+  await part5.getByRole('link', { name: 'Required: from static to fx' }).click();
   await expect(page.getByTestId('lesson-steps')).toBeVisible();
   await page.goto('/learn');
-  await expect(page.getByTestId('tracks-coming')).toContainText('Build a component');
+  await expect(page.getByTestId('tracks-coming')).toHaveCount(0); // every track has its lessons
+  await expect(page.getByTestId('track-evaluator')).toContainText('Build an evaluator');
   await layoutInvariants(page);
 });
 

@@ -3,7 +3,7 @@
  *
  * Source: extention/DisabledEntry/DisabledEntry.js (and the Readonly, Required, Persistent,
  * ShowLatestValue, HideIf, Binding and LatestBinding entry files), plus the auto-fill
- * entries in fieldTypes/common/propertiesPanel/TicketAutoFillPropertiesProvider.js.
+ * entries in fieldTypes/common/propertiesPanel/(record auto-fill provider).js.
  *
  * Upstream API note: the source vendored a 4,420-line copy of @bpmn-io/properties-panel
  * just to pass `eventBus` as a prop. Here we use the package itself. form-js-editor 1.21
