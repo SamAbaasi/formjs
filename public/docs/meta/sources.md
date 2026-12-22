@@ -15,7 +15,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint (21 Dec 2026), approved"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer and @bpmn-io/form-js-editor 1.21.2, @bpmn-io/properties-panel 3.62.0, feelin 4.6.0, @bpmn-io/feelin 6.1.1, didi 11.0.1"
 related: [agents, decision/docs-for-agents, decision/naming-and-privacy, decision/review-history, guide/curriculum]
@@ -38,7 +38,7 @@ Every doc lists its own sources in its frontmatter. This page lists every origin
 | Rule | The code wins over any article. Docs with status `verified-against-source` were checked against it. |
 | Names | Identifiers with the old domain word are renamed to "record"; in source ref paths the masked part is described in parentheses (`decision/naming-and-privacy`). |
 
-The source itself is private; only these docs and the neutral rebuild are public.
+102 of these files, with neutral names and unchanged line numbers, are in the repository under [`original/`](https://github.com/SamAbaasi/formjs/tree/main/original), and references to them on this site open the file at the right lines. The rest is not published: the host app, the image editor, the file uploader, the modified copy of the bpmn-io properties panel, the styles and the tests. The rebuilt code the site runs is in [`src/formjs`](https://github.com/SamAbaasi/formjs/tree/main/src/formjs).
 
 ## 2 · The 23 articles
 
@@ -89,7 +89,7 @@ The production forms (160 versions of 41 forms, about 5,700 components, 2,908 FE
 | Origin | Used for |
 |---|---|
 | **Field Guide blueprint** (21 Dec 2026; sections §0–§16) | Every `decision/*` doc, `guide/curriculum`, the naming rules. Approved. |
-| **Blueprint review by Claude Fable 5.2** | Approved after one round of fixes (`decision/review-history`). |
+| **Blueprint review** | Approved after one round of fixes (`decision/review-history`). |
 | Source audit (working notes) | The leads for the `reference/*` docs. Every reference fact was re-checked against the code. |
 | Article-vs-source review (working notes) | The corrections boxes in the `article/*` docs. |
 | Forms review (working notes) | The 20 FEEL examples, the traps and the 82 truth-table cases. |

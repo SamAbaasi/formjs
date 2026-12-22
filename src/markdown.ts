@@ -13,6 +13,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import diff from 'highlight.js/lib/languages/diff';
 import xml from 'highlight.js/lib/languages/xml';
 import { BASE } from './router';
+import { sourceLink } from './docs/sourceLinks.mjs';
 import './styles/code.css';
 
 // FEEL (the expression language of Form.js rules): keywords, built-in functions, literals.
@@ -79,7 +80,9 @@ const CALLOUTS: [RegExp, string, string][] = [
 
 const md = new Marked({
   walkTokens(token) {
-    if (token.type === 'link' && token.href.startsWith('/') && !token.href.startsWith('//')) token.href = BASE + token.href;
+    if (token.type !== 'link') return;
+    if (token.href.startsWith('/') && !token.href.startsWith('//')) token.href = BASE + token.href;
+    for (const t of token.tokens || []) if (t.type === 'codespan') (t as Tokens.Codespan & { linked?: boolean }).linked = true;
   },
   renderer: {
     heading({ tokens, depth }: Tokens.Heading) {
@@ -87,6 +90,12 @@ const md = new Marked({
       if (depth > 3) return `<h${depth}>${html}</h${depth}>\n`;
       const id = uniqueId(html);
       return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true" tabindex="-1">#</a>${html}</h${depth}>\n`;
+    },
+    // `src/formjs/…#L4-L20` opens that file on GitHub, at those lines
+    codespan(token: Tokens.Codespan) {
+      const code = `<code>${esc(token.text)}</code>`;
+      const link = (token as { linked?: boolean }).linked ? null : sourceLink(token.text);
+      return link ? `<a class="src-link" href="${esc(link.url)}" target="_blank" rel="noreferrer" title="${link.kind === 'rebuilt' ? 'Open the rebuilt version on GitHub' : 'Open on GitHub'}">${code}</a>` : code;
     },
     code({ text, lang }: Tokens.Code) {
       const language = (lang || '').split(/\s/)[0].toLowerCase();

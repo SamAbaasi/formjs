@@ -9,7 +9,8 @@ import { Link, useRouter } from '../router';
 import { COMPONENTS, TIER2, componentBySlug, loadSource, type ComponentEntry, type Variant } from '../components/catalog';
 import { FormLab, type Schema } from '../lab/FormLab';
 import { mockApi, type LogEntry } from '../formjs/fields/mockApi';
-import { renderMarkdown, routeLinks } from '../markdown';
+import { renderInline, renderMarkdown, routeLinks } from '../markdown';
+import { SourceRef } from '../docs/reader';
 import { saveHandoff } from '../samples';
 import '../components/components.css';
 
@@ -110,12 +111,12 @@ function ComponentPage({ entry }: { entry: ComponentEntry }) {
       <div className="cmp-notes">
         <section>
           <h2>What it adds</h2>
-          <ul>{entry.adds.map((a) => <li key={a}>{a}</li>)}</ul>
+          <ul>{entry.adds.map((a) => <li key={a} dangerouslySetInnerHTML={{ __html: renderInline(a) }} />)}</ul>
         </section>
         <section>
           <h2>Changed from the source</h2>
-          <ul>{entry.changes.map((a) => <li key={a}>{a}</li>)}</ul>
-          <p className="cmp-src">Source: {entry.source.map((s, n) => <span key={s}>{n ? ', ' : ''}<code>{s}</code></span>)}</p>
+          <ul>{entry.changes.map((a) => <li key={a} dangerouslySetInnerHTML={{ __html: renderInline(a) }} />)}</ul>
+          <p className="cmp-src">Source: {entry.source.map((s, n) => <span key={s}>{n ? ', ' : ''}<SourceRef source={{ ref: `src/formjs/${s}` }} /></span>)}</p>
         </section>
         <section>
           <h2>Read more</h2>

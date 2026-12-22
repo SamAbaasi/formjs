@@ -45,8 +45,8 @@ if (process.argv[2] === '--hash') {
 
 if (!existsSync(hashFile)) { console.error('privacy: scripts/privacy-hashes.json missing'); process.exit(1); }
 const hashes = new Set(JSON.parse(readFileSync(hashFile, 'utf8')).hashes);
-const SCAN = ['content', 'src', 'public', 'index.html', 'README.md'];
-const EXT = new Set(['.md', '.json', '.ts', '.tsx', '.js', '.mjs', '.css', '.html', '.txt', '']);
+const SCAN = ['content', 'original', 'src', 'public', 'index.html', 'README.md'];
+const EXT = new Set(['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html', '.txt', '']);
 const files = [];
 const walk = (p) => {
   if (!existsSync(p)) return;

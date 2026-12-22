@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, Link, useRouter } from '../router';
 import { lessonSlug, lessonsOf, loadDocsIndex, type Entry, type LessonEntry } from '../docsIndex';
 import { renderInline, renderMarkdown, routeLinks, stripFrontmatter } from '../markdown';
+import { SourceRef } from '../docs/reader';
 import { stepsDone, type CheckContext } from '../book/checks';
 import { LessonLab } from '../book/labs';
 import { clearLesson, readProgress, saveSteps } from '../book/progress';
@@ -89,7 +90,7 @@ function Lesson({ entry, lessons }: { entry: LessonEntry; lessons: LessonEntry[]
           <h4>Sources</h4>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {entry.sources.map((s, i) => (
-              <li key={i}><b>{s.type}</b>: {s.url ? <a href={s.url} rel="noreferrer">{s.ref}</a> : <code>{s.ref}</code>}{s.note ? ' — ' + s.note : ''}</li>
+              <li key={i}><b>{s.type}</b>: <SourceRef source={s} />{s.note ? ' — ' + s.note : ''}</li>
             ))}
           </ul>
           <p style={{ margin: '8px 0 0' }}>Markdown for agents: <a href={BASE + entry.md}>{entry.md}</a></p>

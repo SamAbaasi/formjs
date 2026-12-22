@@ -3,12 +3,12 @@ id: decision/review-history
 title: Review history
 kind: decision
 status: decision
-summary: "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved by Claude Fable 5.2 after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs."
-keywords: [review, history, blueprint, approval, Claude Fable 5.2, source audit, article review, forms review, decisions, verify, upstream checks]
+summary: "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs."
+keywords: [review, history, blueprint, approval, source audit, article review, forms review, decisions, verify, upstream checks]
 order: 8
 sources:
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
   - type: decision
     ref: "Field Guide blueprint §16 (Decisions: 3, 5 and 6 answered)"
   - type: decision
@@ -39,7 +39,7 @@ The working notes stay private because they quote private names. Their results a
 ## 2 · The blueprint
 
 - Written on 21 Dec 2026 as "Form.js Field Guide — Blueprint for review".
-- Reviewed by **Claude Fable 5.2**. One round of fixes was made, then the blueprint was **approved**.
+- The blueprint was reviewed. One round of fixes was made, then it was **approved**.
 - The owner answered three of its six questions:
   - **3 · Code licence and repo:** MIT in `SamAbaasi/formjs`; Form.js stays under the bpmn.io licence with its watermark (`decision/licence`).
   - **5 · Footer quote:** Imam Ali's wording, «زكاة العلم نشره», "The zakat of knowledge is spreading it".

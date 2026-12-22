@@ -17,7 +17,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/Validation/DateTimeValidationValidator.js#L1-L112"
   - type: source
-    ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L12"
+    ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L9"
   - type: source
     ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L1-L51"
   - type: source

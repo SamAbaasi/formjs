@@ -116,6 +116,9 @@ a.lesson-chip::after{content:"→";margin-left:auto;color:var(--ok)}
 .src-type.t-community{color:#1E6B34}.src-type.t-history{color:#7A4B00}.src-type.t-source{color:#2D4C8C}.src-type.t-article{color:#8A3120}.src-type.t-decision{color:#6E5A2A}.src-type.t-upstream{color:#5B3B7A}
 .src-ref{min-width:0;overflow-wrap:anywhere}
 .src-note{color:var(--muted)}
+.src-link{text-decoration:none}
+.src-link code{text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px}
+.src-link:hover code{text-decoration-style:solid}
 .src-md{margin:10px 0 0}
 
 /* ---------- article series ---------- */

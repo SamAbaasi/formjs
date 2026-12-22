@@ -26,7 +26,7 @@
     },
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved)"
+     "ref": "Blueprint review (approved)"
     }
    ],
    "related": []
@@ -82,7 +82,7 @@
     },
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+     "ref": "Blueprint review (approved after one round of fixes)"
     },
     {
      "type": "upstream",
@@ -271,7 +271,7 @@
     },
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+     "ref": "Blueprint review (approved after one round of fixes)"
     }
    ],
    "related": [
@@ -328,7 +328,7 @@
     },
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+     "ref": "Blueprint review (approved after one round of fixes)"
     }
    ],
    "related": [
@@ -570,7 +570,7 @@
     },
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+     "ref": "Blueprint review (approved after one round of fixes)"
     }
    ],
    "related": [
@@ -586,7 +586,7 @@
    "title": "Review history",
    "kind": "decision",
    "status": "decision",
-   "summary": "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved by Claude Fable 5.2 after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs.",
+   "summary": "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs.",
    "url": "/docs/decision/review-history",
    "md": "/docs/decision/review-history.md",
    "headings": [
@@ -600,7 +600,6 @@
     "history",
     "blueprint",
     "approval",
-    "Claude Fable 5.2",
     "source audit",
     "article review",
     "forms review",
@@ -611,7 +610,7 @@
    "sources": [
     {
      "type": "review",
-     "ref": "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+     "ref": "Blueprint review (approved after one round of fixes)"
     },
     {
      "type": "decision",
@@ -3034,7 +3033,7 @@
     },
     {
      "type": "source",
-     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L12"
+     "ref": "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L9"
     },
     {
      "type": "source",

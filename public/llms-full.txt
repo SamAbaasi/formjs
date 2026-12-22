@@ -12,7 +12,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §15 (Docs for AI agents)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved)"
+    ref: "Blueprint review (approved)"
 ---
 
 # Docs for AI agents
@@ -33,7 +33,7 @@ Every page of this site is also published as plain Markdown, so an agent can rea
 
 Each doc lists its `sources` in its frontmatter. Every origin is listed once in `meta/sources`. A source has a `type`:
 
-- `source` — a file in the original Form.js extension code, with line numbers (`src/formjs/…#L40-L72`). The code is the source of truth.
+- `source` — a file in the original Form.js extension code, with line numbers (`src/formjs/…#L40-L72`). The code is the source of truth. The files with neutral names are public: put `https://github.com/SamAbaasi/formjs/blob/main/original/` in front of the ref. Refs marked "(Field Guide)" are files of this repository: use `https://github.com/SamAbaasi/formjs/blob/main/`.
 - `article` — one of the 23 articles of the series *Extending bpmn-io Form-JS Beyond Its Limits*, with its link.
 - `sample` — a real production form, rebuilt with every company, product and person name replaced. Only the neutral id is given.
 - `decision` — a decision recorded in the Field Guide blueprint.
@@ -76,7 +76,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint (21 Dec 2026), approved"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer and @bpmn-io/form-js-editor 1.21.2, @bpmn-io/properties-panel 3.62.0, feelin 4.6.0, @bpmn-io/feelin 6.1.1, didi 11.0.1"
 related: [agents, decision/docs-for-agents, decision/naming-and-privacy, decision/review-history, guide/curriculum]
@@ -99,7 +99,7 @@ Every doc lists its own sources in its frontmatter. This page lists every origin
 | Rule | The code wins over any article. Docs with status `verified-against-source` were checked against it. |
 | Names | Identifiers with the old domain word are renamed to "record"; in source ref paths the masked part is described in parentheses (`decision/naming-and-privacy`). |
 
-The source itself is private; only these docs and the neutral rebuild are public.
+102 of these files, with neutral names and unchanged line numbers, are in the repository under [`original/`](https://github.com/SamAbaasi/formjs/tree/main/original), and references to them on this site open the file at the right lines. The rest is not published: the host app, the image editor, the file uploader, the modified copy of the bpmn-io properties panel, the styles and the tests. The rebuilt code the site runs is in [`src/formjs`](https://github.com/SamAbaasi/formjs/tree/main/src/formjs).
 
 ## 2 · The 23 articles
 
@@ -150,7 +150,7 @@ The production forms (160 versions of 41 forms, about 5,700 components, 2,908 FE
 | Origin | Used for |
 |---|---|
 | **Field Guide blueprint** (21 Dec 2026; sections §0–§16) | Every `decision/*` doc, `guide/curriculum`, the naming rules. Approved. |
-| **Blueprint review by Claude Fable 5.2** | Approved after one round of fixes (`decision/review-history`). |
+| **Blueprint review** | Approved after one round of fixes (`decision/review-history`). |
 | Source audit (working notes) | The leads for the `reference/*` docs. Every reference fact was re-checked against the code. |
 | Article-vs-source review (working notes) | The corrections boxes in the `article/*` docs. |
 | Forms review (working notes) | The 20 FEEL examples, the traps and the 82 truth-table cases. |
@@ -485,7 +485,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §4 (Site map) and §5 (Learning flows)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [decision/naming-and-privacy, decision/licence, decision/not-in-v1, decision/phases, guide/curriculum, meta/sources]
 ---
 
@@ -566,7 +566,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §3 (Licence and technical risks: privacy check in a public repo)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [decision/scope-and-audience, decision/licence, reference/schema-keys, reference/events, reference/autofill, meta/sources]
 ---
 
@@ -797,7 +797,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §14 phase 1 (Markdown content pipeline)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [agents, meta/sources, decision/naming-and-privacy, decision/testing-rule, decision/ai-assistant]
 ---
 
@@ -846,12 +846,12 @@ id: decision/review-history
 title: Review history
 kind: decision
 status: decision
-summary: "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved by Claude Fable 5.2 after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs."
-keywords: [review, history, blueprint, approval, Claude Fable 5.2, source audit, article review, forms review, decisions, verify, upstream checks]
+summary: "How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs."
+keywords: [review, history, blueprint, approval, source audit, article review, forms review, decisions, verify, upstream checks]
 order: 8
 sources:
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
   - type: decision
     ref: "Field Guide blueprint §16 (Decisions: 3, 5 and 6 answered)"
   - type: decision
@@ -882,7 +882,7 @@ The working notes stay private because they quote private names. Their results a
 ## 2 · The blueprint
 
 - Written on 21 Dec 2026 as "Form.js Field Guide — Blueprint for review".
-- Reviewed by **Claude Fable 5.2**. One round of fixes was made, then the blueprint was **approved**.
+- The blueprint was reviewed. One round of fixes was made, then it was **approved**.
 - The owner answered three of its six questions:
   - **3 · Code licence and repo:** MIT in `SamAbaasi/formjs`; Form.js stays under the bpmn.io licence with its watermark (`decision/licence`).
   - **5 · Footer quote:** Imam Ali's wording, «زكاة العلم نشره», "The zakat of knowledge is spreading it".
@@ -4711,7 +4711,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/Validation/DateTimeValidationValidator.js#L1-L112"
   - type: source
-    ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L12"
+    ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationModule.js#L1-L9"
   - type: source
     ref: "src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L1-L51"
   - type: source

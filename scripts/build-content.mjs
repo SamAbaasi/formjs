@@ -6,10 +6,11 @@
 //   docs/index.json     id, title, kind, status, summary, headings, sources, related
 //   docs/search.json    small heading-level chunks for keyword search
 // Fails the build if a doc has no sources, an unknown status, a duplicate id or a broken "related" link.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { sourceLink } from '../src/docs/sourceLinks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const contentDir = join(root, 'content');
@@ -183,6 +184,23 @@ docs.sort((a, b) => (ORDER[a.meta.kind] - ORDER[b.meta.kind]) || String(a.meta.o
 rmSync(docsOut, { recursive: true, force: true });
 mkdirSync(docsOut, { recursive: true });
 
+// Source references become links to GitHub (src/docs/sourceLinks.mjs): each needs its file and its lines.
+let links = 0;
+const lineCount = new Map();
+for (const d of docs) {
+  const inline = [...d.body.replace(/^```[\s\S]*?^```/gm, '').matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)].map((m) => m[1]);
+  for (const ref of [...(d.meta.sources || []).filter((s) => !s.url).map((s) => s.ref), ...inline]) {
+    const link = sourceLink(ref);
+    if (!link) continue;
+    links++;
+    const file = join(root, link.path);
+    if (!existsSync(file)) { errors.push(`${d.file}: "${ref}" links to ${link.path}, which does not exist`); continue; }
+    if (!link.to || statSync(file).isDirectory()) continue;
+    if (!lineCount.has(file)) lineCount.set(file, readFileSync(file, 'utf8').replace(/\n$/, '').split('\n').length);
+    if (link.to > lineCount.get(file)) errors.push(`${d.file}: "${ref}" ends after the last line of ${link.path} (${lineCount.get(file)})`);
+  }
+}
+
 const index = [];
 const chunks = [];
 for (const d of docs) {
@@ -240,4 +258,4 @@ writeFileSync(join(outDir, 'llms.txt'), llms);
 const full = docs.map((d) => `<!-- doc: ${d.meta.id} | kind: ${d.meta.kind} | status: ${d.meta.status} | md: ${SITE}/docs/${d.meta.id}.md -->\n${d.raw.trim()}\n`).join('\n\n');
 writeFileSync(join(outDir, 'llms-full.txt'), `# Form.js Field Guide — all docs (${docs.length})\n\n${full}`);
 
-console.log(`content: ${docs.length} docs, ${chunks.length} chunks → public/llms.txt, llms-full.txt, docs/`);
+console.log(`content: ${docs.length} docs, ${links} source links, ${chunks.length} chunks → public/llms.txt, llms-full.txt, docs/`);

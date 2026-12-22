@@ -12,7 +12,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §14 phase 1 (Markdown content pipeline)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [agents, meta/sources, decision/naming-and-privacy, decision/testing-rule, decision/ai-assistant]
 ---
 

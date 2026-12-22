@@ -81,7 +81,7 @@
 .cmp-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:28px}
 .cmp-notes ul{padding-left:18px;margin:0;line-height:1.6;font-size:14.5px}
 .cmp-notes li + li{margin-top:4px}
-.cmp-src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.cmp-src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6;overflow-wrap:anywhere}
 .cmp-reading{list-style:none;padding-left:0 !important}
 .cmp-pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:16px}
 .cmp-pn a{display:flex;flex-direction:column;text-decoration:none;color:inherit;font-weight:600;font-size:15px}

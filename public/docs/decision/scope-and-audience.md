@@ -16,7 +16,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §4 (Site map) and §5 (Learning flows)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [decision/naming-and-privacy, decision/licence, decision/not-in-v1, decision/phases, guide/curriculum, meta/sources]
 ---
 

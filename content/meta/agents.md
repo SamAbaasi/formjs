@@ -9,7 +9,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §15 (Docs for AI agents)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved)"
+    ref: "Blueprint review (approved)"
 ---
 
 # Docs for AI agents
@@ -30,7 +30,7 @@ Every page of this site is also published as plain Markdown, so an agent can rea
 
 Each doc lists its `sources` in its frontmatter. Every origin is listed once in `meta/sources`. A source has a `type`:
 
-- `source` — a file in the original Form.js extension code, with line numbers (`src/formjs/…#L40-L72`). The code is the source of truth.
+- `source` — a file in the original Form.js extension code, with line numbers (`src/formjs/…#L40-L72`). The code is the source of truth. The files with neutral names are public: put `https://github.com/SamAbaasi/formjs/blob/main/original/` in front of the ref. Refs marked "(Field Guide)" are files of this repository: use `https://github.com/SamAbaasi/formjs/blob/main/`.
 - `article` — one of the 23 articles of the series *Extending bpmn-io Form-JS Beyond Its Limits*, with its link.
 - `sample` — a real production form, rebuilt with every company, product and person name replaced. Only the neutral id is given.
 - `decision` — a decision recorded in the Field Guide blueprint.

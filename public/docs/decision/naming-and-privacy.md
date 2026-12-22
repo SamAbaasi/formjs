@@ -14,7 +14,7 @@ sources:
   - type: decision
     ref: "Field Guide blueprint §3 (Licence and technical risks: privacy check in a public repo)"
   - type: review
-    ref: "Blueprint review by Claude Fable 5.2 (approved after one round of fixes)"
+    ref: "Blueprint review (approved after one round of fixes)"
 related: [decision/scope-and-audience, decision/licence, reference/schema-keys, reference/events, reference/autofill, meta/sources]
 ---
 

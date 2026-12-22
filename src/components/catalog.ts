@@ -71,7 +71,7 @@ export const COMPONENTS: ComponentEntry[] = [
     ],
     usesApi: true,
     files: [file('dropdown.ts'), file('optionRules.ts'), file('mockApi.ts'), ...shared],
-    source: ['fieldTypes/dropdown/render/DropdownFieldRenderer.js', 'fieldTypes/dropdown/propertiesPanel/', 'components/FormDropdown*', 'utils/conditionalRules.js'],
+    source: ['fieldTypes/dropdown/render/DropdownFieldRenderer.js', 'fieldTypes/dropdown/propertiesPanel/', 'components/FormStaticSelectDropdown/FormStaticSelectDropdown.tsx', 'components/FormApiSingleSelectDropdown/FormApiSingleSelectDropdown.tsx', 'utils/conditionalRules.js'],
     reading: [
       { label: 'A13 · The conditional options algorithm', to: '/articles/13-conditional-options-algorithm' },
       { label: 'A14 · A searchable select', to: '/articles/14-searchable-select' },
@@ -168,7 +168,7 @@ export const COMPONENTS: ComponentEntry[] = [
       'The built-in panel entries (subtype, labels, "disallow past dates") keep working.'
     ],
     files: [file('datetime.ts'), ...shared],
-    source: ['fieldTypes/datetime/render/', 'components/DateTime/DateTime.tsx', 'extention/Validation/DateTimeValidationPropertiesProvider.js'],
+    source: ['fieldTypes/DateTime/render/DateTimeFieldRenderer.js', 'components/DateTime/DateTime.tsx', 'extention/Validation/DateTimeValidationPropertiesProvider.js'],
     reading: [
       { label: 'A17 · Replacing datetime', to: '/articles/17-replacing-datetime' },
       { label: 'Reference · FEEL context', to: '/docs/reference/feel-context' },
@@ -440,7 +440,7 @@ export const COMPONENTS: ComponentEntry[] = [
       'One CSV helper; a cell that starts with = + - @ is exported with a leading quote. xlsx is left out.'
     ],
     files: [file('grid.ts'), ...shared],
-    source: ['fieldTypes/gridField/render/Gridfield.js', 'the grid validation evaluator'],
+    source: ['fieldTypes/gridField/render/Gridfield.js', 'extention/GridFieldValidation/GridFieldValidationEvaluator.js'],
     reading: [
       { label: 'Reference · Validation', to: '/docs/reference/validation' },
       { label: 'A16 · Excel import and export', to: '/articles/16-excel-import-export' }

@@ -60,3 +60,8 @@ describe('repairs JavaScript habits and known traps', () => {
     ['status = "a == b"', 'status = "a == b"']
   ]) it(bad, () => expect(repairFeel(bad)).toBe(good));
 });
+
+it.each([['Hide the comment when status is closed', 'status = "closed"'], ['Show the note when analysis is open', 'analysis != "open"']])('keeps the last letter of a field it does not know: %s', (sentence, rule) => {
+  const result = sentenceToRule(sentence);
+  expect(result.ok ? result.rule.body : result.why).toContain(rule);
+});

@@ -3,7 +3,8 @@
 // "Copy as Markdown" (the same file agents read).
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { BASE } from '../router';
-import type { Entry } from '../docsIndex';
+import type { Entry, Source } from '../docsIndex';
+import { sourceLink } from './sourceLinks.mjs';
 import { renderMarkdown, stripFrontmatter, stripTitle } from '../markdown';
 
 export function useDocMarkdown(entry: Entry | null, dropTitle = true) {
@@ -110,6 +111,17 @@ export function CopyMarkdown({ raw, md }: { raw: string; md: string }) {
 
 const TYPE_LABEL: Record<string, string> = { source: 'source', article: 'article', sample: 'sample', decision: 'decision', upstream: 'upstream', test: 'test', review: 'review', community: 'community', history: 'history' };
 
+/** One source: a link when it has a page of its own, or a file on GitHub. */
+export function SourceRef({ source }: { source: Pick<Source, 'ref' | 'url'> }) {
+  const { ref, url } = source;
+  if (url) return <a href={url} rel="noreferrer" target={/^https?:/.test(url) ? '_blank' : undefined}>{ref}</a>;
+  const link = sourceLink(ref);
+  if (!link) return <code>{ref}</code>;
+  const open = { href: link.url, target: '_blank', rel: 'noreferrer', 'data-kind': link.kind };
+  if (link.kind === 'rebuilt') return <><code>{ref}</code> <a {...open}>rebuilt version</a></>;
+  return <a className="src-link" title="Open on GitHub" {...open}><code>{ref}</code></a>;
+}
+
 export function Sources({ entry }: { entry: Entry }) {
   return (
     <aside className="sources" data-testid="doc-sources">
@@ -118,7 +130,7 @@ export function Sources({ entry }: { entry: Entry }) {
         {entry.sources.map((s, i) => (
           <li key={i}>
             <span className={'src-type t-' + s.type}>{TYPE_LABEL[s.type] || s.type}</span>
-            <span className="src-ref">{s.url ? <a href={s.url} rel="noreferrer" target={/^https?:/.test(s.url) ? '_blank' : undefined}>{s.ref}</a> : <code>{s.ref}</code>}{s.note ? <span className="src-note"> — {s.note}</span> : null}</span>
+            <span className="src-ref"><SourceRef source={s} />{s.note ? <span className="src-note"> — {s.note}</span> : null}</span>
           </li>
         ))}
       </ul>

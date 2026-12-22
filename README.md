@@ -8,6 +8,11 @@ Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) 1.21.2 with 
 
 - **The book**: all lessons and common issues as one free PDF, in [Releases](https://github.com/SamAbaasi/formjs/releases/latest) and on [Leanpub](https://leanpub.com/formjs-extensions). Build it with `npm run content && npm run book` (needs Chrome, python3 and pypdf).
 
+## The code
+
+- [`src/formjs`](src/formjs): the extension code the site runs. Components, evaluators, FieldLock and properties-panel entries, typed and tested. Start here to copy something.
+- [`original`](original): the production code the lessons and articles cite, with neutral names, for reading.
+
 ## For AI agents
 
 Every doc is also published as plain text: `/llms.txt` (index), `/llms-full.txt` (everything), `/docs/<id>.md` (one doc with its frontmatter), `/docs/index.json` and `/docs/search.json`. Each doc lists its `sources` (source file + lines, article, sample, decision) and a `status`. See [`content/meta/agents.md`](content/meta/agents.md).

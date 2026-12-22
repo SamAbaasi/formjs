@@ -59,6 +59,12 @@ for (const d of docs) {
   if (`/docs/${d.id}` !== d.url && d.kind !== 'lesson') page(`docs/${d.id}`, { ...p, canonical: d.url.replace(/^\//, '') });
 }
 
+{ // the header links to /agents, a short address for the agents doc
+  const agents = pages.get('docs/agents');
+  if (!agents) throw new Error('spa-fallback: no page docs/agents');
+  page('agents', { ...agents, canonical: 'docs/agents' });
+}
+
 const address = (route) => `${SITE}/${route ? `${route}/` : ''}`;
 function html(route, p) {
   const url = address(p.canonical ?? route);

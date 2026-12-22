@@ -22,7 +22,7 @@ export type RuleResult = { ok: true; rule: RuleAnswer } | { ok: false; why: stri
 
 const norm = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().replace(/[_\-.]+/g, ' ').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 const FILLER = /\b(the|a|an|my|our|this|that|field|fields|value|input|box|checkbox|dropdown|select|question|selected|chosen|of|for|user|customer's)\b/g;
-const words = (s: string) => norm(s).replace(FILLER, ' ').split(' ').filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ies)$/, 'y').replace(/([^s])s$/, '$1') : w));
+const words = (s: string) => norm(s).replace(FILLER, ' ').split(' ').filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ies)$/, 'y').replace(/([^siu])s$/, '$1') : w));
 const slug = (s: string) => words(s).join('_') || norm(s).replace(/ /g, '_');
 
 /** one typo is fine in words of five letters or more */
