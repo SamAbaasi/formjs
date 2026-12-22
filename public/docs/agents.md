@@ -26,6 +26,33 @@ Every page of this site is also published as plain Markdown, so an agent can rea
 | `/docs/index.json` | Machine index: id, title, kind, status, summary, headings, keywords, sources, related. |
 | `/docs/search.json` | Heading-level text chunks (`{id, doc, heading, text}`) for keyword search. |
 
+## Connect your own assistant
+
+The guide also comes as a small [MCP](https://modelcontextprotocol.io) server for assistants that can start a program on your computer: Claude Code, Claude Desktop, Cursor, VS Code, Gemini CLI. It runs on your machine and needs only Node 20 or newer. The forms you give it stay there; it reads the docs from this site.
+
+```bash
+curl -O https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mjs
+claude mcp add formjs -- node "$PWD/formjs-field-guide.mjs"
+```
+
+For Claude Desktop and Cursor, put the full path of the file into the MCP settings:
+
+```json
+{ "mcpServers": { "formjs": { "command": "node", "args": ["/full/path/formjs-field-guide.mjs"] } } }
+```
+
+VS Code reads the same entry from `.vscode/mcp.json`, under `servers` instead of `mcpServers`.
+
+| Tool | What it does |
+|---|---|
+| `search_docs`, `read_doc` | Find and read the pages of this guide. |
+| `list_fields` | The fields, option values and rules of a `.form` file. |
+| `check_expression` | Checks a FEEL expression, alone or as a rule on one field, and runs it for a few cases. |
+| `truth_table` | Runs an expression for the cases you give. |
+| `add_rule` | Returns the form with a checked rule in it. A rule with an error is refused, with the reason. |
+
+No program at hand, or only a chat in the browser? Use **Ask → Rules for my form → Ask your own ChatGPT or Claude**: it writes a prompt to copy and checks the answer you paste back. The source of the server is in the folder `mcp` of the repository.
+
 ## Where every claim comes from
 
 Each doc lists its `sources` in its frontmatter. Every origin is listed once in `meta/sources`. A source has a `type`:

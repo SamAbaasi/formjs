@@ -28,6 +28,8 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: Unit tests
         run: npm run test:unit
+      - name: MCP server (build, then a real client)
+        run: npm ci --prefix mcp && npm test --prefix mcp
 
   # every browser test runs, split over three machines
   e2e:

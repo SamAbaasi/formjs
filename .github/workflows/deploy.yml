@@ -32,6 +32,8 @@ jobs:
         env:
           BASE_PATH: /formjs/
           SITE_URL: https://samabaasi.github.io/formjs
+      - name: MCP server (one file, see /agents)
+        run: npm ci --prefix mcp && node mcp/build.mjs dist/mcp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
