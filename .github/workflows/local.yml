@@ -1,0 +1,126 @@
+# The guide for people's own computer (folder local/): builds the files, tries them on macOS and Windows, and on request
+# makes a draft of a release. The draft is published by hand, after somebody opened the downloads with a double click.
+name: Local program
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Make a draft release when every test passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - run: npm ci && npm ci --prefix mcp
+      - run: npm run content
+      - run: node local/build.mjs
+      - name: Tests against a made-up OpenAI
+        run: node local/test/local.test.mjs
+      - name: Node from nodejs.org (pack.mjs checks the SHA-256 of every file)
+        run: |
+          mkdir -p "$RUNNER_TEMP/node"
+          node --input-type=module -e "import { NODE, SYSTEMS } from './local/pack.mjs'; for (const s of Object.values(SYSTEMS)) console.log('https://nodejs.org/dist/' + NODE + '/' + s.archive)" \
+            | (cd "$RUNNER_TEMP/node" && xargs -n 1 curl -fsSLO --retry 3)
+      - run: node local/pack.mjs "$RUNNER_TEMP/node"
+      - id: version
+        run: echo "version=$(node -p "require('./local/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: files
+          path: local/out
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  # the same files that people download, unpacked and started like a double click does
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: macos-latest, zip: formjs-field-guide-mac-apple-silicon.zip }
+          - { on: macos-15-intel, zip: formjs-field-guide-mac-intel.zip }
+          - { on: windows-latest, zip: formjs-field-guide-windows.zip }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: files
+          path: files
+      - name: The ZIP (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir "$RUNNER_TEMP/un zipped"
+          ditto -x -k "files/${{ matrix.zip }}" "$RUNNER_TEMP/un zipped"
+          cd "$RUNNER_TEMP/un zipped"/*/
+          ls -l
+          codesign --verify --strict --verbose=2 node
+          codesign -dv node 2>&1 | grep 'TeamIdentifier=HX7739G8FX'
+          test -x 'Start Field Guide.command'
+          LOCAL_START="$PWD/Start Field Guide.command" node "$GITHUB_WORKSPACE/local/test/local.test.mjs"
+      - name: The ZIP (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive "files/${{ matrix.zip }}" "$env:RUNNER_TEMP/un zipped"
+          $dir = (Get-ChildItem "$env:RUNNER_TEMP/un zipped" -Directory)[0].FullName
+          Get-ChildItem $dir
+          $s = Get-AuthenticodeSignature "$dir/node.exe"
+          $s | Format-List Status, SignerCertificate
+          if ($s.Status -ne 'Valid') { exit 1 }
+          $env:LOCAL_START = "$dir\Start Field Guide.cmd"
+          node "$env:GITHUB_WORKSPACE/local/test/local.test.mjs"
+      - name: The file for npx
+        shell: bash
+        run: node local/test/npx.mjs files/formjs-field-guide-local.tgz
+
+  release:
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release
+      id-token: write # who signs the attestation: this workflow
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: files
+          path: files
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: files/*
+      - name: A draft, not marked as the latest release (that is the book)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: local-v${{ needs.build.outputs.version }}
+        run: |
+          printf '%s\n' \
+            'The Form.js Field Guide on your own computer, with a chat that your own ChatGPT plan can answer. Free and open source.' '' \
+            'How to start it, what is sent to OpenAI, and how to remove it: https://samabaasi.github.io/formjs/docs/chatgpt' '' \
+            '| File | For |' '|---|---|' \
+            '| `formjs-field-guide-local.tgz` | the line for the terminal, needs Node 20 or newer |' \
+            '| `formjs-field-guide-mac-apple-silicon.zip` | a Mac with an M chip |' \
+            '| `formjs-field-guide-mac-intel.zip` | a Mac with an Intel chip |' \
+            '| `formjs-field-guide-windows.zip` | Windows 10 and 11, 64 bit |' '' \
+            "Built by the workflow \`local.yml\` from commit $GITHUB_SHA. To check a file: \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`" > notes.md
+          gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Field Guide for your computer ${TAG#local-v}" --notes-file notes.md --latest=false --draft

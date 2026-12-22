@@ -1,0 +1,14 @@
+.gpt-card{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin:0 0 14px;background:var(--bg)}
+.gpt-card p{margin:5px 0 10px}
+.gpt-card .ask-actions{align-items:center;gap:8px 14px}
+.gpt-rule{margin:14px 0 20px}
+.gpt-rule>p:last-child{margin:10px 0 0}
+.gpt-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border:1px solid #0d0d0d;border-radius:99px;background:#0d0d0d;color:#fff;font:600 14px var(--sans);cursor:pointer}
+.gpt-button:hover{background:#2b2b2b}
+.gpt-button:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:2px}
+.gpt-use{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:7px 12px 9px;border-top:1px solid var(--line);background:var(--bg)}
+.gpt-use span{overflow-wrap:anywhere}
+.gpt-use select{font:12px var(--sans);max-width:11em;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.gpt-by{margin-top:10px}
+.gpt-fail{border-top:1px solid var(--line);margin:8px 0 14px;padding-top:8px}
+.gpt-instead{margin:8px 0 16px}

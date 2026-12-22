@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
  "site": "https://samabaasi.github.io/formjs",
- "count": 190,
+ "count": 191,
  "docs": [
   {
    "id": "agents",
@@ -32,6 +32,54 @@
    ],
    "related": [],
    "file": "content/meta/agents.md"
+  },
+  {
+   "id": "chatgpt",
+   "title": "Your own ChatGPT or Claude",
+   "kind": "meta",
+   "status": "verified-against-source",
+   "summary": "How to let your own ChatGPT plan answer in the chat of this guide, how to use the guide from Claude, what is sent, and how to remove it.",
+   "url": "/docs/chatgpt",
+   "md": "/docs/chatgpt.md",
+   "headings": [
+    "Your own ChatGPT or Claude",
+    "ChatGPT in the chat of the guide",
+    "With one line in the terminal",
+    "With a download and a double click",
+    "What is sent, and what stays",
+    "Is it safe?",
+    "Update and remove",
+    "Claude"
+   ],
+   "keywords": [
+    "chatgpt",
+    "claude",
+    "openai",
+    "anthropic",
+    "sign in with chatgpt",
+    "subscription",
+    "plan",
+    "local",
+    "download",
+    "npx",
+    "install",
+    "privacy",
+    "mcp"
+   ],
+   "sources": [
+    {
+     "type": "source",
+     "ref": "local/start.mjs, local/server.mjs, local/account.mjs, local/model.mjs (Field Guide)"
+    },
+    {
+     "type": "test",
+     "ref": "local/test/local.test.mjs, local/test/browser.mjs (Field Guide)"
+    }
+   ],
+   "related": [
+    "agents"
+   ],
+   "file": "content/meta/chatgpt.md"
   },
   {
    "id": "meta/sources",
@@ -665,7 +713,7 @@
    "title": "AI help without a hosted AI chat",
    "kind": "decision",
    "status": "decision",
-   "summary": "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and optionally a chat with their own model (local Ollama or their own Anthropic key) that may only propose FEEL, which our code parses and tests on the real form.",
+   "summary": "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and, with a small program on their own computer, answers of their own ChatGPT plan. A model may only propose FEEL, which our code parses and tests on the real form.",
    "url": "/docs/decision/ai-assistant",
    "md": "/docs/decision/ai-assistant.md",
    "headings": [
@@ -709,11 +757,16 @@
      "ref": "Field Guide blueprint §15 (Docs for AI agents; later: MCP server)"
     },
     {
+     "type": "source",
+     "ref": "local/model.mjs, local/server.mjs (Field Guide)"
+    },
+    {
      "type": "review",
      "ref": "AI-assistant options review, 21 Dec 2026 (owner's question: a chat box that helps write and test form rules at the lowest cost)"
     }
    ],
    "related": [
+    "chatgpt",
     "decision/not-in-v1",
     "decision/docs-for-agents",
     "agents",

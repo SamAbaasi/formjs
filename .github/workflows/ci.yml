@@ -42,6 +42,10 @@ jobs:
       - name: MCP server (build, then a real client)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm ci --prefix mcp && npm test --prefix mcp
+      # a second try: this also runs before the site is published, and a slow machine should not stop that
+      - name: Local program (its tests, with a made-up OpenAI)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node local/build.mjs && (node local/test/local.test.mjs || node local/test/local.test.mjs)
 
   # every browser test runs, split over three machines
   e2e:

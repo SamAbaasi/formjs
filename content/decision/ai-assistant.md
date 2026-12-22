@@ -3,7 +3,7 @@ id: decision/ai-assistant
 title: AI help without a hosted AI chat
 kind: decision
 status: decision
-summary: "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and optionally a chat with their own model (local Ollama or their own Anthropic key) that may only propose FEEL, which our code parses and tests on the real form."
+summary: "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and, with a small program on their own computer, answers of their own ChatGPT plan. A model may only propose FEEL, which our code parses and tests on the real form."
 keywords: [AI assistant, chat, LLM, local model, Ollama, OLLAMA_ORIGINS, qwen2.5-coder, BYOK, Anthropic, claude-haiku-5-5, prompt, llms.txt, rule builder, FEEL validator, trap linter, truth table, MCP, WebMCP, WebLLM]
 order: 9
 sources:
@@ -11,9 +11,11 @@ sources:
     ref: "Field Guide blueprint §13 (Not in v1: AI assistant needs a server, keys, consent and redaction)"
   - type: decision
     ref: "Field Guide blueprint §15 (Docs for AI agents; later: MCP server)"
+  - type: source
+    ref: "local/model.mjs, local/server.mjs (Field Guide)"
   - type: review
     ref: "AI-assistant options review, 21 Dec 2026 (owner's question: a chat box that helps write and test form rules at the lowest cost)"
-related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-examples, reference/feel-traps, reference/schema-keys, reference/feel-context]
+related: [chatgpt, decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-examples, reference/feel-traps, reference/schema-keys, reference/feel-context]
 ---
 
 # AI help without a hosted AI chat
@@ -85,7 +87,11 @@ The answer is text from outside, so it is treated that way: only named propertie
 
 ## 3 · Optional chat with the reader's own model
 
-Off by default. The reader chooses one:
+**Built: the reader's own ChatGPT plan.** A small program on the reader's computer (folder `local/`) serves the guide at `127.0.0.1` and connects **Ask** with "Sign in with ChatGPT". The guide answers first; ChatGPT gets only what the guide cannot answer, or what the reader sends with a button. It works with the tools of the MCP server, and its rules go through the same checks as every other rule. The public site has no sign-in and does not talk to that program. How to start it and what is sent: [Your own ChatGPT or Claude](/docs/chatgpt).
+
+A Claude plan cannot be used this way: Anthropic [does not allow it](https://code.claude.com/docs/en/legal-and-compliance) for other programs. Claude gets the guide as an MCP server instead.
+
+**Ideas, not built:**
 
 | Option | How it connects | Notes |
 |---|---|---|

@@ -14,6 +14,10 @@ Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) with the rea
 - [`src/formjs`](src/formjs): the extension code the site runs. Components, evaluators, FieldLock and properties-panel entries, typed and tested. Start here to copy something.
 - [`original`](original): the production code the lessons and articles cite, with neutral names, for reading.
 
+## With your own ChatGPT or Claude
+
+The chat of the guide answers by itself in the browser. The folder [`local/`](local/README.md) holds a small program for your own computer, in which your own ChatGPT plan answers what the guide cannot. The folder `mcp/` holds a server that gives Claude and other assistants the tools of the guide. How to start them, and what is sent where: [Your own ChatGPT or Claude](https://samabaasi.github.io/formjs/docs/chatgpt).
+
 ## For AI agents
 
 Every doc is also published as plain text: `/llms.txt` (index), `/llms-full.txt` (everything), `/docs/<id>.md` (one doc with its frontmatter), `/docs/index.json` and `/docs/search.json`. Each doc lists its `sources` (source file + lines, article, sample, decision) and a `status`. See [`content/meta/agents.md`](content/meta/agents.md).

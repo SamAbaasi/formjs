@@ -10,6 +10,7 @@ Rules for agents:
 ## About these docs
 
 - [Docs for AI agents](https://samabaasi.github.io/formjs/docs/agents.md): How agents should read, search and cite these docs, and where every piece comes from.
+- [Your own ChatGPT or Claude](https://samabaasi.github.io/formjs/docs/chatgpt.md): How to let your own ChatGPT plan answer in the chat of this guide, how to use the guide from Claude, what is sent, and how to remove it.
 - [Sources (every origin, once)](https://samabaasi.github.io/formjs/docs/meta/sources.md): Every origin behind these docs — the extension source (the workflow-management src/formjs folder, byte-identical to formjs.zip), the 23 articles with their dev.to links, the neutral samples, the blueprint and its review, the working notes, and the upstream packages with versions.
 - [How a lesson is written (format and checks)](https://samabaasi.github.io/formjs/docs/meta/lesson-format.md): The Markdown format of a lesson: frontmatter with its lab and its steps, the check kinds the lesson page runs against the real form, and the writing rules.
 
@@ -27,7 +28,7 @@ Rules for agents:
 - [Testing rule for every page](https://samabaasi.github.io/formjs/docs/decision/testing-rule.md): Every page gets headless Playwright scenario tests and seeded monkey runs, with error capture, invariants, "nothing else changed" region checks, design and accessibility checks, Vitest logic tests and a conformance suite; the runner prints only a short summary.
 - [Docs for agents (one source, two readers)](https://samabaasi.github.io/formjs/docs/decision/docs-for-agents.md): Every lesson, article, reference page and decision is written once as Markdown with a frontmatter header; the site renders it for people and agents read the same files through llms.txt, llms-full.txt, /docs/<id>.md, index.json and search.json, each with its sources.
 - [Review history](https://samabaasi.github.io/formjs/docs/decision/review-history.md): How the plan was checked — the source audit, the per-article review, the forms review, the blueprint approved after one round of fixes, the owner's answers to decisions 3, 5 and 6, and the open points settled while writing these docs.
-- [AI help without a hosted AI chat](https://samabaasi.github.io/formjs/docs/decision/ai-assistant.md): The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a "Copy prompt for your AI" button and llms.txt, and optionally a chat with their own model (local Ollama or their own Anthropic key) that may only propose FEEL, which our code parses and tests on the real form.
+- [AI help without a hosted AI chat](https://samabaasi.github.io/formjs/docs/decision/ai-assistant.md): The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a "Copy prompt for your AI" button and llms.txt, and, with a small program on their own computer, answers of their own ChatGPT plan. A model may only propose FEEL, which our code parses and tests on the real form.
 
 ## Reference
 

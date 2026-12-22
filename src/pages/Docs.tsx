@@ -13,7 +13,7 @@ import { CopyMarkdown, NotChecked, Sources, StatusChip, Toc, useDocMarkdown, use
 import '../docs/docs.css';
 
 type Group = { title: string; blurb: string; docs: Entry[] };
-const START = ['agents', 'guide/curriculum', 'meta/sources', 'meta/lesson-format'];
+const START = ['agents', 'chatgpt', 'guide/curriculum', 'meta/sources', 'meta/lesson-format'];
 const REF_GROUPS: [string, string][] = [
   ['FEEL', 'The context a rule sees, the engine, 20 real examples and their traps.'],
   ['Runtime evaluators', 'FieldLock and the evaluators that change the running form.'],

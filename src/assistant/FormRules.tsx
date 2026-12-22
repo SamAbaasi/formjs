@@ -1,6 +1,7 @@
 /**
  * "My form" in Ask: open a .form file, say a rule, see it work and change a word of it, add it, take the file back.
- * The form stays in this tab: nothing is stored and nothing is sent.
+ * The form stays in this tab: nothing is stored and nothing is sent. (With the local program there is a button that asks
+ * the reader's own ChatGPT.)
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { saveHandoff, SAMPLES } from '../samples';
@@ -19,10 +20,13 @@ import { OpenFile } from './OpenFile';
 import type { AnswerRule } from './roundTrip';
 import { bothSides } from '../feel/bothSides';
 import { CopyFeel } from '../feel/CopyFeel';
+import { localKey } from '../local/chatgpt';
 
 const LiveForm = lazy(() => import('./LiveForm'));
 const OwnAssistant = lazy(() => import('./OwnAssistant'));
 const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleCard })));
+/** Only with the local program: the reader's own ChatGPT for a sentence in this tab. */
+const ForRule = lazy(() => import('../local/GptViews').then((m) => ({ default: m.ForRule })));
 const Live = (p: ComponentProps<typeof LiveForm>) => <Suspense fallback={<p className="small" role="status">Starting the form…</p>}><LiveForm {...p} /></Suspense>;
 
 const blank = (): Draft => ({ effect: 'show', target: '', join: 'and', conds: [{ field: '', op: 'is' }], options: [] });
@@ -43,6 +47,13 @@ function useEngine(): Engine | null {
 
 export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; /** a question for the reader's own assistant */ own?: string; onCheck: () => void; onSentenceUsed?: () => void; onOpened?: () => void }) {
   const [ownOpen, setOwnOpen] = useState(!!own);
+  /** a sentence for the reader's own assistant */
+  const [ownSay, setOwnSay] = useState(own);
+  const ownBox = useRef<HTMLDetailsElement>(null);
+  /** the last sentence said here, and whether a rule came out of it */
+  const [tried, setTried] = useState<{ say: string; read: boolean } | null>(null);
+  /** the next change comes from an answer below: the page stays where it is */
+  const stay = useRef(false);
   const work = useWork();
   const [draft, setDraft] = useState<Draft>(blank);
   const [said, setSaid] = useState('');
@@ -55,7 +66,7 @@ export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, 
   const [hand, setHand] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const form = work ? work.steps[work.steps.length - 1]?.form || work.first : null;
-  const again = () => { setDraft(blank()); setMore([]); setHand(false); };
+  const again = () => { setDraft(blank()); setMore([]); setHand(false); setTried(null); };
   const start = (f: OpenForm) => { save({ first: f, steps: [] }); again(); setSaid(''); onOpened?.(); };
   /** a rule is on the screen: said, or being put together by hand */
   const making = hand || !!draft.target || !!draft.conds[0]?.field;
@@ -73,6 +84,7 @@ export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, 
     const was = before.current;
     before.current = { making, added };
     if (!top.current || (was.making === making && was.added === added)) return;
+    if (stay.current) { stay.current = false; return; }
     top.current.scrollIntoView({ block: 'start' });
     if (making || matchMedia('(pointer: fine)').matches) top.current.querySelector<HTMLElement>(making ? '.fr-sentence' : '.fr-say textarea')?.focus({ preventScroll: true });
   }, [making, added]);
@@ -88,7 +100,7 @@ export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, 
   return (
     <div className="fr" ref={top} data-testid="form-rules">
       <div className="fr-file">
-        <div><b data-testid="form-name">{form.name}</b> <span className="small">{form.fields.length} fields, stays in this tab.</span></div>
+        <div><b data-testid="form-name">{form.name}</b> <span className="small">{form.fields.length} fields, {localKey() ? 'stays here until you ask ChatGPT.' : 'stays in this tab.'}</span></div>
         {making ? <button type="button" className="linkish" onClick={again} data-testid="form-again">Start again</button>
           : <button type="button" className="linkish" onClick={() => save(null)} data-testid="form-close">Open another form</button>}
       </div>
@@ -101,13 +113,14 @@ export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, 
           {whole && <div className="fr-scroll"><Live form={form} /></div>}
         </div>
       )}
-      <Builder key={added} next={added > 0} making={making} byHand={() => setHand(true)} asked={asked} onAsked={() => setAsked('')} more={more} setMore={setMore} go={go} form={form} draft={draft} setDraft={setDraft}
-        onAdd={(next, did, marked) => { step(next, did, marked); setHand(false); setDraft(more[0] || blank()); setMore(more.slice(1)); }} />
+      <Builder key={added} next={added > 0} making={making} byHand={() => setHand(true)} asked={asked} onAsked={() => setAsked('')} onTried={(say, read) => setTried({ say, read })} onOwn={localKey() ? undefined : (say) => { setOwnSay(say); setOwnOpen(true); requestAnimationFrame(() => ownBox.current?.scrollIntoView({ block: 'start' })); }} more={more} setMore={setMore} go={go} form={form} draft={draft} setDraft={setDraft}
+        onAdd={(next, did, marked) => { step(next, did, marked); setTried(null); setHand(false); setDraft(more[0] || blank()); setMore(more.slice(1)); }} />
+      {localKey() && tried && <Suspense fallback={null}><ForRule key={tried.say} say={tried.say} read={tried.read} form={form} live={tryIt} onAdd={(next, did) => { stay.current = true; step(next, did); setDraft(blank()); setMore([]); setHand(false); }} /></Suspense>}
       <div className="fr-rest" hidden={making}>
         <p className="fr-tocheck"><button type="button" className="linkish" onClick={onCheck} data-testid="form-check-open">Check this form for mistakes</button></p>
-        <details className="fr-own" open={ownOpen} onToggle={(e) => setOwnOpen(e.currentTarget.open)} data-testid="form-own">
+        <details className="fr-own" ref={ownBox} open={ownOpen} onToggle={(e) => setOwnOpen(e.currentTarget.open)} data-testid="form-own">
           <summary>Ask your own ChatGPT or Claude, and check its answer here</summary>
-          {ownOpen && <Suspense fallback={<p className="small" role="status">Loading…</p>}><OwnAssistant form={form} ask={own} onAdd={step} live={(next, r) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />} /></Suspense>}
+          {ownOpen && <Suspense fallback={<p className="small" role="status">Loading…</p>}><OwnAssistant key={ownSay} form={form} ask={ownSay} onAdd={step} live={tryIt} /></Suspense>}
         </details>
       </div>
       {added > 0 && !making && (
@@ -124,6 +137,8 @@ export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, 
 /** What to watch in the running form while a rule of an assistant is tried. */
 const watching = (r: AnswerRule) => { const effect = KEY_EFFECT[r.key]; return effect && { at: r.target, effect }; };
 
+const tryIt = (next: OpenForm, r: AnswerRule) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />;
+
 /** The schema key of a rule, as what it does. */
 const KEY_EFFECT: Record<string, Effect> = { 'conditional.hide': 'hide', readonly: 'lock', readonlyExpression: 'lock', disabledExpression: 'disable', requiredExpression: 'require' };
 
@@ -136,7 +151,7 @@ const EFFECT_CHOICES: { id: Effect; words: string; verb: string }[] = [
 
 interface BuilderProps {
   go: (to: string) => void; form: OpenForm; draft: Draft; setDraft: (d: Draft) => void; onAdd: (f: OpenForm, did: string, marked?: string) => void;
-  asked: string; onAsked: () => void; more: Draft[]; setMore: (d: Draft[]) => void;
+  asked: string; onAsked: () => void; /** a sentence was said; `read`: a rule came out of it */ onTried: (say: string, read: boolean) => void; /** the way to the reader's own assistant */ onOwn?: (say: string) => void; more: Draft[]; setMore: (d: Draft[]) => void;
   /** a rule was added before this one */ next: boolean; making: boolean; byHand: () => void;
 }
 /** Does the form hold the values of a case? Empty is empty, however it is written. */
@@ -148,7 +163,7 @@ const holds = (now: any, want: any): boolean => {
 };
 
 /** First the box to say a rule in; then the rule as a sentence with its words to change, and the form that runs it. */
-function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMore, next: another, making, byHand }: BuilderProps) {
+function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, onTried, onOwn, more, setMore, next: another, making, byHand }: BuilderProps) {
   const engine = useEngine();
   const [both, setBoth] = useState(true);
   const [upstream, setUpstream] = useState(true);
@@ -205,12 +220,13 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
       const { onForm, readValue } = await import('./valueRule');
       const v = readValue(text, wordsOf(form).fields);
       const on = v && 'rule' in v ? onForm(form, v.rule) : null;
-      if (on && 'card' in on) { setValue(on); setWhy([]); setMore([]); return; }
-      if (on) { setWhy([{ message: on.why, text: '', choices: [] }]); return; }
+      if (on && 'card' in on) { setValue(on); setWhy([]); setMore([]); onTried(text, true); return; }
+      if (on) { setWhy([{ message: on.why, text: '', choices: [] }]); onTried(text, false); return; }
     }
     if (r.drafts.length) setDraft(r.drafts[0]);
     setMore(r.drafts.slice(1));
     setWhy(r.problems);
+    onTried(text, r.drafts.length > 0 && !r.problems.length);
   };
   useEffect(() => { if (asked) { read(asked); onAsked(); } }, [asked]);
   const effect = effectOf(draft.effect);
@@ -222,6 +238,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
           {w.choices.length > 0 && <span className="fr-choices">{w.choices.map((c) => { const t = withChoice(typed, w.text, c); return t && <button key={c} type="button" className="btn" onClick={() => read(t)}>{c}</button>; })}</span>}
         </div>
       ))}
+      {onOwn && typed.trim() && <p><button type="button" className="linkish" onClick={() => onOwn(typed)} data-testid="form-ask-own">Ask your own ChatGPT or Claude</button></p>}
     </div>
   );
 
@@ -230,7 +247,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
       <h3>{another ? 'What else?' : 'What should the form do?'}</h3>
       <SayRule form={form} text={typed} setText={setTyped} onRead={read} />
       {notRead}
-      {value && <Suspense fallback={null}><RuleCard form={form} rule={value.card} did={value.say} onAdd={onAdd} live={(next, r) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />} /></Suspense>}
+      {value && <Suspense fallback={null}><RuleCard form={form} rule={value.card} did={value.say} onAdd={onAdd} live={tryIt} /></Suspense>}
       {!typed.trim() && (
         <div className="fr-examples" data-testid="form-examples">
           {examples.length > 0 && <p className="small">Or start from one of these:</p>}

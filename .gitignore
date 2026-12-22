@@ -6,3 +6,5 @@ playwright-report
 *.local
 test-results-*
 dist-book
+local/dist
+local/out

@@ -32,7 +32,7 @@ The guide also comes as a small [MCP](https://modelcontextprotocol.io) server: w
 
 | Assistant | How to connect |
 |---|---|
-| **Claude Desktop** | Download the extension [formjs-field-guide.mcpb](https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mcpb). In the settings, open **Extensions**, then **Advanced settings**, choose **Install Extension…** and pick the file. Nothing else to install. |
+| **Claude Desktop** | Download the extension [formjs-field-guide.mcpb](https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mcpb). Double-click it, or open **Settings → Desktop app → Extensions → Manage → Advanced settings**, choose **Install Extension…** and pick the file ([Claude describes it here](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)). Nothing else to install. |
 | **VS Code** | [Add it to VS Code](vscode:mcp/install?%7B%22name%22%3A%22formjs%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22https%3A%2F%2Fsamabaasi.github.io%2Fformjs%2Fmcp%2Fformjs-field-guide.tgz%230.2.0%22%5D%7D). VS Code shows what it will start and asks first. |
 | **Claude Code** | Run the command below. |
 | **Cursor, Gemini CLI and others** | Put the entry below into their MCP settings. |
@@ -49,7 +49,7 @@ claude mcp add formjs -- npx -y https://samabaasi.github.io/formjs/mcp/formjs-fi
 
 On Windows, start `npx` through `cmd`: the command is `cmd`, and `/c`, `npx` come before `-y`. The number after `#` is the version: `npx` keeps a copy for each address, so change the number to get a newer one. This page always names the newest.
 
-Then ask in your own words, with the file at hand: "Check this form", "Why is the phone hidden when the priority is low?", "Why can this form not be sent?", "Write test cases for its rules".
+Then ask in your own words, with the file at hand: "Check this form", "Why is the phone hidden when the priority is low?", "Why can this form not be sent?", "Write test cases for its rules", "Require the phone when the priority is high, and give me the changed form as a file".
 
 | Tool | What it does |
 |---|---|
@@ -63,6 +63,8 @@ Then ask in your own words, with the file at hand: "Check this form", "Why is th
 | `truth_table` | Runs an expression for the cases you give. |
 | `add_rule` | Returns the form with a checked rule in it. A rule with an error is refused, with the reason. |
 | `search_docs`, `read_doc` | Find and read the pages of this guide. |
+
+Your own ChatGPT plan can also answer in the chat of this guide: see [Your own ChatGPT or Claude](/docs/chatgpt).
 
 An assistant in the browser, such as claude.ai or ChatGPT, cannot start a program on your computer, so it cannot use this server. There, use **Ask → Add a rule → Ask your own ChatGPT or Claude**: it writes a prompt to copy and checks the answer you paste back. **Check this form** in the same place runs the same checks without any assistant.
 

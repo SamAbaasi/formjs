@@ -289,6 +289,19 @@ test('a conversation: go on, add it, undo, ask about the form', async ({ page })
   await expect(page.getByTestId('form-done').locator('li')).toHaveCount(1);
 });
 
+test('a sentence that cannot be read goes on to the own assistant', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [{ type: 'checkbox', key: 'visa', label: 'Needs a visa' }, { type: 'textfield', key: 'reason', label: 'Reason' }] }));
+  await page.getByTestId('form-typed').fill('whoever crosses a border tells us');
+  await page.getByTestId('form-read').click();
+  await page.getByTestId('form-ask-own').click();
+  await expect(page.getByTestId('own-question')).toHaveValue('whoever crosses a border tells us');
+  await expect(page.getByTestId('own-question')).toBeInViewport();
+  await expect(page.getByTestId('own-prompt')).toContainText('Question: whoever crosses a border tells us');
+  // nothing of the local program is on the public site
+  await expect(page.getByTestId('gpt-for-rule')).toHaveCount(0);
+});
+
 test('the own assistant: copy a prompt, paste the answer, try and add the rules', async ({ page }) => {
   await openTab(page);
   await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [

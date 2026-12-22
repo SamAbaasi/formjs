@@ -132,3 +132,17 @@ test('Persian: the words around the pages and the reports are Persian', async ({
   await ask(page, 'چطور یک کامپوننت سفارشی بنویسم؟');
   await expect(page.locator('.ask-turn').last()).toContainText('Write a Preact renderer');
 });
+
+test('the way to the own ChatGPT or Claude is explained, and the public page never asks for the local program', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/local/') || u.host.endsWith('openai.com')) asked.push(r.url()); });
+  await page.goto('/feel');
+  await page.getByTestId('ask-open').first().click();
+  await page.getByTestId('ask-own-plan').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your own ChatGPT or Claude' })).toBeVisible();
+  await page.getByTestId('ask-input').fill('zzyzx quux');
+  await page.getByTestId('ask-send').click();
+  await expect(page.locator('.ask-turn').last()).toContainText('I have no page about that');
+  await expect(page.getByTestId('gpt-connect')).toHaveCount(0);
+  expect(asked).toEqual([]);
+});

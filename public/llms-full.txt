@@ -1,4 +1,4 @@
-# Form.js Field Guide — all docs (190)
+# Form.js Field Guide — all docs (191)
 
 <!-- doc: agents | kind: meta | status: decision | md: https://samabaasi.github.io/formjs/docs/agents.md -->
 ---
@@ -35,7 +35,7 @@ The guide also comes as a small [MCP](https://modelcontextprotocol.io) server: w
 
 | Assistant | How to connect |
 |---|---|
-| **Claude Desktop** | Download the extension [formjs-field-guide.mcpb](https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mcpb). In the settings, open **Extensions**, then **Advanced settings**, choose **Install Extension…** and pick the file. Nothing else to install. |
+| **Claude Desktop** | Download the extension [formjs-field-guide.mcpb](https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mcpb). Double-click it, or open **Settings → Desktop app → Extensions → Manage → Advanced settings**, choose **Install Extension…** and pick the file ([Claude describes it here](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)). Nothing else to install. |
 | **VS Code** | [Add it to VS Code](vscode:mcp/install?%7B%22name%22%3A%22formjs%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22https%3A%2F%2Fsamabaasi.github.io%2Fformjs%2Fmcp%2Fformjs-field-guide.tgz%230.2.0%22%5D%7D). VS Code shows what it will start and asks first. |
 | **Claude Code** | Run the command below. |
 | **Cursor, Gemini CLI and others** | Put the entry below into their MCP settings. |
@@ -52,7 +52,7 @@ claude mcp add formjs -- npx -y https://samabaasi.github.io/formjs/mcp/formjs-fi
 
 On Windows, start `npx` through `cmd`: the command is `cmd`, and `/c`, `npx` come before `-y`. The number after `#` is the version: `npx` keeps a copy for each address, so change the number to get a newer one. This page always names the newest.
 
-Then ask in your own words, with the file at hand: "Check this form", "Why is the phone hidden when the priority is low?", "Why can this form not be sent?", "Write test cases for its rules".
+Then ask in your own words, with the file at hand: "Check this form", "Why is the phone hidden when the priority is low?", "Why can this form not be sent?", "Write test cases for its rules", "Require the phone when the priority is high, and give me the changed form as a file".
 
 | Tool | What it does |
 |---|---|
@@ -66,6 +66,8 @@ Then ask in your own words, with the file at hand: "Check this form", "Why is th
 | `truth_table` | Runs an expression for the cases you give. |
 | `add_rule` | Returns the form with a checked rule in it. A rule with an error is refused, with the reason. |
 | `search_docs`, `read_doc` | Find and read the pages of this guide. |
+
+Your own ChatGPT plan can also answer in the chat of this guide: see [Your own ChatGPT or Claude](/docs/chatgpt).
 
 An assistant in the browser, such as claude.ai or ChatGPT, cannot start a program on your computer, so it cannot use this server. There, use **Ask → Add a rule → Ask your own ChatGPT or Claude**: it writes a prompt to copy and checks the answer you paste back. **Check this form** in the same place runs the same checks without any assistant.
 
@@ -100,6 +102,110 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 4. Never guess schema keys: they are listed in the reference docs.
 5. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
 6. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.
+
+
+<!-- doc: chatgpt | kind: meta | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/chatgpt.md -->
+---
+id: chatgpt
+title: Your own ChatGPT or Claude
+kind: meta
+status: verified-against-source
+summary: How to let your own ChatGPT plan answer in the chat of this guide, how to use the guide from Claude, what is sent, and how to remove it.
+order: 1
+keywords: [chatgpt, claude, openai, anthropic, sign in with chatgpt, subscription, plan, local, download, npx, install, privacy, mcp]
+sources:
+  - type: source
+    ref: "local/start.mjs, local/server.mjs, local/account.mjs, local/model.mjs (Field Guide)"
+  - type: test
+    ref: "local/test/local.test.mjs, local/test/browser.mjs (Field Guide)"
+related: [agents]
+---
+
+# Your own ChatGPT or Claude
+
+**Ask** on this site answers by itself: nothing you type is sent. It knows this guide and it can read rules, but it is not a language model. When it has no answer, your own assistant can help. There are three ways.
+
+| You have | What you can do | Where the answer appears |
+|---|---|---|
+| **ChatGPT** with a paid plan | [Start the guide on your computer](#chatgpt-in-the-chat-of-the-guide) and connect your plan | In the chat of the guide |
+| **Claude** Desktop or Claude Code | [Connect the guide to Claude](#claude) | In Claude |
+| Any chat, also a free one | **Ask → Add a rule → Ask your own ChatGPT or Claude**: copy a prompt, paste the answer back | Every rule in the answer is checked in the guide |
+
+## ChatGPT in the chat of the guide
+
+A small free program shows this guide on your own computer, at an address that only your computer can reach. There, **Ask** has a button **Continue with ChatGPT**. The guide still answers first. What it cannot answer goes to your ChatGPT, and under **Add a rule** you can give it a sentence for the form you opened. Every rule it writes is checked before you can add it.
+
+You need ChatGPT Go, Plus, Pro or Business; in a Business workspace an admin has to allow it ([OpenAI explains it here](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)). The answers count toward your plan; this guide costs nothing. OpenAI decides in which countries it works.
+
+### With one line in the terminal
+
+For everyone who has [Node](https://nodejs.org) 20 or newer, on macOS, Windows and Linux:
+
+```bash
+npx -y https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.0/formjs-field-guide-local.tgz
+```
+
+The browser opens with the guide. Stop it with Ctrl+C.
+
+### With a download and a double click
+
+Nothing else to install. Node is inside, so each file has about 50 MB. They are at GitHub, not on this site.
+
+| Your computer | File |
+|---|---|
+| Mac with an M chip | [formjs-field-guide-mac-apple-silicon.zip](https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.0/formjs-field-guide-mac-apple-silicon.zip) |
+| Mac with an Intel chip | [formjs-field-guide-mac-intel.zip](https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.0/formjs-field-guide-mac-intel.zip) |
+| Windows 10 or 11, 64 bit | [formjs-field-guide-windows.zip](https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.0/formjs-field-guide-windows.zip) |
+
+Your computer will warn you the first time. The warning means that nobody paid Apple or Microsoft for a signature of this program. It does not say that something is wrong with it, and it does not say that all is well: [look at it yourself](#is-it-safe) first.
+
+- **macOS:** open the ZIP and double-click **Start Field Guide.command**. macOS stops it. Close the message, open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** ([Apple describes it here](https://support.apple.com/en-us/102445)).
+- **Windows:** right-click the ZIP, choose **Extract All…**, then double-click **Start Field Guide.cmd** in the new folder. At "Windows protected your PC" choose **More info**, then **Run anyway**.
+
+A window with the address opens, and the browser with the guide. Close that window to stop it.
+
+### What is sent, and what stays
+
+Without **Continue with ChatGPT**, nothing is sent. After it, these things go from your computer to OpenAI, and to nobody else:
+
+- **When you sign in:** the name of this guide and a random number for this installation. You sign in on the page of OpenAI; the guide never sees your password. It gets your e-mail address, to show which account is connected.
+- **When ChatGPT answers:** your question, the address of the page of the guide you are on, and up to four questions before it in the same chat that ChatGPT answered, with those answers. The guide sends a question when it has no answer itself, or when you press **Ask ChatGPT**. In **Add a rule** it is only sent when you press the button.
+- **From a form you opened:** ChatGPT asks for what it needs, and the program sends that part of the file: labels, keys, options, limits, default values, rules, and the texts written in the form, such as headings and explanations. So look at those texts first if the form is an internal one. ChatGPT never gets what somebody typed into the running form.
+
+The request asks OpenAI not to store the answer (`store: false`). What OpenAI does with it is in the [terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) and the [privacy policy](https://openai.com/policies/privacy-policy/) of OpenAI, and in the settings of your account.
+
+What stays on your computer: the sign-in, in the folder `.config/formjs-field-guide` in your user folder, in a file that only you can read. **Sign out** takes the sign-in out of that file and ends it at OpenAI; your e-mail address stays in the file, so that you can come back, until you delete the folder. The people who make this guide get nothing: there is no server of theirs in between, and no statistics.
+
+You can see and limit the use in the [settings of ChatGPT](https://chatgpt.com/settings/usage).
+
+### Is it safe?
+
+You do not have to believe it:
+
+- The source is in the folder [local](https://github.com/SamAbaasi/formjs/tree/main/local) of the repository, a few short files.
+- The start file in the ZIP is text. Open it with an editor: it only runs `start.mjs` with the Node beside it. That Node is the one of nodejs.org, with its signature: `codesign -dv node` on a Mac, **Properties → Digital Signatures** of `node.exe` on Windows.
+- The files are built at GitHub from the public source, not on somebody's computer. GitHub signs which commit and which workflow they came from. With the [GitHub CLI](https://cli.github.com) you can check a download: `gh attestation verify formjs-field-guide-windows.zip --repo SamAbaasi/formjs`. That proves where the file comes from, not that the source has no mistakes.
+- The program listens on `127.0.0.1` only, and other web pages cannot use it. As with every program that keeps a sign-in, other programs you run under your name could read its file.
+
+### Update and remove
+
+The window shows the version; the newest one is on the [page of releases](https://github.com/SamAbaasi/formjs/releases). For the terminal line, take the new line from this page.
+
+To remove it, choose **Sign out**, close the window, and delete the folder you unpacked and `.config/formjs-field-guide` in your user folder. The terminal line leaves a copy in the cache of npm: `npm cache clean --force` and deleting the folder `_npx` in it takes that away too. In the settings of ChatGPT you can disconnect the guide.
+
+## Claude
+
+Claude cannot answer inside the chat of this guide: Anthropic [does not allow other programs](https://code.claude.com/docs/en/legal-and-compliance) to use the plan of a Claude account. It works the other way around: you connect the guide to Claude, and Claude gets the same tools for forms.
+
+1. [Connect it](/agents): one file for Claude Desktop, one line for Claude Code.
+2. Give Claude your `.form` file and say the logic: "Use the Form.js Field Guide. Show the catering note only when the room is the hall, check the rule, and give me the changed form as a file."
+3. Open the new file here under [Check](/check), or in the Studio, and try it.
+
+Your question and the form go to Anthropic then, as everything you give to Claude. To remove the guide, take it out of the list of extensions in the settings of Claude Desktop; in Claude Code run `claude mcp remove formjs`.
+
+---
+
+ChatGPT is a product of OpenAI, Claude is a product of Anthropic. Neither company made this guide, checked it or recommends it.
 
 
 <!-- doc: meta/sources | kind: meta | status: decision | md: https://samabaasi.github.io/formjs/docs/meta/sources.md -->
@@ -960,7 +1066,7 @@ id: decision/ai-assistant
 title: AI help without a hosted AI chat
 kind: decision
 status: decision
-summary: "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and optionally a chat with their own model (local Ollama or their own Anthropic key) that may only propose FEEL, which our code parses and tests on the real form."
+summary: "The Field Guide does not host an AI chat. Readers get a deterministic rule builder, FEEL validator, trap linter and truth tables, a \"Copy prompt for your AI\" button and llms.txt, and, with a small program on their own computer, answers of their own ChatGPT plan. A model may only propose FEEL, which our code parses and tests on the real form."
 keywords: [AI assistant, chat, LLM, local model, Ollama, OLLAMA_ORIGINS, qwen2.5-coder, BYOK, Anthropic, claude-haiku-5-5, prompt, llms.txt, rule builder, FEEL validator, trap linter, truth table, MCP, WebMCP, WebLLM]
 order: 9
 sources:
@@ -968,9 +1074,11 @@ sources:
     ref: "Field Guide blueprint §13 (Not in v1: AI assistant needs a server, keys, consent and redaction)"
   - type: decision
     ref: "Field Guide blueprint §15 (Docs for AI agents; later: MCP server)"
+  - type: source
+    ref: "local/model.mjs, local/server.mjs (Field Guide)"
   - type: review
     ref: "AI-assistant options review, 21 Dec 2026 (owner's question: a chat box that helps write and test form rules at the lowest cost)"
-related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-examples, reference/feel-traps, reference/schema-keys, reference/feel-context]
+related: [chatgpt, decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-examples, reference/feel-traps, reference/schema-keys, reference/feel-context]
 ---
 
 # AI help without a hosted AI chat
@@ -1042,7 +1150,11 @@ The answer is text from outside, so it is treated that way: only named propertie
 
 ## 3 · Optional chat with the reader's own model
 
-Off by default. The reader chooses one:
+**Built: the reader's own ChatGPT plan.** A small program on the reader's computer (folder `local/`) serves the guide at `127.0.0.1` and connects **Ask** with "Sign in with ChatGPT". The guide answers first; ChatGPT gets only what the guide cannot answer, or what the reader sends with a button. It works with the tools of the MCP server, and its rules go through the same checks as every other rule. The public site has no sign-in and does not talk to that program. How to start it and what is sent: [Your own ChatGPT or Claude](/docs/chatgpt).
+
+A Claude plan cannot be used this way: Anthropic [does not allow it](https://code.claude.com/docs/en/legal-and-compliance) for other programs. Claude gets the guide as an MCP server instead.
+
+**Ideas, not built:**
 
 | Option | How it connects | Notes |
 |---|---|---|

@@ -1,6 +1,7 @@
 /**
  * "Ask": a panel at the right edge that stays open while the reader works (it does not block
- * the page). Everything runs here; no question leaves the browser.
+ * the page). Everything runs here; no question leaves the browser. Only the local program (local/) can add the reader's
+ * own ChatGPT, for what the guide cannot answer.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter } from '../router';
@@ -10,7 +11,7 @@ import { reply, type Answer, type Link as PageLink, type Said } from './ask';
 import { plain } from './about';
 import type { CheckStart } from './askCheck';
 import { addRules, openedForm, showInCheck, undoLast } from './work';
-import { rulesIn, type OpenForm } from './formFile';
+import { formText, rulesIn, type OpenForm } from './formFile';
 import type { AnswerRule } from './roundTrip';
 import type { Report } from './reports';
 import type { Talk } from './talk';
@@ -22,9 +23,10 @@ import { Mic, readsPersian } from './Mic';
 import { Copy } from './Copy';
 import { COPY_TEXT, CopyFeel, KEY_OF_USE } from '../feel/CopyFeel';
 import FormRules from './FormRules';
+import { askChatGPT, localKey, useChatGPT, type Told } from '../local/chatgpt';
 import './ask.css';
 
-type Turn = { q: string; a: Answer | null; /** what the next message may refer to */ talk?: Talk; fa?: true };
+type Turn = { q: string; a: Answer | null; /** what the next message may refer to */ talk?: Talk; fa?: true; /** the answer of the reader's own ChatGPT (only with the local program) */ gpt?: Told };
 // kept while the site is open, so moving between pages does not lose the conversation
 let history: Turn[] = [];
 let lastTab: 'ask' | 'form' = 'ask';
@@ -47,6 +49,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState(formAtHand);
+  const chatgpt = useChatGPT()?.plan;
   // the page may still be loading its form, or the reader may go to another page
   useEffect(() => {
     const look = () => setForm((old) => { const f = formAtHand(); return JSON.stringify(f) === JSON.stringify(old) ? old : f; });
@@ -74,14 +77,25 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
     try { r = await reply(question, from, before, openedForm(), turns.at(-1)?.fa); } catch { r = { a: { kind: 'unknown', why: 'The docs could not be loaded. Check the connection and ask again.', more: [] }, talk: before }; }
     const next = await act(r, before);
     setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, ...next } : x)));
+    // the guide first; the reader's ChatGPT only for what the guide cannot answer
+    if (chatgpt && next.a.kind === 'unknown') await askOwn(question);
     setBusy(false);
     input.current?.focus();
   };
+  /** The newest question, answered by the reader's own ChatGPT. */
+  const askOwn = async (question: string) => {
+    const opened = openedForm();
+    const show = (gpt: Told) => setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, gpt } : x)));
+    show({ text: '', tools: [] });
+    await askChatGPT({ question, page: path, form: opened ? formText(opened) : null, history: turns.filter((t) => t.gpt?.done && t.q !== question).slice(-4).map((t) => ({ q: t.q, a: t.gpt!.text })) }, show);
+  };
+  const newest = turns.at(-1);
+  const stuck = newest?.a?.kind === 'unknown' || newest?.a?.kind === 'maybe';
 
   return (
     <aside className={`ask ${tab === 'form' ? 'wide' : ''} ${big ? 'big' : ''}`} aria-label="Ask the guide" data-testid="ask" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
       <div className="ask-head">
-        <div><b>Ask the guide</b><span className="small">Runs in this page. What you type is not sent.</span></div>
+        <div><b>Ask the guide</b><span className="small">{chatgpt ? (tab === 'form' ? 'Runs in this page. ChatGPT is asked only when you press its button.' : 'Runs in this page. What it cannot answer goes to your ChatGPT.') : 'Runs in this page. What you type is not sent.'}</span></div>
         {tab === 'ask' && turns.length > 0 && <button type="button" className="linkish" onClick={() => setTurns([])} data-testid="ask-clear">Clear</button>}
         <button type="button" className="ask-close ask-size" onClick={() => grow(!big)} aria-label={big ? 'Make the panel smaller' : 'Make the panel larger'} title={big ? 'Smaller' : 'Larger'} data-testid="ask-size">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d={big ? 'M16.5 3.5 11.5 8.5M11.5 4v4.5H16M3.5 16.5l5-5M8.5 16v-4.5H4' : 'M11.5 8.5l5-5M12 3.5h4.5V8M8.5 11.5l-5 5M8 16.5H3.5V12'} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -94,10 +108,12 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
       </div>
       {tab === 'form' && <div className="ask-log" id="ask-body" role="tabpanel" aria-labelledby="ask-tab-form" tabIndex={0}><FormRules go={go} sentence={sentence} own={own} onCheck={() => toCheck({ tab: 'mistakes' })} onSentenceUsed={() => setSentence(undefined)} onOpened={() => grow(true)} /></div>}
       {tab === 'ask' && <><div className="ask-log" id="ask-body" ref={log} role="tabpanel" aria-labelledby="ask-tab-ask" tabIndex={0} aria-live="polite" data-testid="ask-log">
+        {localKey() && turns.length === 0 && <Suspense fallback={null}><Local.Offer /></Suspense>}
         {turns.length === 0 && (
           <div className="ask-start">
             <p>Tell me what a field should do, and go on from there: “also when …”, “the same for the phone”, “undo”. Paste a FEEL expression and I check it. Or ask about Form.js: I answer from this guide, with the page.</p>
             <p className="small">{form ? `I can see ${form.label}: ${form.fields.slice(0, 5).map((f) => f.key).join(', ')}${form.fields.length > 5 ? '…' : ''}.` : 'Open a form in the Studio or the FEEL page and I use its fields.'} I am not a language model: I do not make things up, but I miss some questions.</p>
+            {!localKey() && <p className="small"><button type="button" className="linkish" onClick={() => go('/docs/chatgpt')} data-testid="ask-own-plan">Use your own ChatGPT or Claude</button></p>}
             {startersFor(path, form).map((s) => <button key={s} type="button" className="ask-chip" onClick={() => send(s, form)}>{s}</button>)}
             {persianToo && starterFa(form) && <button type="button" className="ask-chip" dir="rtl" lang="fa" onClick={() => send(starterFa(form)!, form)}>{starterFa(form)}</button>}
           </div>
@@ -105,16 +121,19 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
         {turns.map((t, i) => (
           <div className="ask-turn" key={i}>
             <p className="ask-q" dir="auto">{t.q}</p>
-            {t.a ? <AnswerView a={t.a} fa={t.fa} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} seeCheck={toCheck} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
+            {t.gpt && <Suspense fallback={null}><Local.Reply told={t.gpt} /></Suspense>}
+            {t.gpt && !t.gpt.failure ? null : t.a ? <AnswerView a={t.a} fa={t.fa} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} seeCheck={toCheck} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
           </div>
         ))}
+        {chatgpt && newest?.a && !newest.gpt && !busy && !['added', 'undo'].includes(newest.a.kind) && <p className="gpt-instead"><button type="button" className="linkish" onClick={async () => { setBusy(true); await askOwn(newest.q); setBusy(false); }} data-testid="gpt-instead">Ask ChatGPT instead</button></p>}
+        {localKey() && turns.length > 0 && <Suspense fallback={null}><Local.Offer quiet={!stuck} /></Suspense>}
       </div>
       <form className="ask-form" onSubmit={(e) => { e.preventDefault(); send(q); }}>
         <textarea ref={input} rows={2} dir="auto" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Your question" placeholder="Require a phone when priority is high…" data-testid="ask-input"
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(q); } }} />
         <Mic text={q} onText={setQ} />
         <button type="submit" className="btn primary" disabled={!q.trim() || busy} data-testid="ask-send">Ask</button>
-      </form></>}
+      </form>{localKey() && <Suspense fallback={null}><Local.InUse /></Suspense>}</>}
     </aside>
   );
 }
@@ -155,6 +174,7 @@ function Reported({ list, T }: { list?: Report[]; T: (typeof TEXT)['en'] }) {
   );
 }
 
+const Local = { Offer: lazy(() => import('../local/GptViews').then((m) => ({ default: m.Offer }))), InUse: lazy(() => import('../local/GptViews').then((m) => ({ default: m.InUse }))), Reply: lazy(() => import('../local/GptViews').then((m) => ({ default: m.Reply }))) };
 const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleCard })));
 /** Is this rule in the form now? It may have been added, or taken back, since the answer was given. */
 const inForm = (form: OpenForm, r: AnswerRule) => rulesIn(form).some((x) => x.field.at === r.target && x.key === r.key && x.expression === r.expression);

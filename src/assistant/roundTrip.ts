@@ -55,6 +55,16 @@ const SITE = 'https://samabaasi.github.io/formjs';
 const NO_VALUE = ['text', 'html', 'image', 'spacer', 'separator', 'group', 'dynamiclist', 'iframe', 'table', 'button'];
 const AUTO_KEY = /^(textfield|textarea|number|select|radio|checkbox|checklist|taglist|datetime|field)_?[a-z0-9]{4,}$/i;
 
+export const FEEL_FACTS = [
+  '- hide is negative logic. "Show X when A" is hide with not(A).',
+  '- hide and readonly are run as unary tests, where a null result counts as true. A comparison with an empty field is null, so guard it: write x != null and x > 5, not x > 5. "=" and "in" are safe (false for an empty field).',
+  '- An empty field is null; an empty text can also be "". A multi-select (checklist, taglist) is a list: use list contains(x, "v"), never x = "v", x in [...] or contains(x, "v").',
+  '- Write not(x in ("a", "b")), never x not in (...). Put brackets around (x in ["a", "b"]) when "and" or "or" follows.',
+  '- FEEL only: "=" not "==", "and" / "or" / not(...), double quotes, no JavaScript, no "if" without "then … else".',
+  '- now() and today() exist. Compare a date field to today() and a date-time field to now(); date(x) drops the time.',
+  '- A rule on a field must not read that field itself, and a hidden field has no value.'
+];
+
 export interface PromptOptions {
   /** the place (FormField.at) of the field the question is about, when the reader chose one */
   target?: string;
@@ -134,13 +144,7 @@ export function makePrompt(form: OpenForm, question: string, options: PromptOpti
     ...PROPERTIES.map((p) => `- ${p.id}: ${p.says}${p.extension ? ' (needs the Form Logics extension)' : ''}`),
     '',
     'Facts about FEEL in Form.js:',
-    '- hide is negative logic. "Show X when A" is hide with not(A).',
-    '- hide and readonly are run as unary tests, where a null result counts as true. A comparison with an empty field is null, so guard it: write x != null and x > 5, not x > 5. "=" and "in" are safe (false for an empty field).',
-    '- An empty field is null; an empty text can also be "". A multi-select (checklist, taglist) is a list: use list contains(x, "v"), never x = "v", x in [...] or contains(x, "v").',
-    '- Write not(x in ("a", "b")), never x not in (...). Put brackets around (x in ["a", "b"]) when "and" or "or" follows.',
-    '- FEEL only: "=" not "==", "and" / "or" / not(...), double quotes, no JavaScript, no "if" without "then … else".',
-    '- now() and today() exist. Compare a date field to today() and a date-time field to now(); date(x) drops the time.',
-    '- A rule on a field must not read that field itself, and a hidden field has no value.',
+    ...FEEL_FACTS,
     '',
     'Answer format (required). Give exactly one JSON block and keep any explanation outside it:',
     '```json',

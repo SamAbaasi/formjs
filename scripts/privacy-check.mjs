@@ -45,7 +45,7 @@ if (process.argv[2] === '--hash') {
 
 if (!existsSync(hashFile)) { console.error('privacy: scripts/privacy-hashes.json missing'); process.exit(1); }
 const hashes = new Set(JSON.parse(readFileSync(hashFile, 'utf8')).hashes);
-const SCAN = ['content', 'original', 'src', 'public', 'mcp/src', 'mcp/test', 'mcp/README.md', 'mcp/build.mjs', 'tests', 'index.html', 'README.md', 'CONTRIBUTING.md', '.github', 'scripts/community', 'scripts/contribute'];
+const SCAN = ['content', 'original', 'src', 'public', 'mcp/src', 'mcp/test', 'mcp/README.md', 'mcp/build.mjs', ...readdirSync(join(root, 'local')).filter((n) => !['dist', 'out'].includes(n)).map((n) => `local/${n}`), 'tests', 'index.html', 'README.md', 'CONTRIBUTING.md', '.github', 'scripts/community', 'scripts/contribute'];
 const EXT = new Set(['.md', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html', '.txt', '.yml', '']);
 const files = [];
 const walk = (p) => {
