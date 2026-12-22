@@ -3,7 +3,7 @@ id: decision/scope-and-audience
 title: Scope and audience
 kind: decision
 status: decision
-summary: "What the Form.js Field Guide is (an independent, interactive handbook for extending bpmn-io Form.js 1.21.2 in the real editor), who it is for, its three promises, the four learning paths and the product rules it follows."
+summary: "What the Form.js Field Guide is (an independent, interactive handbook for extending bpmn-io Form.js in the real editor), who it is for, its three promises, the four learning paths and the product rules it follows."
 keywords: [scope, audience, Form.js community, Camunda community, real editor, learning paths, promises, static site, FEEL only, English UI, site map]
 order: 1
 sources:
@@ -24,7 +24,7 @@ related: [decision/naming-and-privacy, decision/licence, decision/not-in-v1, dec
 
 ## What it is
 
-The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js. The code it is based on uses Form.js **1.21.2**; the labs and tests run on **2.3.0**.
+The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js. The text, the labs and the tests are for Form.js **2.3.0**; the extension it started from uses 1.21.2.
 
 Every lesson runs the real Form.js editor, the real Properties Panel and a live preview, laid out like the form-builder page of a production app. The reader changes something, sees what it did to the schema and to the running form, and then gets the exact code that makes it work.
 

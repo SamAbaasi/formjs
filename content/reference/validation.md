@@ -5,7 +5,7 @@ kind: reference
 group: "Architecture"
 group_order: 3
 status: verified-against-source
-summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js 1.21.2 validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
+summary: How the source adds FEEL date/time rules and grid cell rules on top of form-js validation - two evaluator/validator pairs, errors keyed by field id, a form.validate monkey-patch chain Grid(DateTime(original)), a changed-event filter that never filters, and the orphaned validators.
 keywords: [validation, validation_rules, datetime validation, grid validation, form.validate, monkey-patch, errors, _setState, changed event, field.id, submit, regex, FEEL rule, date(), today(), now(), RequiredValidator, FeelValidator, ValidationRulesGroup, datetime.validation.changed]
 sources:
   - type: test
@@ -27,11 +27,11 @@ sources:
   - type: source
     ref: "src/formjs/index.ts#L56-L74"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (Form constructor fires form.init once)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9815-L9837 (Form constructor fires form.init once)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9705 (submit and validate)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L10011 (submit and validate)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9800-L9844 (_update emits field.updated; _setState emits changed with the full state)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10106-L10157 (_update emits field.updated; _setState emits changed with the full state)"
   - type: upstream
     ref: "feelin@4.6.0 (a context function named date shadows the built-in date())"
   - type: article
@@ -43,7 +43,7 @@ related: [reference/events, reference/feel-context, reference/feel-engine-and-fa
 
 # Custom validation (datetime rules and grid rules)
 
-form-js 1.21.2 validates each field with its built-in validator (`validate.required`, `min`, `pattern`, …). The source adds two kinds of rules on top: FEEL rules on date/time fields and regex rules on grid cells. Each kind is an evaluator (computes errors on change) plus a validator (patches `form.validate`).
+form-js validates each field with its built-in validator (`validate.required`, `min`, `pattern`, …). The source adds two kinds of rules on top: FEEL rules on date/time fields and regex rules on grid cells. Each kind is an evaluator (computes errors on change) plus a validator (patches `form.validate`).
 
 Source identifiers are quoted as in the code, except that the domain word for the host's work item is written "record". Original names are in the source ref paths.
 
@@ -64,12 +64,12 @@ Both modules are loaded by the viewer only (`src/formjs/index.ts#L69-L70`). The 
 
 ## How form-js validates (upstream facts)
 
-- `form.validate()` walks the keyed field instances that are currently rendered, skips fields with `field.disabled`, runs the built-in validator, and sets `errors[field.id]` (plus indexes inside lists). It then calls `this._setState({ errors })` and returns the errors (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9705`).
-- `form.submit()` throws when the form is read-only or disabled, emits `presubmit`, calls `this.validate()`, then emits `submit` with `{ data, errors, files }` and returns it (upstream: `dist/index.es.js#L9642-L9659`).
-- Because `submit()` calls `this.validate()`, replacing the instance property `form.validate` changes what `submit()` returns (upstream: `dist/index.es.js#L9651`).
-- `form.init` fires once per `Form` instance, inside the constructor, after the injector exists and before any `importSchema` (upstream: `dist/index.es.js#L9553-L9575`).
-- `changed` is emitted by `_setState` with the whole state `{ initialData, data, properties, errors, schema }`. It has **no `field`** (upstream: `dist/index.es.js#L9838-L9844`).
-- A field edit emits `field.updated` with `{ fieldInstance, value }` (upstream: `dist/index.es.js#L9800-L9822`).
+- `form.validate()` walks the keyed field instances that are currently rendered, skips fields with `field.disabled`, runs the built-in validator, and sets `errors[field.id]` (plus indexes inside lists). It then calls `this._setState({ errors })` and returns the errors (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10011`).
+- `form.submit()` throws when the form is read-only or disabled, emits `presubmit`, calls `this.validate()`, then emits `submit` with `{ data, errors, files }` and returns it (upstream: `dist/index.es.js#L9904-L9921`).
+- Because `submit()` calls `this.validate()`, replacing the instance property `form.validate` changes what `submit()` returns (upstream: `dist/index.es.js#L9913`).
+- `form.init` fires once per `Form` instance, inside the constructor, after the injector exists and before any `importSchema` (upstream: `dist/index.es.js#L9815-L9837`).
+- `changed` is emitted by `_setState` with the whole state `{ initialData, data, properties, errors, schema }`. It has **no `field`** (upstream: `dist/index.es.js#L10151-L10157`).
+- A field edit emits `field.updated` with `{ fieldInstance, value }` (upstream: `dist/index.es.js#L10106-L10135`).
 
 ## Date/time rules
 
@@ -120,7 +120,7 @@ Built by `prepareContext` (`src/formjs/extention/Validation/DateTimeValidationEv
 ### The validator
 
 - On `form.init` + 100 ms it wraps `form.validate`: call the original, then add `getValidationErrors()` per field id, merging arrays (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L11-L13`, `#L31-L63`).
-- The wrapper does **not** call `_setState` with the merged result. The original already set state with built-in errors only, so date/time errors would disappear from the UI if this were the only wrapper (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L38-L61`; upstream `dist/index.es.js#L9699-L9701`).
+- The wrapper does **not** call `_setState` with the merged result. The original already set state with built-in errors only, so date/time errors would disappear from the UI if this were the only wrapper (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L38-L61`; upstream `dist/index.es.js#L10005-L10007`).
 - On `submit` it calls `form.validate()` again and sets the result as state (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L22-L28`). So `validate` runs twice per submit.
 - It listens for `datetime.validation.changed` and would call `_updateFormErrors`, but no code fires that event (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L16-L19`; a search of `src/` finds only this listener).
 
@@ -150,13 +150,13 @@ Built by `prepareContext` (`src/formjs/extention/Validation/DateTimeValidationEv
   2. It calls the date/time wrapper, which calls the original (sets built-in errors in state) and adds cached date/time errors.
   3. The grid wrapper adds grid errors and sets the full merged errors in state.
 - Because the outer wrapper sets state, date/time errors do show after `validate()` — only thanks to the grid module.
-- No stacking on re-import: `form.init` fires once per `Form` instance (upstream: `dist/index.es.js#L9572`). A new `Form` gets new services and a fresh `validate`.
+- No stacking on re-import: `form.init` fires once per `Form` instance (upstream: `dist/index.es.js#L9834`). A new `Form` gets new services and a fresh `validate`.
 - The patches assume `form.validate` exists 100 ms after construction. Calling `submit()` earlier uses the unpatched method.
 
 ## Things to know
 
 - Errors use `errors[field.id]` with no indexes. Fields inside dynamic lists are not found anyway (see above).
-- The custom evaluators do not skip hidden or disabled fields. form-js skips `field.disabled` and validates only rendered instances (upstream: `dist/index.es.js#L9680-L9692`). A hidden or disabled date/time or grid field can therefore still hold an error in `errors`.
+- The custom evaluators do not skip hidden or disabled fields. form-js skips `field.disabled` and validates only rendered instances (upstream: `dist/index.es.js#L9986-L9998`). A hidden or disabled date/time or grid field can therefore still hold an error in `errors`.
 - Schema regexes run as written: a slow pattern can block the page (`src/formjs/extention/GridFieldValidation/GridFieldValidationEvaluator.js#L253`, `#L289`). See `reference/known-risks`.
 - Both evaluators read `form._state` and write with `form._setState`, which are private form-js APIs (`src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L222`, `#L238`).
 

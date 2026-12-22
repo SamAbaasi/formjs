@@ -21,10 +21,10 @@ sources:
     ref: "src/formjs/feel/engine.ts#L36-L82 (Field Guide)"
     note: "the Field Guide's own engine: stripEquals, evaluateFeel, toBoolean"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L15"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L15"
     note: "Form.js imports its own engine, @bpmn-io/feelin"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L262-L277"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L371-L386"
     note: "FeelExpressionLanguage.evaluate drops the leading = with expression.slice(1)"
   - type: upstream
     ref: "feelin 4.6.0 (field-guide/node_modules): every result in this lesson was run on it"
@@ -70,7 +70,7 @@ In a schema, a FEEL value is a string that starts with `=`:
 { "key": "resolution", "requiredExpression": "=priority = \"critical\"" }
 ```
 
-The first `=` only says "this is FEEL". The engine gets the text after it. Form.js cuts it off with `expression.slice(1)` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L262-L277`), and the Field Guide removes exactly one `=` (`src/formjs/feel/engine.ts#L36-L39`). The second `=` in the example is the comparison. FEEL compares with **one** `=`, not `==`.
+The first `=` only says "this is FEEL". The engine gets the text after it. Form.js cuts it off with `expression.slice(1)` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L371-L386`), and the Field Guide removes exactly one `=` (`src/formjs/feel/engine.ts#L36-L39`). The second `=` in the example is the comparison. FEEL compares with **one** `=`, not `==`.
 
 | You want | FEEL |
 |---|---|
@@ -119,7 +119,7 @@ evaluate('priority = "critical"', { priority: 'critical' }); // true
 evaluate('foo', {});                                        // null, not an error
 ```
 
-Form.js 1.21.2 does not use that package. It imports its own engine, **@bpmn-io/feelin** (upstream `dist/index.es.js#L15`). It is the same language, and the 20 real examples in `reference/feel-examples` give the same results on both. Still, a form with Form Logics runs two engines: Form.js runs its own keys, the extension runs its keys.
+Form.js does not use that package. It imports its own engine, **@bpmn-io/feelin** (upstream `dist/index.es.js#L15`). It is the same language, but not always the same result. Of the 82 test cases in `reference/feel-examples` and `reference/feel-traps`, 80 give the same answer on both; two date cases give `null` in Form.js 2.3.0 ([why](/issues/feel-dates-null-after-upgrade)). So a form with Form Logics runs two engines: Form.js runs its own keys, the extension runs its keys.
 
 ## What to remember
 

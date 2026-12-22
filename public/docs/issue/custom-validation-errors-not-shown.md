@@ -7,7 +7,7 @@ order: 6
 area: Validation & data
 symptom: "Your rule says the value is invalid, yet the field gets no red border or message, the message lands on another field, or submit returns an old error."
 seen: "6 fix commits in one project over 3 months, across 4 validators · 3 GitHub issues"
-summary: "form-js 1.21.2 has no validator extension point; errors live in the form state as arrays keyed by field id, and they are written on each change and on submit. Decorate the validator service's validateFieldInstance so your messages travel with form-js's own on both paths."
+summary: "form-js 2.3.0 has no validator extension point; errors live in the form state as arrays keyed by field id, and they are written on each change and on submit. Decorate the validator service's validateFieldInstance so your messages travel with form-js's own on both paths."
 keywords: [validation, custom validator, validate, validateFieldInstance, validator service, errors, field id, field key, array, "Field is required.", FEEL validation, red border, error message, _setState errors, wrap form.validate, submit errors, stale error]
 sources:
   - type: community
@@ -23,13 +23,13 @@ sources:
     ref: "Project history: 6 fix commits, 2025-10 to 2026-01"
     note: "errors re-keyed from field key to field id and stored as arrays; a state update added so the message renders; errors passed down to an embedded date picker; a grid validator changed from returning errors cached at the last change to checking at validate time; a duplicate registration removed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8415-L8438 (validateFieldInstance: number checks and the presets in field.validate only)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8645-L8668 (validateFieldInstance: number checks and the presets in field.validate only)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707 (validate: skips schema-disabled fields, sets errors at [field.id, ...indexes])"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10013 (validate: skips schema-disabled fields, sets errors at [field.id, ...indexes])"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1797-L1805 (the error list calls errors.map, so each value must be an array)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1958-L1966 (the error list calls errors.map, so each value must be an array)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9824 (_update: validates the edited field and stores its errors)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10137 (_update: validates the edited field and stores its errors)"
   - type: source
     ref: "src/formjs/runtime/DateTimeValidationEvaluator.ts#L59-L78 (Field Guide)"
 related: [reference/validation, article/10-hooking-into-validation, issue/changed-setstate-loop, issue/values-missing-at-submit]
@@ -74,6 +74,8 @@ MyRules.$inject = ['validator', 'formFieldRegistry'];
 // viewer only: the editor has no validator service
 export const MyRulesModule = { __init__: ['myRules'], myRules: ['type', MyRules] };
 ```
+
+In 2.3.0 the built-in messages go through the `translate` service. If your form is translated, inject `translate` as well and return `translate('Your message')`. form-js 1.21.2 has no such service.
 
 A rule that reads other fields also needs a re-check when those fields change. Write that error map in one place, with the guards from [A changed listener that writes state runs forever](/issues/changed-setstate-loop).
 

@@ -59,7 +59,7 @@ sources:
     ref: "src/formjs/runtime/bindingEvaluators.ts#L78-L86 (Field Guide)"
     note: "a failed evaluation writes nothing"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L262-L276"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L371-L385"
     note: "Form.js itself is FEEL only: an error fires `error` and gives null"
   - type: upstream
     ref: "feelin 4.6.0 (field-guide/node_modules): every result in this lesson was run on it"
@@ -139,7 +139,7 @@ The Field Guide removes every fallback (`src/formjs/feel/engine.ts#L1-L11`):
 - A boolean rule with an error is **off** (`src/formjs/runtime/BooleanRuleEvaluator.ts#L86-L89`). A Binding with an error **writes nothing** (`src/formjs/runtime/bindingEvaluators.ts#L82-L83`); text that looks like a JavaScript function is just a FEEL error now (`#L48-L50`).
 - `null` stays `null`, and one truthiness rule decides for every rule: `true`, the text `"true"` and non-zero numbers are on (`engine.ts#L69-L82`).
 
-Form.js does the same for its own expressions: an error fires `error` and gives `null` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L262-L276`).
+Form.js does the same for its own expressions: an error fires `error` and gives `null` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L371-L385`).
 
 ## JavaScript habits in FEEL
 

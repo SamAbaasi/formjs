@@ -7,7 +7,7 @@ order: 71
 part: 10
 minutes: 12
 summary: "Take a component or an evaluator out of the lab: download its files, pin form-js to one version, load its CSS, make the app and the Properties Panel share one Preact, and pass the modules to both FormEditor and Form. The downloaded component file is a starting point: add the imports, and write the panel entry if you chose a Properties group."
-keywords: [own project, install, npm, pin versions, lockfile, form-js 1.21.2, CSS, Preact, dedupe, Vite, properties panel, additionalModules, FormEditor, Form, download, zip, build lab, component kit, evaluator kit, MIT, bpmn.io license, watermark]
+keywords: [own project, install, npm, pin versions, lockfile, form-js 2.3.0, CSS, Preact, dedupe, Vite, properties panel, additionalModules, FormEditor, Form, download, zip, build lab, component kit, evaluator kit, MIT, bpmn.io license, watermark]
 sources:
   - type: source
     ref: "src/book/labs.tsx#L388-L391 (Field Guide)"
@@ -26,7 +26,7 @@ sources:
     note: "the evaluator kit's files: the evaluator, index.js, example.form.json, README.md"
   - type: source
     ref: "package.json#L19-L27 (Field Guide)"
-    note: "form-js viewer and editor pinned to 1.21.2; feelin and htm"
+    note: "form-js viewer and editor pinned to 2.3.0; feelin and htm"
   - type: source
     ref: "vite.config.ts#L8-L46 (Field Guide)"
     note: "the panel's own Preact imports go to the root Preact (a Vite plugin and an esbuild plugin for pre-bundling); dedupe preact"
@@ -37,8 +37,8 @@ sources:
     ref: "src/formjs/index.ts#L12-L14 (Field Guide)"
     note: "the Form Logics module lists"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 package.json (dependencies)"
-    note: "preact >=10.5.14 <=10.15.1"
+    ref: "@bpmn-io/form-js-editor@2.3.0 package.json (dependencies)"
+    note: "preact ^10.29.5 (1.21.2: >=10.5.14 <=10.15.1)"
   - type: decision
     ref: "README.md, Licence (Field Guide): site code MIT; Form.js under the bpmn.io license, its watermark stays visible"
 related: [lesson/09-register-it-see-it-in-the-palette, lesson/11-give-it-its-own-properties-group, lesson/67-testing-extensions-with-vitest, lesson/68-the-full-architecture-map, issue/floating-versions-no-lockfile, issue/duplicate-preact-hooks-crash, issue/panel-entries-lose-event-bus, issue/field-type-not-registered]

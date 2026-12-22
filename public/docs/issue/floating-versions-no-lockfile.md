@@ -27,13 +27,13 @@ sources:
     url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
     note: "read up to 2.3.0: 1.20.1 put the Preact limit into the editor package; 1.24.0 fixed drag and drop for newer Preact and moved to Preact 10.29.3; 1.25.0 changed how the properties panel renders; 2.0.0 lists breaking style changes"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 package.json (dependencies: \"@bpmn-io/properties-panel\": \"^3.40.3\", \"preact\": \">=10.5.14 <=10.15.1\")"
+    ref: "@bpmn-io/form-js-editor@2.3.0 package.json (dependencies: \"@bpmn-io/properties-panel\": \"^3.55.0\", \"preact\": \"^10.29.5\"); 1.21.2 had \"^3.40.3\" and \">=10.5.14 <=10.15.1\""
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1-L18 (imports feelers, @bpmn-io/feel-editor, focus-trap and classnames, which its own dependencies do not list)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1-L24 (imports @bpmn-io/feelers-editor, @bpmn-io/feel-editor, focus-trap, classnames and several @codemirror packages, which its own dependencies do not list)"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 preact/package.json (a second Preact, 10.29.8, inside the package folder)"
   - type: source
-    ref: "package.json and package-lock.json (Field Guide: form-js-editor and form-js-viewer pinned to 1.21.2)"
+    ref: "package.json and package-lock.json (Field Guide: form-js-editor and form-js-viewer pinned to 2.3.0)"
 related: [reference/known-risks, reference/modules-and-di, issue/duplicate-preact-hooks-crash]
 ---
 
@@ -43,7 +43,7 @@ related: [reference/known-risks, reference/modules-and-di, issue/duplicate-preac
 
 - A build that worked yesterday fails today. Or the build passes, but the form builder breaks in the browser.
 - Nothing changed in git. Only the install was fresh: a new machine, a clean CI cache, a new Docker image.
-- In the editor, fields vanish after drag and drop. GitHub threads tie this to Preact 10.16 or newer (form-js#760, #1057, #1216). The changelog says 1.20.1 put a Preact limit into the editor package and 1.24.0 fixed the cause.
+- In the editor, fields vanish after drag and drop. GitHub threads tie this to Preact 10.16 or newer (form-js#760, #1057, #1216). The changelog says 1.20.1 put a Preact limit into the editor package and 1.24.0 fixed the cause. On 2.3.0 with Preact 10.29.8 we moved fields with the mouse several times, and none of them vanished.
 
 ## Why it happens
 
@@ -53,8 +53,8 @@ Each breakage got one more pin or `overrides` entry, about 13 over 13 months. Th
 
 The installed packages show why form-js is sensitive to this:
 
-- `@bpmn-io/form-js-editor@1.21.2` asks for `"@bpmn-io/properties-panel": "^3.40.3"` and `"preact": ">=10.5.14 <=10.15.1"`. Here the caret range installs properties panel 3.62.0, and that package carries its own Preact 10.29.8 inside its folder.
-- The editor bundle imports `feelers`, `@bpmn-io/feel-editor`, `focus-trap` and `classnames`, but its own `dependencies` do not list them. They resolve only because other packages install them. A change in another package's dependencies can remove them.
+- `@bpmn-io/form-js-editor@2.3.0` asks for `"@bpmn-io/properties-panel": "^3.55.0"` and `"preact": "^10.29.5"`. (1.21.2 asked for `"^3.40.3"` and a Preact of at most 10.15.1.) Here the caret range installs properties panel 3.62.0, and that package carries its own Preact 10.29.8 inside its folder.
+- The editor bundle of 2.3.0 imports `@bpmn-io/feelers-editor`, `@bpmn-io/feel-editor`, `focus-trap`, `classnames` and several `@codemirror` packages, but its own `dependencies` do not list them. They resolve only because other packages install them. A change in another package's dependencies can remove them.
 - Code that uses internals (`_state`, `_setState`, `formFields._formFields`, a copied properties panel) has no compatibility promise. It breaks first.
 
 ## The fix
@@ -63,8 +63,8 @@ Make installs repeatable. Then upgrade on purpose, one step at a time.
 
 ```js
 // package.json: one exact version, the same for every form-js package
-//   "@bpmn-io/form-js-editor": "1.21.2",
-//   "@bpmn-io/form-js-viewer": "1.21.2"
+//   "@bpmn-io/form-js-editor": "2.3.0",
+//   "@bpmn-io/form-js-viewer": "2.3.0"
 //
 // CI and Dockerfile: commit package-lock.json, never delete it
 //   npm ci            // fails when package.json and the lockfile disagree

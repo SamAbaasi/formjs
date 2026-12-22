@@ -41,7 +41,7 @@ sources:
     ref: "src/formjs/editor/entries.ts#L112-L118 (Field Guide)"
     note: "the panel offers the form's keys for the watched field, so no string has to match by hand"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9620"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9882"
     note: "importSchema clears the form and resets errors and initialData"
   - type: decision
     ref: "Field Guide blueprint §10 (API AutoFill moves from a host hook into a DI module)"
@@ -90,7 +90,7 @@ Four places in the host call `useFormLogicEngine(form, schema)`: the form viewer
 |---|---|---|
 | only in hosts that call the hook | it is React code in the page | a service in `additionalModules` runs wherever the form runs |
 | `= site` or `site.id` never match | `filterBy` is compared as a string (`#L145`) | read the watched key once; let the panel pick it from the form's keys (`src/formjs/editor/entries.ts#L112-L118`) |
-| errors vanish, Reset goes to the wrong data | a re-import resets `errors` and `initialData` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9620`) | keep a busy flag and fire an event; never re-import to show a state |
+| errors vanish, Reset goes to the wrong data | a re-import resets `errors` and `initialData` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9882`) | keep a busy flag and fire an event; never re-import to show a state |
 | the slower answer wins | nothing checks the source value when the answer arrives | drop an answer whose source value has changed |
 | the same request again and again | the hook keeps no cache | cache the promise, so a request in flight is shared |
 

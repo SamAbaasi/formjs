@@ -14,10 +14,10 @@ sources:
     ref: "A9 React inside Preact"
     note: "source wins (blueprint §8): there is no generation counter; the older bridges defer unmount by 150 ms and unmount only if the container is still in the DOM; the newer select bridge keeps one root per instance from a ref and unmounts with setTimeout 0"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5-L12"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5-L12"
     note: "form-js imports preact/jsx-runtime, preact/hooks, preact and preact/compat"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2152-L2156"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2316-L2320"
     note: "a hidden field renders Hidden instead of its component, so the component unmounts"
   - type: source
     ref: "src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L16-L23"
@@ -91,7 +91,7 @@ The lab's *Date & time* is a Preact component (`src/formjs/fields/datetime.ts#L1
 
 ## Why React cannot be the renderer
 
-Form.js imports `preact`, `preact/hooks` and `preact/compat` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5-L12`), and it calls your renderer as a Preact component. React hooks need React's renderer: a React function component used as a renderer throws `Invalid hook call` at its first hook. See [the issue](/issues/react-inside-preact). The Field Guide writes every renderer in Preact with `htm` (`src/formjs/fields/core.ts#L1-L23`), and it replaced five React islands with one Preact control (`src/formjs/fields/dropdown.ts#L13-L18`). Try that first.
+Form.js imports `preact`, `preact/hooks` and `preact/compat` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5-L12`), and it calls your renderer as a Preact component. React hooks need React's renderer: a React function component used as a renderer throws `Invalid hook call` at its first hook. See [the issue](/issues/react-inside-preact). The Field Guide writes every renderer in Preact with `htm` (`src/formjs/fields/core.ts#L1-L23`), and it replaced five React islands with one Preact control (`src/formjs/fields/dropdown.ts#L13-L18`). Try that first.
 
 ## The bridge that works
 
@@ -139,7 +139,7 @@ The real file also keeps a hidden `<input>` with the field's DOM id, so the Form
 The older date and dropdown bridges kept every root in one page-wide `Map` (`src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L16-L23`). The key was a container id built from the field id, found again with `document.getElementById` (`#L67-L70`, `#L87-L137`). Each lab step hits one weakness:
 
 - **Two mounts, one id.** The editor canvas and the preview draw the same field id at the same time. With a key built from the field id alone, the two collided. The project history records the fix: an instance counter was added to the key ([the issue](/issues/react-inside-preact)).
-- **Hide.** A hidden field renders a placeholder instead of its component, so the component unmounts (upstream viewer `#L2152-L2156`). The old cleanup waits 150 ms and unmounts **only if the container is still in the DOM** (`#L140-L174`; the dropdown does the same, `src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L214-L243`). After a hide it is gone, so the root is dropped from the map but never unmounted, and the widget's own effects never clean up (derived from the code).
+- **Hide.** A hidden field renders a placeholder instead of its component, so the component unmounts (upstream viewer `#L2316-L2320`). The old cleanup waits 150 ms and unmounts **only if the container is still in the DOM** (`#L140-L174`; the dropdown does the same, `src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L214-L243`). After a hide it is gone, so the root is dropped from the map but never unmounted, and the widget's own effects never clean up (derived from the code).
 - **Two instances.** Every instance needs its own root and its own value. Keep the value in the form's data, as the lab does, never only inside the widget.
 
 Article 9 describes a generation counter that guards the unmount. There is none in the source: only the 150 ms delay and the DOM check above.

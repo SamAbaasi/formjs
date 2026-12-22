@@ -29,13 +29,13 @@ sources:
     ref: "src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L136-L165"
     note: "setup and error messages are written with container.innerHTML, error.message included"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5621-L5625"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5810-L5814"
     note: "the built-in Table.config: type table, keyed false, group presentation"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764"
     note: "FormFields.register overwrites the entry of a type"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233"
     note: "imported data goes through config.sanitizeValue"
   - type: source
     ref: "src/formjs/fields/datatable.ts#L23-L46 (Field Guide)"
@@ -89,9 +89,9 @@ Lesson 59's grid holds rows the user types. A table shows rows that already exis
 
 ## A new type, not the built-in `table`
 
-form-js 1.21.2 has a `table` field. It is a view: `keyed: false`, group `presentation` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5621-L5625`). A field without a key has no value, so a selection has nowhere to go.
+form-js has a `table` field. It is a view: `keyed: false`, group `presentation` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5810-L5814`). A field without a key has no value, so a selection has nowhere to go.
 
-The production project registered its own renderer under the same name, `table` (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L20`), and gave it `keyed: true` and group `selection` (`#L612-L652`). `register` simply overwrites the type (upstream `#L6540-L6553`), so every built-in table in every saved schema changed meaning.
+The production project registered its own renderer under the same name, `table` (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L20`), and gave it `keyed: true` and group `selection` (`#L612-L652`). `register` simply overwrites the type (upstream `#L6751-L6764`), so every built-in table in every saved schema changed meaning.
 
 Table+ is a new type, `datatable`. The built-in table keeps working, and the Palette shows both. Its config (`src/formjs/fields/datatable.ts#L149-L163`):
 

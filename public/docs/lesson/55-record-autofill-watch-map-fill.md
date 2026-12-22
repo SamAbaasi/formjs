@@ -110,7 +110,7 @@ The entries are in the **Form Logics** group (`src/formjs/editor/entries.ts#L98-
 The evaluator is a **value writer** of the Form Logics scheduler: after every change it runs in the first step of each round, with Latest Binding and Binding (`src/formjs/runtime/FormLogicsRuntime.ts#L46-L62`). Its sync part (`src/formjs/runtime/RecordAutoFillEvaluator.ts#L131-L176`):
 
 1. **Watch.** For each field with `another_record`, read the id in its picker field and compare it with the id it saw last time.
-2. **Clear.** A different id: clear the field first. Its old value belonged to the old record. You saw this in step 4. Clearing writes `null`, or `''` for a text field: a Form.js 1.21.2 text field given `null` keeps showing its old text (the data is right, the screen is not), while a select and a text area show `null` as empty.
+2. **Clear.** A different id: clear the field first. Its old value belonged to the old record. You saw this in step 4. Clearing writes `null`, or `''` for a text field: a Form.js text field given `null` (run on 2.3.0) keeps showing its old text (the data is right, the screen is not), while a select and a text area show `null` as empty.
 3. **Check.** No id, no field name, or a condition that is not true: stop here, and look again after the next change.
 4. **Fetch.** Start the lookup once per id and field name, so a mapping finished after the id was typed still fills; the answer is cached per id (step 5).
 

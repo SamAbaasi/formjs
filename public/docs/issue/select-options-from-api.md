@@ -35,13 +35,13 @@ sources:
     url: "https://forum.camunda.io/t/repopulate-the-select-element-of-a-form/49499"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L950-L985 (useOptionsAsync: valuesKey reads initialData, valuesExpression reads initialData and data)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1100-L1135 (useOptionsAsync: valuesKey reads initialData, valuesExpression reads initialData and data)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9640 (importSchema clears the form and builds new data)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9902 (importSchema clears the form and builds new data)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (_setState merges state and fires changed)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157 (_setState merges state and fires changed)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1315-L1350 (useFlushDebounce)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1466-L1501 (useFlushDebounce)"
 related: [issue/saved-select-value-disappears, issue/typed-text-disappears, lesson/58-dropdown-five-data-sources, lesson/56-cache-cancel-and-stale-responses]
 ---
 
@@ -58,7 +58,7 @@ related: [issue/saved-select-value-disappears, issue/typed-text-disappears, less
 
 A select reads its options from one of three places: `values` in the schema, `valuesKey`, or `valuesExpression`. The last two read form data on every render. So you do not have to import again. You only have to put the list into the form data.
 
-There is one trap. `valuesKey` reads `initialData` only. `valuesExpression` reads `initialData` first and then `data` on top of it. If you import with `{ cities: [] }`, the empty list is in both, and writing only one of them is not enough.
+There is one trap. `valuesKey` reads `initialData` only. `valuesExpression` reads `initialData` first and then `data` on top of it. If you import with `{ cities: [] }`, the empty list is in both. Then writing only `initialData` does nothing for `valuesExpression`, and writing only `data` does nothing for `valuesKey`. Write both, and you do not have to think about it.
 
 ## The fix
 
@@ -106,7 +106,7 @@ await form.importSchema(schema, { ...current, cities });
 
 ## How to check
 
-Type into a text field while the request is running. When the options arrive, the text must still be there and the list must show the new options. We ran this in Chrome with form-js 1.21.2, with `valuesExpression` and with `valuesKey`. The file that loads options is the same in 2.3.0.
+Type into a text field while the request is running. When the options arrive, the text must still be there and the list must show the new options. We ran this in Chrome with form-js 2.3.0, with `valuesExpression` and with `valuesKey`. We also ran the version without internal methods: the typed text and the value of a disabled field stayed.
 
 ## In this site
 

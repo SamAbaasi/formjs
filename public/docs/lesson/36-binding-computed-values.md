@@ -34,10 +34,10 @@ sources:
     ref: "src/formjs/editor/fxProperties.ts#L59-L66 (Field Guide)"
     note: "Binding is a FEEL-only entry on input fields"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5165"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5301-L5347"
     note: "the Form.js expression field: computeOn change or presubmit, no UI"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L11520-L11570"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L11987-L12038"
     note: "Target value and Compute on entries"
   - type: sample
     ref: "sample/incident-work-step"
@@ -83,7 +83,7 @@ A computed value is a value the form works out from other answers: a full name, 
 | | Form.js expression field | Form Logics Binding |
 |---|---|---|
 | schema | `type: "expression"`, `expression`, `computeOn` | `feelExpression` on an input field |
-| on screen | nothing (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5165`) | a normal field the user sees |
+| on screen | nothing (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5301-L5347`) | a normal field the user sees |
 | runs | on `change` or only at `presubmit` | on every Form Logics run |
 | context | form data | the full Form Logics context |
 | runs in plain Form.js | yes | no |

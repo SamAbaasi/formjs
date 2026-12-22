@@ -14,31 +14,31 @@ sources:
     ref: "A2 Building your first custom field (four layers)"
     note: "source wins (blueprint §8): the Palette reads config.name before config.label; create() also runs on import, not only on drop; Key is shown for every keyed type, whatever propertiesPanelEntries says"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8680-L8737"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8940-L9001"
     note: "FieldFactory.create: unknown type and missing config errors, config.label as the default label, config.create(attrs, isNewField), a key for every keyed field"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233"
     note: "first value of a keyed field: the data, else defaultValue, else config.emptyValue; incoming data goes through config.sanitizeValue"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5038-L5050"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5220-L5232"
     note: "Text.config: keyed false, name 'Text view', no emptyValue"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5261-L5284"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5443-L5466"
     note: "Textfield.config: name 'Text field', emptyValue '', sanitizeValue"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1759-L1774"
     note: "collectPaletteEntries: label = config.name || config.label, group, icon, iconUrl"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1555-L1570"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1619-L1634"
     note: "the five Palette groups: basic-input, selection, presentation, container, action"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1671-L1686"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1736-L1751"
     note: "groupEntries pushes each entry into its group; an unknown group id has no group to push into"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10533-L10546"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10957-L10970"
     note: "the Key entry is visible when config.keyed is true"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14211-L14233"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14896-L14918"
     note: "_filterVisibleEntries: isDefaultVisible(field) or the entry id in config.propertiesPanelEntries"
   - type: source
     ref: "src/formjs/fields/dropdown.ts#L262-L275 (Field Guide)"
@@ -122,36 +122,36 @@ DropdownField.config = {
 
 ## form-js: building the field
 
-When a schema is imported, `FieldFactory.create` looks up the type (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8680-L8737`):
+When a schema is imported, `FieldFactory.create` looks up the type (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8940-L9001`):
 
 - An unknown type throws `form field of type <x> not supported`. A type without `config` throws `has no config`.
 - It calls `config.create({ label: config.label, ...attrs }, isNewField)`. This happens for a field dropped from the Palette **and** for every field in an imported schema. So `create` must put `...options` last, or it overwrites saved settings (the Field Guide notes this in `src/formjs/fields/dynamicList.ts#L67-L75`).
 - A keyed field without a key gets one, such as `dropdown_k3x9`.
 
-Then the form gives each keyed field its first value: the value in the data (cleaned by `sanitizeValue`), else `defaultValue`, else `emptyValue` (`#L9904-L9920`). The lab's preview starts with:
+Then the form gives each keyed field its first value: the value in the data (cleaned by `sanitizeValue`), else `defaultValue`, else `emptyValue` (`#L10217-L10233`). The lab's preview starts with:
 
 ```json
 { "reference": "", "team": null, "visit_day": null, "evidence": [] }
 ```
 
-The text field's empty value is `""`, the Dropdown+'s is `null`, the attachment's is `[]`. The text view has `keyed: false` (`#L5038-L5050`), so it has no key in the data. It only shows.
+The text field's empty value is `""`, the Dropdown+'s is `null`, the attachment's is `[]`. The text view has `keyed: false` (`#L5220-L5232`), so it has no key in the data. It only shows.
 
 ## The Palette
 
-The editor lists every registered type except `default` and reads four keys (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709`): `name || label`, `group`, `icon` and `iconUrl`. The built-in types use `name` (`Text field`, `Date time`). `label` is the fallback "for backwards compatibility with custom form fields". That is why the Field Guide's date type sets both (`src/formjs/fields/datetime.ts#L77-L78`).
+The editor lists every registered type except `default` and reads four keys (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1759-L1774`): `name || label`, `group`, `icon` and `iconUrl`. The built-in types use `name` (`Text field`, `Date time`). `label` is the fallback "for backwards compatibility with custom form fields". That is why the Field Guide's date type sets both (`src/formjs/fields/datetime.ts#L77-L78`).
 
-The group must be one of the five ids (`#L1555-L1570`). The Palette pushes each entry into its group without a check (`#L1671-L1686`), so an unknown group id fails instead of making a new group.
+The group must be one of the five ids (`#L1619-L1634`). The Palette pushes each entry into its group without a check (`#L1736-L1751`), so an unknown group id fails instead of making a new group.
 
 ## The Properties Panel
 
-The default provider builds its groups, then filters entries that have an `isDefaultVisible` rule (upstream editor `#L14211-L14233`). An entry stays if its rule says yes for this type **or** its id is in `config.propertiesPanelEntries`.
+The default provider builds its groups, then filters entries that have an `isDefaultVisible` rule (upstream editor `#L14896-L14918`). An entry stays if its rule says yes for this type **or** its id is in `config.propertiesPanelEntries`.
 
-- **Key** is shown whenever `config.keyed` is true (`#L10533-L10546`).
+- **Key** is shown whenever `config.keyed` is true (`#L10957-L10970`).
 - **Field label**, **Field description** and the rest know only the built-in types. A new type gets them only by listing them.
 
 That is what you saw in the lab: the text view has no Key, and Team shows its label and description because of its list.
 
-Article 2 says the label "shown in the editor palette" is `config.label`; in form-js 1.21.2 `name` comes first. It also says `create` runs when the user drags the field onto the canvas; it runs on every import too. In the original project the grid's config even spreads a built-in one, `FilePicker.config`, and overrides four keys (`src/formjs/fieldTypes/gridField/render/Gridfield.js#L741-L753`).
+Article 2 says the label "shown in the editor palette" is `config.label`; in form-js `name` comes first. It also says `create` runs when the user drags the field onto the canvas; it runs on every import too. In the original project the grid's config even spreads a built-in one, `FilePicker.config`, and overrides four keys (`src/formjs/fieldTypes/gridField/render/Gridfield.js#L741-L753`).
 
 ## What to remember
 

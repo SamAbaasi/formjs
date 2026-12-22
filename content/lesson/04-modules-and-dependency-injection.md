@@ -11,42 +11,42 @@ keywords: [module, didi, dependency injection, injector, $inject, __init__, type
 sources:
   - type: article
     ref: "A1 The module system"
-    note: "source wins (blueprint §8): a class without $inject has its argument names parsed (it breaks after minification), it does not silently get undefined; form-js-viewer 1.21.2 is built on didi and its own event bus, not on diagram-js"
+    note: "source wins (blueprint §8): a class without $inject has its argument names parsed (it breaks after minification), it does not silently get undefined; the form-js viewer is built on didi and its own event bus, not on diagram-js"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L330-L336"
+    ref: "didi 12.0.0 dist/index.js#L350-L356"
     note: "the three recipes: factory (call it), type (new it), value (keep it)"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L200-L207"
+    ref: "didi 12.0.0 dist/index.js#L222-L227"
     note: "dependencies come from fn.$inject, else from parseAnnotations"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L81-L100"
+    ref: "didi 12.0.0 dist/index.js#L83-L106"
     note: "parseAnnotations reads the constructor's argument names from its source text"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L150-L181"
+    ref: "didi 12.0.0 dist/index.js#L156-L203"
     note: "get: a dotted name resolves the first part, then the property; one instance per name, built on first use; unknown names go to the parent"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L116-L134"
+    ref: "didi 12.0.0 dist/index.js#L122-L140"
     note: "get(name, false) returns null for a missing service; the injector itself is the service 'injector'"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L405-L426"
+    ref: "didi 12.0.0 dist/index.js#L425-L446"
     note: "loadModule writes providers[key] for each key: a later module with the same name replaces the earlier one"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L342-L357"
+    ref: "didi 12.0.0 dist/index.js#L362-L377"
     note: "createInitializer: __init__ entries are resolved eagerly"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L14"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L14"
     note: "the viewer imports its Injector from didi"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9483-L9500"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9747-L9764"
     note: "RenderModule and CoreModule: eventBus, importer, fieldFactory, formFieldRegistry, formFieldInstanceRegistry, pathRegistry, formLayouter, validator, formFields, renderer, fileRegistry"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6862-L6867"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7079-L7084"
     note: "ExpressionLanguageModule: expressionLanguage, templating, conditionChecker"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095"
     note: "the options become the config value; form is the Form itself"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L557-L561"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L665-L669"
     note: "createInjector: new Injector(modules), then init(), before the constructor fires form.init"
   - type: source
     ref: "src/formjs/extention/evaluations.ts#L15-L41"
@@ -106,7 +106,7 @@ export const ComputeModule = {
 new Form({ container, additionalModules: [ComputeModule] });
 ```
 
-Each key except `__init__` (and `__depends__`) names a service. Its value says how to build it (upstream `didi 11.0.1 dist/index.js#L330-L336`):
+Each key except `__init__` (and `__depends__`) names a service. Its value says how to build it (upstream `didi 12.0.0 dist/index.js#L350-L356`):
 
 | Recipe | didi does |
 |---|---|
@@ -129,7 +129,7 @@ class ComputeEvaluator {
 }
 ```
 
-didi reads `$inject` and passes those services in that order (`#L200-L207`). Without `$inject`, it reads the argument names from the constructor's source text (`#L81-L100`). That works in development. A minifier renames `eventBus` to `e`, and the production build fails with `No provider for "e"!` ([the issue](/issues/missing-inject-after-minify)).
+didi reads `$inject` and passes those services in that order (`#L222-L227`). Without `$inject`, it reads the argument names from the constructor's source text (`#L83-L106`). That works in development. A minifier renames `eventBus` to `e`, and the production build fails with `No provider for "e"!` ([the issue](/issues/missing-inject-after-minify)).
 
 Article 1 says a missing `$inject` silently gives `undefined`. It does not: it works until the code is minified. Set `$inject` on every class you register.
 
@@ -137,27 +137,28 @@ What you can ask for in a viewer:
 
 | Name | What it is | Ref |
 |---|---|---|
-| `eventBus`, `importer`, `fieldFactory`, `formFieldRegistry`, `formFieldInstanceRegistry`, `pathRegistry`, `formLayouter`, `validator` | the core | upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9490-L9500` |
-| `formFields`, `renderer`, `fileRegistry` | field types and rendering | `#L9483-L9488` |
-| `expressionLanguage`, `templating`, `conditionChecker` | FEEL | `#L6862-L6867` |
-| `form`, `config` | the Form itself, and the options you passed | `#L9772-L9789` |
-| `injector` | didi itself | didi `#L134` |
+| `eventBus`, `importer`, `fieldFactory`, `formFieldRegistry`, `formFieldInstanceRegistry`, `pathRegistry`, `formLayouter`, `validator` | the core | upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9754-L9764` |
+| `formFields`, `renderer`, `fileRegistry` | field types and rendering | `#L9747-L9752` |
+| `expressionLanguage`, `templating`, `conditionChecker` | FEEL | `#L7079-L7084` |
+| `translate` | turns a message template into text; replace it to translate the form (since form-js 1.26.0) | `#L45-L57` |
+| `form`, `config` | the Form itself, and the options you passed | `#L10078-L10095` |
+| `injector` | didi itself | didi `#L140` |
 
-A dotted name reaches into a service: FieldLock asks for `config.renderer` to get the form's container (`src/formjs/extention/FieldLock/FieldLock.ts#L52-L60`; didi `#L150-L161`). The editor has a different list (lesson 1).
+A dotted name reaches into a service: FieldLock asks for `config.renderer` to get the form's container (`src/formjs/extention/FieldLock/FieldLock.ts#L52-L60`; didi `#L156-L183`). The editor has a different list (lesson 1).
 
 ## When a service is built
 
-- didi builds **one instance per name** in each injector, the first time something asks for it (`#L163-L178`). Two forms on a page have two event buses and two evaluators.
-- Names in `__init__` are asked for at start-up (`#L342-L357`). That happens inside `new Form()`, before the constructor fires `form.init` (upstream viewer `#L557-L561`). So a constructor is the place to subscribe to events.
-- A service in no `__init__` is built only when another service injects it, or when you call `form.get('name')`. `form.get('name', false)` returns `null` instead of throwing when the name is unknown (didi `#L116-L134`).
+- didi builds **one instance per name** in each injector, the first time something asks for it (`#L185-L200`). Two forms on a page have two event buses and two evaluators.
+- Names in `__init__` are asked for at start-up (`#L362-L377`). That happens inside `new Form()`, before the constructor fires `form.init` (upstream viewer `#L665-L669`). So a constructor is the place to subscribe to events.
+- A service in no `__init__` is built only when another service injects it, or when you call `form.get('name')`. `form.get('name', false)` returns `undefined` (`null` in form-js 1.21.2, with didi 11) instead of throwing when the name is unknown (didi `#L122-L140`).
 
 That is what the lab showed. With *import only*, the class was still built at start-up and ran once, on `import.done`. Your edit fired `changed` as before, but this service was not listening (`src/book/build/evaluator.ts#L86-L112`).
 
 ## Same name, later wins
 
-didi copies each module's keys into one table, in order. A later module with the same name **replaces** the earlier one (`#L405-L426`). That lets you replace a built-in service on purpose, and it lets two modules collide by accident. Lesson 5 shows both.
+didi copies each module's keys into one table, in order. A later module with the same name **replaces** the earlier one (`#L425-L446`). That lets you replace a built-in service on purpose, and it lets two modules collide by accident. Lesson 5 shows both.
 
-Article 1 also says Form.js is built on diagram-js. The 1.21.2 viewer imports its injector from didi (upstream viewer `#L14`) and ships its own event bus. In the production project, only some renderers borrow a small `html` helper from diagram-js.
+Article 1 also says Form.js is built on diagram-js. The viewer imports its injector from didi (upstream viewer `#L14`) and ships its own event bus. Version 2.3.0 lists `diagram-js` in its dependencies, but its bundle imports nothing from it; only the type files do. In the production project, only some renderers borrow a small `html` helper from diagram-js.
 
 ## What to remember
 

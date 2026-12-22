@@ -29,22 +29,22 @@ sources:
     ref: "src/formjs/runtime/ruleEvaluators.ts#L16-L42 (Field Guide)"
     note: "Disabled and Readonly evaluators"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2079-L2080"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2243-L2244"
     note: "disabled = !form readOnly && (form disabled || field.disabled)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1293-L1306"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1444-L1457"
     note: "useReadonly: a read-only form wins"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9686-L9692"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9992-L9998"
     note: "validate() skips a field whose schema has disabled: true"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9873-L9878"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10186-L10191"
     note: "_getSubmitData() skips the same fields"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10441"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10864"
     note: "Disabled tooltip: its data will not be submitted; it takes precedence over read-only"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12462"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12955"
     note: "Read only tooltip: its data will still be submitted"
   - type: sample
     ref: "src/samples/lessons/34-disabled-vs-read-only.form.json (Field Guide lesson sample)"
@@ -92,13 +92,13 @@ Read-only and disabled both stop the user from changing a value. On screen they 
 | in the submitted data | **yes** | **no** |
 | in a read-only form | read-only | read-only, not disabled |
 
-The editor's own tooltips say it (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10441`, `#L12462`): disabled data "will not be submitted", read-only data "will still be submitted". Disabled wins over read-only.
+The editor's own tooltips say it (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10864`, `#L12955`): disabled data "will not be submitted", read-only data "will still be submitted". Disabled wins over read-only. One more thing in the editor, since form-js 2.2.2: when you switch the static Read only on, the field loses its `validate` settings and its Validation group (`#L9249-L9250`). Undo brings them back, and a rule text in `readonly` does not remove them.
 
 So pick by meaning. **Read-only**: "you may see this, it is part of the answer" (an approval note, a computed value). **Disabled**: "this does not apply now".
 
 ## A rule lock only locks the screen
 
-Form.js skips disabled fields in `validate()` and in the submitted data, but it checks the **schema flag** `field.disabled` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9686-L9692`, `#L9873-L9878`). A `disabledExpression` does not change that flag. The evaluator only keeps a state, and FieldLock passes it to the field as a prop.
+Form.js skips disabled fields in `validate()` and in the submitted data, but it checks the **schema flag** `field.disabled` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9992-L9998`, `#L10186-L10191`). A `disabledExpression` does not change that flag. The evaluator only keeps a state, and FieldLock passes it to the field as a prop.
 
 So when the rule disables *Cost center*:
 
@@ -119,7 +119,7 @@ return { readonly: !!(readonly || ruleReadonly), disabled: !!(disabled || ruleDi
 
 Two rules follow from it:
 
-1. **A read-only form wins.** Every field is read-only and nothing is disabled. This is the Form.js order too (viewer `#L2079-L2080`, `#L1300-L1302`).
+1. **A read-only form wins.** Every field is read-only and nothing is disabled. This is the Form.js order too (viewer `#L2243-L2244`, `#L1451-L1453`).
 2. **A rule can add a lock, never remove one.** Static `disabled: true` stays disabled even when a rule says `false`. To make a lock conditional, use the fx toggle so there is no static key (lesson 32).
 
 The wrapper passes the result as `readonly` and `disabled` props. When the field is locked, it also replaces `onChange`, `onBlur` and `onFocus` with functions that do nothing (`src/formjs/runtime/FieldLock.ts#L83-L91`).

@@ -38,16 +38,16 @@ sources:
     ref: "src/book/build/evaluator.ts#L90-L144 (Field Guide)"
     note: "the lab's evaluator: trigger, guard, passes, and the stop after 25 runs"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157"
     note: "_setState merges the state and always emits changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9826"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10139"
     note: "a user edit (_update) validates, fires field.updated, then calls _setState"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7836"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8065"
     note: "the event bus default priority is 1000"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8228-L8254"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8457-L8483"
     note: "a listener that returns a value stops the event for every listener after it"
 related: [article/08-five-evaluators-one-pattern, issue/changed-setstate-loop, reference/events, lesson/46-scoped-re-evaluation-for-big-forms, lesson/48-build-an-evaluator-from-scratch]
 lab:
@@ -86,7 +86,7 @@ An evaluator is correct only if it runs at the right moments: after the form is 
 
 ## Why a write runs you again
 
-In Form.js 1.21.2 every state change ends in `_setState`, and `_setState` **always** emits `changed` with the whole state (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844`). A user edit goes through `_update`, which validates the field, fires `field.updated` and then calls `_setState` too (`#L9803-L9826`). So an evaluator that listens to `changed` and writes a value with `_setState` causes the next `changed` itself:
+In Form.js every state change ends in `_setState`, and `_setState` **always** emits `changed` with the whole state (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). A user edit goes through `_update`, which validates the field, fires `field.updated` and then calls `_setState` too (`#L10109-L10139`). So an evaluator that listens to `changed` and writes a value with `_setState` causes the next `changed` itself:
 
 ```text
 user edit → changed → run → _setState({ data }) → changed → run → _setState → …
@@ -143,7 +143,7 @@ run() {
 
 The order is fixed, so it can carry meaning: value writers first, so every boolean rule sees the computed values of the same run; Hide before Required, because Required reads Hide's state and drops "required" from a hidden field (`src/formjs/runtime/ruleEvaluators.ts#L140-L146`). Each writer returns only the keys that differ, so the round after a write changes nothing and the loop ends.
 
-One trap on this bus: a listener that **returns a value** stops the event for every listener after it (`@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8228-L8254`). `eventBus.on('changed', () => count++)` returns a number, so a lower-priority scheduler never runs. Use a block body.
+One trap on this bus: a listener that **returns a value** stops the event for every listener after it (`@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8457-L8483`). `eventBus.on('changed', () => count++)` returns a number, so a lower-priority scheduler never runs. Use a block body.
 
 ## What to remember
 

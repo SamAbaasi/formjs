@@ -23,11 +23,11 @@ sources:
     ref: "importSchema loses typed data; the advice is to supply all data up front and filter with FEEL (bpmn-io/form-js#1345, 2025, open)"
     url: "https://github.com/bpmn-io/form-js/issues/1345"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (_setState merges, then emits changed with the whole state)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157 (_setState merges, then emits changed with the whole state)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9824 (_update: a user edit validates, fires field.updated, then calls _setState)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10137 (_update: a user edit validates, fires field.updated, then calls _setState)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6869-L6904 (ExpressionLoopPreventer: form-js guards its own expression fields)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7086-L7121 (ExpressionLoopPreventer: form-js guards its own expression fields)"
   - type: source
     ref: "src/formjs/runtime/FormLogicsRuntime.ts#L36-L68 (Field Guide)"
   - type: source
@@ -41,11 +41,11 @@ related: [reference/events, article/08-five-evaluators-one-pattern, article/22-s
 
 - The tab freezes, or the form re-renders all the time.
 - Validation messages flicker. A computed field fights the user's typing.
-- If the write is synchronous, `_setState` throws `RangeError: Maximum call stack size exceeded`, and the console shows `unhandled error in event listener` lines. A test run on 1.21.2 reproduced this. One project's history only says "infinite loop" and "infinite re-rendering", so a write behind a timer may freeze the tab instead.
+- If the write is synchronous, `_setState` throws `RangeError: Maximum call stack size exceeded`, and the console shows `unhandled error in event listener` lines. A test run on 2.3.0 reproduced this. One project's history only says "infinite loop" and "infinite re-rendering", so a write behind a timer may freeze the tab instead.
 
 ## Why it happens
 
-In form-js 1.21.2, `_setState(state)` merges the new state and then **always** emits `changed` with the whole state. A user edit goes through `_update`, which validates the field, fires `field.updated` and calls `_setState` too. So any `changed` listener that calls `_setState`, to write a computed value, push errors or re-render a schema, triggers itself.
+In form-js 2.3.0, `_setState(state)` merges the new state and then **always** emits `changed` with the whole state. A user edit goes through `_update`, which validates the field, fires `field.updated` and calls `_setState` too. So any `changed` listener that calls `_setState`, to write a computed value, push errors or re-render a schema, triggers itself.
 
 There is no public "set data" call: form-js#39 has been open since 2021, and a reply in form-js#740 calls `_setState` and `_update` internals. `importSchema` is no way out either, because it resets the typed data (form-js#1345). So extensions use `_setState` anyway.
 
@@ -89,7 +89,7 @@ Rules.$inject = ['eventBus', 'form'];
 
 ## How to check
 
-Count the runs: put a counter in the listener and type one character. It should run once or twice, not hundreds of times.
+Count the runs: put a counter in the listener and type one character. It should run once or twice, not hundreds of times. With the class above, one typed character gave two runs on 2.3.0: one that wrote, and one that found nothing to write.
 
 ## In this site
 

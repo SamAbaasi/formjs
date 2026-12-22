@@ -5,7 +5,7 @@ kind: reference
 group: "Properties Panel"
 group_order: 0
 status: verified-against-source
-summary: How registerProvider priority really orders providers in form-js-editor 1.21.2, every provider in the source with its priority, group, entry ids and keys, the shared Form Logics group and its entry order, removed upstream entries, the vendored properties panel and why isDefaultVisible is inert on custom entries.
+summary: How registerProvider priority really orders providers in the form-js editor (checked in 2.3.0), every provider in the source with its priority, group, entry ids and keys, the shared Form Logics group and its entry order, removed upstream entries, the vendored properties panel and why isDefaultVisible is inert on custom entries.
 keywords: [properties panel, registerProvider, priority, getGroups, middleware, Form Logics, form-logics, unshift, push, isDefaultVisible, propertiesPanelEntries, FeelEntry, FeelToggleSwitchEntry, vendored, eventBus prop, entry id, general group, provider order]
 sources:
   - type: source
@@ -33,15 +33,15 @@ sources:
   - type: source
     ref: "src/formjs/propertiesPanel.js#L2202-L2300"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9736-L9841 (PropertiesPanelRenderer.registerProvider and _getProviders)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10207-L10258 (PropertiesPanelRenderer.registerProvider and _getProviders)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14254 (default PropertiesProvider, _filterVisibleEntries)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14939 (default PropertiesProvider, _filterVisibleEntries)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300 (EventBus._addListener priority order)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8501-L8529 (EventBus._addListener priority order)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14716-L14764 (core modules before additionalModules)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15402-L15450 (core modules before additionalModules)"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L336-L470 (all modules load, then initializers run)"
+    ref: "didi@12.0.0 dist/index.js#L356-L489 (all modules load, then initializers run)"
   - type: article
     ref: "A5 The Properties Panel Provider Contract"
     note: "article explains priority the wrong way round"
@@ -52,7 +52,7 @@ related: [reference/fx-toggle-pattern, reference/schema-keys, reference/modules-
 
 # Properties panel providers
 
-A properties provider is a service with `getGroups(field, editField)`. It returns a middleware `(groups) => groups`. The panel runs the middlewares one after another, starting from an empty list (upstream: `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9701-L9711`).
+A properties provider is a service with `getGroups(field, editField)`. It returns a middleware `(groups) => groups`. The panel runs the middlewares one after another, starting from an empty list (upstream: `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6333-L6343`).
 
 Source identifiers are quoted as in the code, except that the domain word for the host's work item is written "record". Original names are in the source ref paths.
 
@@ -66,11 +66,11 @@ Source identifiers are quoted as in the code, except that the domain word for th
 
 ## Priority and ordering (checked upstream)
 
-1. `registerProvider(provider, priority)` uses 1000 when no priority is given. It subscribes `propertiesPanel.getProviders` on the event bus with that priority; the listener pushes the provider into `event.providers` (upstream: `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9736`, `#L9820-L9832`).
-2. `_getProviders()` fires that event and returns the collected list (upstream: `dist/index.es.js#L9833-L9840`).
-3. The event bus calls listeners from high to low priority. A new listener with the same priority goes after the existing ones (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300`).
-4. The default `PropertiesProvider` calls `propertiesPanel.registerProvider(this)`, so its priority is 1000 (upstream: `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14210`).
-5. The editor builds its injector from core modules first, then `additionalModules` (upstream: `dist/index.es.js#L14716-L14764`). didi loads all modules, then runs the `__init__` lists in module order (upstream: `didi@11.0.1 dist/index.js#L336-L357`, `#L454-L470`). So the default provider is always registered before any custom one.
+1. `registerProvider(provider, priority)` uses 1000 when no priority is given. It subscribes `propertiesPanel.getProviders` on the event bus with that priority; the listener pushes the provider into `event.providers` (upstream: `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10207`, `#L10231-L10243`).
+2. `_getProviders()` fires that event and returns the collected list (upstream: `dist/index.es.js#L10244-L10251`).
+3. The event bus calls listeners from high to low priority. A new listener with the same priority goes after the existing ones (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8501-L8529`).
+4. The default `PropertiesProvider` calls `propertiesPanel.registerProvider(this)`, so its priority is 1000 (upstream: `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14895`).
+5. The editor builds its injector from core modules first, then `additionalModules` (upstream: `dist/index.es.js#L15402-L15450`). didi loads all modules, then runs the `__init__` lists in module order (upstream: `didi@12.0.0 dist/index.js#L356-L377`, `#L474-L489`). So the default provider is always registered before any custom one.
 
 Result for the source:
 
@@ -142,7 +142,7 @@ Each provider has its own inline list. They differ:
 | 28 | all inputs plus filepicker, expression, iframe, group, dynamiclist, html, text, table, spacer, image, documentPreview, separator | HideIf (`SUPPORTED_TYPES`) | `src/formjs/utils/constants.js#L1-L9` |
 
 Notes:
-- `date`, `time` and `datagrid` are not field types in form-js 1.21.2 (date and time are `datetime` subtypes) (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6533-L6538`).
+- `date`, `time` and `datagrid` are not field types in form-js (date and time are `datetime` subtypes) (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6744-L6749`).
 - `table` is in none of the Form Logics lists except HideIf, but it is keyed in the source, so FieldLock still locks it (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L616`).
 
 ## Removed upstream entries
@@ -192,7 +192,7 @@ Switching `data_source` deletes the keys of the other sources (`src/formjs/field
 ## The service-name collision
 
 - `ImageViewField/propertiesPanel/index.js` and `ImageViewFieldForm/propertiesPanel/index.js` both define the service `imageViewPropertiesProvider` (`src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L4-L7`, `src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/index.js#L5-L8`).
-- didi first loads every module into one provider map (a later key overwrites an earlier one), then runs the `__init__` lists (upstream: `didi@11.0.1 dist/index.js#L404-L423`, `#L454-L470`).
+- didi first loads every module into one provider map (a later key overwrites an earlier one), then runs the `__init__` lists (upstream: `didi@12.0.0 dist/index.js#L424-L443`, `#L474-L489`).
 - So both `__init__` entries resolve to the `image` provider, and the `newImageView` provider (layout and validation groups) is never built in the editor. The `image` provider is registered once, at the position of the first module (`src/formjs/index.ts#L204-L206`).
 
 ## The vendored properties panel
@@ -205,8 +205,8 @@ Switching `data_source` deletes the keys of the other sources (`src/formjs/field
 
 ## `isDefaultVisible` on custom entries is inert
 
-- The default provider filters entries with `isDefaultVisible(field) || hasEntryConfigured(fieldDefinition, entry.id)` inside its own `getGroups` (upstream: `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14211-L14233`, `#L10063-L10071`).
-- `hasEntryConfigured` checks the field config's `propertiesPanelEntries` list (upstream: `dist/index.es.js#L10063-L10071`).
+- The default provider filters entries with `isDefaultVisible(field) || hasEntryConfigured(fieldDefinition, entry.id)` inside its own `getGroups` (upstream: `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14896-L14918`, `#L10474-L10482`).
+- `hasEntryConfigured` checks the field config's `propertiesPanelEntries` list (upstream: `dist/index.es.js#L10474-L10482`).
 - Custom providers add their entries later, so the filter never sees them. Their `isDefaultVisible` functions (for example `src/formjs/extention/BindingEntry/BindingEntry.js#L28`, `src/formjs/extention/DisabledEntry/DisabledEntry.js#L24`) are never called. Each provider's own type check is what actually hides the entry.
 
 ## Other notes
@@ -219,7 +219,7 @@ Switching `data_source` deletes the keys of the other sources (`src/formjs/field
 
 Decisions from the blueprint, not facts about the source:
 
-- Import the `@bpmn-io/properties-panel` version that form-js-editor 1.21.2 depends on, not the copied 4,420-line file, so entries and contexts match (blueprint §3).
+- Import the `@bpmn-io/properties-panel` version that the form-js editor depends on, not the copied 4,420-line file, so entries and contexts match (blueprint §3).
 - Lessons teach priority the corrected way: higher runs first; equal priority falls back to registration order. `isDefaultVisible` has no effect on custom entries (blueprint §8, corrections to articles 1 and 5).
 - The article 19 correction: nine providers contribute to the Form Logics group, not seven (blueprint §8).
 - The searchable select is extracted into one shared component (blueprint §8, article 14).

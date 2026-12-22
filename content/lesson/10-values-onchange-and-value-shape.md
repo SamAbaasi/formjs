@@ -11,19 +11,19 @@ summary: "Each type decides the shape of its value: a number or a string, one va
 keywords: [value, value shape, onChange, emptyValue, sanitizeValue, serializeToString, number, string, multi, is_multi, list, datetime format, YYYY-MM-DD HH:mm:ss, attachment, pending, ref, JSON, Dropdown+]
 sources:
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233"
     note: "first value: data (through sanitizeValue), else defaultValue, else emptyValue"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3995-L4015"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4167-L4187"
     note: "Numberfield.config: emptyValue null; sanitizeValue gives a Number, or a string with serializeToString"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3802-L3845"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3974-L4017"
     note: "the number field cleans every typed value with its own sanitizeValue; a comma becomes a dot"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9825"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10138"
     note: "Form._update stores the value it is given; it does not call sanitizeValue"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9884"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196"
     note: "_getSubmitData: the value at each keyed field's path, as stored"
   - type: source
     ref: "src/formjs/fields/dropdown.ts#L40-L51 (Field Guide)"
@@ -90,11 +90,11 @@ A renderer sends `onChange({ value })`. What that value **is** depends on the ty
 
 | When | What happens | Where |
 |---|---|---|
-| import | the value from the data goes through `sanitizeValue`; no value → `defaultValue` → `emptyValue` | upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920` |
-| change | the renderer calls `onChange({ value })`; the form stores that value as it is | `#L9803-L9825` |
-| submit | the form sends the value at each keyed field's path | `#L9863-L9884` |
+| import | the value from the data goes through `sanitizeValue`; no value → `defaultValue` → `emptyValue` | upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233` |
+| change | the renderer calls `onChange({ value })`; the form stores that value as it is | `#L10109-L10138` |
+| submit | the form sends the value at each keyed field's path | `#L10176-L10196` |
 
-`Form._update` does not call `sanitizeValue`. If a value must be cleaned on every change, the renderer cleans it before it calls `onChange`. The built-in number field does: each keystroke goes through its own `sanitizeValue` (`#L3802-L3845`). That is why `2,5` becomes `2.5`, and why **Output as string** (`serializeToString`) gives `"2.5"`.
+`Form._update` does not call `sanitizeValue`. If a value must be cleaned on every change, the renderer cleans it before it calls `onChange`. The built-in number field does: each keystroke goes through its own `sanitizeValue` (`#L3974-L4017`). That is why `2,5` becomes `2.5`, and why **Output as string** (`serializeToString`) gives `"2.5"`.
 
 ## One value or a list
 

@@ -31,7 +31,7 @@ sources:
     ref: "src/book/build/evaluator.ts#L178-L253 (Field Guide)"
     note: "the evaluator file the lab exports"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8228-L8254"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8457-L8483"
     note: "an error in a listener is logged and thrown again, so the loop surfaces as a rejected importSchema"
 related: [lesson/45-scheduling-guards-and-loops, lesson/66-debugging-with-the-event-trace, issue/changed-setstate-loop, issue/duplicate-preact-hooks-crash]
 lab:
@@ -107,7 +107,7 @@ it('computes Total and VAT on import', async () => {
 it('settles after an edit: one extra changed, no loop', async () => {
   await mount({ quantity: 2, price: 3.5 });
   let changed = 0;
-  form.on('changed', () => changed++);
+  form.on('changed', () => { changed++; });   // braces: a returned value would stop the event
   form._setState({ data: { ...form._getState().data, quantity: 4 } }); // what typing does
   expect(form._getState().data.total).toBe(14);
   expect(changed).toBe(2);
@@ -116,7 +116,7 @@ it('settles after an edit: one extra changed, no loop', async () => {
 
 The first test guards a number trap: FEEL numbers are JavaScript numbers here, and 7 × 0.2 is `1.4000000000000001`. The lab and the exported file both round each result to 6 decimals (`round`, in `src/book/build/evaluator.ts#L223-L242`), so `toBe(1.4)` holds. Delete the `round` call and this test fails: that is the point of writing it.
 
-The second test is the loop test. With the guard removed, `importSchema` itself rejects: the bus logs `unhandled error in event listener` and throws the `RangeError` again (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8247-L8251`). Counting `changed` is the trace of lesson 66, written down.
+The second test is the loop test. With the guard removed, `importSchema` itself rejects: the bus logs `unhandled error in event listener` and throws the `RangeError` again (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8476-L8480`). Counting `changed` is the trace of lesson 66, written down.
 
 These two tests were run against the lab's downloaded files with the Field Guide's own Vitest setup.
 

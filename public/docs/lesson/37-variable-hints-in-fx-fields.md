@@ -37,20 +37,20 @@ sources:
     ref: "src/formjs/extention/FeelContextProvider.js#L3-L18"
     note: "the host keys the source added to the hints"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555-L6556"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767"
     note: "EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: the Form.js keys whose names are collected"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6592-L6664"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6803-L6875"
     note: "getSchemaVariables: keyed fields, valuesKey, names read by expressions; a pathed list gives only its path"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9890-L9906"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6279-L6283"
     note: "useVariables() in the Properties Panel"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L823-L833"
-    note: "the editor's useService: its default context returns nothing"
+    note: "the editor's useService in 1.21.2: its default context returns nothing"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9799-L9806"
-    note: "the Properties Panel is rendered in a root of its own, outside the editor's context"
+    note: "in 1.21.2 the Properties Panel is rendered in a root of its own, outside the editor's context"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L2790-L2795"
     note: "a new `variables` list is passed to the open FEEL editor"
@@ -106,18 +106,18 @@ So the question is what each entry passes as `variables`. A box only suggests wh
 
 ## What Form.js puts in the list
 
-Form.js' own boxes call `useVariables()`, which reads the editor's schema with `getSchemaVariables()` (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9902-L9906`; `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6592-L6664`). It collects:
+Form.js' own boxes call `useVariables()`, which reads the editor's schema with `getSchemaVariables()` (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6279-L6283`; `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6803-L6875`). It collects:
 
 - the key of every keyed field (only the part before the first dot);
 - the `valuesKey` of option fields;
-- **every name that a Form.js expression reads**: `conditional.hide`, `readonly`, `label`, `text`, `expression` and the other keys in `EXPRESSION_PROPERTIES` (`#L6555`).
+- **every name that a Form.js expression reads**: `conditional.hide`, `readonly`, `label`, `text`, `expression` and the other keys in `EXPRESSION_PROPERTIES` (`#L6766`).
 
 The last point is how a typo becomes a hint. Form.js cannot tell a field it does not know from a typo: `staus` in a Hide if rule is "a variable the form reads", so it is offered in every box from then on.
 
 Two more gaps follow from the same code:
 
 - **Form Logics keys are not read.** `requiredExpression`, `disabledExpression` and the others are not in `EXPRESSION_PROPERTIES`. A name you use only there never shows up.
-- **A dynamic list gives only its path.** For a list with a `path`, the walk stops at the path: you get `visits`, not `visit_note` (`#L6642-L6655`). Outside the list, a rule reads the whole list, for example `count(visits) > 0`.
+- **A dynamic list gives only its path.** For a list with a `path`, the walk stops at the path: you get `visits`, not `visit_note` (`#L6853-L6866`). Outside the list, a rule reads the whole list, for example `count(visits) > 0`.
 
 ## What Form Logics adds
 
@@ -138,7 +138,7 @@ When the schema changes, the entry builds a new list and the panel hands it to t
 
 The source had two kinds of entries with two different lists:
 
-- The rule entries (Disabled, Read only, Required, Persistent, Show latest value, Hide if) called `useService('variables')` and added the host keys (`src/formjs/extention/DisabledEntry/DisabledEntry.js#L34-L40`; `src/formjs/extention/feelContextVariables.js#L3-L17`). Form.js registers no `variables` service. Inside the panel, the editor's `useService` reads a context the panel is not rendered in, so it returns nothing (upstream `#L823-L833`, `#L9799-L9806`). These boxes suggested **only the host keys**, never a field.
+- The rule entries (Disabled, Read only, Required, Persistent, Show latest value, Hide if) called `useService('variables')` and added the host keys (`src/formjs/extention/DisabledEntry/DisabledEntry.js#L34-L40`; `src/formjs/extention/feelContextVariables.js#L3-L17`). Form.js registers no `variables` service. In 1.21.2, the version the source uses, `useService` reads a context the panel is not rendered in, so it returned nothing (`@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L823-L833`, `#L9799-L9806`). These boxes suggested **only the host keys**, never a field. In 2.3.0 the same call throws `No provider for "variables"!`, so an old extension that does this breaks on the upgrade. Call `useVariables()` instead.
 - Binding and Latest Binding called `useVariables()` (`src/formjs/extention/BindingEntry/BindingEntry.js#L36-L37`). They suggested **only the form's names**, never a host key.
 
 The Field Guide gives every Form Logics box the same list: the form's names and the record keys.

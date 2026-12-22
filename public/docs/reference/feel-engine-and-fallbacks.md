@@ -41,7 +41,7 @@ sources:
   - type: upstream
     ref: "feelin 4.6.0 (field-guide/node_modules): unknown name → null, number = string → null, some syntax errors throw, others return null"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L15 (form-js itself evaluates with @bpmn-io/feelin, not feelin)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L15 (form-js itself evaluates with @bpmn-io/feelin, not feelin)"
   - type: article
     ref: "A3 FEEL at runtime"
     note: "source wins (blueprint §8): no shared base class; boolean rules fall back to JavaScript when FEEL returns null"
@@ -62,7 +62,7 @@ The source runs schema expressions with [feelin](https://github.com/nikku/feelin
 |---|---|
 | `FeelEngine.js` is a 53-line wrapper: `evaluate(type, expression, context)` and `parse(type, expression, context)` for the types `expression` and `unaryTests`, over feelin's `evaluate`, `unaryTest`, `parseExpression`, `parseUnaryTests`. An unknown type throws. It also re-exports feelin's `SyntaxError`. | `src/formjs/extention/FeelEngine.js#L1-L53` |
 | There is no shared base class and no shared pipeline. Every evaluator strips a leading `=`, builds a context and calls `evaluate('expression', …)` itself. | `src/formjs/extention/FeelRuntimeEvaluator/DisabledEvaluator.js#L161-L196`, `src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L88-L116` |
-| The extension uses the npm package `feelin` (pinned `^4.5` in the source project). form-js 1.21.2 evaluates its own expressions (`conditional.hide`, `readonly: "=…"`, `expression` fields) with `@bpmn-io/feelin`, a separate engine. | `src/formjs/extention/FeelEngine.js#L1-L6`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L15` |
+| The extension uses the npm package `feelin` (pinned `^4.5` in the source project). form-js evaluates its own expressions (`conditional.hide`, `readonly: "=…"`, `expression` fields) with `@bpmn-io/feelin`, a separate engine. | `src/formjs/extention/FeelEngine.js#L1-L6`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L15` |
 | 12 live code paths can run schema text as JavaScript; 2 more sit in orphaned files. | table below |
 
 ## What feelin returns (checked with feelin 4.6.0)

@@ -49,10 +49,10 @@ sources:
     ref: "src/lab/FormLab.ts#L135-L164 (Field Guide)"
     note: "the preview imports the editor's saved schema with the current data"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095"
     note: "the injector: config, form, the core module, the default modules, then additionalModules"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9700"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10006"
     note: "validate() on submit"
   - type: sample
     ref: "sample/starter-service-request"
@@ -108,7 +108,7 @@ Lessons 1 to 67 built the pieces one at a time. This lesson puts them on one map
                                                         HOST (your page: task, record, engine)
 ```
 
-Each box is a list of didi modules (lesson 4). Form.js builds one injector per side from its config, the form itself, its core module, its default modules and then your `additionalModules` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789`).
+Each box is a list of didi modules (lesson 4). Form.js builds one injector per side from its config, the form itself, its core module, its default modules and then your `additionalModules` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095`).
 
 | Layer | Field Guide modules | Taught in |
 |---|---|---|
@@ -127,7 +127,7 @@ The lab is one real editor and one real viewer. When the editor's schema changes
 2. **Panel.** An fx entry writes `readonlyExpression`; the schema is the only thing that crosses to the viewer.
 3. **Viewer.** On import, and on every `changed`, the runtime runs the value writers, builds one FEEL context, then runs the rules: Hide first, then Disabled, Read-only, Required and the rest (`src/formjs/runtime/FormLogicsRuntime.ts#L26-L68`).
 4. **Lock.** FieldLock registered a wrapper for every field type at start-up (`src/formjs/runtime/FieldLock.ts#L40-L48`). The wrapper reads the evaluators' states and passes `readonly` or `disabled` to the field.
-5. **Validation.** `submit()` validates every field instance and returns `{ data, errors }` (upstream `#L9672-L9700`).
+5. **Validation.** `submit()` validates every field instance and returns `{ data, errors }` (upstream `#L9978-L10006`).
 6. **Host.** The host decides what to do with the data.
 
 ## Order is architecture

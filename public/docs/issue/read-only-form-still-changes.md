@@ -17,11 +17,11 @@ sources:
     ref: "Project history: 4 commits, 2025-10 to 2026-11"
     note: "a latest-value binding recomputed on a completed step and showed a later step's value; read-only dropdowns rendered empty; rules now return early when the form is read-only and avoid DOM changes there; one of the four commits only reverted read-only styling"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1293-L1307, #L2079-L2080 (a read-only form makes every field readonly, never disabled)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1444-L1458, #L2243-L2244 (a read-only form makes every field readonly, never disabled)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9648 (submit throws form is read-only when properties.readOnly or properties.disabled is set)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9910 (submit throws form is read-only when properties.readOnly or properties.disabled is set)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9749-L9754, #L9838-L9844 (setProperty goes through _setState, which fires changed)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10055-L10060, #L10151-L10157 (setProperty goes through _setState, which fires changed)"
   - type: source
     ref: "src/formjs/runtime/bindingEvaluators.ts#L91-L93, #L130-L132 (Binding and Latest Binding write nothing on a read-only form) (Field Guide)"
   - type: source
@@ -41,11 +41,13 @@ related: [reference/evaluator-latest-binding, lesson/34-disabled-vs-read-only, i
 
 ## Why it happens
 
-`properties.readOnly` is a rendering switch. In form-js 1.21.2:
+`properties.readOnly` is a rendering switch. In form-js 2.3.0 (and in 1.21.2):
 
 - every field gets `readonly: true` from `useReadonly`, and `disabled` is forced to `false`;
 - `onChange` becomes a no-op for every field;
 - `submit()` throws `form is read-only` (also when `properties.disabled` is set).
+
+One thing is new in 2.3.0: a signal button (`action: 'signal'`) still works on a read-only form and fires `signal`, without validation. Submit does not.
 
 Nothing in that list stops **your** code. A binding evaluator that listens to `changed` still runs on import, still reads the live context (today's date, the latest history, the current host data) and still writes with `_setState`. `setProperty('readOnly', true)` itself goes through `_setState`, so it fires `changed` and starts your rules once more.
 
@@ -74,7 +76,7 @@ Then check your custom controls in read-only mode. They should render the value,
 
 ## How to check
 
-Create the form with `properties: { readOnly: true }`, import a submitted record's data, wait a moment, and compare `form._getState().data` with the data you imported: they are equal.
+Create the form with `properties: { readOnly: true }`, import a submitted record's data, wait a moment, and compare `form._getState().data` with the data you imported: they are equal. We ran this on 2.3.0: a rule without the check changed the data of the read-only form, and the class above did not.
 
 ## In this site
 

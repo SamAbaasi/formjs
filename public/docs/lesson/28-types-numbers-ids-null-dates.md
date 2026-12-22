@@ -29,10 +29,10 @@ sources:
     ref: "src/formjs/feel/engine.ts#L24-L31 (Field Guide)"
     note: "date and time() also accepts a value that is already a date-time"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1438-L1446"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1591-L1599"
     note: "how Form.js writes a time: HH:mm, plus Z or an offset"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1520-L1532"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1673-L1685"
     note: "how Form.js writes a date-time: YYYY-MM-DDTHH:mm plus the time part"
   - type: upstream
     ref: "feelin 4.6.0 (field-guide/node_modules): every result in this lesson was run on it"
@@ -111,7 +111,7 @@ A field nobody touched is missing, which FEEL reads as `null`. A text field the 
 
 ## Dates
 
-Form.js stores dates as text: `"2026-01-05"` for a date, `"09:30"` for a time, `"2026-01-05T09:30"` for a date-time, plus `Z` or an offset when the field asks for one (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1438-L1446`, `#L1520-L1532`).
+Form.js stores dates as text: `"2026-01-05"` for a date, `"09:30"` for a time, `"2026-01-05T09:30"` for a date-time, plus `Z` or an offset when the field asks for one (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1591-L1599`, `#L1673-L1685`).
 
 In the Form Logics context, date, time and date-time fields become **FEEL date and time values** (source `src/formjs/extention/FeelContextProvider.js#L20-L45`; Field Guide `src/formjs/feel/temporal.ts#L20-L51`). Then:
 

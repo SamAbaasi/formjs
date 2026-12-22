@@ -43,7 +43,7 @@ sources:
     ref: "src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L281-L340"
     note: "the source's rule context: only the date and time fields, no helpers from the provider, and an own date() that keeps the time"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157"
     note: "_setState emits changed with the whole state, no field"
   - type: sample
     ref: "src/samples/lessons/51-datetime-rules.form.json (Field Guide lesson sample)"
@@ -127,7 +127,7 @@ const { field } = event;
 if (!field || this._isDateTimeField(field.id)) setTimeout(() => this.evaluateAll(), 10);
 ```
 
-`changed` carries the whole form state and never a `field` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844`), so `!field` is always true and every change re-evaluated every rule (`src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L84`). There is no `Set` of date keys, and the listener for `propertiesPanel.updated` never fires, because that is an editor event (`#L86-L95`). Only the "skip `_setState` when nothing changed" part works as described.
+`changed` carries the whole form state and never a `field` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`), so `!field` is always true and every change re-evaluated every rule (`src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L84`). There is no `Set` of date keys, and the listener for `propertiesPanel.updated` never fires, because that is an editor event (`#L86-L95`). Only the "skip `_setState` when nothing changed" part works as described.
 
 Two more source details differ from the Field Guide. Its rules saw only the date fields, so `=value > today() or priority = "low"` could not read `priority`. And it defined its own `date()` that kept the time, so `date(start) < date(end)` compared times too (`#L281-L340`). Here `date()` is FEEL's own and drops the time; compare the values directly instead.
 

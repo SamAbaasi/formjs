@@ -20,11 +20,11 @@ sources:
     ref: "Debounce the input fields of the viewer (bpmn-io/form-js#958, closed)"
     url: "https://github.com/bpmn-io/form-js/issues/958"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1315-L1350 (useFlushDebounce: 300 ms by default, config.debounce)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1466-L1501 (useFlushDebounce: 300 ms by default, config.debounce)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5168-L5215 (Textfield reads target.value when the timer ends; blur and Enter flush)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5350-L5397 (Textfield reads target.value when the timer ends; blur and Enter flush)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (_setState)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157 (_setState)"
 related: [issue/changed-setstate-loop, issue/select-options-from-api, lesson/45-scheduling-guards-and-loops, issue/read-only-form-still-changes]
 ---
 
@@ -76,7 +76,7 @@ form.submit();
 
 ## How to check
 
-Add `setInterval(() => form.setProperty('tick', Date.now()), 200)` and type a word. In Chrome with form-js 1.21.2, the word disappears with the default setting and stays with `debounce: false`. The file with the wait is the same in 2.3.0.
+Add `setInterval(() => form.setProperty('tick', Date.now()), 200)` and type a word. In Chrome with form-js 2.3.0, the word disappears with the default setting and stays with `debounce: false`.
 
 If text disappears and none of your code writes to the form, this is a different problem. Check for [two copies of Preact](/issues/duplicate-preact-hooks-crash) and for a React component that creates the form again on [every render](/issues/form-renders-twice-in-react).
 

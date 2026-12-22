@@ -25,11 +25,11 @@ sources:
     url: "https://forum.camunda.io/t/incorrect-workaround-for-29526/64742"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5789-L5937 (FilePicker: the key prefix, and a key without files becomes null)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5983-L6132 (FilePicker: the key prefix, and a key without files becomes null)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9403-L9482 (FileRegistry: a Map from key to File[])"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9667-L9745 (FileRegistry: a Map from key to File[])"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9670 (submit returns files)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9976 (submit returns files)"
 related: [lesson/57-files-from-selection-to-upload, lesson/63-image-capture-and-annotation, issue/value-shape-mismatch]
 ---
 
@@ -89,7 +89,7 @@ To show files that were uploaded before, do not put them back into the file pick
 
 ## How to check
 
-Pick two files, submit, and look at the result: the key is replaced by a list with two entries. We ran this in Chrome with form-js 1.21.2, also with a file picker inside a dynamic list. The picker in 2.3.0 stores the same kind of key.
+Pick two files, submit, and look at the result: the key is replaced by a list with two entries. We ran this in Chrome with form-js 2.3.0, also with a file picker inside a dynamic list.
 
 ## In this site
 

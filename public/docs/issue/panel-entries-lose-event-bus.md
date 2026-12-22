@@ -7,7 +7,7 @@ order: 3
 area: Properties Panel
 symptom: "A FeelEntry or NumberFieldEntry imported from @bpmn-io/properties-panel throws Cannot read properties of null (reading 'context'), or renders but its FEEL popup fails because eventBus is null."
 seen: "About 18 commits passing eventBus by hand and 4 build fixes in one project over 10 months · 2 GitHub issues, both open"
-summary: "form-js-editor 1.21.2 bundles its own copy of the properties panel and provides that copy's contexts, so entries from the separate package read empty defaults (eventBus: null). Keep one Preact and wrap package entries in a small bridge that provides the package's EventContext and LayoutContext; do not copy the panel."
+summary: "form-js-editor (checked on 2.3.0) bundles its own copy of the properties panel and provides that copy's contexts, so entries from the separate package read empty defaults (eventBus: null). Keep one Preact and wrap package entries in a small bridge that provides the package's EventContext and LayoutContext; do not copy the panel."
 keywords: [FeelEntry, FeelToggleSwitchEntry, TextFieldEntry, NumberFieldEntry, SelectEntry, EventContext, LayoutContext, ErrorsContext, useError, "propertiesPanel.openPopup", "eventBus is null", "reading 'fire'", "reading 'context'", vendored properties panel, copied panel, usePropertiesPanelService, getGroups entries]
 sources:
   - type: community
@@ -28,9 +28,9 @@ sources:
     ref: "Project history: 22 fix commits, 2025-10 to 2026-08"
     note: "the whole panel dist (about 4,400 lines) was copied into the source and patched to take eventBus as a prop; about 18 commits then passed eventBus into entries by hand; in 2026-06 four build fixes followed when a package the copy imported stopped resolving"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5631-L5672 (its own ErrorsContext, EventContext, LayoutContext)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2052-L2094 (its own ErrorsContext, EventContext, LayoutContext)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6504-L6543 (the editor's panel fills its errors from propertiesPanel.setErrors and provides those bundled contexts)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2923-L2962 (the editor's panel fills its errors from propertiesPanel.setErrors and provides those bundled contexts)"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L297-L299, #L3245-L3247, #L3342 (EventContext defaults to { eventBus: null }; FeelEntry reads it and fires propertiesPanel.openPopup)"
   - type: source
@@ -45,7 +45,7 @@ related: [reference/properties-panel-providers, article/05-properties-panel-cont
 You import `FeelEntry`, `TextFieldEntry` or `NumberFieldEntry` from `@bpmn-io/properties-panel` and return them from your provider's `getGroups`. Then one of two things happens:
 
 - The panel crashes on select with `Cannot read properties of null (reading 'context')`, and `useError` is in the stack (form-js#1369).
-- The entry renders, but a click on the FEEL popup button throws `Cannot read properties of null (reading 'fire')`, because the entry's `eventBus` is `null`. The same error comes when you only select another field, because `FeelEntry` closes its popup when it goes away. Test runs on 1.21.2 reproduced both.
+- The entry renders, but a click on the FEEL popup button throws `Cannot read properties of null (reading 'fire')`, because the entry's `eventBus` is `null`. The same error comes when you only select another field, because `FeelEntry` closes its popup when it goes away. Test runs on 2.3.0 and on 1.21.2 reproduced both.
 
 The built-in entries next to yours work fine.
 
@@ -54,7 +54,7 @@ The built-in entries next to yours work fine.
 There are two layers.
 
 1. **Two Preact copies.** The package imports its own Preact (`'../preact'`). If the build does not send it to the root copy, its hooks crash. See [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
-2. **Two panel copies.** form-js-editor 1.21.2 does not import `@bpmn-io/properties-panel` at run time. It bundles the panel code into its own dist, with its own `createContext` calls for `ErrorsContext`, `EventContext` and `LayoutContext`, and it provides those. Entries from the package read the package's context objects. Nothing provides them inside the editor, so they get the defaults. `EventContext` defaults to `{ eventBus: null }`, and `FeelEntry` calls `eventBus.fire('propertiesPanel.openPopup', …)` on it. Entries that never touch the event bus are fine: with one Preact, a plain `TextFieldEntry` or `NumberFieldEntry` from the package rendered without a bridge in the same test.
+2. **Two panel copies.** form-js-editor 2.3.0 does not import `@bpmn-io/properties-panel` at run time, and 1.21.2 did not either. It bundles the panel code into its own dist, with its own `createContext` calls for `ErrorsContext`, `EventContext` and `LayoutContext`, and it provides those. Entries from the package read the package's context objects. Nothing provides them inside the editor, so they get the defaults. `EventContext` defaults to `{ eventBus: null }`, and `FeelEntry` calls `eventBus.fire('propertiesPanel.openPopup', …)` on it. Entries that never touch the event bus are fine: with one Preact, a plain `TextFieldEntry` or `NumberFieldEntry` from the package rendered without a bridge in the same test.
 
 One production project answered this by copying the whole panel dist into its source and patching entries to take `eventBus` as a prop. Every custom entry then had to pass it: about 18 commits over ten months. The copy was a second panel by design, and when a package it imported stopped resolving, the build needed four fixes in one month.
 
@@ -80,6 +80,8 @@ export function PanelBridge({ children }) {
 
 // an entry component: html`<${PanelBridge}><${FeelEntry} ...${props} /><//>`
 ```
+
+In 2.3.0, `usePropertiesPanelService` and `useService` are the same function, so both names work in an entry. In 1.21.2, `useService` gives `undefined` there. A name that is not registered throws `No provider for "…"!`, unless you pass `false` as the second argument.
 
 Do not copy the panel bundle. If one entry must behave differently, wrap it. The bridge does not forward the editor's `ErrorsContext`. In the test, an error sent with `propertiesPanel.setErrors` showed under a built-in entry but not under a bridged one.
 

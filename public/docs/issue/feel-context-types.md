@@ -6,7 +6,7 @@ status: verified-against-source
 order: 10
 area: FEEL
 symptom: "date and time(start) gives null, due < today() is false for every date, or code = \"00123\" gives null, although the form data looks right."
-seen: "5 fix commits in one project over 10 months · each case re-run on feelin 4.6.0 and @bpmn-io/feelin 6.1.1"
+seen: "5 fix commits in one project over 10 months · each case re-run on feelin 4.6.0 and @bpmn-io/feelin 7.3.0"
 summary: "FEEL compares values by type: text is not a date, a number never equals a text, and an unknown name is null rather than an error. Build one context that turns date fields into FEEL temporals and keeps ids as text, and treat a null result as an answer, not as a failure."
 keywords: [FEEL, feelin, null, false, "date and time", "today()", "now()", temporal, Luxon, string, number, "00123", leading zeros, type coercion, context, unknown variable, NO_VARIABLE_FOUND, JavaScript fallback, new Function, space instead of T]
 sources:
@@ -14,9 +14,9 @@ sources:
     ref: "Project history: 5 fix commits, 2025-10 to 2026-08"
     note: "a wrong engine import made every rule fall back to JavaScript; date fields held text with a space instead of T; now() gave a JS Date; a FEEL null was treated as failure; FEEL dates were written back into text fields; finally one shared, injected context provider for all rules"
   - type: upstream
-    ref: "feelin@4.6.0 and @bpmn-io/feelin@6.1.1 evaluate(), run for this page: date and time(\"2026-01-01 10:00:00\") → null; \"2026-01-01\" > today() → false; 123 = \"00123\" → null; missing > 5 → null (@bpmn-io/feelin also returns a NO_VARIABLE_FOUND warning; feelin 4.6.0 returns the bare value, with no warnings)"
+    ref: "feelin@4.6.0 and @bpmn-io/feelin@7.3.0 evaluate(), run for this page: date and time(\"2026-01-01 10:00:00\") → null; \"2026-01-01\" > today() → false; 123 = \"00123\" → null; missing > 5 → null (@bpmn-io/feelin also returns warnings, INVALID_ARGUMENTS for the first and NO_VARIABLE_FOUND for the last; feelin 4.6.0 returns the bare value, with no warnings)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L871 (buildExpressionContext: form-js gives FEEL the form data as it is)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1011-L1021 (buildExpressionContext: form-js gives FEEL the form data as it is)"
   - type: source
     ref: "src/formjs/feel/context.ts#L40-L61 (coerceFormValue) (Field Guide)"
   - type: source
@@ -35,16 +35,16 @@ related: [reference/feel-context, reference/feel-traps, reference/feel-engine-an
 
 ## Why it happens
 
-FEEL has types, and it compares only values of the same type. These results come from both feelin builds installed here (feelin 4.6.0, and @bpmn-io/feelin 6.1.1, which form-js uses); the values agree:
+FEEL has types, and it compares only values of the same type. These results come from both feelin builds installed here (feelin 4.6.0, and @bpmn-io/feelin 7.3.0, which form-js 2.3.0 uses); the values agree:
 
 | Expression | Context | Result |
 |---|---|---|
-| `date and time(a)` | `a: "2026-01-01 10:00:00"` | `null`: the parser needs `T` |
+| `date and time(a)` | `a: "2026-01-01 10:00:00"` | `null`: the parser needs `T`; @bpmn-io/feelin 7 adds an `INVALID_ARGUMENTS` warning |
 | `a > today()` | `a: "2026-01-01"` | `false`: text is not a date |
 | `code = "00123"` | `code: 123` | `null`: number versus text |
 | `missing > 5` | `{}` | `null`; @bpmn-io/feelin adds a `NO_VARIABLE_FOUND` warning |
 
-The two builds differ in one way: `evaluate` from feelin 4.6.0 returns the value itself, and `evaluate` from @bpmn-io/feelin 6.1.1 returns `{ value, warnings }`.
+The two builds differ in one way: `evaluate` from feelin 4.6.0 returns the value itself, and `evaluate` from @bpmn-io/feelin returns `{ value, warnings }`. Version 6.1.1, which form-js 1.21.2 uses, gives the same values, but no warning for the text with a space.
 
 form-js passes the form data to FEEL as it is, so a date field is text. Code that "helps" by turning every number-like text into a number breaks ids with leading zeros.
 

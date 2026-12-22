@@ -14,11 +14,11 @@ sources:
     ref: "Project history: 5 fix commits, 2025-11 to 2026-08"
     note: "six evaluators and validators looped over the top-level components only; a helper first walked into groups, later into any components array; groups are named by id; at submit, a group's hidden and persistent state is passed along the ancestor chain"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3153-L3164 (Group.config: pathed, not keyed)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3318-L3329 (Group.config: pathed, not keyed)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8985-L9023 (getValuePath: a keyed field uses key.split('.'), a pathed container its path, and the parent's path comes first)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9249-L9287 (getValuePath: a keyed field uses key.split('.'), a pathed container its path, and the parent's path comes first)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L839-L845 (runRecursively, an exported tree walker)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L945-L951 (runRecursively, an exported tree walker)"
   - type: source
     ref: "src/formjs/runtime/schema.ts#L10-L27 (allComponents, identifierOf) (Field Guide)"
 related: [reference/schema-keys, reference/evaluator-hide, reference/evaluator-persistent, issue/values-missing-at-submit]

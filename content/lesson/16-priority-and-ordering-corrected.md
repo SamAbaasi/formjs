@@ -20,22 +20,22 @@ sources:
     ref: "A6 Overriding default entries"
     note: "source wins: the overrides at 1000 see the default groups only because they are registered after the default provider at the same priority"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9736"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10207"
     note: "DEFAULT_PRIORITY = 1000"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9840"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10251"
     note: "registerProvider: if (!priority) priority = DEFAULT_PRIORITY, so 0 becomes 1000; one listener per provider on propertiesPanel.getProviders"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L457-L485"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L503-L531"
     note: "listeners ordered from high to low priority; a new listener goes after the ones with the same priority"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14251"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14936"
     note: "the default provider registers without a priority (1000), appends its groups after the ones it gets, filters isDefaultVisible on every group and drops empty groups"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14714-L14764"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15400-L15450"
     note: "the injector gets the core modules, then the editor's own modules (PropertiesPanelModule among them), then additionalModules"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12251-L12266"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12740-L12756"
     note: "Static options: Create adds Value 4 / value4 with one editField call"
   - type: source
     ref: "src/formjs/fields/index.ts#L61-L66 (Field Guide)"
@@ -88,7 +88,7 @@ steps:
 
 # Priority and ordering (corrected)
 
-Three articles in the series say that a higher priority runs **later** and that the built-in provider sits at 500. Both are wrong for form-js 1.21.2. This lesson gives the rule from the source, and the lab shows what it does to the panel.
+Three articles in the series say that a higher priority runs **later** and that the built-in provider sits at 500. Both are wrong, in form-js 1.21.2 and in 2.3.0. This lesson gives the rule from the source, and the lab shows what it does to the panel.
 
 ## What you will do
 
@@ -97,13 +97,13 @@ Three articles in the series say that a higher priority runs **later** and that 
 
 ## The rule
 
-`registerProvider(provider, priority)` adds one listener for the event `propertiesPanel.getProviders`. The panel fires that event, and each listener pushes its provider into a list (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9840`). So the provider order is the **listener order** of the event bus:
+`registerProvider(provider, priority)` adds one listener for the event `propertiesPanel.getProviders`. The panel fires that event, and each listener pushes its provider into a list (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10251`). So the provider order is the **listener order** of the event bus:
 
-- **Higher priority first.** Listeners are sorted from high to low (`#L457-L485`).
+- **Higher priority first.** Listeners are sorted from high to low (`#L503-L531`).
 - **Equal priority: registration order.** A new listener goes after the ones with the same priority.
-- **No priority means 1000** (`#L9736`). So does `0`: the code says `if (!priority) priority = DEFAULT_PRIORITY`, and `0` is falsy (`#L9821-L9823`). Use a negative number to run after everything.
+- **No priority means 1000** (`#L10207`). So does `0`: the code says `if (!priority) priority = DEFAULT_PRIORITY`, and `0` is falsy (`#L10232-L10234`). Use a negative number to run after everything.
 
-The default provider registers without a priority, so at 1000 (`#L14206-L14210`). It is also registered before any custom provider: the editor builds its injector from the core modules, then its own modules (the panel among them), then your `additionalModules` (`#L14714-L14764`). A custom provider at 1000 therefore runs right after it, never before.
+The default provider registers without a priority, so at 1000 (`#L14891-L14895`). It is also registered before any custom provider: the editor builds its injector from the core modules, then its own modules (the panel among them), then your `additionalModules` (`#L15400-L15450`). A custom provider at 1000 therefore runs right after it, never before.
 
 ## What a provider sees
 
@@ -115,7 +115,7 @@ Each provider gets the list that the providers before it returned:
 | 1000 | after the default provider (it is registered first) | General, Validation and the rest |
 | below 1000 | after all of those | the same, plus what the 1000s changed |
 
-A provider **above** 1000 has two surprises. Its groups come before General, because the default provider appends its own after the ones it gets. And the default provider then runs its `isDefaultVisible` filter and drops empty groups over the **whole** list, its own groups and yours (`#L14241-L14247`). Below 1000 neither happens.
+A provider **above** 1000 has two surprises. Its groups come before General, because the default provider appends its own after the ones it gets. And the default provider then runs its `isDefaultVisible` filter and drops empty groups over the **whole** list, its own groups and yours (`#L14926-L14932`). Below 1000 neither happens.
 
 The source learned the first one the hard way. Its Latest Binding provider ran at 2000, so its Form Logics group was created before General existed and showed above it. The fix was 750, with a comment that explains the order (`src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L4-L12`). The overrides at 1000 are commented as "high priority to override" (`src/formjs/extention/DisabledEntry/PropertiesProvider.js#L12-L13`). They work only because the default provider is registered first.
 
@@ -137,7 +137,7 @@ For a radio, the components provider looks for the ids `valuesSource`, `staticOp
 
 ## Every change runs the chain again
 
-When you add *Value 4*, the default provider's Create button makes one `editField` call (upstream `#L12260-L12265`). The panel then runs every provider again on the changed field, in the same order (lesson 15). The components provider builds the rule's checkboxes from `field.values`, so the new option is there. When the first rule exists, it also adds the **Rule matching** group (`src/formjs/fields/panel.ts#L229-L233`).
+When you add *Value 4*, the default provider's Create button makes one `editField` call (upstream `#L12750-L12755`). The panel then runs every provider again on the changed field, in the same order (lesson 15). The components provider builds the rule's checkboxes from `field.values`, so the new option is there. When the first rule exists, it also adds the **Rule matching** group (`src/formjs/fields/panel.ts#L229-L233`).
 
 ## Choosing a number
 

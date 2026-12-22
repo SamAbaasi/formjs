@@ -34,16 +34,16 @@ sources:
     ref: "src/formjs/editor/FormLogicsPropertiesProvider.ts#L22-L25 (Field Guide)"
     note: "Form Logics replaces the upstream Condition group; its Hide if writes the same key"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245"
     note: "conditional.hide is a unary test on the Form.js context"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2152"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2316"
     note: "a field hidden by Form.js is not rendered"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1251-L1264"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415"
     note: "values of fields hidden by Form.js are removed from the data"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12537-L12591"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L13032-L13087"
     note: "the upstream Hide if entry (Condition group)"
   - type: sample
     ref: "src/samples/lessons/35-hide-native-vs-custom-rule.form.json (Field Guide lesson sample)"
@@ -82,9 +82,9 @@ Hide if is the one Form Logics rule that Form.js also runs itself. Both use the 
 
 | | Form.js | Form Logics Hide evaluator |
 |---|---|---|
-| reads | `conditional.hide` (viewer `#L2081`) | the same key (`src/formjs/runtime/ruleEvaluators.ts#L56-L63`) |
+| reads | `conditional.hide` (viewer `#L2245`) | the same key (`src/formjs/runtime/ruleEvaluators.ts#L56-L63`) |
 | context | form data only (lesson 27) | host keys, `record`, typed values, `now()` |
-| when hidden | not rendered (`#L2152`) | FieldLock renders a hidden marker (`src/formjs/runtime/FieldLock.ts#L76-L80`) |
+| when hidden | not rendered (`#L2316`) | FieldLock renders a hidden marker (`src/formjs/runtime/FieldLock.ts#L76-L80`) |
 | value | left out of the FEEL context and the submit | **kept** in both |
 | validation | none | none for Required; other checks still run |
 
@@ -105,7 +105,7 @@ The second row is the trap of negative logic (lesson 29): with an unknown name, 
 
 ## What hiding does to the value
 
-When **Form.js** hides a field, the field has no instance. Its value leaves the FEEL context, the validation and the submitted data (viewer `#L1251-L1264`; lesson 30).
+When **Form.js** hides a field, the field has no instance. Its value leaves the FEEL context, the validation and the submitted data (viewer `#L1401-L1415`; lesson 30). One exception, run on 2.3.0: if the form was opened with a value for that field, other rules and texts read that first value while the field is hidden. The submit still leaves it out.
 
 When **only the rule** hides a field, Form.js still renders its field wrapper, so the field still counts:
 

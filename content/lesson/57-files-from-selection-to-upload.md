@@ -38,10 +38,10 @@ sources:
     ref: "src/pages/Components.tsx#L167-L182 (Field Guide)"
     note: "the component page submits, uploads the pending files when there are no errors, then submits again"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8474-L8481"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8717-L8724"
     note: "required: an empty list fails"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922"
     note: "submit() returns files from Form.js's own file registry, for its built-in file picker"
   - type: source
     ref: "src/formjs/components/FileUpload/FileUpload.tsx#L78-L106"
@@ -112,7 +112,7 @@ const result = lab.submit();                                               // no
 
 Upload only when the form is valid, then submit again so the data carries references. Try it there: the output shows `ref` where the lab showed `pending`.
 
-The `files` in the result of `submit()` are something else: Form.js's own file registry, for its built-in file picker (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660`). A custom field does not appear there.
+The `files` in the result of `submit()` are something else: Form.js's own file registry, for its built-in file picker (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922`). A custom field does not appear there.
 
 ## The limits
 
@@ -125,7 +125,7 @@ The **Files** group writes four keys under `validate` (`src/formjs/fields/panel.
 | File types | `attachedValidationType` | `whitelist`: its extension is not listed; `blacklist`: it is |
 | Extensions | `whitelistAttachment` or `blacklistAttachment` | (the list, comma separated) |
 
-`checkFiles` runs **when files are added** (`attachment.ts#L26-L54`). A refused file is not added, and its reason is shown under the field: "notes.txt: only png, jpg, pdf files", "at most 1 file". Form.js's validator does not know these keys. It checks only `required`, where an empty list counts as missing (upstream `#L8474-L8481`). So a file that was added before you narrowed the limits stays and passes, and so does a value imported with three files. The server must check again. Lesson 50 shows how to add such a check to the validator.
+`checkFiles` runs **when files are added** (`attachment.ts#L26-L54`). A refused file is not added, and its reason is shown under the field: "notes.txt: only png, jpg, pdf files", "at most 1 file". Form.js's validator does not know these keys. It checks only `required`, where an empty list counts as missing (upstream `#L8717-L8724`). So a file that was added before you narrowed the limits stays and passes, and so does a value imported with three files. The server must check again. Lesson 50 shows how to add such a check to the validator.
 
 ## The source
 

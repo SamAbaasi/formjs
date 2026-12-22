@@ -25,9 +25,9 @@ sources:
     url: "https://forum.bpmn.io/t/how-to-list-all-formjs-component-type-names/14551"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709 (collectPaletteEntries reads Object.entries(formFields._formFields))"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1759-L1774 (collectPaletteEntries reads Object.entries(formFields._formFields))"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553 (FormFields: register and get)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764 (FormFields: register and get)"
 related: [issue/palette-entry-problems, issue/field-type-not-registered, lesson/09-register-it-see-it-in-the-palette]
 ---
 
@@ -73,7 +73,7 @@ const editor = new FormEditor({
 
 If you also register your own fields, put `RestrictPaletteModule` last, so that it runs after them. Add your own types to `paletteTypes`.
 
-The type names in form-js 1.21.2 are: `textfield`, `textarea`, `number`, `datetime`, `expression`, `filepicker`, `checkbox`, `checklist`, `radio`, `select`, `taglist`, `text`, `image`, `table`, `html`, `documentPreview`, `spacer`, `separator`, `group`, `dynamiclist`, `iframe` and `button`. To read them from your own version:
+The type names in form-js 2.3.0 are: `textfield`, `textarea`, `number`, `datetime`, `expression`, `filepicker`, `checkbox`, `checklist`, `radio`, `select`, `taglist`, `text`, `image`, `table`, `html`, `documentPreview`, `spacer`, `separator`, `group`, `dynamiclist`, `iframe` and `button`. To read them from your own version:
 
 ```js
 Object.keys(editor.get('formFields')._formFields);
@@ -83,7 +83,7 @@ Object.keys(editor.get('formFields')._formFields);
 
 ## How to check
 
-The palette and its search show only your list, and a saved form with a `table` still draws in the editor. We ran both on form-js-editor 1.21.2. In 2.3.0 the palette reads the same property.
+The palette and its search show only your list, and a saved form with a `table` still draws in the editor. We ran both in Chrome with form-js-editor 2.3.0, and also with an own field registered before `RestrictPaletteModule`.
 
 ## In this site
 

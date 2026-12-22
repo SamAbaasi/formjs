@@ -21,13 +21,13 @@ sources:
     url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
     note: "the changelog does not say when the hooks were first exported; in the repository, the viewer's render index exports them from tag v1.5.0 on"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555-L6556 (EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: the properties form-js evaluates)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767 (EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: the properties form-js evaluates)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L886, #L908-L912 (useExpressionEvaluation: evaluates an expression in the LocalExpressionContext, returns other values as they are)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1011-L1036, #L1058-L1062 (useExpressionEvaluation: evaluates an expression in the LocalExpressionContext, returns other values as they are)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7792-L7800 (a dynamic list row: data stays the root data, this is the row, parent the level above, i the row indexes)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8019-L8027 (a dynamic list row: data stays the root data, this is the row, parent the level above, i the row indexes)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L10000 (exports useExpressionEvaluation, useTemplateEvaluation, useSingleLineTemplateEvaluation)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10313 (exports useExpressionEvaluation, useTemplateEvaluation, useSingleLineTemplateEvaluation)"
   - type: source
     ref: "src/formjs/fields/core.ts#L60-L68 (useFeel) (Field Guide)"
 related: [lesson/30-what-formjs-does-natively-with-feel, reference/feel-context, issue/feel-context-types, issue/expression-in-static-flag]
@@ -47,7 +47,7 @@ form-js evaluates FEEL only for a fixed list of its own properties: `EXPRESSION_
 
 The hooks that do the work are exported from the viewer: `useExpressionEvaluation`, `useTemplateEvaluation` and `useSingleLineTemplateEvaluation`. They read the field's `LocalExpressionContext`. Inside a dynamic list row, plain names still read the root data. The row itself is `this`, the level above is `parent`, and `i` holds the row indexes. So a sibling field of the same row is `=this.amount`, not `=amount`; the second gives `null`. A hand-built context has none of these. In form-js-examples#16, FEEL in a dynamic list and in a group with a path gave nothing; the reporter fixed it by qualifying the name in the expression.
 
-The editor canvas is a special case. form-js 1.21.0 evaluated `conditional.hide` on the editor canvas, with empty data, so fields vanished there; 1.21.1 fixed it (form-js#1489). The editor has the expression language service, so your own evaluation runs on the canvas too, on empty data.
+The editor canvas is a special case. form-js 1.21.0 evaluated `conditional.hide` on the editor canvas, with empty data, so fields vanished there; 1.21.1 fixed it (form-js#1489). The editor has the expression language service, so `useExpressionEvaluation` runs on the canvas too, on empty data. `useTemplateEvaluation` does not evaluate there: the canvas shows the text with its braces.
 
 ## The fix
 
@@ -68,7 +68,7 @@ Hooks give the evaluated value at render time. If the value must change data (wr
 
 ## How to check
 
-Set the custom property to `=1 + 1`: the renderer receives `2`. Put the field into a dynamic list and refer to a field of the same row with `=this.<key>`: each row gets its own result. We ran both checks against form-js-viewer 1.21.2.
+Set the custom property to `=1 + 1`: the renderer receives `2`. Put the field into a dynamic list and refer to a field of the same row with `=this.<key>`: each row gets its own result. We ran both checks in Chrome with form-js 2.3.0.
 
 ## In this site
 

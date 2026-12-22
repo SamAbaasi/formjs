@@ -16,22 +16,22 @@ sources:
     ref: "A10 Hooking into validation"
     note: "source wins (blueprint §8): didi resolves dependencies on demand, __init__ order only changes construction and listener order; the 100 ms delay after form.init is not needed, form is injected"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L455-L473"
+    ref: "didi 12.0.0 dist/index.js#L475-L493"
     note: "bootstrap: load all modules first, then run the initializers in order"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L405-L426"
+    ref: "didi 12.0.0 dist/index.js#L425-L446"
     note: "loadModule: providers[key] is overwritten by a later module with the same key"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L163-L178"
+    ref: "didi 12.0.0 dist/index.js#L185-L200"
     note: "a service that is not built yet is built when it is asked for, whatever its module position"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764"
     note: "FormFields registers the built-ins in its constructor; register() overwrites the entry"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8501-L8529"
     note: "listeners: higher priority first, equal priority in registration order"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9618-L9627"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6244-L6253"
     note: "the panel header shows the type's config.name, else its label"
   - type: source
     ref: "src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L4-L7"
@@ -102,12 +102,12 @@ The order of `additionalModules` looks like it should matter a lot. Mostly it do
 
 ## Load first, then init
 
-didi starts in two passes (upstream `didi 11.0.1 dist/index.js#L455-L473`):
+didi starts in two passes (upstream `didi 12.0.0 dist/index.js#L475-L493`):
 
-1. **Load.** Each module, in order, copies its names into one table of recipes (`#L405-L426`).
+1. **Load.** Each module, in order, copies its names into one table of recipes (`#L425-L446`).
 2. **Init.** Each module's `__init__` names are built, in the same order.
 
-A service that is not built yet is built the moment something asks for it (`#L163-L178`). So a service in the first module can inject one from the last. Article 10 says `__init__` order matters for DI resolution; it does not. Order decides three other things.
+A service that is not built yet is built the moment something asks for it (`#L185-L200`). So a service in the first module can inject one from the last. Article 10 says `__init__` order matters for DI resolution; it does not. Order decides three other things.
 
 ## 1. The later recipe wins
 
@@ -125,7 +125,7 @@ The image-form module comes second (`src/formjs/index.ts#L203-L206`), so the ima
 
 ## 2. The later field type wins
 
-Field types are not didi names; they live in the `formFields` service. Its constructor registers the built-ins, and `register(type, component)` simply overwrites the entry (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553`). A module whose constructor registers `datetime` again replaces the built-in. The Field Guide does that on purpose for five types in the viewer (`src/formjs/fields/index.ts#L25-L36`), and for `datetime` and `dynamiclist` in the editor (`#L43`). That is the *Date & time* you saw in the Palette, and the panel header reads its `config.name` (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9618-L9627`).
+Field types are not didi names; they live in the `formFields` service. Its constructor registers the built-ins, and `register(type, component)` simply overwrites the entry (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764`). A module whose constructor registers `datetime` again replaces the built-in. The Field Guide does that on purpose for five types in the viewer (`src/formjs/fields/index.ts#L25-L36`), and for `datetime` and `dynamiclist` in the editor (`#L43`). That is the *Date & time* you saw in the Palette, and the panel header reads its `config.name` (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6244-L6253`).
 
 ## 3. FieldLock sees only what came before it
 
@@ -143,7 +143,7 @@ A type registered after this constructor ran is never wrapped. The Readonly rule
 
 ## Listener order and the 100 ms delay
 
-Constructors in `__init__` run in module order, so their event listeners are registered in that order too. On one event, listeners with equal priority run in registration order (upstream viewer `#L8272-L8300`). Code that depends on that is fragile: moving a module changes it.
+Constructors in `__init__` run in module order, so their event listeners are registered in that order too. On one event, listeners with equal priority run in registration order (upstream viewer `#L8501-L8529`). Code that depends on that is fragile: moving a module changes it.
 
 The production date validator has another kind of order bug. It patches `form.validate` in a timer, 100 ms after `form.init` (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L10-L13`). Article 10 explains the delay with DI order. But `form` is in its `$inject` (`#L112`), and `form` exists before any `__init__` runs, so the patch can happen in the constructor. The timer only opens a window in which a fast submit is validated without the date rules.
 

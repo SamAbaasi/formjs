@@ -46,7 +46,7 @@ sources:
     ref: "src/formjs/logicLab.tsx#L105-L114 (Field Guide)"
     note: "the inspector's Status buttons: load a new record context, then re-import the form with the same status"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8134-L8183"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8363-L8412"
     note: "EventBus.fire: listeners run at once, in priority order"
   - type: sample
     ref: "src/samples/lessons/64-host-context.form.json (Field Guide lesson sample)"
@@ -88,7 +88,7 @@ eventBus.fire('record.context.set', { record_status: 'open', creator: 'agent_c',
 eventBus.fire('record.variables.set', { variables }); // the process variables, for Latest Binding
 ```
 
-Why the bus and not a constructor option? The services are created by the injector, before the host has the record, and each form has its own bus, so two forms on one page do not mix their records. `fire` calls every listener at once, in priority order (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8134-L8183`).
+Why the bus and not a constructor option? The services are created by the injector, before the host has the record, and each form has its own bus, so two forms on one page do not mix their records. `fire` calls every listener at once, in priority order (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8363-L8412`).
 
 ## Storing is not re-evaluating
 

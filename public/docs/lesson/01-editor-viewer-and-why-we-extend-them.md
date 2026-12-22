@@ -13,19 +13,19 @@ sources:
     ref: "A21 Subclassing Form and FormEditor"
     note: "source wins (blueprint §8): the editor loads renderers and properties providers only, no evaluators; the builder preview is a separate viewer; FieldLock, missing from the article, is the last viewer module"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789"
-    note: "Form._createInjector: [config, form, CoreModule, ...modules, ...additionalModules]"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095"
+    note: "Form._createInjector: [config, form, TranslateModule, CoreModule, ...modules, ...additionalModules]"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9849-L9851"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10162-L10164"
     note: "the viewer's own modules: expression language, expression field, markdown, viewer commands, repeat render"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14714-L14733"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15400-L15419"
     note: "FormEditor._createInjector: the same pattern, with formEditor instead of form"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14763-L14765"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15449-L15451"
     note: "the editor's own modules: modeling, editor actions, keyboard, dragging, selection, palette, expression language, markdown, properties panel, render injection, repeat render"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14637-L14649"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15323-L15335"
     note: "saveSchema() returns getSchema(): the exported schema"
   - type: source
     ref: "src/formjs/index.ts#L49-L90"
@@ -102,14 +102,14 @@ const editor = new FormEditor({ container: canvas, propertiesPanel: { parent: pa
 const form = new Form({ container: preview, additionalModules: viewerModules });
 
 await editor.importSchema(schema);
-editor.on('changed', () => form.importSchema(editor.saveSchema(), data)); // the lab waits 120 ms
+editor.on('changed', () => { form.importSchema(editor.saveSchema(), data); }); // the lab waits 120 ms
 ```
 
 That is the whole connection. Your label change went editor → schema → viewer. Your `30` stayed in the viewer's data: the schema has no values.
 
 ## Two injectors
 
-Each constructor builds its own **injector** (a service container, lesson 4) from a module list. The viewer uses `[config, form, CoreModule, ...modules, ...additionalModules]` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789`). The editor does the same with `formEditor` in place of `form` (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14714-L14733`). Their own `modules` differ too. The editor brings modeling, dragging, selection, the Palette and the Properties Panel (`#L14763-L14765`). The viewer brings the expression language, markdown, viewer commands and repeat render (upstream viewer `#L9849-L9851`).
+Each constructor builds its own **injector** (a service container, lesson 4) from a module list. The viewer uses `[config, form, TranslateModule, CoreModule, ...modules, ...additionalModules]` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095`). The editor does the same with `formEditor` in place of `form` (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15400-L15419`). Their own `modules` differ too. The editor brings modeling, dragging, selection, the Palette and the Properties Panel (`#L15449-L15451`). The viewer brings the expression language, markdown, viewer commands and repeat render (upstream viewer `#L10162-L10164`).
 
 Three things follow:
 

@@ -21,7 +21,7 @@ sources:
     ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L892"
     note: "host app: fires the record context; this evaluator is not in the re-evaluation list"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10151-L10157"
     note: "changed carries the whole form state, so event.data holds every key"
   - type: decision
     ref: "Field Guide blueprint §10 (Record AutoFill row) and §12 (naming)"
@@ -54,7 +54,7 @@ The Record AutoFill evaluator fills fields from **another record**. A picker fie
 ## The watch map
 
 - On `form.init` (and `propertiesPanel.updated`) every keyed field with `behavior: 'another_record'` and a `recordFieldKey` is added to a `Map` from the picker key to its dependent fields. A leading `=` on the picker key is stripped; it is not evaluated as FEEL (`#L118-L149`).
-- On `changed`, the handler passes `Object.keys(event.data)` as the "changed" keys (`#L45-L53`). Form-js emits `changed` with the whole state (`@bpmn-io/form-js-viewer dist/index.es.js#L9838-L9844`), so that is **every** data key, and every watched picker is checked on every change.
+- On `changed`, the handler passes `Object.keys(event.data)` as the "changed" keys (`#L45-L53`). Form-js emits `changed` with the whole state (`@bpmn-io/form-js-viewer dist/index.es.js#L10151-L10157`), so that is **every** data key, and every watched picker is checked on every change.
 
 ## One run (`evaluateChangedFields`)
 

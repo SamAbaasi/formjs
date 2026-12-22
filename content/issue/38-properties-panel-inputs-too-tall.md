@@ -14,7 +14,7 @@ sources:
     ref: "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, closed: fixed in the examples by #35)"
     url: "https://github.com/bpmn-io/form-js-examples/issues/17"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/assets/properties-panel.css#L1136-L1140 (min-height: 100% on the FEEL editor boxes)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/assets/properties-panel.css#L1393-L1397 (min-height: 100% on the FEEL editor boxes)"
 related: [issue/provider-order-and-blank-panel, issue/no-provider-in-editor]
 ---
 
@@ -51,7 +51,7 @@ No text or tag may come before the doctype. If you cannot change the page, becau
 
 ## How to check
 
-Type `document.compatMode` in the console. `CSS1Compat` is right, `BackCompat` means quirks mode. In a window 900 pixels high with form-js-editor 1.21.2, the Field label box was 838 pixels tall without the doctype and 31 pixels with it.
+Type `document.compatMode` in the console. `CSS1Compat` is right, `BackCompat` means quirks mode. In a window 900 pixels high with form-js-editor 2.3.0, the Field label box was 838 pixels tall without the doctype and 28 pixels with it.
 
 A comment in the thread names the same cause for the official example page. If your page has the doctype, look for your own CSS that sets a height on `div` or `textarea`.
 

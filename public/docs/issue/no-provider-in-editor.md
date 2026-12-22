@@ -26,13 +26,13 @@ sources:
     ref: "bpmn-js-properties-panel source: its entries call useService('debounceInput') (bpmn-io/bpmn-js-properties-panel)"
     url: "https://github.com/bpmn-io/bpmn-js-properties-panel/blob/main/src/provider/bpmn/properties/IdProps.js"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9772-L9789, #L7513, #L9496-L9499 (the viewer injector gets config, form, the core module and your modules; viewerCommands, formFieldInstanceRegistry and validator are registered only here)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10078-L10095, #L7737, #L9760-L9763 (the viewer injector gets config, form, the translate and core modules and your modules; viewerCommands, formFieldInstanceRegistry and validator are registered only here)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14714-L14733 (the editor injector gets config, formEditor, the core module and your modules)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15400-L15419 (the editor injector gets config, formEditor, the translate and core modules and your modules)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L2604-L2625, #L2828-L2830 (on the canvas getService('form') is a stub; debounce is registered as 'debounce')"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L7332-L7353, #L7524-L7526 (on the canvas getService('form') is a stub; debounce is registered as 'debounce')"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L118-L127, #L136-L140 (strict false returns null; otherwise No provider for … (Resolving: …))"
+    ref: "didi@12.0.0 dist/index.js#L124-L133, #L142-L146 (strict false returns undefined, null in didi 11; otherwise No provider for … (Resolving: …))"
   - type: source
     ref: "src/formjs/fields/core.ts#L25-L38 (useService, useInViewer), src/formjs/editor/entries.ts#L49-L51 (useDebounce) (Field Guide)"
 related: [reference/modules-and-di, article/01-module-system, article/21-subclassing-form-and-editor, issue/missing-inject-after-minify, issue/field-type-not-registered]
@@ -52,32 +52,34 @@ related: [reference/modules-and-di, article/01-module-system, article/21-subclas
 
 Other names differ too:
 
-- The editor's debounce service is called `debounce`. There is no `debounceInput` in form-js-editor 1.21.2. That name belongs to another bpmn-io library: the entries of bpmn-js-properties-panel call `useService('debounceInput')`.
+- The editor's debounce service is called `debounce`. There is no `debounceInput` in form-js-editor 2.3.0. That name belongs to another bpmn-io library: the entries of bpmn-js-properties-panel call `useService('debounceInput')`.
 - Viewer services such as `validator`, `viewerCommands` and `formFieldInstanceRegistry` do not exist in the editor.
 - Lookups are strict by default, so `useService('debounceInput') ?? fallback` throws before `??` runs.
 
-The hooks also differ by package. The viewer exports `FormContext`, but not its own `useService` hook. The editor exports `useService` (editor context) and `usePropertiesPanelService` (panel context). On the editor canvas, your renderer gets a `FormContext` whose `getService('form')` returns a stub with only `_getState()` (empty data, `disabled: true`). Every other name comes from the editor injector. So in a renderer, `getService('form', false)` is never `null`, and it cannot tell you where you are.
+The hooks also differ by package. The viewer exports `FormContext`, but not its own `useService` hook. The editor exports `useService` and `usePropertiesPanelService`. In 2.3.0 they are the same function. In 1.21.2 the first reads the canvas context and the second the panel context, so in a panel entry only the second works. On the editor canvas, your renderer gets a `FormContext` whose `getService('form')` returns a stub with only `_getState()` (empty data, `disabled: true`). Every other name comes from the editor injector. So in a renderer, `getService('form', false)` always gives you something, and it cannot tell you where you are.
 
 ## The fix
 
-Inject only what both injectors have. Ask for the rest without strict mode, and guard the `null`:
+Inject only what both injectors have. Ask for the rest without strict mode, and guard the missing value. It is `undefined` in 2.3.0 and `null` in 1.21.2, so test with `if (!service)` or `== null`, not with `=== null`:
 
 ```js
 class MyFields {
   constructor(formFields, injector) {
     formFields.register('myfield', MyField);
-    this.form = injector.get('form', false);            // null in the editor
+    this.form = injector.get('form', false);            // undefined in the editor
   }
 }
 MyFields.$inject = ['formFields', 'injector'];
 
 // in a renderer (viewer and editor canvas)
 const { getService } = useContext(FormContext);
-const commands = getService('viewerCommands', false);  // null on the canvas
+const commands = getService('viewerCommands', false);  // undefined on the canvas
 
 // in a properties panel entry
 const debounce = usePropertiesPanelService('debounce', false) ?? ((fn) => fn);
 ```
+
+Since form-js 2.2.0 (didi 12) you can also mark one name as optional: with `MyFields.$inject = ['formFields', 'form?']` the second argument is the form in the viewer and `undefined` in the editor. We ran this on 2.3.0. In 1.21.2 the same line throws `No provider for "form?"!`.
 
 Or split the modules: register renderers in both, and put every service that needs `form` in a viewer-only module.
 

@@ -43,7 +43,7 @@ sources:
     ref: "src/formjs/fields/core.ts#L60-L73 (Field Guide)"
     note: "conditions run with the Form Logics context and one truthiness rule"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1677-L1726"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1879"
     note: "the cleanup hooks: a value that is not among the options is removed"
   - type: sample
     ref: "src/samples/lessons/44-option-rules-priority-merge.form.json (Field Guide lesson sample)"
@@ -120,7 +120,7 @@ Without any matching rule the field shows no option and says so (lesson 12). In 
 
 ## A choice that goes away
 
-When a rule removes the option the user chose, the value would point at an option that is not there. Form.js handles it: the built-in radio and checklist run cleanup hooks that set a single value to `null` and drop the missing values from a list (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1677-L1726`). The wrapper only changes the list, so this comes for free. The last step shows it: `["cooling"]` becomes `[]`.
+When a rule removes the option the user chose, the value would point at an option that is not there. Form.js handles it: the built-in radio and checklist run cleanup hooks that set a single value to `null` and drop the missing values from a list (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1879`). The wrapper only changes the list, so this comes for free. The last step shows it: `["cooling"]` becomes `[]`.
 
 ## In the Properties Panel
 

@@ -26,9 +26,9 @@ sources:
     ref: "Use another calendar package (bpmn-io/form-js#968, open)"
     url: "https://github.com/bpmn-io/form-js/issues/968"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553 (FormFields.register replaces a type)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764 (FormFields.register replaces a type)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1564-L1577 (the stored format of a date)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1717-L1730 (the stored format of a date)"
 related: [lesson/13-replace-a-built-in-type-date-and-time, article/17-replacing-datetime, issue/datetime-value-empty-or-shifted]
 ---
 
@@ -41,7 +41,7 @@ related: [lesson/13-replace-a-built-in-type-date-and-time, article/17-replacing-
 
 ## Why it happens
 
-form-js 1.21.2 has no direction setting in the schema or the properties panel. But its layout mostly follows the direction of the page, so you can set it from outside.
+form-js 2.3.0 has no direction setting in the schema or the properties panel. But its layout mostly follows the direction of the page, so you can set it from outside.
 
 The date field uses the library flatpickr with a Gregorian calendar. There is no option to pass another date picker. You can register your own component for the type `datetime`.
 
@@ -110,7 +110,7 @@ To open a real Jalali calendar, replace the `input` with a picker of your choice
 
 ## How to check
 
-With `2024-07-24` the field shows ۳ مرداد ۱۴۰۳. Change the date and submit: the data has the Gregorian `YYYY-MM-DD` value. We ran the field and a form with `dir="rtl"` in Chrome with form-js 1.21.2. Labels, inputs, the select arrow, check boxes and buttons all moved to the right place. We checked the viewer only, not the editor.
+With `2024-07-24` the field shows ۳ مرداد ۱۴۰۳. Change the date and submit: the data has the Gregorian `YYYY-MM-DD` value. We ran the field and a form with `dir="rtl"` in Chrome with form-js 2.3.0. Labels, inputs, the select arrow, check boxes and buttons all moved to the right place. We checked the viewer only, not the editor.
 
 ## In this site
 

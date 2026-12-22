@@ -14,25 +14,25 @@ sources:
     ref: "A2 Building your first custom field (four layers)"
     note: "source wins (blueprint §8): form-js adds the field to onChange itself, so { value } is enough; domId is a prop, no FormContext lookup needed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2034-L2185"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2198-L2349"
     note: "FormField: the wrapper around every renderer"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2143-L2151"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2307-L2315"
     note: "onChange wrapper: { field, indexes, fieldInstance, ...update }"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2157-L2171"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2321-L2335"
     note: "the props: disabled, errors, domId, value, readonly; onChange, onBlur and onFocus become no-ops when disabled or read-only"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L611-L621"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L717-L727"
     note: "prefixId: fjs-form-<formId>-<fieldId>, plus _<index> per dynamic-list row"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9825"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10138"
     note: "Form._update: validates the new value, stores it at the field's path, emits changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1766-L1836"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1927-L2000"
     note: "Description, Errors and Label"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5-L7"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5-L7"
     note: "form-js imports preact, preact/hooks and preact/jsx-runtime"
   - type: source
     ref: "src/book/build/rating.ts#L56-L86 (Field Guide)"
@@ -84,7 +84,7 @@ The config says what a field type is. The renderer draws it. In Form.js a render
 
 ## Props in
 
-Form.js never renders your component directly. Each field is wrapped in `FormField`, which reads the form state and passes your component these props (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2157-L2171`):
+Form.js never renders your component directly. Each field is wrapped in `FormField`, which reads the form state and passes your component these props (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2321-L2335`):
 
 | Prop | What it is |
 |---|---|
@@ -116,19 +116,19 @@ function Rating(props) {
 }
 ```
 
-`Label`, `Description` and `Errors` are exported by `@bpmn-io/form-js-viewer` (`#L1766-L1836`). Use them: they template the text (`{{ }}`), add the required star and the `aria-live` error list, and use the class names the Form.js CSS styles.
+`Label`, `Description` and `Errors` are exported by `@bpmn-io/form-js-viewer` (`#L1927-L2000`). Use them: they template the text (`{{ }}`), add the required star and the `aria-live` error list, and use the class names the Form.js CSS styles.
 
 ## One value out
 
-The renderer reports a change with `onChange({ value })`. `FormField` adds the rest before it reaches the form (`#L2143-L2151`):
+The renderer reports a change with `onChange({ value })`. `FormField` adds the rest before it reaches the form (`#L2307-L2315`):
 
 ```js
 _onChange({ field, indexes, fieldInstance, ...update });
 ```
 
-Then `Form._update` validates the value, stores it at the field's path and emits `changed` (`#L9803-L9825`). The form then renders again with the new `value` prop. The renderer keeps no copy of the value; it shows what it gets.
+Then `Form._update` validates the value, stores it at the field's path and emits `changed` (`#L10109-L10138`). The form then renders again with the new `value` prop. The renderer keeps no copy of the value; it shows what it gets.
 
-Article 2 says to always send `onChange({ field, value })` and "never omit" the field. In form-js 1.21.2 the wrapper adds the field for you, and the shipped Field Guide fields send only `{ value }` (`src/formjs/fields/datetime.ts#L60`). The original project does the same in its select field (`src/formjs/fieldTypes/select/render/SelectFieldRenderer.js#L41-L48`). The article also builds ids from `formId` in `FormContext`. The `domId` prop is that id already, plus the row index inside a dynamic list (`prefixId`, `#L611-L621`), so two rows never share an id.
+Article 2 says to always send `onChange({ field, value })` and "never omit" the field. In form-js the wrapper adds the field for you, and the shipped Field Guide fields send only `{ value }` (`src/formjs/fields/datetime.ts#L60`). The original project does the same in its select field (`src/formjs/fieldTypes/select/render/SelectFieldRenderer.js#L41-L48`). The article also builds ids from `formId` in `FormContext`. The `domId` prop is that id already, plus the row index inside a dynamic list (`prefixId`, `#L717-L727`), so two rows never share an id.
 
 ## Why Preact and htm
 

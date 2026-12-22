@@ -27,11 +27,11 @@ sources:
     ref: "Project history: no fix commit"
     note: "two renderer components carried a $inject list, which has no effect"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L81-L99 (parseAnnotations reads parameter names from the function's source text)"
+    ref: "didi@12.0.0 dist/index.js#L83-L105 (parseAnnotations reads parameter names from the function's source text)"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L200 (const inject = fn.$inject || parseAnnotations(fn))"
+    ref: "didi@12.0.0 dist/index.js#L222 (const inject = fn.$inject || parseAnnotations(fn))"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L118-L127, #L136-L140 (the error text, reproduced here in form-js-viewer 1.21.2 with a class whose parameter is named e)"
+    ref: "didi@12.0.0 dist/index.js#L124-L133, #L142-L146 (the error text, reproduced here with form-js-viewer 2.3.0 in a bundle minified by esbuild)"
   - type: source
     ref: "src/formjs/fields/index.ts#L45-L50 (registerFields: static $inject on the registering class) (Field Guide)"
 related: [reference/modules-and-di, article/01-module-system, issue/no-provider-in-editor, issue/field-type-not-registered]
@@ -42,7 +42,7 @@ related: [reference/modules-and-di, article/01-module-system, issue/no-provider-
 ## What you see
 
 - Everything works with the dev server.
-- The production build throws on import or submit: `Error: No provider for "e"! (Resolving: myField -> e)`. Reports name `rangeField -> e`, `fileUploadField -> e` and `validator -> e`.
+- The production build throws when the form is created, or on import or submit, depending on when your class is first needed: `Error: No provider for "e"! (Resolving: myField -> e)`. Reports name `rangeField -> e`, `fileUploadField -> e` and `validator -> e`.
 - One forum thread, known here only from a search excerpt, shows a variant that asks for `formFields2`.
 
 ## Why it happens
@@ -55,7 +55,9 @@ class MyField { constructor(formFields) { /* … */ } }   // didi asks for "form
 class a { constructor(e) { /* … */ } }                  // didi asks for "e"
 ```
 
-Minifiers rename parameters to short names. A bundler that renames a parameter to avoid a name clash would have the same effect; that is the likely cause of the `formFields2` variant, but it was not reproduced here. didi then asks for a service that does not exist. A class with a parameter called `e`, loaded into a form-js 1.21.2 viewer, gives exactly `No provider for "e"! (Resolving: myField -> e)`.
+Minifiers rename parameters to short names. A bundler does the same to avoid a name clash, even without minification. We bundled such a class with esbuild and form-js 2.3.0, next to a module that has a variable called `formFields`. The parameter became `formFields3`, and the viewer threw `No provider for "formFields3"!`. That is how a variant such as `formFields2` can arise. didi then asks for a service that does not exist. The same bundle, minified, gives exactly `No provider for "e"! (Resolving: myField -> e)`.
+
+One case is silent in 2.3.0. didi 12 treats a parameter with a default value as optional. So `constructor(e = null)` without `$inject` gets `null` and no error, and your class fails later. didi 11 in 1.21.2 throws there.
 
 The official custom-components example still registers its `CustomFormFields` class without `$inject` (read on its default branch, December 2026). Its webpack config runs in development mode, so it never minifies. Code copied from it works in development and breaks in production (form-js-examples#11). form-js had the same bug in its own `Validator`; version 0.7.1 fixed it by declaring the dependencies (form-js#240).
 
@@ -86,6 +88,8 @@ export const MyModule = {
   myPropertiesProvider: ['type', MyPropertiesProvider]
 };
 ```
+
+In the same minified bundle, a class with a `$inject` list worked in the viewer and in the editor, and a class with `static $inject` worked in the editor.
 
 ## How to check
 

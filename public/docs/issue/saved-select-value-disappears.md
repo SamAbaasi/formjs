@@ -20,11 +20,11 @@ sources:
     ref: "Dynamic options are not reliable (bpmn-io/form-js#960, closed)"
     url: "https://github.com/bpmn-io/form-js/issues/960"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1677-L1700 (useCleanupSingleSelectValue sets null)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1853 (useCleanupSingleSelectValue sets null)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1702-L1726 (useCleanupMultiSelectValue filters the list)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1855-L1879 (useCleanupMultiSelectValue filters the list)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5163 (an expression field writes its value in an effect, after the first render)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5301-L5345 (an expression field writes its value in an effect, after the first render)"
 related: [issue/select-options-from-api, issue/value-shape-mismatch, lesson/58-dropdown-five-data-sources]
 ---
 
@@ -71,7 +71,7 @@ If you must keep the expression field, also pass its result (`list2`) in the imp
 
 ## How to check
 
-Import a saved value and read `form.submit().data` after a second. On form-js 1.21.2 we got `null` when the options came later, and `rome` with fixes 1 and 2. For options from an expression field we got `[]`, and the right list with fix 3. The two cleanup files are the same in 2.3.0.
+Import a saved value and read `form.submit().data` after a second. On form-js 2.3.0 we got `null` for a select and a radio, and `[]` for a checklist and a taglist, when the options came later. With fixes 1 and 2 the saved value stayed in all four. For options from an expression field we got `[]`, and the right list with fix 3.
 
 ## Asked in the community
 

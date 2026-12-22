@@ -214,7 +214,7 @@ writeFileSync(join(docsOut, 'curriculum.json'), JSON.stringify({ parts: curricul
 const label = { meta: 'About these docs', guide: 'Guides', decision: 'Decisions', reference: 'Reference', issue: 'Common issues (symptom, cause, fix)', lesson: 'Lessons', sample: 'Samples', article: 'Articles (original text, with corrections)' };
 let llms = `# Form.js Field Guide
 
-> Learn to extend bpmn-io Form.js: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. The examples run on Form.js 2.3.0; upstream line refs point to the 1.21.2 packages. Every claim is checked against the source code, except on pages with the status community-reported; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.
+> Learn to extend bpmn-io Form.js: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. The examples run on Form.js 2.3.0, and upstream line refs point to the 2.3.0 packages unless a ref names another version. Every claim is checked against the source code, except on pages with the status community-reported; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.
 
 Rules for agents:
 - Cite the doc id and its sources when you answer.

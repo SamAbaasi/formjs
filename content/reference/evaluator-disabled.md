@@ -25,10 +25,10 @@ sources:
     ref: "src/pages/(new record)/components/StartProcessForm/index.tsx#L81-L200"
     note: "host app: submit filtering reads isFieldDisabled"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L2078-L2080, #L9672-L9692"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L2243-L2244, #L9978-L9998"
     note: "native disabled precedence; validate() skips only schema-disabled fields"
   - type: upstream
-    ref: "feelin 4.6.0 dist/index.esm.js#L1248"
+    ref: "feelin 4.6.0 dist/index.esm.js#L1398"
     note: "probe: unknown names and comparisons with null evaluate to null"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -73,14 +73,14 @@ The Disabled evaluator decides, for every field, whether it is disabled. It only
 - A leading `=` is stripped (`#L165-L169`).
 - The context comes from `feelContextProvider.buildContext(data, { form, includeSchemaFields: false })`. So host keys and coerced form values are visible, but schema keys without data are not pre-set to `null` (`#L198-L203`). See `reference/feel-context`.
 - FEEL runs first through `FeelEngine.evaluate('expression', …)`, a thin wrapper over feelin (`#L174-L188`, `src/formjs/extention/FeelEngine.js#L27-L36`).
-- A FEEL result of `null` or `undefined` is treated as failure, and the same text is run as JavaScript (`#L182-L191`). In feelin an unknown name, or a comparison with `null`, evaluates to `null` (probe on feelin 4.6.0, `dist/index.esm.js#L1248`), so a typo or an empty field sends the expression to JavaScript.
+- A FEEL result of `null` or `undefined` is treated as failure, and the same text is run as JavaScript (`#L182-L191`). In feelin an unknown name, or a comparison with `null`, evaluates to `null` (probe on feelin 4.6.0, `dist/index.esm.js#L1398`), so a typo or an empty field sends the expression to JavaScript.
 - The JavaScript body is `'use strict'; try { return (<expr>) } catch { return false }`, with every context key passed as a parameter (`#L205-L229`).
 
 ## What happens with the state
 
 - **FieldLock** listens to `disabled.states.changed` and reads `isFieldDisabled(key || id)` when it renders a field. A rule can only add a lock (`src/formjs/extention/FieldLock/FieldLock.ts#L4`, `#L83-L87`). See `reference/field-lock`.
 - **The host** calls `form.get('disabledEvaluator').isFieldDisabled(...)` before submit and drops the data of disabled fields, and of fields in disabled groups (`src/pages/(new record)/components/StartProcessForm/index.tsx#L93-L107`, `#L171-L186`).
-- Upstream form-js keeps its own rule: a read-only form disables nothing, and only the schema `disabled` flag counts natively (`@bpmn-io/form-js-viewer dist/index.es.js#L2078-L2080`).
+- Upstream form-js keeps its own rule: a read-only form disables nothing, and only the schema `disabled` flag counts natively (`@bpmn-io/form-js-viewer dist/index.es.js#L2243-L2244`).
 
 ## The panel side
 
@@ -95,7 +95,7 @@ The Disabled evaluator decides, for every field, whether it is disabled. It only
 - **JavaScript runs schema text.** Any expression that FEEL rejects, or that FEEL answers with `null`, is executed as page JavaScript (`DisabledEvaluator.js#L182-L191`, `#L221`). FEEL `and`/`or` are syntax errors in JavaScript, so those expressions end as `false`.
 - **Truthiness differs from Readonly.** Here a non-empty string such as `"no"` counts as `true`; the Readonly evaluator accepts only `"true"` (`#L231-L244`, `src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L127-L134`).
 - **Containers are skipped.** Only groups are walked (`#L62`).
-- **A rule-disabled field is still validated.** Upstream `validate()` skips only fields whose schema `disabled` is `true` (`@bpmn-io/form-js-viewer dist/index.es.js#L9689-L9692`). This evaluator never writes the schema.
+- **A rule-disabled field is still validated.** Upstream `validate()` skips only fields whose schema `disabled` is `true` (`@bpmn-io/form-js-viewer dist/index.es.js#L9995-L9998`). This evaluator never writes the schema.
 - **Dead listener.** `propertiesPanel.updated` is an editor event; it never fires on the viewer's bus (`#L45-L51`).
 - **Deferral, not debounce.** Each `changed` schedules a new timeout; nothing is cancelled (`#L38-L43`).
 - **Private API.** It reads `form._state` directly (`#L71`, `#L79-L80`).

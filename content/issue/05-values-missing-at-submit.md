@@ -23,11 +23,11 @@ sources:
     ref: "Project history: 7 fix commits, 2025-11 to 2026-08"
     note: "the submit layer rebuilt the payload from the rule states: disabled fields left out, hidden fields reset unless persistent, a group's state passed to every child, the static schema flag used when a debounced rule had not run yet"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883 (_getSubmitData: keyed instances, schema disabled skipped)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196 (_getSubmitData: keyed instances, schema disabled skipped)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9888-L9919 (_getInitializedFieldData: input through sanitizeValue, else defaultValue, else emptyValue)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10201-L10232 (_getInitializedFieldData: input through sanitizeValue, else defaultValue, else emptyValue)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081-L2095, #L9247-L9312 (FormField syncs no instance while conditional.hide is true; getAllKeyed filters by config.keyed)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245-L2259, #L9511-L9576 (FormField syncs no instance while conditional.hide is true; getAllKeyed filters by config.keyed)"
   - type: source
     ref: "src/formjs/fields/dropdown.ts (DropdownField.config: keyed, emptyValue, sanitizeValue) (Field Guide)"
 related: [lesson/34-disabled-vs-read-only, lesson/35-hide-native-vs-custom-rule, reference/evaluator-persistent, reference/evaluator-hide, issue/value-shape-mismatch, issue/disabled-readonly-no-effect]

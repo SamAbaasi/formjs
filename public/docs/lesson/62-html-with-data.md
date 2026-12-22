@@ -32,19 +32,19 @@ sources:
     ref: "src/formjs/fields/index.ts#L38-L43 (Field Guide)"
     note: "html is not registered in the editor: the editor keeps its own canvas renderer"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5053-L5116"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5235-L5298"
     note: "Html: useTemplateEvaluation with escapeHTML for template values, useDangerousHTMLWrapper with sanitize true; Html.config keyed false"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1361-L1370"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1512-L1521"
     note: "useTemplateEvaluation fills a template from the local expression context (the form data)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4892-L4904"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5074-L5086"
     note: "sanitizeHTML: the content is parsed and cleaned node by node"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9882"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10195"
     note: "_getSubmitData: only keyed field instances are submitted"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1043-L1089"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1104-L1151"
     note: "EditorHtml: the editor's own html renderer, config Html.config"
   - type: sample
     ref: "src/samples/lessons/62-html-notice.form.json (Field Guide lesson sample)"
@@ -94,16 +94,16 @@ export function HtmlFromData(props) {
 HtmlFromData.config = Html.config;
 ```
 
-It is registered under the built-in name `html` in the viewer, so it replaces the built-in there. The editor keeps its own canvas renderer for `html` (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1043-L1089`), so the Field Guide does not register it in the editor (`src/formjs/fields/index.ts#L38-L43`). The panel adds one group, **Content from data**, with the **Data key** entry (`panel.ts#L235-L242`).
+It is registered under the built-in name `html` in the viewer, so it replaces the built-in there. The editor keeps its own canvas renderer for `html` (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1104-L1151`), so the Field Guide does not register it in the editor (`src/formjs/fields/index.ts#L38-L43`). The panel adds one group, **Content from data**, with the **Data key** entry (`panel.ts#L235-L242`).
 
 `useFormData` gives the data on the first render and again on every `changed` event (`core.ts#L40-L56`), so the content follows the data.
 
 ## The built-in still does the rendering
 
-The wrapper changes one prop, `content`, and lets the built-in `Html` do the rest (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5053-L5106`):
+The wrapper changes one prop, `content`, and lets the built-in `Html` do the rest (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5235-L5288`):
 
-1. **Templates.** `{{site_name}}` is filled from the form data (`useTemplateEvaluation`, `#L1361-L1370`). Values put into the template are escaped first, so a value cannot add tags.
-2. **Sanitising.** The result is parsed and cleaned before it reaches the page (`sanitize: true`; `sanitizeHTML`, `#L4892-L4904`). Scripts, `on…` handlers and `javascript:` links are removed. Step 3 shows it.
+1. **Templates.** `{{site_name}}` is filled from the form data (`useTemplateEvaluation`, `#L1512-L1521`). Values put into the template are escaped first, so a value cannot add tags.
+2. **Sanitising.** The result is parsed and cleaned before it reaches the page (`sanitize: true`; `sanitizeHTML`, `#L5074-L5086`). Scripts, `on…` handlers and `javascript:` links are removed. Step 3 shows it.
 
 That is the reason to wrap instead of writing an HTML renderer of your own: a renderer that set `innerHTML` from data would have to get all of this right again.
 
@@ -111,7 +111,7 @@ Content from data is itself a template. That is useful (the process writes the f
 
 ## Read, not submitted
 
-`Html.config` has `keyed: false` (`#L5107-L5116`), and the wrapper keeps that config. So form-js does not bind the key to a value and does not submit it: `_getSubmitData` walks keyed field instances only (`#L9863-L9882`). The data still contains `notice` because it came in with the data, but Submit sends `{ "site_name": "North-01" }`. The key works like an address the field reads from.
+`Html.config` has `keyed: false` (`#L5289-L5298`), and the wrapper keeps that config. So form-js does not bind the key to a value and does not submit it: `_getSubmitData` walks keyed field instances only (`#L10176-L10195`). The data still contains `notice` because it came in with the data, but Submit sends `{ "site_name": "North-01" }`. The key works like an address the field reads from.
 
 ## What the source did
 

@@ -38,11 +38,11 @@ sources:
     ref: "Project history: 1 fix commit, 2025-10 to 2025-10"
     note: "Vite resolve.alias and dedupe entries for preact, preact/hooks, the properties panel and form-js, added in the same commit that moved a copied properties panel into the source tree"
   - type: upstream
-    ref: "preact@10.15.1 hooks/src/index.js#L343-L361 (useContext starts with currentComponent.context)"
+    ref: "preact@10.29.8 hooks/src/index.js#L364-L382 (useContext starts with currentComponent.context)"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L1-L5 (imports '../preact', '../preact/hooks', '../preact/jsx-runtime', '../preact/compat')"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5-L9 (imports the root preact)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6-L10 (imports the root preact)"
   - type: source
     ref: "vite.config.ts#L8-L45 (Field Guide)"
 related: [reference/modules-and-di, article/09-react-inside-preact, issue/panel-entries-lose-event-bus, issue/floating-versions-no-lockfile]
@@ -53,7 +53,7 @@ related: [reference/modules-and-di, article/09-react-inside-preact, issue/panel-
 ## What you see
 
 - The custom field shows in the palette. When you drop it on the canvas or click it, the console throws `Cannot read properties of undefined (reading '__H')`, `... (reading 'context')`, or a minified `r2 is undefined`. Some reports show `of null` in place of `of undefined`.
-- After that, drag and drop often stops working.
+- After that, the panel stops following the selection, and in some reports drag and drop stops working too.
 - The same code works in the official example repository, but not in your app. The reports name Vite, Vue, Next.js and Angular. It also shows up when bpmn-js and form-js share one app.
 
 ## Why it happens
@@ -63,14 +63,14 @@ Preact hooks do not receive the component as an argument. `preact/hooks` keeps a
 Form.js makes a second copy easy to get:
 
 - `@bpmn-io/properties-panel` carries its own Preact inside the package (`@bpmn-io/properties-panel/preact`, 10.29.8 in this install). It imports it with relative paths: `'../preact'`, `'../preact/hooks'`. Deduping by package name does not touch relative paths.
-- `@bpmn-io/form-js-editor` imports the root `preact` (10.15.1 with form-js 1.21.2, 10.29.8 with 2.3.0). Two copies of the same version are still two copies.
+- `@bpmn-io/form-js-editor` imports the root `preact` (10.15.1 with form-js 1.21.2, 10.29.8 with 2.3.0). Two copies of the same version are still two copies. So the move to 2.3.0 does not fix this crash.
 - `npm ls preact` shows one copy, because the panel's copy is a folder, not a dependency.
 
 A maintainer said Vite in particular did not dedupe this. That is why the official example uses webpack (form-js-examples#8). The Next.js report is still open (form-js#1312).
 
 ## The fix
 
-Send every Preact import to one physical copy, the relative ones included. With webpack, the official example does this with a `NormalModuleReplacementPlugin`: it rewrites `preact`, `preact/hooks`, `preact/jsx-runtime` and the three matching `../preact` paths to the files of one copy. With Vite:
+Send every Preact import to one physical copy, the relative ones included. With webpack, the official example does this with a `NormalModuleReplacementPlugin`: it rewrites `preact`, `preact/hooks`, `preact/jsx-runtime` and the three matching `../preact` paths to the files of one copy. We ran the Vite version below, not the webpack one. With Vite:
 
 ```js
 // vite.config.js
@@ -111,7 +111,7 @@ export default defineConfig({
 });
 ```
 
-Both parts are needed: the plugin covers the build, and the esbuild rule covers the dev server, which pre-bundles dependencies. In a test with Vite 7 and form-js 1.21.2, the plugin alone still crashed in dev. The regex also covers `@bpmn-io/properties-panel/preact`, the path `bpmn-js-properties-panel` uses, so both panels end up on one copy.
+Both parts are needed: the plugin covers the build, and the esbuild rule covers the dev server, which pre-bundles dependencies. We ran this with Vite 7 and form-js 2.3.0. With no rule, the editor threw `__H` as soon as a field with a package entry was selected or dropped, in dev and in the build. The plugin alone still crashed in dev. With both parts, dev and the minified build ran clean. The regex also covers `@bpmn-io/properties-panel/preact`, the path `bpmn-js-properties-panel` uses, so both panels end up on one copy.
 
 Other reported fixes: three `resolve.alias` entries (`preact`, `@bpmn-io/properties-panel/preact`, `../preact`) that point at one folder (form-js-examples#13), or building the extension as a separate library and consuming the output (form-js#1104).
 

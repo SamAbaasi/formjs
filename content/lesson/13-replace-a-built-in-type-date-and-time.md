@@ -12,7 +12,7 @@ keywords: [replace, override, datetime, subtype, date, time, stored format, YYYY
 sources:
   - type: article
     ref: "A17 Replacing a built-in field type (DateTime)"
-    note: "source wins (blueprint §8): a replacement needs a config (form-js throws without one); form-js 1.21.2 has one datetime type with a subtype, no date or time types; the component read field.required, which the panel never writes"
+    note: "source wins (blueprint §8): a replacement needs a config (form-js throws without one); form-js has one datetime type with a subtype, no date or time types; the component read field.required, which the panel never writes"
   - type: source
     ref: "src/formjs/fields/datetime.ts#L1-L84 (Field Guide)"
     note: "the replacement: stored formats, toStored / toInput, validate.required, config spread from Datetime.config"
@@ -20,25 +20,25 @@ sources:
     ref: "src/formjs/fields/index.ts#L25-L66 (Field Guide)"
     note: "datetime registered under the built-in name, in the viewer and the editor"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3099-L3120"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3264-L3285"
     note: "Datetime.config: type datetime, name 'Date time', emptyValue null, sanitizeValue, create with subtype date"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1503-L1510"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1656-L1663"
     note: "isDateTimeInputInformationSufficient: a date-time must have a T"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1564-L1577"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1717-L1730"
     note: "sanitizeDateTimePickerValue: a value it cannot read becomes null"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1520-L1532"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1673-L1685"
     note: "serializeDateTime: the built-in writes YYYY-MM-DDTHH:mm"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8692-L8697"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8952-L8957"
     note: "FieldFactory: a component without config throws 'has no config'"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L427-L431"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L535-L539"
     note: "DATETIME_SUBTYPES: date, time, datetime"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6533-L6538"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6744-L6749"
     note: "the built-in types: one datetime, no date or time type"
   - type: source
     ref: "src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L176-L209"
@@ -94,7 +94,7 @@ DateTimeField.config = {
 };
 ```
 
-Spreading `Datetime.config` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3099-L3120`) keeps everything you do not change. The built-in panel entries (subtype, labels, "Disallow past dates") keep working too, because the schema keys stay the same. The original project wrote a new config instead, without `emptyValue` and without `sanitizeValue` (`src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L192-L209`), so empty fields started as `undefined` and imported values were not cleaned.
+Spreading `Datetime.config` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3264-L3285`) keeps everything you do not change. The built-in panel entries (subtype, labels, "Disallow past dates") keep working too, because the schema keys stay the same. The original project wrote a new config instead, without `emptyValue` and without `sanitizeValue` (`src/formjs/fieldTypes/DateTime/render/DateTimeFieldRenderer.js#L192-L209`), so empty fields started as `undefined` and imported values were not cleaned.
 
 ## The stored formats
 
@@ -104,13 +104,13 @@ Spreading `Datetime.config` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index
 | `time` | `"10:00"` | `"10:00:00"` |
 | `datetime` | `"2026-03-15T10:00"` | `"2026-03-15 10:00:00"` (a space) |
 
-The replacement's formats are the original project's (`src/formjs/components/DateTime/DateTime.tsx#L80-L118`). The built-in writes a `T` and no seconds (`serializeDateTime`, `#L1520-L1532`).
+The replacement's formats are the original project's (`src/formjs/components/DateTime/DateTime.tsx#L80-L118`). The built-in writes a `T` and no seconds (`serializeDateTime`, `#L1673-L1685`).
 
 The replacement **reads both**. `toInput` accepts its own strings and the built-in's, and `sanitizeValue` rewrites a built-in value into the stored format when a form is imported (`src/formjs/fields/datetime.ts#L26-L49`). That is how *Shift starts* shows `07:45:00`. The original picker accepted only its own exact formats (`DateTime.tsx#L30-L53`), so values saved by the built-in field showed as invalid.
 
 ## The change is one way
 
-The built-in cannot read the replacement's date-time. Its `sanitizeValue` needs a `T` and returns `null` otherwise (`#L1503-L1510`, `#L1564-L1577`). In the lab, Standard imports `"2026-03-15 10:00:00"` and turns it into `null`.
+The built-in cannot read the replacement's date-time. Its `sanitizeValue` needs a `T` and returns `null` otherwise (`#L1656-L1663`, `#L1717-L1730`). In the lab, Standard imports `"2026-03-15 10:00:00"` and turns it into `null`.
 
 In a real system this means: once forms save with the replacement, do not load that data with the built-in again (an older client, a second app, a rollback). It drops the value, and if it then saves, the value is gone. Pick the stored format once, before data exists. FEEL reads all these strings as dates and times in the Field Guide (lesson 28).
 
@@ -120,8 +120,8 @@ The Properties Panel's **Required** writes `validate.required`, and form-js vali
 
 ## What article 17 gets wrong
 
-- "You don't need a config static property on your replacement renderer." You do: form-js throws `form field of type <datetime> has no config` without one (upstream `#L8692-L8697`), and the importer and the Palette read it. The original project's renderer has one.
-- It registers `datetime`, `date` and `time`. form-js 1.21.2 has one type, `datetime`, with a `subtype` (`#L427-L431`, `#L6533-L6538`); the original project registers `datetime` only (`src/formjs/fieldTypes/DateTime/render/index.js#L6`).
+- "You don't need a config static property on your replacement renderer." You do: form-js throws `form field of type <datetime> has no config` without one (upstream `#L8952-L8957`), and the importer and the Palette read it. The original project's renderer has one.
+- It registers `datetime`, `date` and `time`. form-js has one type, `datetime`, with a `subtype` (`#L535-L539`, `#L6744-L6749`); the original project registers `datetime` only (`src/formjs/fieldTypes/DateTime/render/index.js#L6`).
 - Its component reads `field.required`; the panel writes `validate.required`.
 
 ## What to remember

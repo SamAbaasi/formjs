@@ -28,13 +28,13 @@ sources:
     ref: "Official example: Range spreads Numberfield.config and sets label, not name (bpmn-io/form-js-examples, custom-components/app/extension/render/Range.js)"
     url: "https://github.com/bpmn-io/form-js-examples/blob/main/custom-components/app/extension/render/Range.js"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1555-L1571, #L1671-L1685 (five palette groups; groupEntries calls getGroup(group).entries.push)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1619-L1635, #L1736-L1750 (five palette groups; groupEntries calls getGroup(group).entries.push)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709 (label: config.name || config.label)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1759-L1774 (label: config.name || config.label)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1719-L1743 and @bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1562, #L1640-L1643 (iconUrl goes through sanitizeImageSource: only ^(https?|data):)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1784-L1808 and @bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1715, #L1793-L1796 (iconUrl goes through sanitizeImageSource: only ^(https?|data):)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3995-L3999, #L5261-L5265 (Numberfield name 'Number', Textfield name 'Text field')"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4167-L4171, #L5443-L5447 (Numberfield name 'Number', Textfield name 'Text field')"
   - type: source
     ref: "src/formjs/fields/core.ts#L81-L85 (paletteIcon builds a data: URI) (Field Guide)"
 related: [reference/components, issue/field-type-not-registered, issue/missing-entries-for-custom-type]
@@ -51,7 +51,7 @@ related: [reference/components, issue/field-type-not-registered, issue/missing-e
 
 ## Why it happens
 
-The palette builds one entry per registered type from its config. In form-js-editor 1.21.2:
+The palette builds one entry per registered type from its config. In form-js-editor 2.3.0:
 
 - **Name.** The label is `config.name || config.label`. Built-in configs set `name` (`Numberfield.config.name` is `'Number'`). If you write `{ ...Numberfield.config, type: 'range', label: 'Range' }`, the spread keeps `name: 'Number'`, and `name` wins. The official custom-components example does exactly this, so its Range field is a second **Number** in the palette. `name` exists since form-js 1.11.0; before that, `label` was the palette name.
 - **Icon.** `iconUrl` goes through `sanitizeImageSource`, which only keeps values that start with `http:`, `https:` or `data:`. A relative path or a bundler asset path such as `/assets/range.svg` becomes `''`, so the image has an empty `src`. `config.icon` may instead be a Preact component.
@@ -77,7 +77,7 @@ If you bundle the icon as a file, use an absolute `https:` URL or inline it as a
 
 ## How to check
 
-Open the editor: your field shows under the chosen group with its own name and icon. Type its name into the palette search: it is found. We ran the three cases above (label only, a path as `iconUrl`, an unknown group) against form-js-editor 1.21.2 in a test and got the results described.
+Open the editor: your field shows under the chosen group with its own name and icon. Type its name into the palette search: it is found. We ran the three cases above (label only, a path as `iconUrl`, an unknown group) in Chrome with form-js-editor 2.3.0 and got the results described. The fix gave the entry its own name and icon, and the search found it.
 
 ## In this site
 

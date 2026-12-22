@@ -21,7 +21,7 @@ sources:
     url: "https://forum.camunda.io/t/dynamic-list-how-to-reference-elements-of-the-same-index-in-a-feel-expression/59261"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L870 (buildExpressionContext adds this, parent and i to the form data)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1011-L1020 (buildExpressionContext adds this, parent and i to the form data)"
 related: [lesson/47-groups-dynamic-lists-and-scope, issue/rules-skip-nested-fields, issue/feel-in-custom-property]
 ---
 
@@ -64,9 +64,11 @@ The same names work in a row's conditions and limits:
 }
 ```
 
+A hidden field has no value. If this condition hides `qty` in one row, the sum in the table above is `null`. Then write `=sum(for r in rows return if r.qty = null then 0 else r.qty * r.price)`.
+
 ## How to check
 
-Give two rows different values and add a text with `{{i[1]}}: {{this.title}}`. Every row must show its own number and title. We ran every line of the table on form-js 1.21.2. The file that builds these names is the same in 2.3.0.
+Give two rows different values and add a text with `{{i[1]}}: {{this.title}}`. Every row must show its own number and title. We ran every line of the table, the limit and the sum with a hidden field in Chrome with form-js 2.3.0.
 
 ## In this site
 

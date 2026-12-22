@@ -21,11 +21,11 @@ sources:
     ref: "Date field counts down when the form has initial data (bpmn-io/form-js#1223, closed)"
     url: "https://github.com/bpmn-io/form-js/issues/1223"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1503-L1516 (which strings count as a date or a date-time)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1656-L1669 (which strings count as a date or a date-time)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1564-L1577 (sanitizeDateTimePickerValue returns null for the others)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1717-L1730 (sanitizeDateTimePickerValue returns null for the others)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1438-L1500 (serializeTime and parseIsoTime)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1591-L1653 (serializeTime and parseIsoTime)"
 related: [issue/value-shape-mismatch, lesson/51-date-and-time-rules-in-feel, lesson/13-replace-a-built-in-type-date-and-time, issue/feel-context-types]
 ---
 
@@ -95,9 +95,9 @@ Do not pass a plain `2024-07-24` through `toDateValue`. JavaScript reads it as m
 
 ## How to check
 
-Import a value, submit without touching the field, and compare. We ran the tables above on form-js 1.21.2 in the time zone America/Chicago, in winter and in summer time.
+Import a value, submit without touching the field, and compare. We ran the tables above in Chrome with form-js 2.3.0 in the time zone America/Chicago, in winter and in summer time.
 
-An older problem looks similar: a date that counts down by itself (form-js#1223). We could not reproduce it on 1.21.2.
+An older problem looks similar: a date that counts down by itself (form-js#1223). We could not reproduce it on 2.3.0.
 
 ## In this site
 

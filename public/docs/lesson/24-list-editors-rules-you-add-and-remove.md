@@ -26,7 +26,7 @@ sources:
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L1027-L1037"
     note: "useLayoutState reads and writes through LayoutContext"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12251-L12310"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12740-L12800"
     note: "form-js's Static options: index-based item ids, add with one editField call, remove by identity"
   - type: source
     ref: "src/formjs/fields/panel.ts#L90-L123 (Field Guide)"
@@ -130,7 +130,7 @@ It is the same cause as the event bus problem in lesson 20.
 
 `ListGroup` renders items keyed by their id (upstream `#L2030-L2036`), and each item keeps its own open state (upstream `#L1824`). The id decides which component belongs to which item.
 
-**By index.** form-js's Static options use `staticOptions-0`, `-1`, … (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12251-L12310`). So does the Field Guide. Nothing extra goes into the schema. But delete the first of two rules, and the second one gets the id `…-0`. It reuses the first one's component: it shows open or closed as the deleted rule was.
+**By index.** form-js's Static options use `staticOptions-0`, `-1`, … (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12740-L12800`). So does the Field Guide. Nothing extra goes into the schema. But delete the first of two rules, and the second one gets the id `…-0`. It reuses the first one's component: it shows open or closed as the deleted rule was.
 
 **Stable.** The source gives each rule an id when it is created, `rule_${Date.now()}`, saves it with the rule, and keys the rows by it (`src/formjs/components/ConditionalRules/ConditionalRulesGroup.js#L146-L150`, `#L271`). Delete and reorder keep every row's state, and the source can offer **move up** and **move down** (`#L168-L181`). The price is an extra key in the schema that only the editor needs.
 

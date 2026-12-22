@@ -35,7 +35,7 @@ related: [reference/fx-toggle-pattern, reference/evaluator-disabled, reference/e
 
 # Custom schema keys
 
-This is the full list of schema keys the extension writes or reads on top of form-js 1.21.2. "Entry" is the properties-panel code that writes the key in the editor. "Runtime" is the viewer code that reads it.
+This is the full list of schema keys the extension writes or reads on top of form-js. "Entry" is the properties-panel code that writes the key in the editor. "Runtime" is the viewer code that reads it.
 
 **Names.** Keys and values that carry a domain word are renamed here: the record autofill object is `recordAutoFillLogic`, with keys such as `recordFieldKey` and values `current_record` / `another_record`. The original names are at the ref lines. Three private keys are not spelled out: two legacy numeric id keys with a service prefix (name withheld), and a category key ending in `_category_id` (prefix `hierarchical`). A predefined-API key ending in `_id` sits next to `predefined_api_details`.
 

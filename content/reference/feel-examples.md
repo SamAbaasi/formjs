@@ -29,7 +29,7 @@ related: [reference/feel-traps, reference/feel-context, reference/feel-engine-an
 
 # FEEL examples from real forms (20, neutral)
 
-The production forms behind this guide hold 2,908 FEEL expressions (160 distinct). Twenty were picked, from easy (level 1) to hard (level 4), and renamed into a neutral service-desk world. Each one below has its property, its expression, what it means, and a truth table. Every case was run with feelin 4.6.0 and with @bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2) when this doc was built: 80/80 cases pass on feelin 4.6.0 and 80/80 on @bpmn-io/feelin 6.1.1; the two trap-only cases (digit key, double =) bring the full test file to 82.
+The production forms behind this guide hold 2,908 FEEL expressions (160 distinct). Twenty were picked, from easy (level 1) to hard (level 4), and renamed into a neutral service-desk world. Each one below has its property, its expression, what it means, and a truth table. Every case was run with feelin 4.6.0 and with @bpmn-io/feelin 6.1.1 (the engine inside form-js-viewer 1.21.2) when this doc was built: 80/80 cases pass on feelin 4.6.0 and 80/80 on @bpmn-io/feelin 6.1.1. On @bpmn-io/feelin 7.3.0, the engine inside form-js 2.3.0, two date cases give `null` ([issue](/issues/feel-dates-null-after-upgrade)); the two trap-only cases (digit key, double =) bring the full test file to 82.
 
 How to read the tables:
 - The schema stores expressions with a leading `=`. The engine gets the text without it.

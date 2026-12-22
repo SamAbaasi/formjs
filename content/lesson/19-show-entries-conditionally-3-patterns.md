@@ -41,10 +41,10 @@ sources:
     ref: "src/formjs/fieldTypes/common/propertiesPanel/[record auto-fill provider].js#L881-L900"
     note: "the same in the phase entry"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6220-L6238"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2633-L2651"
     note: "the edited dot: an entry without a DOM node counts as not edited"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6285-L6294"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2698-L2707"
     note: "each entry is rendered as its own component, keyed by its id"
   - type: sample
     ref: "src/samples/lessons/15-site-visit-panel.form.json (Field Guide lesson sample)"
@@ -137,7 +137,7 @@ Article 11 gives two reasons: the condition depends on another entry, and the en
 
 If you do use pattern 3, know three things the article gets wrong:
 
-- **The dot is safe.** The article warns that `isEdited` of a hidden entry can light the group's dot. The panel first looks for the entry's DOM node, and an entry that rendered `null` has none, so it counts as not edited (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6229-L6232`).
+- **The dot is safe.** The article warns that `isEdited` of a hidden entry can light the group's dot. The panel first looks for the entry's DOM node, and an entry that rendered `null` has none, so it counts as not edited (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2642-L2645`).
 - **Hooks after `return null` keep their state.** Preact does not throw when the number of hooks changes, so the source works. But the component stays mounted while it shows nothing. Its state and effects stay too: hide the entry and show it again with the same record type, and the effect does not run again.
 - **`return Inner(props)` is not a fix.** The article moves the hooks into an inner function and calls it. Called like that, `Inner` is not a component: its hooks run in the outer component's slots, exactly as before. Render it instead, so it mounts when shown and unmounts when hidden:
 

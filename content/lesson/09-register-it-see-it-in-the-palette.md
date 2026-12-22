@@ -14,22 +14,22 @@ sources:
     ref: "A2 Building your first custom field (four layers)"
     note: "source wins (blueprint §8): the article's render module also starts the grid's evaluator and validator, in the editor too; the source registers only the renderer there and loads validation in the viewer only"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6533-L6553"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6744-L6764"
     note: "the built-in list and FormFields: register(type, formField) overwrites the map entry"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8688-L8691"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8948-L8951"
     note: "FieldFactory: an unregistered type throws 'form field of type <x> not supported'"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1217-L1224"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1287-L1294"
     note: "EditorFormFields: the editor's own registry"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L2822-L2837"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L7518-L7533"
     note: "the editor's RenderModule and CoreModule: its own formFields, importer and fieldFactory"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1571-L1574"
-    note: "the Palette collects its entries once, from formFields, when it mounts; search filters that list (L1594-L1597)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1635-L1639"
+    note: "the Palette collects its entries once, from formFields, when it mounts; search filters that list (L1659-L1662)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1759-L1774"
     note: "collectPaletteEntries: name || label, group, icon, iconUrl"
   - type: source
     ref: "src/book/build/rating.ts#L88-L92 (Field Guide)"
@@ -108,13 +108,13 @@ new Form({ container, additionalModules: [RatingModule] });
 
 The original project's render modules have the same shape (`src/formjs/fieldTypes/gridField/render/index.js#L7-L19`).
 
-`formFields.register(type, component)` only writes a map entry (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6547-L6549`). The built-ins are registered first, in the constructor, so a later `register` with the same type **replaces** a built-in. Lesson 13 uses that.
+`formFields.register(type, component)` only writes a map entry (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6758-L6760`). The built-ins are registered first, in the constructor, so a later `register` with the same type **replaces** a built-in. Lesson 13 uses that.
 
 ## Two registries
 
-The editor and the viewer are two separate injectors. The editor has its own `formFields` service (`EditorFormFields`, upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1217-L1224`), its own importer and its own field factory (`#L2822-L2837`). Registering in one does not register in the other.
+The editor and the viewer are two separate injectors. The editor has its own `formFields` service (`EditorFormFields`, upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L1287-L1294`), its own importer and its own field factory (`#L7518-L7533`). Registering in one does not register in the other.
 
-Both importers call `FieldFactory.create` for every component of the schema. A type that is not in the registry throws (upstream viewer `#L8688-L8691`):
+Both importers call `FieldFactory.create` for every component of the schema. A type that is not in the registry throws (upstream viewer `#L8948-L8951`):
 
 ```text
 form field of type <rating> not supported
@@ -132,7 +132,7 @@ Keep the render module small: it is loaded on both sides. Article 2's grid rende
 
 ## The Palette entry
 
-The Palette lists every type in the editor's registry, except `default`. It collects the entries **once, when it mounts** (`#L1571-L1574`; the search box only filters that list), from each config: `name || label`, `group`, `icon`, `iconUrl` (`#L1694-L1709`). A module in `additionalModules` registers before the editor renders, so its type is always there. That is also why the lab builds a new editor when you change a choice.
+The Palette lists every type in the editor's registry, except `default`. It collects the entries **once, when it mounts** (`#L1635-L1639`; the search box only filters that list), from each config: `name || label`, `group`, `icon`, `iconUrl` (`#L1759-L1774`). A module in `additionalModules` registers before the editor renders, so its type is always there. That is also why the lab builds a new editor when you change a choice.
 
 ## Where the module goes in the list
 

@@ -7,7 +7,7 @@ order: 31
 area: Validation & data
 symptom: "The labels are in your language, but messages like \"Field is required.\" and texts like \"Select\" stay English."
 seen: "6 GitHub issues, 2021 to 2026"
-summary: "form-js 1.21.2 has fixed English texts. From 1.26.0, pass a translate module; before that, translate the messages by wrapping the validator."
+summary: "From form-js 1.26.0 on, pass a translate module to change the English texts. Older versions have fixed texts: there, translate the messages by wrapping the validator."
 keywords: ["translate", "i18n", "localization", "language", "Field is required.", "Field must be a valid email.", "Select", "validation message", "custom error message", "form-js-i18n"]
 sources:
   - type: community
@@ -29,9 +29,9 @@ sources:
     ref: "Three texts of the viewer are not translated (bpmn-io/form-js#1569, closed)"
     url: "https://github.com/bpmn-io/form-js/issues/1569"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8444-L8512 (the messages are plain English strings)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8674-L8765 (each message goes through translate; the English text is the key)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4317 (SimpleSelect: the text 'Select')"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4575 (SimpleSelect: translate('Select'))"
   - type: upstream
     ref: "bpmn-io/form-js CHANGELOG.md 1.26.0 (translations for viewer and editor) and 2.1.1 (missing labels)"
   - type: upstream
@@ -47,11 +47,13 @@ You can write labels and descriptions in any language in the schema. But "Field 
 
 ## Why it happens
 
-Until 1.25, these texts are fixed strings in the code. There is no `translate` service, so a `translate` module as in bpmn-js has no effect. Support came in form-js 1.26.0, and 2.1.1 added some labels that were missing.
+form-js comes with English texts only. Since 1.26.0 the texts go through a `translate` service that you can replace, as in bpmn-js. Version 2.1.1 added some labels that were missing.
+
+Until 1.25, the texts are fixed strings in the code. There is no `translate` service, so a `translate` module has no effect.
 
 ## The fix
 
-**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. We ran this code in Chrome with form-js 2.3.0: both texts show under their fields and in `form.submit().errors`.
+**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. A text that is not in your list stays English.
 
 ```js
 const texts = {
@@ -66,7 +68,7 @@ function translate(template, replacements = {}) {
 const form = new Form({ container, additionalModules: [{ translate: ['value', translate] }] });
 ```
 
-The package `@bpmn-io/form-js-i18n` has ready translations made by the community.
+The same module works for the editor and for texts inside components, such as the "Select" placeholder. The package `@bpmn-io/form-js-i18n` has ready translations made by the community. Version 2.3.0 of it has English and Persian.
 
 **Older versions:** wrap the validator and translate what it returns.
 
@@ -121,7 +123,7 @@ For one field with a `pattern` you need no code: `validate.patternErrorMessage` 
 
 ## How to check
 
-Submit an empty required field. The translated text shows under the field and in `form.submit().errors`. We ran the wrapper in Chrome with form-js 1.21.2.
+Submit an empty required field. The translated text shows under the field and in `form.submit().errors`. We ran the `translate` module in Chrome with form-js 2.3.0, in the viewer and in the editor. We ran the wrapper with 1.21.2, and it also works with 2.3.0.
 
 ## In this site
 

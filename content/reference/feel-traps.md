@@ -29,7 +29,7 @@ related: [reference/feel-examples, reference/feel-context, reference/feel-engine
 
 # FEEL traps found in real forms
 
-Every expression in the production forms was parsed and run with the real FEEL engine. These are the mistakes people really made. Each trap shows the expression as written, why it fails, and the fix, with truth tables run on feelin 4.6.0 (and checked on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2). Counts ("seen in 5 rules") come from the forms review.
+Every expression in the production forms was parsed and run with the real FEEL engine. These are the mistakes people really made. Each trap shows the expression as written, why it fails, and the fix, with truth tables run on feelin 4.6.0 (and checked on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2; a unit test runs them on 7.3.0, the engine inside 2.3.0). Counts ("seen in 5 rules") come from the forms review.
 
 Two traps come from the source, not from the forms:
 - The source's context turns every number-like string into a number, so `"007"` becomes `7` and `code = "007"` compares a number with a string, which FEEL answers with `null` (`src/formjs/extention/FeelContextProvider.js#L56-L61`; see `reference/feel-context`).

@@ -13,37 +13,37 @@ sources:
     ref: "A15 The event bus"
     note: "source wins (blueprint §8): event names are string literals in each file, not a shared registry; the article's list misses import.done and readonly.states.changed; the *.states.changed events have listeners (FieldLock)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9535-L9576"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9797-L9838"
     note: "the constructor builds the injector, then fires form.init, then attaches"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9320-L9369"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9584-L9633"
     note: "the Renderer renders on form.init; the app draws nothing until a schema is in the state"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9577-L9596"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9839-L9858"
     note: "clear(): diagram.clear, form.clear; destroy(): form.destroy, diagram.destroy"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9635"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9897"
     note: "importSchema: clear, _setState (changed), then import.done, also on error"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9667"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9929"
     note: "submit: presubmit, validate (changed), submit; reset: reset, then changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9803-L9826"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10109-L10139"
     note: "_update: field.updated with { field, indexes, fieldInstance, value }, then changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157"
     note: "_setState fires changed with the whole state"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1315-L1347"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1466-L1498"
     note: "useFlushDebounce: text, text area and number report a value 300 ms after the last key (config.debounce), or on blur"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7999-L8026"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8228-L8255"
     note: "eventBus.on(events, priority = 1000, callback): one event or a list"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8228-L8254"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8457-L8483"
     note: "a listener that returns a value stops the rest; false also prevents the default; a thrown error is logged and re-thrown"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7948-L7957"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8177-L8186"
     note: "the event bus drops all listeners on diagram.destroy, at the lowest priority"
   - type: source
     ref: "src/formjs/index.ts#L106-L126"
@@ -103,20 +103,21 @@ A form talks through its **event bus**. Form.js fires an event at every step of 
 
 | Step | Events, in order | Payload | Ref (viewer) |
 |---|---|---|---|
-| `new Form()` | `form.init`, then `attach` if you gave a container | none | `#L9535-L9576` |
-| `importSchema()` | `diagram.clear`, `form.clear`, `changed`, `import.done` | the state; `{ warnings }` or `{ error, warnings }` | `#L9577-L9583`, `#L9606-L9635` |
-| a value changes | `field.updated`, `changed` | `{ field, value, fieldInstance, indexes }`; the state | `#L9803-L9826` |
-| `submit()` | `presubmit`, `changed`, `submit` | `{ data, errors, files }` | `#L9642-L9660` |
-| `reset()` | `reset`, `changed` | the state | `#L9661-L9667` |
-| `destroy()` | `form.destroy`, `diagram.destroy` | none | `#L9589-L9596` |
+| `new Form()` | `form.init`, then `attach` if you gave a container | none | `#L9797-L9838` |
+| `importSchema()` | `diagram.clear`, `form.clear`, `changed`, `import.done` | the state; `{ warnings }` or `{ error, warnings }` | `#L9839-L9845`, `#L9868-L9897` |
+| a value changes | `field.updated`, `changed` | `{ field, value, fieldInstance, indexes }`; the state | `#L10109-L10139` |
+| `submit()` | `presubmit`, `changed`, `submit` | `{ data, errors, files }` | `#L9904-L9922` |
+| a click on a button with `action: 'signal'` (new in 2.3.0) | `signal` | `{ name, data, path }` | `#L9936-L9973` |
+| `reset()` | `reset`, `changed` | the state | `#L9923-L9929` |
+| `destroy()` | `form.destroy`, `diagram.destroy` | none | `#L9851-L9858` |
 
-All refs are upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`. Three rows hold surprises.
+All refs are upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js`. Three rows hold surprises.
 
-**`form.init` comes first, and early.** It fires inside the constructor, right after the injector is built (`#L9572`). There is no schema yet: the renderer draws nothing until a schema is in the state (`#L9320-L9369`). Only services built at start-up, from a module's `__init__` (lesson 4), are listening by then. A `form.on('form.init', …)` after `new Form()` never runs. That is why the Studio's **Events** tab never lists it: the lab subscribes after the constructor has returned (`src/lab/FormLab.ts#L53-L67`). For "the form is ready", listen to `import.done`.
+**`form.init` comes first, and early.** It fires inside the constructor, right after the injector is built (`#L9834`). There is no schema yet: the renderer draws nothing until a schema is in the state (`#L9584-L9633`). Only services built at start-up, from a module's `__init__` (lesson 4), are listening by then. A `form.on('form.init', …)` after `new Form()` never runs. That is why the Studio's **Events** tab never lists it: the lab subscribes after the constructor has returned (`src/lab/FormLab.ts#L53-L67`). For "the form is ready", listen to `import.done`.
 
-**`changed` is for everything.** `_setState` fires it for every state change: import, each value, validation, submit, reset, `setProperty` (`#L9838-L9844`). It carries the whole state, `{ data, errors, properties, schema, initialData }`, with no field. To know which field changed, listen to `field.updated`. On an import, `changed` comes **before** `import.done`.
+**`changed` is for everything.** `_setState` fires it for every state change: import, each value, validation, submit, reset, `setProperty` (`#L10151-L10157`). It carries the whole state, `{ data, errors, properties, schema, initialData }`, with no field. To know which field changed, listen to `field.updated`. On an import, `changed` comes **before** `import.done`.
 
-**Typing is debounced.** A text field, text area or number reports its value 300 ms after the last key, or when it loses focus (`#L1315-L1347`). `config.debounce` changes the delay: `new Form({ debounce: false })`.
+**Typing is debounced.** A text field, text area or number reports its value 300 ms after the last key, or when it loses focus (`#L1466-L1498`). `config.debounce` changes the delay: `new Form({ debounce: false })`.
 
 ## Listening
 
@@ -126,7 +127,7 @@ form.on('changed', 500, ({ data }) => preview(data));   // priority 500: after t
 form.off('changed', handler);
 ```
 
-`on` takes one event or a list, and an optional priority: higher runs first, the default is 1000 (`#L7999-L8026`). A listener that **returns** a value stops the listeners after it, and `false` also marks the event as prevented. A listener that throws is logged and the error is re-thrown, unless an `error` listener returns `false` (`#L8228-L8254`). So return nothing unless you mean it.
+`on` takes one event or a list, and an optional priority: higher runs first, the default is 1000 (`#L8228-L8255`). A listener that **returns** a value stops the listeners after it, and `false` also marks the event as prevented. A listener that throws is logged and the error is re-thrown, unless an `error` listener returns `false` (`#L8457-L8483`). So return nothing unless you mean it.
 
 A `changed` listener that writes the state fires `changed` again. Without a guard it never stops: see [the loop issue](/issues/changed-setstate-loop).
 
@@ -147,7 +148,7 @@ const EventLog = {
 new Form({ container, additionalModules: [EventLog] });   // logs form.init
 ```
 
-On `destroy()`, the event bus drops every listener (`#L7948-L7957`). Listeners you add elsewhere, such as on `document`, are yours to remove.
+On `destroy()`, the event bus drops every listener (`#L8177-L8186`). Listeners you add elsewhere, such as on `document`, are yours to remove.
 
 ## Events an extension adds
 

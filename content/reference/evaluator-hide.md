@@ -25,7 +25,7 @@ sources:
     ref: "src/pages/(new record)/components/StartProcessForm/index.tsx#L81-L200"
     note: "host app: hidden fields are dropped on submit unless persistent"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1239-L1243, #L2081-L2082, #L6693"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L1389-L1393, #L2245-L2246, #L6904"
     note: "native conditional.hide evaluation with the local (scoped) expression context"
   - type: decision
     ref: "Field Guide blueprint §3 (Two FEEL engines) and §10"
@@ -58,7 +58,7 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 
 ## Two engines, one key
 
-- form-js evaluates `conditional.hide` itself for every field, with its own FEEL engine and the **local** expression context, which knows about dynamic-list items (`@bpmn-io/form-js-viewer dist/index.es.js#L2081-L2082`, `#L1239-L1243`).
+- form-js evaluates `conditional.hide` itself for every field, with its own FEEL engine and the **local** expression context, which knows about dynamic-list items (`@bpmn-io/form-js-viewer dist/index.es.js#L2245-L2246`, `#L1389-L1393`).
 - This evaluator uses `feelContextProvider.buildContext(data, { form, includeSchemaFields: false })`, a **global** context that adds host keys and coerces values (`#L215-L220`). See `reference/feel-context`.
 - The two can disagree. Example: an expression that reads a host key sees `null` natively but a value here. Another: a FEEL `null` result **hides** the field natively, because Form.js runs the rule as a unary test and `null` counts as a match (upstream `#L287-L302`; run in Chrome on 1.21.2 and 2.3.0: `=minutes > 5` hides the field while `minutes` is empty). Here it triggers the JavaScript fallback.
 - The DOM write from this evaluator and the native render both act on the same field.
@@ -94,6 +94,6 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 
 Decisions from the blueprint (§3, §10), not source facts:
 
-- Hide is still evaluated **twice**, as in the source: Form.js evaluates `conditional.hide` with the form data (`@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081`), and `HideEvaluator` evaluates it again with the full Form Logics context (`src/formjs/runtime/ruleEvaluators.ts`, class `HideEvaluator`). The blueprint planned a single evaluation; it is not built. When the two disagree (a rule that reads a host key, such as `record_status`), FieldLock hides the field but Form.js still counts it as shown: its value stays in the submitted data and Form.js still validates it. Lesson 35 and the compare lab show the two answers side by side.
+- Hide is still evaluated **twice**, as in the source: Form.js evaluates `conditional.hide` with the form data (`@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245`), and `HideEvaluator` evaluates it again with the full Form Logics context (`src/formjs/runtime/ruleEvaluators.ts`, class `HideEvaluator`). The blueprint planned a single evaluation; it is not built. When the two disagree (a rule that reads a host key, such as `record_status`), FieldLock hides the field but Form.js still counts it as shown: its value stays in the submitted data and Form.js still validates it. Lesson 35 and the compare lab show the two answers side by side.
 - FEEL only; one truthiness rule, with one exception: a `null` Hide rule hides the field, as in Form.js; lookups scoped to the form.
 - Hide rules in the samples are "negative logic": they say when to hide, not when to show. See `reference/feel-examples` and `reference/feel-traps`.

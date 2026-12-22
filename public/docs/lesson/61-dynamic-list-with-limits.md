@@ -41,22 +41,22 @@ sources:
     ref: "src/formjs/fields/index.ts#L52-L59 (Field Guide)"
     note: "fgDynamicListLimits is a viewer service started in __init__"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7578-L7592"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7802-L7815"
     note: "RepeatRenderManager binds Repeater and RepeatFooter on the instance"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7607-L7665"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7831-L7889"
     note: "Repeater: showRemove = field.allowAddRemove && hasChildren"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7666-L7748"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7890-L7974"
     note: "RepeatFooter: showAdd = field.allowAddRemove && hasChildren; the Add button is disabled when read-only or disabled"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2185-L2270"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2349-L2434"
     note: "ChildrenRenderer and RepeatChildrenRenderer read repeatRenderManager.Repeater and RepeatFooter on every render"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4594-L4608"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4768-L4782"
     note: "DynamicList.config: repeatable, allowAddRemove true, defaultRepetitions 1"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9925-L9929"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10238-L10242"
     note: "a list with no data starts with defaultRepetitions empty rows"
   - type: sample
     ref: "src/samples/lessons/61-list-limits.form.json (Field Guide lesson sample)"
@@ -106,10 +106,10 @@ The type stays the built-in one. The config spreads `DynamicList.config` and onl
 
 ## Where form-js decides
 
-The list does not draw its own rows. Its children renderer asks the `repeatRenderManager` service for two components on every render (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2185-L2270`):
+The list does not draw its own rows. Its children renderer asks the `repeatRenderManager` service for two components on every render (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2349-L2434`):
 
-- `Repeater` draws the rows. Each row gets a Remove button when `field.allowAddRemove` is true (`#L7627`).
-- `RepeatFooter` draws **Add new** under the same condition (`#L7687`).
+- `Repeater` draws the rows. Each row gets a Remove button when `field.allowAddRemove` is true (`#L7851`).
+- `RepeatFooter` draws **Add new** under the same condition (`#L7912`).
 
 So the whole limit is one decision: is `allowAddRemove` true for this render? `DynamicListLimits`, a viewer service, wraps both components on the manager instance (`dynamicList.ts#L30-L61`):
 
@@ -135,7 +135,7 @@ Passing a prop is the hook form-js already reads. The buttons are never drawn at
 
 ## What the limits do not do
 
-- The minimum blocks **Remove** only. It does not add rows: a list starts with `defaultRepetitions` rows (upstream `#L9925-L9929`). Keep **Default number of items** at least the minimum.
+- The minimum blocks **Remove** only. It does not add rows: a list starts with `defaultRepetitions` rows (upstream `#L10238-L10242`). Keep **Default number of items** at least the minimum.
 - Neither limit is checked on Submit. Data imported with 7 rows into a list with a maximum of 4 keeps its 7 rows; only Add new is gone.
 
 ## What to remember

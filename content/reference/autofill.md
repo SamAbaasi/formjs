@@ -23,11 +23,11 @@ sources:
   - type: source
     ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L866-L890"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (form.init fires once, in the constructor)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9815-L9837 (form.init fires once, in the constructor)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9636 (importSchema clears the form and resets data, errors and initialData)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9897 (importSchema clears the form and resets data, errors and initialData)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (changed carries the full state)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157 (changed carries the full state)"
   - type: article
     ref: "A20 Async AutoFill with caching"
     note: "article describes a dedupe and stale guard the source does not have"
@@ -102,10 +102,10 @@ Each entry component returns `null` before it calls its hooks; see `reference/kn
 
 ### Runtime flow
 
-1. **Init.** On `form.init` the watch map is built after 50 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L37`). `form.init` fires once, in the `Form` constructor, before any schema import (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9572`). If the host imports the schema more than 50 ms later, the map stays empty.
+1. **Init.** On `form.init` the watch map is built after 50 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L37`). `form.init` fires once, in the `Form` constructor, before any schema import (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9834`). If the host imports the schema more than 50 ms later, the map stays empty.
 2. **Watch map.** Only fields with `behavior: another_record` and a `recordFieldKey` are added, keyed by that key with a leading `=` removed. It is a string strip, not a FEEL evaluation. Only `group` children are searched (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L101-L149`).
 3. **Rebuild.** The map is rebuilt only on `propertiesPanel.updated`, an editor event, so in the viewer it is never rebuilt after a re-import (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L57-L62`).
-4. **Trigger.** On every `changed` (unless `_evaluating`), all keys of `event.data` are treated as changed and `evaluateChangedFields` runs after 10 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L54`). `changed` carries the full state, so this is every data key, not the changed ones (upstream: `dist/index.es.js#L9838-L9844`).
+4. **Trigger.** On every `changed` (unless `_evaluating`), all keys of `event.data` are treated as changed and `evaluateChangedFields` runs after 10 ms (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L54`). `changed` carries the full state, so this is every data key, not the changed ones (upstream: `dist/index.es.js#L10151-L10157`).
 5. **Reset.** For each watched key, if the extracted record reference differs from the last one seen, all dependants are set to `null` with `_setState` first (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L194-L209`, `#L162-L176`).
 6. **Evaluate.** For a non-empty reference, every dependant is evaluated in parallel with `Promise.all` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L212-L226`).
 7. **Write.** Non-null results are merged into the *current* data and written with `_setState({ data })` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L228-L240`).
@@ -130,7 +130,7 @@ Consequences:
 
 **The condition** (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L443-L503`):
 - The context is the form data, plus the *current* record's fields (only where the form value is missing or `null`), plus each variable's `latest_value` (only if the name is free), plus the raw record and variables list under two extra keys.
-- The current record id comes from the `record.context.set` event, then `form._options.externalData`, then form data (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L67-L99`). Neither form-js 1.21.2 nor `CustomForm` sets `_options`, so the second step always finds nothing (upstream: no `_options` in `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`; `src/formjs/index.ts`).
+- The current record id comes from the `record.context.set` event, then `form._options.externalData`, then form data (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L67-L99`). Neither form-js nor `CustomForm` sets `_options`, so the second step always finds nothing (upstream: no `_options` in `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js`; `src/formjs/index.ts`).
 - The full record is cached under `full_<id>` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L417-L438`).
 - A thrown error counts as false.
 
@@ -165,7 +165,7 @@ The date path can move a date by one day in timezones east of UTC, and the datet
 - Dropdown: sets `dropdown_config.static_values` and forces `data_source = 'manual'` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L669-L701`).
 - Checklist and radio: replace `values` with `{ label, value: String(v) }` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L706-L767`).
 - The live schema component is changed in place with `Object.assign` (`src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L784-L792`).
-- Each fires `field.updated` with `{ field: component }` (`#L699`, `#L733`, `#L766`). In form-js 1.21.2 `field.updated` carries `{ fieldInstance, value }` and its only built-in listener resets the expression loop guard, so nothing re-renders for this (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6870-L6879`, `#L9800-L9822`). The new options appear at the next render.
+- Each fires `field.updated` with `{ field: component }` (`#L699`, `#L733`, `#L766`). In form-js `field.updated` carries `{ field, value, fieldInstance, indexes }` and its only built-in listener resets the expression loop guard, so nothing re-renders for this (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7087-L7096`, `#L10106-L10135`). The new options appear at the next render.
 
 ### Cache
 
@@ -222,7 +222,7 @@ Other facts:
 `setFieldLoading` (`src/formjs/logics/useFormLogicEngine.ts#L45-L99`):
 - It changes the field's `description` to `Loading... <original>` and back. It keeps the original text in a ref (`#L45`, `#L74-L88`).
 - It edits the component objects of the current schema in place. The schema copy is shallow (`#L72`, `#L48-L66`).
-- Then it calls `form.importSchema(schema, currentData)` (`#L95`). In form-js 1.21.2 that clears the form, re-renders every field and resets `errors` to `{}` and `initialData` to the current data (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9622`).
+- Then it calls `form.importSchema(schema, currentData)` (`#L95`). In form-js that clears the form, re-renders every field and resets `errors` to `{}` and `initialData` to the current data (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9884`).
 - So each fetch re-imports the whole form twice (on and off) per field. Validation errors vanish until they are computed again, and a later `form.reset()` returns to the data at the last re-import.
 - On unmount the hook removes its listener and restores all descriptions (`src/formjs/logics/useFormLogicEngine.ts#L222-L231`).
 

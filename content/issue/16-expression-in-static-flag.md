@@ -7,20 +7,20 @@ order: 16
 area: Lock & visibility
 symptom: "A field turns disabled (or required) the moment a FEEL rule is typed into its Disabled entry, whatever the rule says, and switching back to the toggle leaves both values set."
 seen: "4 fix commits in one project in one month; the same split ended up on 5 properties"
-summary: "In form-js 1.21.2, disabled and validate.required are plain values, not FEEL, so a rule text such as \"=status = 'closed'\" is truthy and locks the field at once. Store the rule in its own key (disabledExpression), clear the static flag in the same edit, and evaluate the rule in your own runtime."
+summary: "In form-js 2.3.0, disabled and validate.required are plain values, not FEEL, so a rule text such as \"=status = 'closed'\" is truthy and locks the field at once. Store the rule in its own key (disabledExpression), clear the static flag in the same edit, and evaluate the rule in your own runtime."
 keywords: [disabled, disabledExpression, required, requiredExpression, "validate.required", readonly, readonlyExpression, fx toggle, FEEL toggle, toggle or FEEL, static vs expression, truthy string, EXPRESSION_PROPERTIES, editField, undo, "=false", always disabled, always required]
 sources:
   - type: history
     ref: "Project history: 4 fix commits, 2025-10 to 2025-11"
     note: "the toggle-or-FEEL entry wrote the rule text into disabled, and later into validate.required; the fix moved rules into separate *Expression keys and cleared the static value whenever a rule is set; the same four commits covered persistent and show-latest-value, and read only uses the same split"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2079-L2080 (disabled = !properties.readOnly && (properties.disabled || field.disabled || false))"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2243-L2244 (disabled = !properties.readOnly && (properties.disabled || field.disabled || false))"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555, #L8376 (FEEL is evaluated for readonly and conditional.hide, and in validate only for min, max, minLength, maxLength)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766, #L8605 (FEEL is evaluated for readonly and conditional.hide, and in validate only for min, max, minLength, maxLength)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8474-L8481 (if (validation.required): any truthy value makes the field required)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8717-L8724 (if (validation.required): any truthy value makes the field required)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5186-L5197 (editFormField accepts one object of properties: one formField.edit command)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L9969-L9980 (editFormField accepts one object of properties: one formField.edit command)"
   - type: source
     ref: "src/formjs/editor/fxProperties.ts#L109-L119 (fxPatch: one edit writes both keys) (Field Guide)"
 related: [reference/fx-toggle-pattern, lesson/32-fx-toggle-static-or-expression, lesson/33-required-static-to-fx, lesson/30-what-formjs-does-natively-with-feel, article/07-toggle-or-feel]
@@ -36,7 +36,7 @@ related: [reference/fx-toggle-pattern, lesson/32-fx-toggle-static-or-expression,
 
 ## Why it happens
 
-form-js 1.21.2 evaluates FEEL only for a fixed list of properties. `readonly` and `conditional.hide` are on it. In `validate`, only `min`, `max`, `minLength` and `maxLength` are evaluated. `disabled` and `validate.required` are not.
+form-js 2.3.0 evaluates FEEL only for a fixed list of properties, as 1.21.2 did. `readonly` and `conditional.hide` are on it. In `validate`, only `min`, `max`, `minLength` and `maxLength` are evaluated. `disabled` and `validate.required` are not.
 
 So form-js reads those two as plain values:
 

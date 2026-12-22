@@ -17,11 +17,11 @@ sources:
     ref: "Project history: 4 fix commits, 2026-02 to 2026-08"
     note: "multi-select values were stored in the process engine as comma text, then as base64 bytes, then as JSON; a tolerant reader now tries JSON first and then the older formats"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2019-L2025, #L4119-L4125, #L4504-L4510, #L4862-L4868 (Checklist, Radio, Select, Taglist: emptyValue and sanitizeValue)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2183-L2189, #L4291-L4297, #L4678-L4684, #L5037-L5043 (Checklist, Radio, Select, Taglist: emptyValue and sanitizeValue)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1584-L1629 (built-in sanitizers: an unknown single value becomes null; a non-array multi value becomes [])"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1737-L1782 (built-in sanitizers: an unknown single value becomes null; a non-array multi value becomes [])"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9906-L9918 (sanitizeValue runs on import, only when the input has a value)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10219-L10231 (sanitizeValue runs on import, only when the input has a value)"
   - type: source
     ref: "src/formjs/fields/core.ts#L87-L101 (toOptions, sameValue) (Field Guide)"
   - type: source

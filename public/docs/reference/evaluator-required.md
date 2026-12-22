@@ -22,7 +22,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelContextProvider.test.ts#L145-L171"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L8631-L8652, #L8415-L8435, #L9749-L9754, #L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L8884-L8905, #L8645-L8665, #L10055-L10060, #L10151-L10157"
     note: "schema in state = registry field objects; validator reads field.validate; readOnly lives in properties; _setState emits changed"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -68,8 +68,8 @@ The Required evaluator makes `required` dynamic. Unlike Disabled and Readonly, i
 
 ## Why the schema write works
 
-- In form-js 1.21.2, the importer creates field objects, adds them to the `formFieldRegistry`, and returns them as the schema that goes into state (`@bpmn-io/form-js-viewer dist/index.es.js#L8631-L8652`).
-- The validator reads `field.validate` from that registry (`dist/index.es.js#L8415-L8435`).
+- In form-js, the importer creates field objects, adds them to the `formFieldRegistry`, and returns them as the schema that goes into state (`@bpmn-io/form-js-viewer dist/index.es.js#L8884-L8905`).
+- The validator reads `field.validate` from that registry (`dist/index.es.js#L8645-L8665`).
 - So changing `form._state.schema.components[i].validate.required` changes what the validator checks. This is upstream behaviour, not a public API.
 
 ## DOM backup
@@ -86,9 +86,9 @@ The Required evaluator makes `required` dynamic. Unlike Disabled and Readonly, i
 
 ## Known issues
 
-- **Wrong read-only path.** It reads `form._state.readOnly` (`#L128`). form-js keeps it in `form._state.properties.readOnly` (`@bpmn-io/form-js-viewer dist/index.es.js#L9749-L9754`), so this check is always `false`.
+- **Wrong read-only path.** It reads `form._state.readOnly` (`#L128`). form-js keeps it in `form._state.properties.readOnly` (`@bpmn-io/form-js-viewer dist/index.es.js#L10055-L10060`), so this check is always `false`.
 - **Schema mutation as a side effect.** Every keyed field gets an empty `validate` object (`#L180-L182`). A static string message is deleted for the session when a rule says "not required" (`#L187-L191`).
-- **Re-render cascade.** `_setState` emits `changed` (`dist/index.es.js#L9838-L9844`). This evaluator ignores it because `_evaluating` is still `true`, but every other evaluator runs again.
+- **Re-render cascade.** `_setState` emits `changed` (`dist/index.es.js#L10151-L10157`). This evaluator ignores it because `_evaluating` is still `true`, but every other evaluator runs again.
 - **Nobody listens.** `required.states.changed` is consumed only by `RequiredValidator.js`, which is not registered in any module (`src/formjs/extention/FeelRuntimeEvaluator/RequiredValidator.js#L16`; `evaluations.ts#L15-L42`).
 - **Page-wide DOM lookups** collide when several forms are on one page (`#L359-L379`).
 - **Editor-only listeners** (`drag.*`, `propertiesPanel.updated`) never fire in the viewer (`#L31-L75`).

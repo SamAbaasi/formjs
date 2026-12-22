@@ -29,16 +29,16 @@ sources:
     ref: "src/lab/FormLab.ts#L53-L67 (Field Guide)"
     note: "the viewer log listens from a module, so form.init is logged"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8134-L8147"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8363-L8376"
     note: "fire(type, data): returns at once when the event has no listener"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8228-L8254"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8457-L8483"
     note: "a listener's return value stops propagation; an error is logged as 'unhandled error in event listener' and thrown again"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9570-L9572"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9832-L9834"
     note: "form.init fires inside the Form constructor"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7999-L8008"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8228-L8237"
     note: "on(events, priority, callback): a higher priority runs first"
   - type: decision
     ref: "Field Guide blueprint §6 S1 (Form Studio: every state change shows in the event log)"
@@ -92,7 +92,7 @@ The lab stops a loop after 25 runs and says so (`src/book/labs.tsx#L482-L487`). 
 
 ## Get a trace from any form
 
-Log every event, whether or not anyone listens. `fire` returns at once when an event has no listener (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8134-L8147`), so wrap it rather than adding listeners:
+Log every event, whether or not anyone listens. `fire` returns at once when an event has no listener (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8363-L8376`), so wrap it rather than adding listeners:
 
 ```js
 const bus = form.get('eventBus');
@@ -103,20 +103,20 @@ bus.fire = (type, data) => {
 };
 ```
 
-To count one event, add a listener with a high priority, so it runs before the others (`#L7999-L8008`): `bus.on('changed', 10000, () => console.count('changed'))`. The Field Guide's runtime already counts its own runs and fires `formLogics.evaluated` with `{ runs }` after each one (`src/formjs/runtime/FormLogicsRuntime.ts#L45-L68`). The Studio's **Events** tab logs `import.done`, `changed` and `submit` of the preview, and the editor's selection and panel events (`src/lab/FormLab.ts#L27-L28`).
+To count one event, add a listener with a high priority, so it runs before the others (`#L8228-L8237`): `bus.on('changed', 10000, () => console.count('changed'))`. The Field Guide's runtime already counts its own runs and fires `formLogics.evaluated` with `{ runs }` after each one (`src/formjs/runtime/FormLogicsRuntime.ts#L45-L68`). The Studio's **Events** tab logs `import.done`, `changed` and `submit` of the preview, and the editor's selection and panel events (`src/lab/FormLab.ts#L27-L28`).
 
 ## Two bus rules that hide bugs
 
-**A returned value stops the event.** If a listener returns anything but `undefined`, the bus stops propagation; `false` also prevents the default (upstream `#L8228-L8246`). Listeners after it never run. An arrow function returns its body:
+**A returned value stops the event.** If a listener returns anything but `undefined`, the bus stops propagation; `false` also prevents the default (upstream `#L8457-L8475`). Listeners after it never run. An arrow function returns its body:
 
 ```js
 eventBus.on('changed', () => this.run());      // if run() returns a value, later listeners are skipped
 eventBus.on('changed', () => { this.run(); }); // safe
 ```
 
-**`form.init` fires inside the constructor** (`#L9570-L9572`). A listener added after `new Form()` never sees it. Services that are created by the injector are in time; host code is not. The Studio had this very bug: it subscribed after creating the viewer, so its Events tab never showed `form.init`. It now listens from a small module, and the first viewer line is `form.init` (`src/lab/FormLab.ts#L53-L67`).
+**`form.init` fires inside the constructor** (`#L9832-L9834`). A listener added after `new Form()` never sees it. Services that are created by the injector are in time; host code is not. The Studio had this very bug: it subscribed after creating the viewer, so its Events tab never showed `form.init`. It now listens from a small module, and the first viewer line is `form.init` (`src/lab/FormLab.ts#L53-L67`).
 
-An error in a listener is caught, logged as `unhandled error in event listener` and thrown again (`#L8247-L8251`). Search the console for that text first.
+An error in a listener is caught, logged as `unhandled error in event listener` and thrown again (`#L8476-L8480`). Search the console for that text first.
 
 ## What to remember
 

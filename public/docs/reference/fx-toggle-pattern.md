@@ -33,9 +33,9 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L132-L199"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L5186-L5196 (editFormField → one formField.edit command)"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L9969-L9979 (editFormField → one formField.edit command)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L4732-L4760 (EditFormFieldHandler)"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L9515-L9543 (EditFormFieldHandler)"
   - type: decision
     ref: "Field Guide blueprint §10 (fx switching: kept, two fixes)"
   - type: article
@@ -92,7 +92,7 @@ The entry shows the expression if it is a non-empty string, otherwise the static
 Notes:
 
 - Required edits the whole `validate` object, so other validation keys (`min`, `pattern`, …) are kept. `src/formjs/extention/RequiredEntry/RequiredEntry.js#L66-L68`, `#L75-L83`
-- `editField(field, ['disabled'], v)` works because form-js turns a non-object `properties` argument into `{ [properties]: value }`; a one-item array becomes that key's name. A nested path like `['validate', 'required']` would not work this way, which is one reason Required writes `validate` whole (derived from upstream). Upstream `@bpmn-io/form-js-editor dist/index.es.js#L5186-L5196`
+- `editField(field, ['disabled'], v)` works because form-js turns a non-object `properties` argument into `{ [properties]: value }`; a one-item array becomes that key's name. A nested path like `['validate', 'required']` would not work this way, which is one reason Required writes `validate` whole (derived from upstream). Upstream `@bpmn-io/form-js-editor dist/index.es.js#L9969-L9979`
 
 ## What the vendored FeelEntry does on the fx button
 
@@ -120,9 +120,9 @@ The same happens with any expression text (`"a > 1"` → `true`), and in all fiv
 
 Every switch calls `editField` **twice** (expression key, then static key, or the other way round). `src/formjs/extention/DisabledEntry/DisabledEntry.js#L59-L61`, `#L67-L71`
 
-Each `editField` is `modeling.editFormField`, which executes one `formField.edit` command on the editor's command stack. So one click makes two undo steps, and a single Undo leaves a half-switched field (for example the expression is still set while the static flag is back on). Upstream `@bpmn-io/form-js-editor dist/index.es.js#L5186-L5196`, `#L4732-L4760`
+Each `editField` is `modeling.editFormField`, which executes one `formField.edit` command on the editor's command stack. So one click makes two undo steps, and a single Undo leaves a half-switched field (for example the expression is still set while the static flag is back on). Upstream `@bpmn-io/form-js-editor dist/index.es.js#L9969-L9979`, `#L9515-L9543`
 
-`editFormField` also accepts an object of several properties in one command, which is the hook for a single-step switch. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L5186-L5196`
+`editFormField` also accepts an object of several properties in one command, which is the hook for a single-step switch. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L9969-L9979`
 
 ## Required: the special case
 

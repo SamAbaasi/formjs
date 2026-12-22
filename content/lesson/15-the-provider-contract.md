@@ -14,28 +14,28 @@ sources:
     ref: "A5 The Properties Panel provider contract"
     note: "source wins (blueprint §8): a higher priority runs first and the default provider is at 1000; a getGroups that returns an array makes the panel throw, it does not only drop the later providers; isEdited gets the entry's input node, not the field"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9666-L9711"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6302-L6343"
     note: "the panel re-reads the selection on changed, import.done and selection.changed; editField = modeling.editFormField; groups = reduce over the providers from [], updater(groups)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9840"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10251"
     note: "registerProvider(provider, priority): default 1000, console.error when getGroups is missing; _getProviders fires propertiesPanel.getProviders"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14251"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14936"
     note: "the default provider: registered at 1000, appends General, the option groups, Condition, Layout, Appearance, Serialization, Constraints, Validation, Custom properties"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6551-L6561"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2970-L2980"
     note: "a group is rendered with its own component, Group by default"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6220-L6238"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2633-L2651"
     note: "the edited dot: the entry's node is found by data-entry-id, then isEdited(input node)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6285-L6294"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2698-L2707"
     note: "an entry is rendered as <component {...entry} element={field} />"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5186-L5197"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L9969-L9980"
     note: "editFormField: one formField.edit command for one key or an object of keys"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L4742-L4769"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L9525-L9552"
     note: "the edit command changes the field object in place and sets the schema state again (changed)"
   - type: source
     ref: "src/formjs/editor/FormLogicsPropertiesProvider.ts#L27-L61 (Field Guide)"
@@ -114,25 +114,25 @@ TabTitlePropertiesProvider.$inject = ['propertiesPanel'];
 
 Three rules come with it:
 
-1. **Register in the constructor.** `registerProvider(provider, priority)` adds a listener at that priority; without a number it uses 1000 (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9832`). An object without `getGroups` only gets a console error and is ignored.
+1. **Register in the constructor.** `registerProvider(provider, priority)` adds a listener at that priority; without a number it uses 1000 (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10243`). An object without `getGroups` only gets a console error and is ignored.
 2. **Return a function.** `getGroups(field, editField)` returns an updater `(groups) => groups`.
 3. **Always return the list.** The updater must return an array for every field, including the ones it does not care about.
 
 ## How the panel calls it
 
-For the selected field, the panel asks every provider for its updater and runs them one after the other, starting from an empty list (upstream `#L9701-L9711`):
+For the selected field, the panel asks every provider for its updater and runs them one after the other, starting from an empty list (upstream `#L6333-L6343`):
 
 ```js
 groups = providers.reduce((groups, provider) => provider.getGroups(field, editField)(groups), []);
 ```
 
-The first provider in the chain is the form-js default provider. It appends General, the option groups, Condition, Layout, Appearance, Serialization, Validation and Custom properties, and drops the groups that have no entries (`#L14206-L14251`). Lesson 16 explains why it runs first.
+The first provider in the chain is the form-js default provider. It appends General, the option groups, Condition, Layout, Appearance, Serialization, Validation and Custom properties, and drops the groups that have no entries (`#L14891-L14936`). Lesson 16 explains why it runs first.
 
-This runs more often than you might think. The panel re-reads the selection on `selection.changed`, `import.done` and `changed` (`#L9666-L9689`), and every edit fires `changed`. So **every provider runs again after every edit**, for the selected field. Keep `getGroups` cheap and free of side effects.
+This runs more often than you might think. The panel re-reads the selection on `selection.changed`, `import.done` and `changed` (`#L6302-L6325`), and every edit fires `changed`. So **every provider runs again after every edit**, for the selected field. Keep `getGroups` cheap and free of side effects.
 
-Article 5 says that a `getGroups` which returns the groups instead of a function makes only the later providers produce nothing. In 1.21.2 the panel calls the returned value: an array is not a function, so the whole panel render throws. The same happens when an updater forgets `return groups` ([the blank panel issue](/issues/provider-order-and-blank-panel)).
+Article 5 says that a `getGroups` which returns the groups instead of a function makes only the later providers produce nothing. The panel calls the returned value: an array is not a function, so the render throws. The same happens when an updater forgets `return groups`. We ran both: in 1.21.2 the panel stays empty; in 2.3.0 the panel is drawn together with the Palette and the canvas, so the **whole editor** goes blank ([the blank panel issue](/issues/provider-order-and-blank-panel)).
 
-`field` is not always a field. With nothing selected it is the **form root**, `type: 'default'` (`#L9662-L9664`). The Field Guide's Form Logics provider returns the groups unchanged for it (`src/formjs/editor/FormLogicsPropertiesProvider.ts#L37`).
+`field` is not always a field. With nothing selected it is the **form root**, `type: 'default'` (`#L6298-L6300`). The Field Guide's Form Logics provider returns the groups unchanged for it (`src/formjs/editor/FormLogicsPropertiesProvider.ts#L37`).
 
 ## What the lab shows
 
@@ -144,7 +144,7 @@ Three providers build this panel: the default one (1000), Form Logics (500) and 
 
 ## Groups and entries
 
-A group is `{ id, label, entries }`. It can also bring its own component, like the list groups in lesson 24 (upstream `#L6551-L6561`). An entry is `{ id, component, … }`. Every other key you put on it is passed to the component, plus `element`, the selected field (`#L6285-L6294`):
+A group is `{ id, label, entries }`. It can also bring its own component, like the list groups in lesson 24 (upstream `#L2970-L2980`). An entry is `{ id, component, … }`. Every other key you put on it is passed to the component, plus `element`, the selected field (`#L2698-L2707`):
 
 ```js
 { id: `tab-title-${field.id}`, component: TabTitleEntry, field, editField }
@@ -153,12 +153,12 @@ A group is `{ id, label, entries }`. It can also bring its own component, like t
 
 So `editField` reaches the component only if you put it on the entry.
 
-- **The id must be unique on the page.** The panel finds an entry's DOM node with `[data-entry-id="…"]` in the whole document (upstream `#L6229`). Add the field id, as `tab-title-${field.id}` does. The source's Binding entry uses `'feel-expression'` for every field (`src/formjs/extention/BindingEntry/BindingEntry.js#L21`).
-- **`isEdited` gets the entry's input node**, not the field (upstream `#L6233-L6234`). Use a helper from `@bpmn-io/properties-panel` such as `isTextFieldEntryEdited`, or a closure over `field`. The source's Binding entry has `isEdited: (field) => !!get(field, PATH)`: it reads a key of the input node, so the dot never shows (`BindingEntry.js#L23`). Article 5 gets this wrong, too.
+- **The id must be unique on the page.** The panel finds an entry's DOM node with `[data-entry-id="…"]` in the whole document (upstream `#L2642`). Add the field id, as `tab-title-${field.id}` does. The source's Binding entry uses `'feel-expression'` for every field (`src/formjs/extention/BindingEntry/BindingEntry.js#L21`).
+- **`isEdited` gets the entry's input node**, not the field (upstream `#L2646-L2647`). Use a helper from `@bpmn-io/properties-panel` such as `isTextFieldEntryEdited`, or a closure over `field`. The source's Binding entry has `isEdited: (field) => !!get(field, PATH)`: it reads a key of the input node, so the dot never shows (`BindingEntry.js#L23`). Article 5 gets this wrong, too.
 
 ## editField: one call, one command
 
-`editField` is `modeling.editFormField` (upstream `#L9698`). One call runs one `formField.edit` command, for one key or an object of keys (`#L5186-L5197`). The command changes the field object in place and sets the schema again, which fires `changed` (`#L4742-L4769`). That is why the last step of the lab needs one Undo for the rule, and none for the label.
+`editField` is `modeling.editFormField` (upstream `#L6330`). One call runs one `formField.edit` command, for one key or an object of keys (`#L9969-L9980`). The command changes the field object in place and sets the schema again, which fires `changed` (`#L9525-L9552`). That is why the last step of the lab needs one Undo for the rule, and none for the label.
 
 ## What to remember
 

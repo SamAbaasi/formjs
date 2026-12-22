@@ -15,7 +15,7 @@ sources:
   - type: review
     ref: "Forms review: traps found in 2,908 expressions, with truth tables (Field Guide working notes)"
   - type: upstream
-    ref: "feelin 4.6.0 and @bpmn-io/feelin 6.1.1 (field-guide/node_modules): the E19 cases run on both"
+    ref: "feelin 4.6.0 and @bpmn-io/feelin 7.3.0 (field-guide/node_modules): the E19 cases run on both"
   - type: source
     ref: "src/formjs/tools.ts#L93-L233 (Field Guide)"
     note: "validateFeel, the trap linter of the playground"
@@ -98,7 +98,7 @@ E10 reads a host list, `assigned_groups` (its second name is `assignees`; see le
 
 These traps parse without an error and give a plausible answer, so nobody notices. The playground runs the Field Guide's linter, `validateFeel` (`src/formjs/tools.ts#L93-L233`). It warns about `x not in (...)`, `x in [...] and …`, `not contains(...)`, `=` or `in` on a list field, text functions on a list, `date(x)`, unknown names, and texts that match no option (with a hint when only the case differs).
 
-In the lab, the rule from E19 never hides anything: it is `false` for every request type. After the fix the truth table is right (cases from `reference/feel-examples`, run on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1):
+In the lab, the rule from E19 never hides anything: it is `false` for every request type. After the fix the truth table is right (cases from `reference/feel-examples`, run on feelin 4.6.0 and on @bpmn-io/feelin 7.3.0, the engine inside Form.js 2.3.0):
 
 | `request_type` | As written | Fixed |
 |---|---|---|

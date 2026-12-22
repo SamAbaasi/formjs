@@ -27,10 +27,10 @@ sources:
     ref: "src/formjs/runtime/ruleEvaluators.ts#L113-L179 (Field Guide)"
     note: "RequiredEvaluator: precedence, hidden fields, writes validate.required into the runtime schema"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13703-L13717"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14362-L14377"
     note: "the stock Required checkbox writes validate.required"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10013"
     note: "validate() reads validate.required from the viewer's field definitions"
   - type: sample
     ref: "sample/starter-service-request"
@@ -83,7 +83,7 @@ Required is the fx property that needs the most care. Its static key is nested i
 
 | Form | Schema | Who reads it |
 |---|---|---|
-| static | `"validate": { "required": true }` | Form.js (its own Required checkbox writes it, editor `dist/index.es.js#L13703-L13717`) |
+| static | `"validate": { "required": true }` | Form.js (its own Required checkbox writes it, editor `dist/index.es.js#L14362-L14377`) |
 | rule | `"requiredExpression": "=priority = \"critical\""` | the Required evaluator |
 
 When you click fx, the change looks like this:
@@ -98,7 +98,7 @@ When you click fx, the change looks like this:
 
 ## How the rule reaches Form.js
 
-Form.js validates `validate.required` of the field definitions in the **viewer** (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707`). It has never heard of `requiredExpression`. So the Required evaluator closes the gap (`src/formjs/runtime/ruleEvaluators.ts#L113-L179`):
+Form.js validates `validate.required` of the field definitions in the **viewer** (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10013`). It has never heard of `requiredExpression`. So the Required evaluator closes the gap (`src/formjs/runtime/ruleEvaluators.ts#L113-L179`):
 
 1. It reads the rule first. Precedence: `requiredExpression`, then a legacy top-level `required: "=…"`, then `validate.required` (`true` or a message text), then a legacy `required: true` (`#L130-L138`).
 2. It evaluates the rule with the shared context. Only `true`, `"true"` and non-zero numbers count as on.

@@ -32,25 +32,25 @@ sources:
     ref: "src/formjs/runtime/FieldLock.ts#L31 (Field Guide)"
     note: "FieldLock redraws a field on required.states.changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8601-L8652"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8854-L8905"
     note: "the importer clones the schema and registers its field objects"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8415-L8438"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8645-L8668"
     note: "validateFieldInstance reads field.validate from the registry"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8474-L8481"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8717-L8724"
     note: "validate.required gives \"Field is required.\""
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9706"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10012"
     note: "Form.validate(): every rendered keyed field instance"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7409-L7429"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7626-L7646"
     note: "updateFieldValidation re-validates one field"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1828-L1833"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1989-L1997"
     note: "the label draws the asterisk from the required prop"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5298-L5305"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5480-L5487"
     note: "a field component reads field.validate.required"
   - type: sample
     ref: "src/samples/lessons/41-required-at-runtime.form.json (Field Guide lesson sample)"
@@ -88,7 +88,7 @@ Form.js validates one key: `validate.required`. A `requiredExpression` means not
 
 ## Where Form.js looks
 
-When Form.js imports a schema, it clones it and registers each field object (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8601-L8652`). The same objects are in the form state. The validator reads `field.validate` from that registry (`#L8415-L8438`), and `validate.required` gives "Field is required." (`#L8474-L8481`). The field components read the same key and pass it to their label, which draws the asterisk (`#L5298-L5305`, `#L1828-L1833`).
+When Form.js imports a schema, it clones it and registers each field object (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8854-L8905`). The same objects are in the form state. The validator reads `field.validate` from that registry (`#L8645-L8668`), and `validate.required` gives "Field is required." (`#L8717-L8724`). The field components read the same key and pass it to their label, which draws the asterisk (`#L5480-L5487`, `#L1989-L1997`).
 
 So the evaluator only has to change that key on the runtime copy (`src/formjs/runtime/ruleEvaluators.ts#L153-L175`, shortened):
 
@@ -108,9 +108,9 @@ The source made the same write (`src/formjs/extention/FeelRuntimeEvaluator/Requi
 
 ## Two rules the Field Guide adds
 
-**A field a rule hides is not required** (`#L140-L146`). Form.js hides a field itself only when it can evaluate the condition with the form data. A hide rule that reads a record key hides the field through FieldLock (lesson 40). Form.js still has a field instance for it, and `validate()` checks every rendered keyed instance (`#L9672-L9706` upstream). Without this rule, the invisible *Closing photo reference* would block the submit with an error nobody can see or fix. In the source, Hide and Required did not know each other.
+**A field a rule hides is not required** (`#L140-L146`). Form.js hides a field itself only when it can evaluate the condition with the form data. A hide rule that reads a record key hides the field through FieldLock (lesson 40). Form.js still has a field instance for it, and `validate()` checks every rendered keyed instance (`#L9978-L10012` upstream). Without this rule, the invisible *Closing photo reference* would block the submit with an error nobody can see or fix. In the source, Hide and Required did not know each other.
 
-**A stale error is checked again** (`#L168-L173`). Form.js validates a field when its own value changes, on blur and on submit. It does not validate *What is still open?* when you change *Visit outcome*, even though that decides whether it is required. So when a field stops being required while it shows an error, the evaluator calls `viewerCommands.updateFieldValidation` for it (upstream `#L7409-L7429`), and the message goes away.
+**A stale error is checked again** (`#L168-L173`). Form.js validates a field when its own value changes, on blur and on submit. It does not validate *What is still open?* when you change *Visit outcome*, even though that decides whether it is required. So when a field stops being required while it shows an error, the evaluator calls `viewerCommands.updateFieldValidation` for it (upstream `#L7626-L7646`), and the message goes away.
 
 ## The validator that never ran
 

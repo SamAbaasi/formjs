@@ -20,11 +20,11 @@ sources:
     ref: "Check if the form is valid (bpmn-io/form-js#750, closed)"
     url: "https://github.com/bpmn-io/form-js/issues/750"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9700 (validate walks formFieldInstanceRegistry and writes the errors to the state)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10006 (validate walks formFieldInstanceRegistry and writes the errors to the state)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9239-L9318 (FormFieldInstanceRegistry: filled while fields render)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9503-L9582 (FormFieldInstanceRegistry: filled while fields render)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8377-L8441 (Validator)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8606-L8670 (Validator)"
 related: [reference/validation, issue/custom-validation-errors-not-shown, issue/values-missing-at-submit, lesson/49-how-formjs-validates]
 ---
 
@@ -89,7 +89,7 @@ A button that is off does not say why. Show the user which fields are missing in
 
 ## How to check
 
-Open a form with an empty required field: the button is off and no message shows. Fill the field: the button turns on after about 300 ms (see [Typed text disappears](/issues/typed-text-disappears) for that delay). We ran this in Chrome with form-js 1.21.2, with a second required field that appears by condition.
+Open a form with an empty required field: the button is off and no message shows. Fill the field: the button turns on after about 300 ms (see [Typed text disappears](/issues/typed-text-disappears) for that delay). We ran this in Chrome with form-js 2.3.0, with a second required field that appears by condition.
 
 ## In this site
 

@@ -30,7 +30,7 @@ export function useService<T = any>(name: string): T | null {
 /**
  * True in the viewer (the running form), false on the editor canvas. Not `!!useService('form')`:
  * the editor's canvas answers 'form' with a stub that has `_getState()` (form-js-editor
- * dist/index.es.js L2604-L2625), so that test is true in both. The editor registers
+ * dist/index.es.js L7332-L7353), so that test is true in both. The editor registers
  * 'formEditor'; the viewer does not.
  */
 export function useInViewer() {

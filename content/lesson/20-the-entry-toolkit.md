@@ -7,7 +7,7 @@ order: 20
 part: 3
 tracks: []
 minutes: 12
-summary: "@bpmn-io/properties-panel ships the entry components you need: TextFieldEntry, NumberFieldEntry, CheckboxEntry, SelectEntry, FeelEntry and more, each with element, id, label, getValue and setValue, plus a few extras per kind, and an isEdited helper for each. Inside form-js-editor 1.21.2 they need two contexts that the editor does not provide, and services come from usePropertiesPanelService."
+summary: "@bpmn-io/properties-panel ships the entry components you need: TextFieldEntry, NumberFieldEntry, CheckboxEntry, SelectEntry, FeelEntry and more, each with element, id, label, getValue and setValue, plus a few extras per kind, and an isEdited helper for each. Inside the form-js editor they need two contexts that the editor does not provide, and services come from usePropertiesPanelService."
 keywords: [entry components, TextFieldEntry, NumberFieldEntry, CheckboxEntry, SelectEntry, FeelEntry, ToggleSwitchEntry, TextAreaEntry, FeelToggleSwitchEntry, ListGroup, getValue, setValue, getOptions, debounce, variables, feel required, isEdited helpers, isCheckboxEntryEdited, usePropertiesPanelService, useVariables, EventContext, LayoutContext, PanelBridge, Table+]
 sources:
   - type: article
@@ -35,13 +35,13 @@ sources:
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L5024-L5093"
     note: "TextFieldEntry: setValue only when the value changed; isTextFieldEntryEdited (node.value)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5650-L5680"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2071-L2102"
     note: "the editor's own copy of EventContext and LayoutContext"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14816"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15502"
     note: "the editor exports usePropertiesPanelService, useVariables, useDebounce"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9902-L9906"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6279-L6283"
     note: "useVariables: the variables of the current schema"
   - type: source
     ref: "src/formjs/fields/panel.ts#L55-L77 (Field Guide)"
@@ -158,15 +158,15 @@ A text helper on a checkbox reads `node.value`, which is always `"on"`: the dot 
 
 ## Services and variables
 
-An entry is a Preact component in the editor's panel, so it can use hooks. form-js-editor exports the ones you need (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14816`):
+An entry is a Preact component in the editor's panel, so it can use hooks. form-js-editor exports the ones you need (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L15502`):
 
 - `usePropertiesPanelService('debounce')`: the editor's debounce, for text, number and FEEL entries.
-- `usePropertiesPanelService('formEditor')`, `('eventBus')` and any other service.
-- `useVariables()`: the variable names of the current schema, for the FEEL editor's autocomplete (`#L9902-L9906`).
+- `usePropertiesPanelService('formEditor')`, `('eventBus')` and any other service. An unknown name throws; add `false` as the second argument to get `undefined` instead. In 2.3.0 `useService` is the same function; in 1.21.2 it did not work inside the panel, so the longer name is the safe one for both.
+- `useVariables()`: the variable names of the current schema, for the FEEL editor's autocomplete (`#L6279-L6283`).
 
 ## One trap: the contexts
 
-form-js-editor 1.21.2 does not use the package at runtime. It bundles its own copy of the panel, with its own `EventContext` and `LayoutContext` (`#L5650-L5680`). The package's entries read the package's contexts, which are empty inside the editor's panel. So a FEEL entry gets no event bus, and its popup fails ([the event bus issue](/issues/panel-entries-lose-event-bus)).
+The form-js editor does not use the package at runtime. It bundles its own copy of the panel, with its own `EventContext` and `LayoutContext` (`#L2071-L2102`). The package's entries read the package's contexts, which are empty inside the editor's panel. So a FEEL entry gets no event bus, and its popup fails ([the event bus issue](/issues/panel-entries-lose-event-bus)).
 
 The fix is a small wrapper that provides the two contexts (`src/formjs/editor/entries.ts#L34-L42`, shortened):
 

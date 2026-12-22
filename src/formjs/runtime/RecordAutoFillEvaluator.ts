@@ -205,7 +205,7 @@ export class RecordAutoFillEvaluator {
 }
 
 /** The cleared value: '' for a text field, whose input keeps showing the old text when given null
- *  (seen on form-js 1.21.2); null for the rest, which clear on null. */
+ *  (seen on form-js 1.21.2 and 2.3.0); null for the rest, which clear on null. */
 function emptyFor(c: Component): unknown {
   return c.type === 'textfield' ? '' : null;
 }

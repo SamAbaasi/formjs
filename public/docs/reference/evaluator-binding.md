@@ -34,7 +34,7 @@ sources:
     ref: "src/formjs/extention/LatestBindingEvaluator.test.ts#L80-L210"
     note: "original test: Binding skips fields owned by Latest Binding"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10151-L10157"
     note: "_setState always emits changed"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -118,7 +118,7 @@ The Binding evaluator is the one that **writes data**. It computes field values 
 
 ## Known issues
 
-- **Redundant writes.** `hasChanges = true` is set for every rule-bearing component on every run, even when nothing changed (`#L222`, `#L234`, `#L246`). Each run then calls `_setState`, which emits `changed` (`@bpmn-io/form-js-viewer dist/index.es.js#L9838-L9844`). Binding ignores its own event, but every other evaluator runs again.
+- **Redundant writes.** `hasChanges = true` is set for every rule-bearing component on every run, even when nothing changed (`#L222`, `#L234`, `#L246`). Each run then calls `_setState`, which emits `changed` (`@bpmn-io/form-js-viewer dist/index.es.js#L10151-L10157`). Binding ignores its own event, but every other evaluator runs again.
 - **Priority mode is bypassed** (above).
 - **Global, leaking DOM listener** for label sync (`#L38-L58`).
 - **Computed, not defaulted.** A bound value overwrites user input on every change (`#L169-L174`).

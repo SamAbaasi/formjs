@@ -23,16 +23,16 @@ sources:
     ref: "src/formjs/fields/index.ts#L25-L43 (Field Guide)"
     note: "radio and checklist registered under the built-in names in the viewer; the editor keeps form-js's own"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4017-L4130"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4189-L4302"
     note: "the built-in Radio and its config"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L950-L985"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1100-L1135"
     note: "useOptionsAsync: options memoized on field.values"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1677-L1700"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1853"
     note: "useCleanupSingleSelectValue: a value that is not among the options is set to null"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6547-L6549"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6758-L6760"
     note: "register overwrites the map entry: the later registration wins"
   - type: source
     ref: "src/formjs/fieldTypes/radio/render/index.js#L7-L95"
@@ -107,13 +107,13 @@ formFields.register('radio', RadioWithRules); // later than the built-in, so it 
 
 Three choices make it a good wrapper:
 
-1. **Same config.** `RadioWithRules.config = Radio.config`. The schema, the Palette entry, the empty value and `sanitizeValue` stay form-js's own (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4119-L4130`). Only the viewer gets the wrapper; the editor keeps the built-in, because option rules need form data, which the editor canvas does not have (`src/formjs/fields/index.ts#L38-L43`).
+1. **Same config.** `RadioWithRules.config = Radio.config`. The schema, the Palette entry, the empty value and `sanitizeValue` stay form-js's own (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4291-L4302`). Only the viewer gets the wrapper; the editor keeps the built-in, because option rules need form data, which the editor canvas does not have (`src/formjs/fields/index.ts#L38-L43`).
 2. **The built-in is a child component.** `<${Radio} …>` gives the built-in its own hooks and its own place in the tree. The original project called it as a plain function, `Radio({ ...props, field: modifiedField, formData })` (`src/formjs/fieldTypes/radio/render/index.js#L77`). Then the built-in's hooks run in the wrapper's hook slots, and they break as soon as the wrapper adds a hook after the call or returns early before it.
-3. **A stable field.** The built-in Radio memoizes its options on `field.values` (`useOptionsAsync`, `#L950-L985`). A new field object on every render means new options on every render, and its cleanup effect runs every time. `useMemo` keyed on the visible values passes the same object while the options stay the same.
+3. **A stable field.** The built-in Radio memoizes its options on `field.values` (`useOptionsAsync`, `#L1100-L1135`). A new field object on every render means new options on every render, and its cleanup effect runs every time. `useMemo` keyed on the visible values passes the same object while the options stay the same.
 
 ## Who clears a hidden answer
 
-When *Low* disappears, the value `low` is not among the options. The built-in Radio already handles that: `useCleanupSingleSelectValue` sets a value that is not an option to `null` (`#L1677-L1700`). The wrapper does nothing extra (`src/formjs/fields/choice.ts#L7-L8`).
+When *Low* disappears, the value `low` is not among the options. The built-in Radio already handles that: `useCleanupSingleSelectValue` sets a value that is not an option to `null` (`#L1830-L1853`). The wrapper does nothing extra (`src/formjs/fields/choice.ts#L7-L8`).
 
 The original wrapper cleared the value itself, after `setTimeout(0)`, with `props.onChange({ field: props.field.key, value: undefined })` (`src/formjs/fieldTypes/radio/render/index.js#L56-L66`). It passed the key string where form-js passes the field object, and `undefined` where form-js uses `null`.
 

@@ -357,7 +357,8 @@ test.describe('lesson walkthroughs', () => {
     await notify.click({ force: true });
     expect(await notify.isChecked()).toBe(before); // FieldLock blocks the click
     await page.getByTestId('fl-lab-status-open').click();
-    await form.getByLabel(/Cost center/).fill('');
+    // the status button imports the form again; a value typed before that import ends is lost
+    await expect(async () => { await form.getByLabel(/Cost center/).fill(''); await page.waitForTimeout(400); expect(await form.getByLabel(/Cost center/).inputValue()).toBe(''); }).toPass();
     await page.getByTestId('fl-lab-status-closed').click();
     await expect(form.getByLabel(/Cost center/)).toBeDisabled();
     await page.getByTestId('fl-lab-submit').click();

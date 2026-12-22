@@ -5,8 +5,8 @@ kind: issue
 status: verified-against-source
 order: 12
 area: Properties Panel
-symptom: "Properties provider does not implement #getGroups(element) API in the console, the panel is blank for some field types, or your group sits above General."
-seen: "4 fix commits in one project over 9 months · no GitHub thread found; the contract is shown in the official blog and example · each case reproduced on 1.21.2"
+symptom: "Properties provider does not implement #getGroups(element) API in the console, the panel or the whole editor is blank, or your group sits above General."
+seen: "4 fix commits in one project over 9 months · no GitHub thread found; the contract is shown in the official blog and example · each case reproduced on 2.3.0"
 summary: "registerProvider takes (provider, priority), a higher priority runs first, and getGroups must return a function that returns the groups array for every field. Register with (this, 500) so the default provider (1000) has already built General, and always return groups."
 keywords: [registerProvider, priority, getGroups, "Properties provider does not implement #getGroups(element) API", General group, general, findIndex, splice, middleware, blank properties panel, empty panel, provider order, "1000", "500", argument order, type default]
 sources:
@@ -20,15 +20,15 @@ sources:
     ref: "Project history: 4 fix commits, 2025-11 to 2026-08"
     note: "a provider registered as (500, this) never ran and was first commented out; a group registered at 2000 ran before General existed and landed at the top; it was moved to 750, and a code comment now explains the order"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9840 (registerProvider(provider, priority), default 1000, console.error without getGroups; providers collected by event priority)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10251 (registerProvider(provider, priority), default 1000, console.error without getGroups; providers collected by event priority)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8293 (event bus: a higher priority is called first)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8501-L8522 (event bus: a higher priority is called first)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9700-L9711 (groups = provider.getGroups(field, editField)(groups), in provider order)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6332-L6343 (groups = provider.getGroups(field, editField)(groups), in provider order)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14250 (the default provider registers at 1000 and appends General, Condition, Validation, …)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14935 (the default provider registers at 1000 and appends General, Condition, Validation, …)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 run for this page in jsdom: registerProvider(500, this) logs the error and adds no group; a provider at 2000 puts its group above General and at 500 below it; a middleware that returns undefined leaves the panel blank and throws Cannot read properties of undefined (reading 'map') below 1000, or groups is not iterable above 1000"
+    ref: "@bpmn-io/form-js-editor@2.3.0 run for this page in Chrome: registerProvider(500, this) logs the error and adds no group; a provider at 2000 puts its group above General and at 500 below it; a middleware that returns undefined for the form itself leaves the whole editor blank (in 1.21.2 only the panel) and throws Cannot read properties of undefined (reading 'map') below 1000, or groups is not iterable above 1000"
   - type: community
     ref: "bpmn-js-properties-panel: registerProvider(priority, provider), the other argument order (bpmn-io/bpmn-js-properties-panel)"
     url: "https://github.com/bpmn-io/bpmn-js-properties-panel/blob/main/src/render/BpmnPropertiesPanelRenderer.js"
@@ -42,17 +42,19 @@ related: [reference/properties-panel-providers, article/05-properties-panel-cont
 ## What you see
 
 - The console says `Properties provider does not implement #getGroups(element) API`, and your group never shows.
-- After you add a provider, the panel is blank for every field type except yours. The console shows `Cannot read properties of undefined (reading 'map')` or `groups is not iterable`.
+- After you add a provider, the whole editor is blank: no palette, no canvas, no panel. In 1.21.2 only the panel is blank. The console shows an uncaught `Cannot read properties of undefined (reading 'map')`, `groups is not iterable` or `updater is not a function`.
+- Or the editor starts, but when you select some field types, the panel keeps showing the groups of the last selection, with the same errors in the console.
 - Your group shows up **above** General, although the code inserts it after `general`.
 
 ## Why it happens
 
-form-js-editor 1.21.2 has `registerProvider(provider, priority)`:
+form-js-editor 2.3.0 has `registerProvider(provider, priority)`, the same as 1.21.2:
 
 - **Provider first.** Code written as `registerProvider(500, this)` passes the number as the provider. `(500).getGroups` is not a function, so form-js logs the error above and ignores the call. The other order is real elsewhere: bpmn-js-properties-panel has `registerProvider(priority, provider)`. In one production project, this provider was first commented out instead of fixed.
 - **A higher priority runs first.** Each provider registers a listener on `propertiesPanel.getProviders` at its priority (default 1000). The event bus calls higher priorities first, and the panel reduces the groups in that order: `groups = provider.getGroups(field, editField)(groups)`.
 - **The default provider builds General.** It registers at 1000 and appends General and the other built-in groups. A provider at 2000 runs before it: `findIndex((g) => g.id === 'general')` is `-1`, `splice(-1 + 1, 0, group)` puts your group at index 0, and General is appended after it. The same project moved such a provider from 2000 to 750.
-- **`getGroups` is middleware.** It must return a function, and that function must return an array for every field. A missing `return groups` for other field types hands `undefined` on. Below 1000 the panel itself gets `undefined` and throws on `map`. Above 1000 the default provider throws `groups is not iterable`. Both leave the panel blank (reproduced here; no thread was found on it). The selected element can also be the form root (`type: 'default'`).
+- **`getGroups` is middleware.** It must return a function, and that function must return an array for every field. A missing `return groups` for other field types hands `undefined` on. Below 1000 the panel itself gets `undefined` and throws on `map`. Above 1000 the default provider throws `groups is not iterable`. A `getGroups` that returns the array itself, not a function, throws `updater is not a function`. All three were reproduced here; no thread was found on them.
+- **The form itself is an element too.** When the editor starts, the selected element is the form root (`type: 'default'`). A provider that forgets it fails at once. In 2.3.0 the panel is drawn in the same Preact tree as the palette and the canvas, so the error takes the whole editor with it.
 
 ## The fix
 
@@ -80,7 +82,7 @@ MyPropertiesProvider.$inject = ['propertiesPanel'];
 
 ## How to check
 
-Select your field: your group sits right under General. Then select a built-in text field and the form itself: their panels look exactly like the plain editor's.
+Select your field: your group sits right under General. Then select a built-in text field and the form itself: their panels look exactly like the plain editor's. We checked this code on 2.3.0 in that way.
 
 ## In this site
 

@@ -37,16 +37,16 @@ sources:
     ref: "src/formjs/runtime/DateTimeValidationEvaluator.ts#L109 (Field Guide)"
     note: "the date rules leave list rows to Form.js"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7792-L7800"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8019-L8027"
     note: "each dynamic list row gets its own expression context: this, parent, i"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L871"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1011-L1021"
     note: "buildExpressionContext adds this, parent, i (and _this_, _parent_, _i_) to the data"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081-L2082"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245-L2246"
     note: "each field instance evaluates conditional.hide in its own context"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9282"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9511-L9546"
     note: "a hidden instance leaves the instance registry, so it is not validated or submitted"
   - type: sample
     ref: "src/samples/lessons/47-groups-and-lists.form.json (Field Guide lesson sample)"
@@ -111,7 +111,7 @@ The evaluators keep one state per key, and FieldLock asks for it by key when it 
 
 ## Rows have their own scope
 
-A rule that belongs to a row needs that row's data. Form.js gives each row its own expression context: `this` is the row, `parent` the context around the list, and `i` the row number (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7792-L7800`, `#L861-L871`). Each field instance evaluates its own `conditional.hide` in that context (`#L2081-L2082`). A hidden instance leaves the instance registry, so Form.js neither validates nor submits it (`#L9247-L9282`). That is why Standard shows *Part number* in the repair row only, and why its submit asks for it there.
+A rule that belongs to a row needs that row's data. Form.js gives each row its own expression context: `this` is the row, `parent` the context around the list, and `i` the row number (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8019-L8027`, `#L1011-L1021`). Each field instance evaluates its own `conditional.hide` in that context (`#L2245-L2246`). A hidden instance leaves the instance registry, so Form.js neither validates nor submits it (`#L9511-L9546`). That is why Standard shows *Part number* in the repair row only, and why its submit asks for it there.
 
 ## Where this site steps aside
 

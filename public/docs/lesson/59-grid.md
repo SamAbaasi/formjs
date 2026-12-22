@@ -53,10 +53,10 @@ sources:
     ref: "src/formjs/fields/panel.ts#L350-L387 (Field Guide)"
     note: "the Grid and Columns groups; one list item per column"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5922-L5931"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6116-L6125"
     note: "FilePicker.config: keyed true, group basic-input, emptyValue null"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233"
     note: "imported data goes through config.sanitizeValue; an empty field gets emptyValue"
   - type: sample
     ref: "src/samples/lessons/59-grid-work-log.form.json (Field Guide lesson sample)"
@@ -105,7 +105,7 @@ The Grid is a new keyed type, `gridfield`. Its value is what you would write by 
 ]
 ```
 
-The config says so: `emptyValue: []`, and `sanitizeValue` keeps only row objects when data is imported (`src/formjs/fields/grid.ts#L182-L196`; form-js calls it for incoming data, upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9904-L9920`). A number column stores numbers: `setCell` turns `"8"` into `8` (`grid.ts#L116-L119`). That is why step 2 checks `work_log.1.hours` for the number `8`.
+The config says so: `emptyValue: []`, and `sanitizeValue` keeps only row objects when data is imported (`src/formjs/fields/grid.ts#L182-L196`; form-js calls it for incoming data, upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10217-L10233`). A number column stores numbers: `setCell` turns `"8"` into `8` (`grid.ts#L116-L119`). That is why step 2 checks `work_log.1.hours` for the number `8`.
 
 The production grid stored the same table by **column**, with an order key (`src/formjs/fieldTypes/gridField/render/Gridfield.js#L757-L775`):
 
@@ -113,7 +113,7 @@ The production grid stored the same table by **column**, with an order key (`src
 "work_log": { "task": ["Replace switch", "Cabling"], "hours": ["3", "14"], "__cols__order__": ["task", "hours"] }
 ```
 
-A process that reads row 2 has to zip the columns again, and every cell is text. Its config spread `FilePicker.config` (`Gridfield.js#L741-L753`), so it inherited `emptyValue: null` and a `create` without any grid settings (upstream `#L5922-L5931`). The Field Guide config is written for the grid, and `create` adds two columns so a grid dropped from the Palette is usable at once.
+A process that reads row 2 has to zip the columns again, and every cell is text. Its config spread `FilePicker.config` (`Gridfield.js#L741-L753`), so it inherited `emptyValue: null` and a `create` without any grid settings (upstream `#L6116-L6125`). The Field Guide config is written for the grid, and `create` adds two columns so a grid dropped from the Palette is usable at once.
 
 ## Columns and their rules
 

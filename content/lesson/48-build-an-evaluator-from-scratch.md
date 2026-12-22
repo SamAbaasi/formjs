@@ -30,12 +30,12 @@ sources:
     note: "Binding, the same idea in the real runtime: a failed evaluation writes nothing, only changed keys are written"
   - type: source
     ref: "src/formjs/runtime/formAccess.ts#L51-L55 (Field Guide)"
-    note: "there is no public way to set data in form-js 1.21, so writes go through _setState"
+    note: "there is no public way to set data in form-js (checked in 2.3.0), so writes go through _setState"
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L136-L178"
     note: "the source Binding loop, which the generated evaluator mirrors"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157"
     note: "_setState always emits changed"
   - type: decision
     ref: "content/meta/lesson-format.md (the evaluator kit: choices, stats and checks)"
@@ -112,7 +112,7 @@ export class AmountEvaluator {
 }
 ```
 
-`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 1.21 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L51-L55`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
+`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 2.3.0 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L51-L55`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
 
 `index.js` is the module, the thing you pass to Form.js:
 

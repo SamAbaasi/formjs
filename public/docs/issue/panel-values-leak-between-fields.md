@@ -26,9 +26,9 @@ sources:
     ref: "Project history: 2 fix commits, 2025-11 to 2025-12"
     note: "custom logic and dropdown entries used fixed ids; editing one field seemed to change another field of the same type; every custom entry id now ends with the field id. How the state moved is inferred; the commits show only the id change."
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6285-L6295 (the bundled panel renders each entry with key: id)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2698-L2708 (the bundled panel renders each entry with key: id)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 package.json (\"@bpmn-io/properties-panel\": \"^3.40.3\")"
+    ref: "@bpmn-io/form-js-editor@2.3.0 package.json (\"@bpmn-io/properties-panel\": \"^3.55.0\"; 1.21.2 had \"^3.40.3\")"
   - type: source
     ref: "src/formjs/editor/entries.ts#L156-L168 (entry ids end with field.id) (Field Guide)"
 related: [reference/properties-panel-providers, article/05-properties-panel-contract, issue/panel-entries-lose-event-bus]
@@ -48,7 +48,7 @@ There are two parts: an upstream bug, and a habit that protects you from this wh
 
 **The upstream bug.** form-js#1461 traced the leak to the panel's commit-on-blur logic. Chromium fires `blur` when a focused input is removed from the page; Firefox does not. So in Chrome, when you selected another field, the old input fired a late `blur`, and the panel wrote its value to the field that was selected by then. The maintainer saw two different DOM nodes there and did not think it was a component reuse problem. Adding keys inside the panel did not help. Ids based on the field id did help: form-js 1.18.0 shipped that as a workaround for custom properties. form-js 1.20.0 then fixed the cause by moving to `@bpmn-io/properties-panel` 3.40.3, and took the workaround out again.
 
-**Entry ids.** The panel renders the entries of a group as `createElement(Component, { ...entry, key: id })`. An entry with the **same id** on two fields (`'myProperty'` instead of `'myProperty-' + field.id`) has the same key before and after a selection change, so Preact may keep the component and only give it new props. Local state, such as text you were typing, can then outlive the switch. This is how Preact keys work; we did not reproduce a leak this way.
+**Entry ids.** The panel renders the entries of a group as `createElement(Component, { ...entry, key: id })`. An entry with the **same id** on two fields (`'myProperty'` instead of `'myProperty-' + field.id`) has the same key before and after a selection change, so Preact may keep the component and only give it new props. Local state, such as text you were typing, can then outlive the switch. We ran this on 2.3.0 in Chrome, with an entry that keeps its text in `useState`. With a fixed id, the text typed for field A was still in the entry after we selected field B. With the field id in the entry id, it was empty. Version 1.21.2 does the same. The value stored in the schema did not leak in either case.
 
 In one production project, entries with fixed ids made state appear to move between two fields of the same type. Two commits, three weeks apart, added the field id to every custom entry id. The commits show only the id change; how the state moved there is inferred.
 

@@ -41,13 +41,13 @@ sources:
     ref: "src/formjs/runtime/FormLogicsRuntime.ts#L55-L62 (Field Guide)"
     note: "the scheduler calls the date/time re-check last, after the rules"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L150-L178"
+    ref: "didi@12.0.0 dist/index.js#L156-L200"
     note: "a service is created when it is first asked for, so __init__ order does not matter for injection"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9706"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10012"
     note: "validate() sets errors with _setState before it returns"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922"
     note: "submit() calls this.validate()"
   - type: sample
     ref: "src/samples/lessons/50-merge-errors.form.json (Field Guide lesson sample)"
@@ -87,7 +87,7 @@ Lesson 49 showed one checker and three callers. Form.js has no hook for your own
 Article 10 and the original project wrap the form's `validate` method and merge two error maps. The date and time validator, shortened (`src/formjs/extention/Validation/DateTimeValidationValidator.js#L11-L13`, `#L39-L61`):
 
 ```js
-eventBus.on('form.init', () => setTimeout(() => {
+eventBus.on('form.init', () => { setTimeout(() => {
   const originalValidate = form.validate.bind(form);
   form.validate = () => {
     const merged = { ...(originalValidate() || {}) };
@@ -96,13 +96,13 @@ eventBus.on('form.init', () => setTimeout(() => {
     }
     return merged;                               // no _setState here
   };
-}, 100));
+}, 100); });
 ```
 
 Three things go wrong with this shape:
 
 1. **It reaches only one caller.** A wrapper on `validate` runs on submit. The change and blur callers never call it. So each source evaluator also wrote errors with `_setState` on every `changed` event, to get live messages.
-2. **The wrapper does not show what it returns.** The original `validate()` already called `_setState({ errors })` with the built-in errors only (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9706`). The date/time wrapper returns the merged map but does not set it. The messages reached the screen through side doors: the grid wrapper, loaded after it (`src/formjs/index.ts#L69-L70`), calls `_setState` with its own merge (`src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L22-L48`), and the date/time validator listens to `submit`, runs `validate()` a second time and sets that result (`DateTimeValidationValidator.js#L22-L28`).
+2. **The wrapper does not show what it returns.** The original `validate()` already called `_setState({ errors })` with the built-in errors only (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10012`). The date/time wrapper returns the merged map but does not set it. The messages reached the screen through side doors: the grid wrapper, loaded after it (`src/formjs/index.ts#L69-L70`), calls `_setState` with its own merge (`src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L22-L48`), and the date/time validator listens to `submit`, runs `validate()` a second time and sets that result (`DateTimeValidationValidator.js#L22-L28`).
 3. **A timer.** The 100 ms after `form.init` guesses when `validate` exists. It is a method of the injected `form`, so it exists in the constructor.
 
 ## The Field Guide: decorate the validator

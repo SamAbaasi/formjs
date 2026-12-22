@@ -25,15 +25,15 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L46"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L362-L470 (loadModule overwrites, bootstrap loads all then inits)"
+    ref: "didi 12.0.0 dist/index.js#L382-L489 (loadModule overwrites, bootstrap loads all then inits)"
   - type: upstream
-    ref: "didi 11.0.1 dist/index.js#L81-L100, #L182-L205 ($inject or parsed argument names)"
+    ref: "didi 12.0.0 dist/index.js#L83-L106, #L205-L227 ($inject or parsed argument names)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9772-L9788, #L9849-L9851 (injector and default modules)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10078-L10094, #L10162-L10164 (injector and default modules)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L14714-L14735, #L14763-L14765"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L15400-L15421, #L15449-L15451"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L9698-L9710, #L9736, #L9820-L9840 (provider priority)"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L6330-L6342, #L10207, #L10231-L10251 (provider priority)"
   - type: article
     ref: "A1 The module system"
     note: "source wins (blueprint §8): a higher panel priority runs first; a missing $inject makes didi parse argument names, it does not silently give undefined"
@@ -61,22 +61,22 @@ form-js builds every `Form` and `FormEditor` from **didi** modules. The extensio
 | FieldLock is the last viewer module, after the user's own modules. | `src/formjs/index.ts#L72-L73` |
 | Two editor modules define the same service name; the later one wins. | `src/formjs/index.ts#L204-L206` |
 
-## didi basics (upstream, didi 11.0.1)
+## didi basics (upstream, didi 12.0.0)
 
 | Rule | What it means here | Ref |
 |---|---|---|
-| `['type', Class]` builds one instance on first `get`. `['value', x]` stores `x`. | Every evaluator is one instance per form. | upstream `didi dist/index.js#L405-L424` |
-| Dependencies come from `$inject`; without it, didi parses the constructor's argument names. | Parsing breaks after minification, so every class sets `$inject`. | upstream `didi dist/index.js#L81-L100`, `#L198-L205` |
+| `['type', Class]` builds one instance on first `get`. `['value', x]` stores `x`. | Every evaluator is one instance per form. | upstream `didi dist/index.js#L425-L444` |
+| Dependencies come from `$inject`; without it, didi parses the constructor's argument names. | Parsing breaks after minification, so every class sets `$inject`. | upstream `didi dist/index.js#L83-L106`, `#L220-L227` |
 | A dotted name such as `config.renderer` resolves the service, then the property. | FieldLock gets the form's container this way. | upstream `didi dist/index.js#L150-L160` |
-| `get(name, false)` returns `null` for a missing service instead of throwing. | The host calls `form.get?.(name, false)?.evaluateAll?.()`. | upstream `didi dist/index.js#L119-L126`; `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891` |
-| `loadModule` writes `providers[key]` for each key; **a later module with the same key overwrites the earlier one**. | See the collision below. | upstream `didi dist/index.js#L405-L424` |
-| `bootstrap` loads **all** modules first, then runs every module's `__init__` in module order. | Constructors in `__init__` run in the order of the `additionalModules` array. | upstream `didi dist/index.js#L455-L470`, `#L342-L357` |
-| A module object listed twice is loaded once. | — | upstream `didi dist/index.js#L435-L448` |
+| `get(name, false)` returns `undefined` for a missing service instead of throwing (`null` in didi 11, which form-js 1.21.2 uses). | The host calls `form.get?.(name, false)?.evaluateAll?.()`. | upstream `didi dist/index.js#L119-L126`; `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L874-L891` |
+| `loadModule` writes `providers[key]` for each key; **a later module with the same key overwrites the earlier one**. | See the collision below. | upstream `didi dist/index.js#L425-L444` |
+| `bootstrap` loads **all** modules first, then runs every module's `__init__` in module order. | Constructors in `__init__` run in the order of the `additionalModules` array. | upstream `didi dist/index.js#L475-L489`, `#L342-L357` |
+| A module object listed twice is loaded once. | — | upstream `didi dist/index.js#L455-L468` |
 | A circular dependency throws. | — | upstream `didi dist/index.js#L167-L170` |
 
-form-js passes `[{ config }, { form }, CoreModule, ...modules, ...additionalModules]` to didi. `config.renderer.container` is the form's own DOM element. The viewer's default `modules` are expression language, expression field, markdown, viewer commands and repeat render. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9772-L9788`, `#L9849-L9851`
+form-js 2.3.0 passes `[{ config }, { form }, TranslateModule, CoreModule, ...modules, ...additionalModules]` to didi (1.21.2 has no `TranslateModule`). `config.renderer.container` is the form's own DOM element. The viewer's default `modules` are expression language, expression field, markdown, viewer commands and repeat render. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L10078-L10094`, `#L10162-L10164`
 
-The editor does the same with `formEditor` instead of `form`, and its defaults include modeling, dragging, selection, palette and the properties panel. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L14714-L14735`, `#L14763-L14765`
+The editor does the same with `formEditor` instead of `form`, and its defaults include modeling, dragging, selection, palette and the properties panel. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L15400-L15421`, `#L15449-L15451`
 
 ## CustomForm (viewer) module order
 
@@ -122,7 +122,7 @@ The constructor also creates the `eventBus._pendingFilesRef` expando, and `impor
 
 The grid validation evaluator is commented out here and registered by its own module instead. `src/formjs/extention/evaluations.ts#L13`, `#L28`, `#L41`
 
-Each constructor subscribes to its events, so listeners are registered in this same order, and on one event (equal priority) LatestBinding's handler runs before Binding's, and Binding's before Disabled's. Most handlers only start a `setTimeout`, so the delays (10–80 ms) decide when the real work runs (see `reference/events`). Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9572`, `#L8272-L8300`
+Each constructor subscribes to its events, so listeners are registered in this same order, and on one event (equal priority) LatestBinding's handler runs before Binding's, and Binding's before Disabled's. Most handlers only start a `setTimeout`, so the delays (10–80 ms) decide when the real work runs (see `reference/events`). Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9834`, `#L8501-L8529`
 
 ## Why FieldLock loads last
 
@@ -142,7 +142,7 @@ FieldLock re-registers every lockable field type with a wrapper, once, in its co
 
 Module order decides construction; the **priority** passed to `registerProvider` decides the order in which providers edit the panel groups.
 
-- A provider registers a listener on `propertiesPanel.getProviders` with its priority (default 1000). Higher priority runs first; the panel then applies providers in that order, each one receiving the groups built so far. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L9736`, `#L9820-L9840`, `#L9698-L9710`
+- A provider registers a listener on `propertiesPanel.getProviders` with its priority (default 1000). Higher priority runs first; the panel then applies providers in that order, each one receiving the groups built so far. Upstream `@bpmn-io/form-js-editor dist/index.es.js#L10207`, `#L10231-L10251`, `#L6330-L6342`
 - So the form-js default provider (1000, loaded with the editor's own modules) runs first and creates `general`. Extension providers at 1000 (Disabled, Readonly, Required, Persistent, ShowLatestValue, Hide if, RecordAutoFill) run next, then Latest Binding at 750, then the 500s (Binding, field-type panels, validation, tab title, API AutoFill). `src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L7-L12`, `src/formjs/extention/BindingEntry/PropertiesProvider.js#L8`
 - The source comment explains why Latest Binding moved from 2000 to 750: at 2000 it ran before `general` existed. `src/formjs/extention/LatestBindingEntry/LatestBindingPropertiesProvider.js#L7-L11`
 
@@ -173,6 +173,6 @@ No file imports these (checked by search), or they are registered but never read
 
 - Same didi pattern and the same order rules: context provider first, FieldLock last. (Blueprint §10 "FieldLock (kept exactly)".)
 - Each lab loads only the modules its lesson needs. (Blueprint §3 "Learning first".)
-- The editor imports the real `@bpmn-io/properties-panel` that form-js-editor 1.21.2 depends on, not the copied 4,420-line file. (Blueprint §3 "Properties Panel version".)
+- The editor imports the real `@bpmn-io/properties-panel` that the form-js editor depends on, not the copied 4,420-line file. (Blueprint §3 "Properties Panel version".)
 - One Preact instance is shared by form-js and every custom renderer; React only inside islands. (Blueprint §3 "Preact + React on one page".)
 - Orphaned files are not rebuilt; they are listed once as "dead code we found". The duplicate service name is not repeated. (Blueprint §9 "Not rebuilt".)

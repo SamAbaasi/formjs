@@ -19,7 +19,7 @@ sources:
   - type: source
     ref: "src/formjs/extention/FieldLock/FieldLock.ts#L1-L144"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1293-L1306"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L1444-L1457"
     note: "form-js also evaluates a readonly string starting with = natively"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators)"
@@ -66,7 +66,7 @@ The Readonly evaluator decides, for every field, whether a rule makes it read-on
 
 ## Legacy `readonly: "=…"`
 
-- Upstream form-js lets `readonly` itself hold a FEEL expression and evaluates it natively (`@bpmn-io/form-js-viewer dist/index.es.js#L1293-L1306`).
+- Upstream form-js lets `readonly` itself hold a FEEL expression and evaluates it natively (`@bpmn-io/form-js-viewer dist/index.es.js#L1444-L1457`).
 - The source still reads such a string as the expression when `readonlyExpression` is empty (`#L80-L83`), and the panel entry still shows it (`src/formjs/extention/ReadonlyEntry/ReadonlyEntry.js#L54-L56`).
 - So a legacy field can be evaluated twice: once natively by form-js and once by this evaluator.
 

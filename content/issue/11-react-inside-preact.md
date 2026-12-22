@@ -24,11 +24,11 @@ sources:
     ref: "Project history: 4 fix commits, 2025-10 to 2025-11"
     note: "container ids built from the field id collided when one field rendered twice; roots are now created once per mount with an instance id, updated with root.render, callbacks kept in refs, and unmounted after a short delay only if the container is gone; the bridge was copied into 6 renderers by 2026-01"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5-L12 (form-js renders with preact, preact/hooks and preact/compat)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5-L12 (form-js renders with preact, preact/hooks and preact/compat)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2145-L2150 (onChange from the renderer: form-js adds field, indexes and fieldInstance itself)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2309-L2314 (onChange from the renderer: form-js adds field, indexes and fieldInstance itself)"
   - type: upstream
-    ref: "react@19 and preact@10.15.1, run for this page in jsdom: a React function with useState rendered by Preact throws Invalid hook call; the island sketch below kept state, used the newest onChange and unmounted with no error"
+    ref: "react@19 and preact@10.29.8, run for this page in Chrome with form-js-viewer 2.3.0: a React function with useState rendered by Preact throws Invalid hook call; the island sketch below kept state, used the newest onChange and unmounted with no error"
   - type: source
     ref: "src/formjs/fields/core.ts#L1-L23 (renderers are Preact components, written with htm) (Field Guide)"
   - type: source
@@ -92,7 +92,7 @@ export function ReactIsland(props) {
 }
 ```
 
-A contributor warned against aliasing the whole host app's `react` to `preact/compat` just to make custom fields work (form-js#1104). No maintainer has endorsed the island pattern in the threads read. The sketch above was run here with React 19 in jsdom: state survived re-renders, the newest `onChange` was called, and hide and show logged no error.
+A contributor warned against aliasing the whole host app's `react` to `preact/compat` just to make custom fields work (form-js#1104). No maintainer has endorsed the island pattern in the threads read. The sketch above was run here in Chrome with React 19 and form-js 2.3.0: state survived re-renders, the newest `onChange` was called, and hide and show logged no error. Hide and show is a new mount: the value comes back from the form data, and state inside the widget starts again.
 
 ## How to check
 

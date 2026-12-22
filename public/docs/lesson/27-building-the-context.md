@@ -30,13 +30,13 @@ sources:
     ref: "src/formjs/runtime/recordHistory.ts#L33-L52 (Field Guide)"
     note: "the mock record the labs use"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L870"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1011-L1020"
     note: "buildExpressionContext: data plus this, parent, i"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1251-L1264"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415"
     note: "useFilteredFormData: values of hidden fields removed, initial data added"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6510-L6516"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6721-L6727"
 related: [article/04-feel-context-type-coercion, reference/feel-context, reference/events, reference/evaluator-binding, lesson/26-feel-in-ten-minutes, lesson/28-types-numbers-ids-null-dates]
 lab:
   type: feel
@@ -72,9 +72,9 @@ A FEEL expression can only read the names it is given. That object of names and 
 
 ## What Form.js gives FEEL
 
-Form.js builds its context from the form itself (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1251-L1264`, `#L6510-L6516`, `#L861-L870`):
+Form.js builds its context from the form itself (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415`, `#L6721-L6727`, `#L1011-L1020`):
 
-- the form data, with the values of hidden fields removed, plus the initial data;
+- the form data without the values of hidden fields, laid over the data the form was opened with. So a hidden field falls back to its imported value, if it had one;
 - `this`, `parent` and `i` for rows of a dynamic list.
 
 Nothing else. Values are as Form.js stores them: text, numbers, lists, and dates as text. Form.js knows nothing about the record, case or task the form belongs to.

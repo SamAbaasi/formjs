@@ -34,16 +34,16 @@ sources:
     ref: "src/book/build/evaluator.ts#L96-L111 (Field Guide)"
     note: "a gate on the data: a changed that did not change the data is not an edit"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2121-L2127"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2285-L2291"
     note: "every field with an initial value validates itself once after it renders"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7438-L7462"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7655-L7686"
     note: "that validation writes the errors with _setState, which emits changed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9635"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9897"
     note: "importSchema itself sets the state once"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2143-L2151"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2307-L2315"
     note: "field.updated carries field, indexes, fieldInstance and value"
   - type: test
     ref: "Field Guide measurement in the dev build: 50 prefilled text fields fire 52 changed events on import; with Form Logics the scheduler ran 52 times"
@@ -82,7 +82,7 @@ Every evaluator so far runs over the whole schema after every `changed`. On a sm
 
 ## Measure first
 
-Article 22 says a 50-field form fires 50 `changed` events on load. That is right, but not for the reason it gives. `importSchema` sets the state **once** (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9635`). Then every field that has an initial value validates itself once after it renders (`#L2121-L2127`), and that validation writes the errors with `_setState`, which emits `changed` (`#L7438-L7462`).
+Article 22 says a 50-field form fires 50 `changed` events on load. That is right, but not for the reason it gives. `importSchema` sets the state **once** (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9897`). Then every field that has an initial value validates itself once after it renders (`#L2285-L2291`), and that validation writes the errors with `_setState`, which emits `changed` (`#L7655-L7686`).
 
 Measured in this site's dev build: 50 prefilled text fields gave **52** `changed` events on import; with Form Logics loaded, the scheduler ran **52** times. Not one of those events changed the data. Count it yourself before you optimise:
 
@@ -104,7 +104,7 @@ eventBus.on('changed', () => {
 });
 ```
 
-To know **which** field changed, listen to `field.updated`. It carries `field`, `indexes`, `fieldInstance` and `value` (`#L2143-L2151`). The `changed` payload is the whole form state and has no `field`.
+To know **which** field changed, listen to `field.updated`. It carries `field`, `indexes`, `fieldInstance` and `value` (`#L2307-L2315`). The `changed` payload is the whole form state and has no `field`.
 
 That is where the source went wrong. Its date evaluator read `const { field } = event` from `changed` and ran when `!field || isDateTimeField(field.id)` (`src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L68-L84`). `field` is always undefined, so the gate never closed: every change ran it, on a timer. Article 22 also describes a `Set` of date keys; the source scans the whole schema on every call instead (`#L101-L111`). The third idea, skip `_setState` when nothing changed, is really there and works (`#L199-L214`).
 

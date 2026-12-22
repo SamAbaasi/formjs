@@ -19,13 +19,13 @@ sources:
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/ReadonlyEvaluator.js#L136-L138"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L2076-L2080 (form read-only beats field disabled)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L2240-L2244 (form read-only beats field disabled)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L1293-L1306 (useReadonly)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L1444-L1457 (useReadonly)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L6540-L6549 (FormFields.register overwrites a type)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L6751-L6760 (FormFields.register overwrites a type)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9772-L9788 (config.renderer.container)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10078-L10094 (config.renderer.container)"
   - type: decision
     ref: "Field Guide blueprint §10 (fx, FEEL & evaluators) — FieldLock (kept exactly)"
 related: [reference/evaluator-disabled, reference/evaluator-readonly, reference/modules-and-di, reference/events, reference/fx-toggle-pattern, reference/schema-keys]
@@ -59,10 +59,10 @@ Source identifiers that carry a domain word are renamed in this doc set (to neut
 
 What this means:
 
-1. **Rule 1.** When the whole form is read-only, every field is read-only and none is disabled, whatever the rules say. This copies form-js, where `disabled = !properties.readOnly && (…)`. `src/formjs/extention/FieldLock/FieldLock.ts#L33-L38`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L2079-L2080`
+1. **Rule 1.** When the whole form is read-only, every field is read-only and none is disabled, whatever the rules say. This copies form-js, where `disabled = !properties.readOnly && (…)`. `src/formjs/extention/FieldLock/FieldLock.ts#L33-L38`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L2243-L2244`
 2. **Rule 2.** Otherwise a lock is the static flag OR the rule. `src/formjs/extention/FieldLock/FieldLock.ts#L40-L43`
 3. A rule can **add** a lock. It can never **remove** a static one: `ruleReadonly: false` with `readonly: true` stays read-only. `src/formjs/extention/FieldLock/FieldLock.ts#L41-L42`
-4. The static flags come from the props form-js already passes. For `readonly`, form-js has already evaluated a FEEL `readonly: "=…"` string itself (`useReadonly`), so a legacy expression in the static key counts on this side too. `src/formjs/extention/FieldLock/FieldLock.ts#L108-L109`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L1293-L1306`
+4. The static flags come from the props form-js already passes. For `readonly`, form-js has already evaluated a FEEL `readonly: "=…"` string itself (`useReadonly`), so a legacy expression in the static key counts on this side too. `src/formjs/extention/FieldLock/FieldLock.ts#L108-L109`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L1444-L1457`
 
 The three test cases: no reason gives an open field; a flag or a rule locks; a readonly form is never "disabled", even with `ruleDisabled: true`. `src/formjs/extention/FieldLock/FieldLock.test.ts#L5-L21`
 
@@ -72,7 +72,7 @@ In its constructor FieldLock walks the private registry `formFields._formFields`
 
 A type is lockable when `type === 'dynamiclist' || config.keyed || !['presentation', 'container'].includes(config.group ?? '')`. `src/formjs/extention/FieldLock/FieldLock.ts#L7`, `src/formjs/extention/FieldLock/FieldLock.ts#L79-L81`
 
-Applied to the form-js 1.21.2 built-ins plus the extension's types (derived from the rule and each type's `config`):
+Applied to the form-js built-ins plus the extension's types (derived from the rule and each type's `config`):
 
 | Wrapped | Why | Not wrapped |
 |---|---|---|
@@ -83,7 +83,7 @@ Applied to the form-js 1.21.2 built-ins plus the extension's types (derived from
 
 Refs: extension `table` config `src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L612-L616`; dropdown `src/formjs/fieldTypes/dropdown/render/DropdownFieldRenderer.js#L551-L555`; attachment `src/formjs/fieldTypes/attachment/render/FileUploadFieldRenderer.js#L184-L190`; image list `src/formjs/fieldTypes/ImageViewField/render/ImageViewFieldRenderer.js#L220-L226`. The grid type spreads the built-in file picker config, so it is keyed too. `src/formjs/fieldTypes/gridField/render/Gridfield.js#L741-L742`
 
-`formFields.register(type, …)` simply overwrites the entry for that type, which is why re-registering works. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L6547-L6549`
+`formFields.register(type, …)` simply overwrites the entry for that type, which is why re-registering works. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L6758-L6760`
 
 ## The wrapper: `_withLock`
 
@@ -96,7 +96,7 @@ Refs: extension `table` config `src/formjs/fieldTypes/table/render/TableFieldRen
 5. It renders the original component with `{...props, ...resolveFieldLock({ formReadonly: form._getState().properties?.readOnly, readonly: props.readonly, disabled: props.disabled, ...rules })}`. `src/formjs/extention/FieldLock/FieldLock.ts#L104-L112`
 6. It copies `LockedField.config = Component.config`, so the palette, the editor and FieldLock's own type check still see the original config. `src/formjs/extention/FieldLock/FieldLock.ts#L115`
 
-Note (derived from upstream): form-js's own `FormField` wrapper replaces `onChange` with a no-op only for its own `disabled || readonly`. A lock that comes only from a rule therefore relies on the component honouring the `readonly`/`disabled` props, plus the DOM guard below. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L2157-L2167`
+Note (derived from upstream): form-js's own `FormField` wrapper replaces `onChange` with a no-op only for its own `disabled || readonly`. A lock that comes only from a rule therefore relies on the component honouring the `readonly`/`disabled` props, plus the DOM guard below. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L2321-L2331`
 
 ## Why it must load last
 
@@ -110,7 +110,7 @@ Browsers ignore `readonly` on checkboxes, radios and file inputs. A click, Space
 
 - FieldLock adds capture-phase `click` and `change` listeners on the form container. `src/formjs/extention/FieldLock/FieldLock.ts#L136-L137`
 - If the target matches `input:is([type="checkbox"], [type="radio"], [type="file"])` and sits inside `.fjs-form-field:is(.fjs-readonly, .fjs-disabled)`, it calls `preventDefault()` and `stopPropagation()`. `src/formjs/extention/FieldLock/FieldLock.ts#L9-L10`, `src/formjs/extention/FieldLock/FieldLock.ts#L127-L134`
-- The container is `config.renderer.container`, the element form-js creates for this form, so the guard is scoped to one form (unlike the `document` lookups of Hide, Required and Persistent). `src/formjs/extention/FieldLock/FieldLock.ts#L59`, `src/formjs/extention/FieldLock/FieldLock.ts#L76`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9779-L9788`
+- The container is `config.renderer.container`, the element form-js creates for this form, so the guard is scoped to one form (unlike the `document` lookups of Hide, Required and Persistent). `src/formjs/extention/FieldLock/FieldLock.ts#L59`, `src/formjs/extention/FieldLock/FieldLock.ts#L76`; upstream `@bpmn-io/form-js-viewer dist/index.es.js#L10085-L10094`
 
 ## What FieldLock does not do
 

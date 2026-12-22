@@ -31,11 +31,11 @@ sources:
     ref: "Project history: 4 fix commits, 2025-10 to 2026-01"
     note: "rules listened to form.rendered, which nothing fired for three months, and to editor-only events in the viewer; each rule also started with a 50 to 100 ms timer after form.init"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9572, #L9606-L9635, #L9843 (form.init fires in the constructor; importSchema sets state, then fires import.done; _setState fires changed)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9834, #L9868-L9897, #L10156 (form.init fires in the constructor; importSchema sets state, then fires import.done; _setState fires changed)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2128-L2142, #L4222, #L7999-L8008 (formField.blur, formField.focus and formField.search; on() takes an optional priority)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2292-L2306, #L4395, #L8228-L8237 (formField.blur, formField.focus and formField.search; on() takes an optional priority)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9674-L9676 (propertiesPanel.updated is fired by the editor's panel)"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6310-L6312 (propertiesPanel.updated is fired by the editor's panel)"
   - type: source
     ref: "src/formjs/fields/core.ts#L44-L56 (useFormData) (Field Guide)"
 related: [reference/events, article/15-event-bus-communication-layer, issue/changed-setstate-loop, issue/no-provider-in-editor]
@@ -53,12 +53,13 @@ related: [reference/events, article/15-event-bus-communication-layer, issue/chan
 
 **No bus at all.** A field renderer registered with `formFields.register(type, Component)` is a function component. Inside it, `this` is not your module, so `this._eventBus.on('changed', …)` either throws or never subscribes. In one production project, dependent dropdowns did nothing for weeks because of this. Five commits later, one class-level `changed` listener handed the data to every mounted field.
 
-**An event nobody fires.** In 1.21.2 the viewer fires:
+**An event nobody fires.** In 2.3.0 the viewer fires, among others:
 
 - `form.init` in the constructor, before any schema is imported;
 - `import.done` after `importSchema` has set the state;
 - `changed` after every state change;
-- `formField.focus`, `formField.blur` and `formField.search` from fields.
+- `formField.focus`, `formField.blur` and `formField.search` from fields;
+- `signal` when the user clicks a button with `action: 'signal'` (new in 2.3.0).
 
 It never fires `form.rendered`. In the same project, rules listened to `form.rendered` for three months before anything fired it. Panel and drag events come only from the editor's injector, so a viewer listener for them waits forever. Every rule also started with a 50 to 100 ms timer after `form.init`, as a guess at when the state would be ready.
 
@@ -69,12 +70,12 @@ Get the bus from the injector, at the right level:
 ```js
 // 1. From outside
 const eventBus = form.get('eventBus');
-eventBus.on('import.done', () => applyRules(form._getState()));   // the schema is there now
+eventBus.on('import.done', () => { applyRules(form._getState()); });   // the schema is there now
 
 // 2. In a module: inject it
 class MyRules {
   constructor(eventBus) {
-    eventBus.on('changed', ({ data }) => this.update(data));        // priority is optional
+    eventBus.on('changed', ({ data }) => { this.update(data); });   // priority is optional
   }
 }
 MyRules.$inject = ['eventBus'];
@@ -92,6 +93,8 @@ function useFormData() {
   return data;
 }
 ```
+
+Keep the braces in the first two listeners. When a listener returns a value, the event bus stops the event, and the listeners after it never run. In our test on 2.3.0 a module with `eventBus.on('changed', () => 1)` left the form empty, because form-js's own renderer listens to `changed` too. Version 1.21.2 does the same.
 
 If you need a "rendered" moment, fire your own event after `await form.importSchema(...)`, or listen to `import.done`. Do not guess with timers.
 

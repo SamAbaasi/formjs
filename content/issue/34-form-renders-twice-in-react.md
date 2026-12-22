@@ -19,9 +19,9 @@ sources:
     url: "https://forum.bpmn.io/t/bpmnjs-in-functional-react-component/8635"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9589-L9604 (destroy)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9851-L9866 (destroy)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9640 (importSchema)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9902 (importSchema)"
 related: [issue/keyboardevent-is-not-defined-ssr, issue/react-inside-preact, issue/typed-text-disappears, lesson/02-embed-a-form-import-data-submit]
 ---
 
@@ -72,7 +72,7 @@ For the editor, use `FormEditor` in the same way and keep the instance in a ref,
 
 ## How to check
 
-Wrap the component in `<StrictMode>` and count: `document.querySelectorAll('.fjs-container').length` must be 1. We got 2 without the cleanup and 1 with it, in Chrome with React 19 and form-js 1.21.2. We also typed a value and rendered the parent again: the value stayed.
+Wrap the component in `<StrictMode>` and count: `document.querySelectorAll('.fjs-container').length` must be 1. We got 2 without the cleanup and 1 with it, in Chrome with React 19 and form-js 2.3.0. We also typed a value and rendered the parent again: the value stayed. With a new `schema` object on every render, the typed value was gone. The editor in the same kind of component showed once and kept an added field.
 
 Using React **inside** a field is another topic: see [React inside Preact](/issues/react-inside-preact).
 

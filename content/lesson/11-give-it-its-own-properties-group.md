@@ -16,19 +16,19 @@ sources:
   - type: article
     ref: "A2 Building your first custom field (four layers)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9820-L9840"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10231-L10251"
     note: "registerProvider(provider, priority = 1000): a listener on propertiesPanel.getProviders; _getProviders fires it"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L457-L485"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L503-L531"
     note: "EventBus: listeners are ordered from high to low priority; equal priorities keep their order"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9698-L9711"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6330-L6343"
     note: "editField = modeling.editFormField; groups = reduce over the providers, each updater gets the groups so far"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14206-L14251"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14891-L14936"
     note: "the default provider: registerProvider(this) at 1000, General first, entries filtered by isDefaultVisible"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L5186-L5197"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L9969-L9980"
     note: "editFormField: one formField.edit command for one key or an object of keys"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L1229-L1244"
@@ -106,7 +106,7 @@ It goes into the **editor's** `additionalModules` only. The viewer has no panel 
 
 ## How the panel uses it
 
-For the selected field, the panel asks every provider for an updater and runs them in turn, each on the result of the one before (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L9698-L9711`):
+For the selected field, the panel asks every provider for an updater and runs them in turn, each on the result of the one before (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6330-L6343`):
 
 ```js
 groups = providers.reduce((groups, provider) => provider.getGroups(field, editField)(groups), []);
@@ -114,7 +114,7 @@ groups = providers.reduce((groups, provider) => provider.getGroups(field, editFi
 
 So a provider can add, reorder, replace or remove groups, but only those that exist when its turn comes. That is set by the priority.
 
-`registerProvider(provider, priority)` adds a listener with that priority; the default is 1000 (`#L9820-L9840`). The event bus calls listeners **from high to low** priority, and equal priorities in the order they were added (`#L457-L485`). The default provider registers without a priority, so at 1000 (`#L14206-L14210`), and builds General and the other built-in groups.
+`registerProvider(provider, priority)` adds a listener with that priority; the default is 1000 (`#L10231-L10251`). The event bus calls listeners **from high to low** priority, and equal priorities in the order they were added (`#L503-L531`). The default provider registers without a priority, so at 1000 (`#L14891-L14895`), and builds General and the other built-in groups.
 
 | Priority | Runs | Sees |
 |---|---|---|
@@ -141,7 +141,7 @@ function MaxEntry({ element: field, id, editField }) {
 
 - **The id** must be unique on the page. The panel finds each entry's DOM node with `[data-entry-id="…"]` in the whole document to set the group's "edited" dot (`#L1229-L1244`). Adding `field.id` keeps it unique.
 - **`isEdited`** gets that entry's input and says whether to show the dot.
-- **`editField`** is `modeling.editFormField` (`#L9698`). One call is one `formField.edit` command, for one key or for an object of keys (`#L5186-L5197`). So one call is one undo step. To change two keys together, pass `{ a: 1, b: 2 }` in one call; two calls need two Undo clicks (lesson 32).
+- **`editField`** is `modeling.editFormField` (`#L6330`). One call is one `formField.edit` command, for one key or for an object of keys (`#L9969-L9980`). So one call is one undo step. To change two keys together, pass `{ a: 1, b: 2 }` in one call; two calls need two Undo clicks (lesson 32).
 
 ## What to remember
 

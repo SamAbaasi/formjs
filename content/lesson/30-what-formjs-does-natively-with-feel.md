@@ -7,47 +7,47 @@ order: 30
 part: 4
 tracks: [feel]
 minutes: 12
-summary: "Form.js 1.21.2 already runs FEEL for Hide if, Read only, the expression field, options, validation limits and text templates, with the form data as context; Required and Disabled are plain switches. Knowing this tells you when you need an extension at all."
+summary: "Form.js already runs FEEL for Hide if, Read only, the expression field, options, validation limits and text templates, with the form data as context; Required and Disabled are plain switches. Knowing this tells you when you need an extension at all."
 keywords: [Form.js, native FEEL, conditional.hide, readonly, expression field, computeOn, valuesExpression, validate.min, templating, "{{ }}", FeelExpressionLanguage, unary test, Standard mode, hidden fields not validated, required when visible]
 sources:
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555-L6556"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767"
     note: "EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: every schema key Form.js reads as FEEL or as a template"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L228-L302"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L337-L411"
     note: "FeelExpressionLanguage: isExpression, evaluate, evaluateUnaryTest; errors fire an error event and give null"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L316-L318"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L425-L427"
     note: "a template is a text that starts with = or contains {{ }}"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1293-L1306"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1444-L1457"
     note: "useReadonly: a FEEL readonly counts only when the result is exactly true"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2079-L2082"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2243-L2246"
     note: "disabled is a plain flag; conditional.hide is a unary test"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5165"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5301-L5347"
     note: "the expression field and computeOn"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9707"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10013"
     note: "validate(): only rendered (not hidden) keyed fields, disabled fields skipped"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196"
     note: "_getSubmitData(): the same field instances, disabled fields skipped"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9282"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9511-L9546"
     note: "syncInstance: a hidden field has no instance"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10423-L10445"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10845-L10868"
     note: "Disabled: a ToggleSwitchEntry, no fx"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12438-L12466"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12930-L12959"
     note: "Read only: a FeelToggleSwitchEntry with feel optional"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12550-L12591"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L13045-L13087"
     note: "Hide if: a FeelEntry with feel required, in the Condition group"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13703-L13717"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14362-L14377"
     note: "Required: a CheckboxEntry in the Validation group"
   - type: sample
     ref: "sample/starter-service-request"
@@ -81,7 +81,7 @@ steps:
 
 # What Form.js does natively with FEEL
 
-Before you write an extension, know what Form.js already does. Form.js 1.21.2 runs FEEL for more properties than most people think, and for fewer than most forms need. This lesson draws the line.
+Before you write an extension, know what Form.js already does. Form.js runs FEEL for more properties than most people think, and for fewer than most forms need. This lesson draws the line.
 
 ## What you will do
 
@@ -90,7 +90,7 @@ Before you write an extension, know what Form.js already does. Form.js 1.21.2 ru
 
 ## Where Form.js reads FEEL
 
-Form.js keeps one list of schema keys that may hold FEEL, and one list of keys that may hold templates (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6555-L6556`). In short:
+Form.js keeps one list of schema keys that may hold FEEL, and one list of keys that may hold templates (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767`). In short:
 
 | What | Schema key | Kind | Panel |
 |---|---|---|---|
@@ -103,22 +103,22 @@ Form.js keeps one list of schema keys that may hold FEEL, and one list of keys t
 
 Two common properties are **not** on the list:
 
-- **Required** is a checkbox in Validation that writes `validate.required: true` (editor `dist/index.es.js#L13703-L13717`).
-- **Disabled** is a plain toggle (editor `#L10423-L10445`), and the viewer reads it as a plain flag (viewer `#L2079-L2080`).
+- **Required** is a checkbox in Validation that writes `validate.required: true` (editor `dist/index.es.js#L14362-L14377`).
+- **Disabled** is a plain toggle (editor `#L10845-L10868`), and the viewer reads it as a plain flag (viewer `#L2243-L2244`).
 
 There is also no way to compute the value of a *visible* input field, and no "keep this value when hidden".
 
 ## How Form.js runs it
 
-- A value is FEEL when it is a string that starts with `=` (`#L228-L230`). Form.js cuts off the `=` and runs the rest with its own engine, @bpmn-io/feelin (`#L262-L277`).
-- Hide if and a FEEL Read only run as **unary tests** (`#L287-L302`, `#L2081`, `#L1293-L1306`). A boolean expression gives its boolean, with one trap: a comparison with an **empty** field gives `null`, and a unary test counts `null` as a match. So Hide if `visitors > 10` hides the field while *Visitors* is empty (feelin 4.6.0: `unaryTest('visitors > 10', { visitors: null })` is `true`; lesson 49). Write `visitors != null and visitors > 10` when empty must mean "show".
-- An error does not stop the form. Form.js fires an `error` event (`#L262-L302`). After an error, Hide if shows the field; a FEEL Read only counts only when the result is exactly `true` (`#L1303-L1305`).
+- A value is FEEL when it is a string that starts with `=` (`#L337-L339`). Form.js cuts off the `=` and runs the rest with its own engine, @bpmn-io/feelin (`#L371-L386`).
+- Hide if and a FEEL Read only run as **unary tests** (`#L396-L411`, `#L2245`, `#L1444-L1457`). A boolean expression gives its boolean, with one trap: a comparison with an **empty** field gives `null`, and a unary test counts `null` as a match. So Hide if `visitors > 10` hides the field while *Visitors* is empty (feelin 4.6.0: `unaryTest('visitors > 10', { visitors: null })` is `true`; lesson 49). Write `visitors != null and visitors > 10` when empty must mean "show".
+- An error does not stop the form. Form.js fires an `error` event (`#L371-L411`). After an error, Hide if shows the field; a FEEL Read only counts only when the result is exactly `true` (`#L1454-L1456`).
 - The context is the form data, with hidden fields' values removed (lesson 27). No host record, no type changes, dates as text.
-- A template is a text that starts with `=` or contains `{{ }}` (`#L316-L318`), so `**Record {{record_number}}**` in a text field works when the data has `record_number`.
+- A template is a text that starts with `=` or contains `{{ }}` (`#L425-L427`), so `**Record {{record_number}}**` in a text field works when the data has `record_number`.
 
 ## Hidden fields are not validated
 
-When Hide if is true, Form.js does not render the field and keeps no instance of it (`#L2152`, `#L9247-L9282`). `validate()` (`#L9672-L9707`) and the submitted data (`#L9863-L9883`) only use field instances. So a hidden field is not validated and not submitted.
+When Hide if is true, Form.js does not render the field and keeps no instance of it (`#L2316`, `#L9511-L9546`). `validate()` (`#L9978-L10013`) and the submitted data (`#L10176-L10196`) only use field instances. So a hidden field is not validated and not submitted.
 
 That gives a native pattern: **`validate.required` plus Hide if = "required when visible"**. It is example E08, used by `sample/field-visit-accept`. The lab builds it on *Minutes spent*.
 

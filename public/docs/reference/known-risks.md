@@ -25,11 +25,11 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L601-L1098"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9553-L9575 (form.init fires once per Form)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9815-L9837 (form.init fires once per Form)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (changed payload has no field)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157 (changed payload has no field)"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L404-L470 (later service definition wins)"
+    ref: "didi@12.0.0 dist/index.js#L424-L489 (later service definition wins)"
   - type: decision
     ref: "Field Guide blueprint §3 (Decisions), §9 (Components), §10 (Behaviour we change on purpose)"
 related: [reference/feel-engine-and-fallbacks, reference/feel-context, reference/feel-traps, reference/fx-toggle-pattern, reference/evaluator-binding, reference/evaluator-required, reference/evaluator-hide, reference/field-lock, reference/components, reference/validation, reference/autofill, reference/properties-panel-providers, reference/modules-and-di, reference/events, decision/not-in-v1, decision/licence]
@@ -84,7 +84,7 @@ What this means:
 
 ## 2. Private form-js internals
 
-form-js 1.21.2 has no public `setData` or `setErrors`. The source reads and writes private fields:
+form-js has no public `setData` or `setErrors` (checked in 1.21.2 and 2.3.0). The source reads and writes private fields:
 
 | Internal | Used for | Examples |
 |---|---|---|
@@ -92,7 +92,7 @@ form-js 1.21.2 has no public `setData` or `setErrors`. The source reads and writ
 | `form._setState` (write) | data, errors, even schema | `src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L250`, `src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L197`, `src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L45`, `src/formjs/logics/useFormLogicEngine.ts#L35` |
 | `form._getState` | initial data, properties | `src/formjs/extention/FieldLock/FieldLock.ts#L107`, `src/formjs/fieldTypes/select/render/useFieldOptions.js#L23` |
 | `formFields._formFields` | wrap every registered type | `src/formjs/extention/FieldLock/FieldLock.ts#L70` |
-| `form._options.externalData` | current record id | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L75` — this field does not exist in form-js 1.21.2 |
+| `form._options.externalData` | current record id | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L75` — this field does not exist in form-js |
 | `formEditor._schema` | list other fields in the panel | `src/formjs/fieldTypes/table/propertiesPanel/TablePropertiesProvider.js#L732` |
 | `form.validate` replaced | add custom errors | `src/formjs/extention/Validation/DateTimeValidationValidator.js#L37-L61`, `src/formjs/extention/GridFieldValidation/GridFieldValidationValidator.js#L22-L48` |
 | event-bus expandos | pending files and host context | `src/formjs/index.ts#L82-L89`, `src/formjs/components/FileUpload/FileUpload.tsx#L91-L106` |
@@ -114,9 +114,9 @@ The full list of lines is in the source audit (per audit).
 | 7 | Required reads `form._state.readOnly`, which does not exist (form-js keeps it in `properties.readOnly`); the datetime field reads `field.required` instead of `field.validate.required` | `src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L128`; `src/formjs/components/DateTime/DateTime.tsx#L28` | datetime reads `validate.required` (blueprint §9); the rebuilt evaluator reads public form properties |
 | 8 | The Binding entry id is `feel-expression` for every field, not unique per field | `src/formjs/extention/BindingEntry/BindingEntry.js#L21` | ids with the field id in the rebuild |
 | 9 | RecordAutoFill panel entries call hooks after an early `return null`, so the hook order changes when the behaviour changes | `src/formjs/fieldTypes/common/propertiesPanel/(record auto-fill provider).js#L608-L622`, `#L704-L718`, `#L744-L758`, `#L784-L790`, `#L889-L895`, `#L1006-L1011`, `#L1097-L1098` | entries rebuilt with hooks first, then the early return |
-| 10 | Two editor modules define the same service `imageViewPropertiesProvider`; the later (`image`) one wins and the `newImageView` panel groups never appear | `src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L4-L7`, `src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/index.js#L5-L8`; upstream `didi@11.0.1 dist/index.js#L404-L470` | unique service names; the "Start-up order and service name collisions" lesson (blueprint §7, Part 1) |
+| 10 | Two editor modules define the same service `imageViewPropertiesProvider`; the later (`image`) one wins and the `newImageView` panel groups never appear | `src/formjs/fieldTypes/ImageViewField/propertiesPanel/index.js#L4-L7`, `src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/index.js#L5-L8`; upstream `didi@12.0.0 dist/index.js#L424-L489` | unique service names; the "Start-up order and service name collisions" lesson (blueprint §7, Part 1) |
 | 11 | `ImageViewFieldForm/render/index.js` is a copy of a provider class, not a renderer; as a viewer module it only registers a stray `$inject` provider | `src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L46`, `src/formjs/index.ts#L65` | not rebuilt (dead code list, blueprint §9) |
-| 12 | ~~`form.validate` patches stack on re-import~~ **Wrong.** `form.init` fires once per `Form` instance, in the constructor, so each validator patches once. The real chain is two wrappers, `Grid(DateTime(original))` | `src/formjs/extention/Validation/DateTimeValidationValidator.js#L11-L13`; upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9572` | the "merge-errors pattern" lesson shows the real chain (blueprint §7, Part 7); see `reference/validation` |
+| 12 | ~~`form.validate` patches stack on re-import~~ **Wrong.** `form.init` fires once per `Form` instance, in the constructor, so each validator patches once. The real chain is two wrappers, `Grid(DateTime(original))` | `src/formjs/extention/Validation/DateTimeValidationValidator.js#L11-L13`; upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9834` | the "merge-errors pattern" lesson shows the real chain (blueprint §7, Part 7); see `reference/validation` |
 | 13 | The Binding evaluator adds a `document`-level `dropdown:labelSelected` listener in its constructor (once per form) and never removes it; every form on the page reacts to every event | `src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L38-L58` | listeners bound to the form's event bus and removed on destroy (article 15 correction, blueprint §8) |
 | 14 | Hide, Required, Persistent and Show-latest-value find inputs with `document.querySelector`, which is not limited to the form; two forms on one page can collide | `src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L161-L171`, `src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L359-L369`, `src/formjs/extention/FeelRuntimeEvaluator/PersistentEvaluator.js#L184-L194`, `src/formjs/extention/FeelRuntimeEvaluator/ShowLatestValueEvaluator.js#L181-L191` | "lookups scoped to the form, not the whole page" (blueprint §10) |
 | 15 | Every number-like string becomes a number in the FEEL context (`"007"` → `7`) | `src/formjs/extention/FeelContextProvider.js#L56-L58` | identifiers stay text, and the lesson explains why (blueprint §10) |
@@ -143,9 +143,9 @@ The audit listed Hide, Required and Persistent for #14. Show-latest-value does t
 | RecordAutoFill and API AutoFill have no in-flight dedupe and no stale-response guard | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L306`, `#L534`; `src/formjs/logics/useFormLogicEngine.ts#L188-L219` | the lab adds both and shows the race with controlled delays (blueprint §8, screen S7) |
 | RecordAutoFill re-fills dependants on every change, overwriting user edits; changes during a fetch are dropped | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L54`, `#L181-L250` | shown in the Data & AutoFill lab; see `reference/autofill` |
 | RecordAutoFill builds its watch map once, 50 ms after construction | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L34-L37`, `#L57-L62` | see `reference/autofill` |
-| API AutoFill shows loading by changing `description` and re-importing the whole schema, which resets errors and `initialData` | `src/formjs/logics/useFormLogicEngine.ts#L68-L99`; upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9622` | API AutoFill moves into a DI module (blueprint §10) |
+| API AutoFill shows loading by changing `description` and re-importing the whole schema, which resets errors and `initialData` | `src/formjs/logics/useFormLogicEngine.ts#L68-L99`; upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9884` | API AutoFill moves into a DI module (blueprint §10) |
 | AutoFill dates go through `toISOString()`, so a date can move by a day | `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L876-L911` | dates as FEEL temporals; value format documented (blueprint §9, §10) |
-| The `changed` filter in the validation evaluators never filters (no `field` in the payload) | `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L84`; upstream `dist/index.es.js#L9838-L9844` | measured with a counter in the lesson (blueprint §8, article 22) |
+| The `changed` filter in the validation evaluators never filters (no `field` in the payload) | `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L84`; upstream `dist/index.es.js#L10151-L10157` | measured with a counter in the lesson (blueprint §8, article 22) |
 | Custom validation errors stay on hidden or disabled fields | `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L154-L156`, `src/formjs/extention/GridFieldValidation/GridFieldValidationEvaluator.js#L119-L120` | see `reference/validation` |
 | Evaluators search only `group` children, not dynamic lists | `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L113-L125` | "evaluators also walk dynamic lists" (blueprint §9, §10) |
 
@@ -158,7 +158,7 @@ The audit listed Hide, Required and Persistent for #14. Show-latest-value does t
 | The upload handler reports results with `alert()` | `src/formjs/index.ts#L157-L177` | upload through a mock host adapter (blueprint §9) |
 | The image list formats dates in a fixed IANA timezone and has non-English UI strings | `src/formjs/components/FormImageUploader/captureUtils.ts#L137-L155` | English UI strings, no fixed timezone, location only with consent (blueprint §9) |
 | The datetime field uses the host's date picker | `src/formjs/components/DateTime/DateTime.tsx#L1-L3` | a neutral picker (blueprint §9) |
-| The properties panel is a 4,420-line copy of the package | `src/formjs/propertiesPanel.js#L4419-L4420` | import the version form-js-editor 1.21.2 depends on (blueprint §3) |
+| The properties panel is a 4,420-line copy of the package | `src/formjs/propertiesPanel.js#L4419-L4420` | import the version the form-js editor depends on (blueprint §3) |
 
 ## 7. Dead code
 

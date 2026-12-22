@@ -32,22 +32,22 @@ sources:
     ref: "src/formjs/index.ts#L12-L14 (Field Guide)"
     note: "FieldLockModule last"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2066-L2080"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2230-L2244"
     note: "FormField takes the component from formFields, works out readonly and disabled"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2152-L2170"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2316-L2334"
     note: "form-js hides with its own condition; locked fields get no-op handlers"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L3153-L3157"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3318-L3322"
     note: "Group: palette group container"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4594-L4599"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4768-L4773"
     note: "Dynamic list: also a container"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L7728-L7731"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L7953-L7955"
     note: "the dynamic list's Add button uses readonly and disabled"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6751-L6764"
     note: "FormFields: register() replaces a type"
   - type: sample
     ref: "src/samples/lessons/40-fieldlock-locks.form.json (Field Guide lesson sample)"
@@ -84,7 +84,7 @@ An evaluator only keeps states (lesson 38). Something has to turn "the rule says
 
 ## A wrapper around every field type
 
-Form.js renders a field with the component it finds in `formFields` for the field's type, and passes it `readonly`, `disabled` and `onChange` (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2066-L2080`, `#L2159-L2170`). `register()` simply replaces a type (`#L6540-L6553`). FieldLock uses that (`src/formjs/runtime/FieldLock.ts#L43-L51`):
+Form.js renders a field with the component it finds in `formFields` for the field's type, and passes it `readonly`, `disabled` and `onChange` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2230-L2244`, `#L2323-L2334`). `register()` simply replaces a type (`#L6751-L6764`). FieldLock uses that (`src/formjs/runtime/FieldLock.ts#L43-L51`):
 
 ```ts
 for (const type of listFieldTypes(formFields, builtInFormFields)) {
@@ -112,17 +112,17 @@ return { readonly: !!(readonly || ruleReadonly), disabled: !!(disabled || ruleDi
 
 That is `resolveFieldLock` (`src/formjs/runtime/lock.ts#L23-L26`), the same rule as the source (`src/formjs/extention/FieldLock/FieldLock.ts#L35-L44`). The OR is why a rule cannot unlock. Inside the Read-only evaluator, the rule wins over the static flag, so its state is `false` (lesson 38). But Form.js passed `readonly: true` from the schema, and `true || false` is `true`. The fx toggle writes either the static key or the rule, never both (lesson 32). You meet *Site code* in hand-written or older schemas.
 
-When a rule locks a field, the wrapper also passes `onChange`, `onBlur` and `onFocus` that do nothing (`src/formjs/runtime/FieldLock.ts#L83-L91`). Form.js does this for its own locks (`#L2164-L2166` upstream), but it decides before the wrapper runs, so it cannot see the rules. A custom component that ignores `readonly` still cannot write a value.
+When a rule locks a field, the wrapper also passes `onChange`, `onBlur` and `onFocus` that do nothing (`src/formjs/runtime/FieldLock.ts#L83-L91`). Form.js does this for its own locks (`#L2328-L2330` upstream), but it decides before the wrapper runs, so it cannot see the rules. A custom component that ignores `readonly` still cannot write a value.
 
 ## What can be locked
 
-`isLockable` (`src/formjs/runtime/lock.ts#L29-L31`) skips the palette groups `presentation` and `container`, unless the type is keyed. A group is a container (upstream `#L3153-L3157`), so a disabled rule on a group locks nothing. The Disabled evaluator still keeps a state for it (it keeps one for every key or id), and the inspector shows that state as "disabled". The fields inside are not touched: put the rule on each field. A dynamic list is a container too (`#L4594-L4599`), but `isLockable` names it: its **Add new** button reads the `readonly` and `disabled` props (`#L7728-L7731` upstream).
+`isLockable` (`src/formjs/runtime/lock.ts#L29-L31`) skips the palette groups `presentation` and `container`, unless the type is keyed. A group is a container (upstream `#L3318-L3322`), so a disabled rule on a group locks nothing. The Disabled evaluator still keeps a state for it (it keeps one for every key or id), and the inspector shows that state as "disabled". The fields inside are not touched: put the rule on each field. A dynamic list is a container too (`#L4768-L4773`), but `isLockable` names it: its **Add new** button reads the `readonly` and `disabled` props (`#L7953-L7955` upstream).
 
 The source wrapped only the lockable types (`src/formjs/extention/FieldLock/FieldLock.ts#L70-L81`). The Field Guide wraps every type, because the wrapper also hides fields.
 
 ## Hidden by a rule
 
-Form.js evaluates `conditional.hide` itself, but only with the form data (`#L2152-L2155` upstream). The Hide evaluator uses the full Form Logics context, so a rule may read a record key such as `record_status`. When it says hidden, the wrapper renders a hidden marker instead of the field (`src/formjs/runtime/FieldLock.ts#L77-L80`). It stays inside this form. The source set `style.display = "none"` on an element it found with `document.querySelector` (`src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L135-L182`), which could match a field in another form on the same page.
+Form.js evaluates `conditional.hide` itself, but only with the form data (`#L2316-L2319` upstream). The Hide evaluator uses the full Form Logics context, so a rule may read a record key such as `record_status`. When it says hidden, the wrapper renders a hidden marker instead of the field (`src/formjs/runtime/FieldLock.ts#L77-L80`). It stays inside this form. The source set `style.display = "none"` on an element it found with `document.querySelector` (`src/formjs/extention/FeelRuntimeEvaluator/HideEvaluator.js#L135-L182`), which could match a field in another form on the same page.
 
 The wrapper redraws a field on four events: `disabled`, `readonly`, `required` and `hidden` `.states.changed` (`src/formjs/runtime/FieldLock.ts#L31`, `#L68-L74`). The source listened to the first two (`src/formjs/extention/FieldLock/FieldLock.ts#L4`). The click guard for locked checkboxes, radios and file inputs is in lesson 34.
 

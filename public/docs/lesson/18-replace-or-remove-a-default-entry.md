@@ -32,25 +32,25 @@ sources:
     ref: "src/formjs/extention/RequiredEntry/PropertiesProvider.js#L12-L49"
     note: "the source Required provider: editField calls inside getGroups to migrate a legacy key"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10407-L10421"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10826-L10843"
     note: "the Disabled entry (id disabled), in General, for INPUTS"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L12417-L12434"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L12909-L12926"
     note: "the Read only entry (id readonly), only while the field is not disabled"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13608-L13636"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14251-L14288"
     note: "the Required entry (id required) is the first entry of Validation"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14139-L14155"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14827-L14844"
     note: "the Condition group (id condition) with one entry, conditional-hide"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10060-L10061"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10471-L10472"
     note: "INPUTS includes filepicker"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6551-L6561"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2970-L2980"
     note: "the panel renders every group it gets, also one with no entries"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8474-L8480"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8717-L8723"
     note: "validate.required: an unticked checkbox is 'Field is required.'"
   - type: sample
     ref: "src/samples/lessons/15-site-visit-panel.form.json (Field Guide lesson sample)"
@@ -95,10 +95,10 @@ The ids you need are in the default provider's entry factories:
 
 | Built-in | Id | Group | Upstream |
 |---|---|---|---|
-| Disabled | `disabled` | `general` | `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10407-L10421` |
-| Read only | `readonly` | `general`, only while the field is not disabled | `#L12417-L12434` |
-| Required | `required` | `validation`, its first entry | `#L13608-L13636` |
-| Hide if | `conditional-hide` | `condition`, its only entry | `#L14139-L14155` |
+| Disabled | `disabled` | `general` | `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10826-L10843` |
+| Read only | `readonly` | `general`, only while the field is not disabled | `#L12909-L12926` |
+| Required | `required` | `validation`, its first entry | `#L14251-L14288` |
+| Hide if | `conditional-hide` | `condition`, its only entry | `#L14827-L14844` |
 
 Article 5 finds them with a debug provider that logs every group and entry id. That works too, but read the ids for the type you care about: entries come and go per type and per field.
 
@@ -130,9 +130,9 @@ Three details matter.
 
 **Filter every group.** The ids are filtered wherever they are, not only in General. Required lives in Validation.
 
-**Drop the groups you emptied.** The default provider drops empty groups, but it runs before yours. The panel renders whatever list it gets, also a group with no entries (upstream `#L6551-L6561`). A checkbox's Validation group has only Required, so after the filter it would show an empty header. The `emptied` flag drops exactly those groups; a group that was empty for other reasons, like a list group, stays. That is the first step of the lab: no Validation for *Visit confirmed*, but Validation for *Site name* (step 4).
+**Drop the groups you emptied.** The default provider drops empty groups, but it runs before yours. The panel renders whatever list it gets, also a group with no entries (upstream `#L2970-L2980`). A checkbox's Validation group has only Required, so after the filter it would show an empty header. The `emptied` flag drops exactly those groups; a group that was empty for other reasons, like a list group, stays. That is the first step of the lab: no Validation for *Visit confirmed*, but Validation for *Site name* (step 4). Form.js 2.3.0 also leaves the Validation group out by itself for a field with `readonly: true` that has no validation yet (`#L14251-L14264`).
 
-**Keep form-js's key.** The replacements write the same keys as the built-ins: `disabled`, `readonly`, `validate.required` and `conditional.hide`. A rule goes into its own key next to them (`src/formjs/editor/fxProperties.ts#L35-L46`, `#L59-L61`). So form-js still validates the required checkbox (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8474-L8480`) and still hides the field. The static flags and `conditional.hide` even work in a plain form-js viewer, without the extension; only the `…Expression` rules need it (lesson 35).
+**Keep form-js's key.** The replacements write the same keys as the built-ins: `disabled`, `readonly`, `validate.required` and `conditional.hide`. A rule goes into its own key next to them (`src/formjs/editor/fxProperties.ts#L35-L46`, `#L59-L61`). So form-js still validates the required checkbox (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8717-L8723`) and still hides the field. The static flags and `conditional.hide` even work in a plain form-js viewer, without the extension; only the `…Expression` rules need it (lesson 35).
 
 ## The order: remove before the type guard?
 
@@ -146,11 +146,11 @@ if (!SUPPORTED_TYPES.includes(element.type)) return groups;
 // … add the replacement to Form Logics
 ```
 
-Article 6 explains why: the built-in must go for every type, or some types show two entries. The cost: a type that is not in the list loses the entry and gets nothing back. The source's list has no `filepicker` (`#L18-L22`), while form-js shows Disabled for it (`INPUTS`, upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10061`). So in the source's editor a built-in file picker cannot be disabled at all.
+Article 6 explains why: the built-in must go for every type, or some types show two entries. The cost: a type that is not in the list loses the entry and gets nothing back. The source's list has no `filepicker` (`#L18-L22`), while form-js shows Disabled for it (`INPUTS`, upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10472`). So in the source's editor a built-in file picker cannot be disabled at all.
 
 The Field Guide filters for every field too, but its replacement lists cover every type that has the built-in entries: all inputs for Disabled, Read only and Required, and every type for Hide if (`src/formjs/editor/fxProperties.ts#L35-L46`, `#L60`). Removing and adding happen in one provider, so they cannot drift apart.
 
-The source's Hide if provider removed the `condition` group and three ids (`hide`, `conditional-hide`, `hideExpression`), two of which do not exist in 1.21.2 (`src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L19-L31`). Removing the group is enough.
+The source's Hide if provider removed the `condition` group and three ids (`hide`, `conditional-hide`, `hideExpression`), two of which do not exist in form-js (`src/formjs/extention/HideIfEntry/HideIfPropertiesProvider.js#L19-L31`). Removing the group is enough.
 
 ## No side effects in getGroups
 

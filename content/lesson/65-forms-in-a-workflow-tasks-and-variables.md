@@ -25,22 +25,22 @@ sources:
     ref: "src/pages/(record page)/shared/WorkflowForms/SharedFormComponents.tsx#L1275-L1318"
     note: "what to send for each field: live, last committed, empty or omitted"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9635"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9868-L9897"
     note: "importSchema(schema, data): the data is cloned and initialised per field"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922"
     note: "submit(): throws on a read-only form, returns { data, errors, files }"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2080-L2095"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2244-L2259"
     note: "a hidden field has no field instance"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9266"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9511-L9530"
     note: "syncInstance removes the instance of a hidden field"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9700"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10006"
     note: "validate() walks the keyed instances and skips disabled fields"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196"
     note: "_getSubmitData() walks the same instances: no hidden, no disabled, no keys without a field"
   - type: article
     ref: "A23 The Full Architecture, Step 8 (File upload and submission)"
@@ -90,17 +90,17 @@ engine: task completed ◀── variables ── host: submit() → { data, err
 1. The task names its form (a form key or a linked form). The host loads that schema and the task's **variables**.
 2. Engine variables are typed. The host turns them into plain form values first: a string stays a string, booleans and numbers are parsed, a date becomes `YYYY-MM-DD`, JSON and list objects are parsed (`src/utils/formData.ts#L135-L263`). Arrays go back the other way as a JSON list object (`#L125-L132`).
 3. The host calls `importSchema(schema, data)`. A step that is already completed or skipped is opened read-only (`src/pages/(record page)/shared/WorkflowForms/SharedFormComponents.tsx#L909-L957`).
-4. On Submit, Form.js returns `{ data, errors, files }`; a read-only form throws instead (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660`). With no errors, the host completes the task and sends the values as variables (`SharedFormComponents.tsx#L1529-L1607`).
+4. On Submit, Form.js returns `{ data, errors, files }`; a read-only form throws instead (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922`). With no errors, the host completes the task and sends the values as variables (`SharedFormComponents.tsx#L1529-L1607`).
 
 ## A key is a variable name
 
 The field **key** is the contract between the form and the process. `decision` in this form is the variable the gateway after the task reads. Rename the key in the editor and the form still works, but the gateway reads a variable that is never set. Treat keys like an API: agree on them with the process designer, and do not rename them in a live process.
 
-A variable without a field is kept in the form's data, because `importSchema` clones the data you pass (upstream `#L9606-L9620`). It is not sent back: `submit().data` only has values of keyed fields (`#L9863-L9883`). The engine keeps the variable anyway, so nothing is lost.
+A variable without a field is kept in the form's data, because `importSchema` clones the data you pass (upstream `#L9868-L9882`). It is not sent back: `submit().data` only has values of keyed fields (`#L10176-L10196`). The engine keeps the variable anyway, so nothing is lost.
 
 ## What Form.js leaves out
 
-A field whose hide condition is true has **no field instance** (upstream `#L2080-L2095`, `#L9247-L9266`). Validation and the submit data both walk the instances, and both also skip a disabled field (`#L9672-L9700`, `#L9863-L9883`). So:
+A field whose hide condition is true has **no field instance** (upstream `#L2244-L2259`, `#L9511-L9530`). Validation and the submit data both walk the instances, and both also skip a disabled field (`#L9978-L10006`, `#L10176-L10196`). So:
 
 | Field | Validated | In `submit().data` |
 |---|---|---|

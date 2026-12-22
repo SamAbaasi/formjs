@@ -46,13 +46,13 @@ sources:
     ref: "src/formjs/explain.ts#L105-L109 (Field Guide)"
     note: "the Studio's Runtime state tab: kept at submit / not kept"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081-L2095"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245-L2259"
     note: "a hidden field syncs its instance with hidden: true"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9281"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9511-L9545"
     note: "syncInstance: a hidden field has no instance"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196"
     note: "_getSubmitData: only keyed instances, minus static disabled"
   - type: sample
     ref: "src/samples/lessons/43-persistent-show-latest.form.json (Field Guide lesson sample)"
@@ -105,7 +105,7 @@ The Field Guide keeps the states and nothing else (`src/formjs/runtime/ruleEvalu
 
 ## Why Persistent exists
 
-Form.js has two places for a value. The form **data** keeps every value. `form.submit()` builds a new object from the field **instances**, and a field that Form.js hides has no instance (upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081-L2095`, `#L9247-L9281`, `#L9863-L9883`). So in the lab the note is still in the data, but it is not submitted.
+Form.js has two places for a value. The form **data** keeps every value. `form.submit()` builds a new object from the field **instances**, and a field that Form.js hides has no instance (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2245-L2259`, `#L9511-L9545`, `#L10176-L10196`). So in the lab the note is still in the data, but it is not submitted.
 
 Sometimes that is wrong. A workflow may hide a section in this step but must not lose what an earlier step put there. The source host therefore did not use `form.submit()` data. It read the form state and filtered it itself, with the evaluators' answers:
 

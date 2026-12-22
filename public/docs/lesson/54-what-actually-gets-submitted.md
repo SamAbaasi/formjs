@@ -16,16 +16,16 @@ sources:
     ref: "A15 The event bus as a communication layer"
     note: "presubmit and submit, and what a listener on each can still change"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922"
     note: "submit(): read-only check, presubmit, _getSubmitData, validate, files, submit event, return"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9863-L9883"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196"
     note: "_getSubmitData: keyed instances, static disabled skipped, values by valuePath"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9247-L9266"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9511-L9530"
     note: "a hidden field's instance is removed"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9706"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10012"
     note: "validate() walks the same instances and skips the same static disabled fields"
   - type: source
     ref: "src/formjs/runtime/FieldLock.ts#L76-L80 (Field Guide)"
@@ -78,7 +78,7 @@ A form shows values, keeps values and sends values, and these are three differen
 
 ## The submit, step by step
 
-Upstream `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9660`:
+Upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922`:
 
 ```js
 submit() {
@@ -99,7 +99,7 @@ Two things follow from the order:
 
 ## What `_getSubmitData()` keeps
 
-It does not copy the form data. It builds a new object from the field instances (`#L9863-L9883`):
+It does not copy the form data. It builds a new object from the field instances (`#L10176-L10196`):
 
 ```js
 formFieldInstanceRegistry.getAllKeyed().forEach(({ id, valuePath }) => {
@@ -111,14 +111,14 @@ formFieldInstanceRegistry.getAllKeyed().forEach(({ id, valuePath }) => {
 | In the data | Sent? | Why |
 |---|---|---|
 | a value of a shown, keyed field | yes | it has an instance |
-| a field Form.js hides (`conditional.hide`) | **no** | no instance (`#L9247-L9266`) |
+| a field Form.js hides (`conditional.hide`) | **no** | no instance (`#L9511-L9530`) |
 | a field with the static `disabled: true` | **no** | skipped by name |
 | a key no field owns (`legacy_flag`) | **no** | nothing to read it |
 | a field a Form Logics rule disables | yes | the rule locks the screen, not the schema flag |
 | a field only a Form Logics rule hides | yes | FieldLock renders a hidden marker, so Form.js keeps the instance |
 | a static option a rule removes, or a child of a changed parent | cleared before the submit | the field writes `null` (`src/formjs/fields/dropdown.ts#L168-L181`) |
 
-`validate()` walks the same instances and skips the same flag (`#L9672-L9706`). So a field is sent exactly when it is checked. The only exceptions are your own decorators that skip more, as lessons 50–52 do for hidden fields.
+`validate()` walks the same instances and skips the same flag (`#L9978-L10012`). So a field is sent exactly when it is checked. The only exceptions are your own decorators that skip more, as lessons 50–52 do for hidden fields.
 
 The last two rows of the table are the ones that surprise people. In the lab, Extended hides *Courier note* by a rule that reads `record`, but still sends it. Form.js hides the same field on neither side, because it has no `record` (lesson 35). That is why the source host did not use `submit()` data at all. It read the form state and filtered it with the evaluators' answers: drop disabled and hidden fields, keep a hidden field that is persistent (lesson 43). If your host does that, it must also validate on its own terms. [A value is missing or undefined in the submitted data](/issues/values-missing-at-submit) lists the usual causes when a value you expected is not there.
 

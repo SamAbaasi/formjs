@@ -27,19 +27,19 @@ sources:
   - type: source
     ref: "src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L862-L932"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9563-L9572 (form.init fires in the constructor)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L9825-L9834 (form.init fires in the constructor)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9612-L9635 (importSchema → changed, then import.done)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L9874-L9897 (importSchema → changed, then import.done)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9838-L9844 (changed carries the whole state, no field)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10151-L10157 (changed carries the whole state, no field)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L9803-L9825 (field.updated payload)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L10109-L10138 (field.updated payload)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer 1.21.2 dist/index.es.js#L8272-L8300 (listener priority)"
+    ref: "@bpmn-io/form-js-viewer 2.3.0 dist/index.es.js#L8501-L8529 (listener priority)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L9674 (propertiesPanel.updated, editor only)"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L6310 (propertiesPanel.updated, editor only)"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor 1.21.2 dist/index.es.js#L2029-L2072 (drag.start / drag.end / drag.cancel)"
+    ref: "@bpmn-io/form-js-editor 2.3.0 dist/index.es.js#L6728-L6771 (drag.start / drag.end / drag.cancel)"
   - type: article
     ref: "A15 Event bus"
     note: "source wins (blueprint §8): two custom events are missing from the article's list; one global DOM event is never cleaned up"
@@ -58,11 +58,11 @@ form-js gives every form one `eventBus` service (from diagram-js). The extension
 
 | Event | Fired by | Main listeners | Ref |
 |---|---|---|---|
-| `form.init` | form-js, in the `Form` constructor | almost every evaluator (timed first run) | upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9572` |
-| `import.done` | form-js `importSchema` | LatestBinding | upstream `dist/index.es.js#L9612-L9635`; `src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L45` |
-| `changed` | form-js `_setState` (every state change) | all evaluators, several field wrappers | upstream `dist/index.es.js#L9838-L9844` |
+| `form.init` | form-js, in the `Form` constructor | almost every evaluator (timed first run) | upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9834` |
+| `import.done` | form-js `importSchema` | LatestBinding | upstream `dist/index.es.js#L9874-L9897`; `src/formjs/extention/FeelRuntimeEvaluator/LatestBindingEvaluator.js#L45` |
+| `changed` | form-js `_setState` (every state change) | all evaluators, several field wrappers | upstream `dist/index.es.js#L10151-L10157` |
 | `form.rendered` | the extension's `CustomForm.importSchema` | Required, Hide, Persistent, ShowLatestValue | `src/formjs/index.ts#L106-L126` |
-| `submit` | form-js `submit()` | Required, DateTimeValidation validator | upstream `dist/index.es.js#L9643-L9659` |
+| `submit` | form-js `submit()` | Required, DateTimeValidation validator | upstream `dist/index.es.js#L9904-L9922` |
 | `disabled.states.changed`, `readonly.states.changed` | Disabled, Readonly | FieldLock | `src/formjs/extention/FieldLock/FieldLock.ts#L4` |
 | `record.context.set` | host page | FeelContextProvider, LatestBinding, RecordAutoFill | `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L866-L869` |
 | `record.variables.set` | host page | LatestBinding | `src/pages/(record detail)/shared/WorkflowForms/SharedFormComponents.tsx#L870-L872` |
@@ -70,15 +70,16 @@ form-js gives every form one `eventBus` service (from diagram-js). The extension
 
 ## form-js events the extension relies on
 
-| Event | When (upstream 1.21.2) | Payload | Ref |
+| Event | When (upstream 2.3.0) | Payload | Ref |
 |---|---|---|---|
-| `form.init` | At the end of the `Form` constructor, **before any schema is imported**. Evaluators therefore wait with `setTimeout`. | none | upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9563-L9572` |
-| `changed` | Every `_setState` call, including the one inside `importSchema` and every keystroke. | the **whole state** `{ initialData, data, properties, errors, schema }`, **no `field` key** | upstream `dist/index.es.js#L9838-L9844` |
-| `import.done` | After `importSchema` set the state (also on error, with `error`). | `{ warnings }` or `{ error, warnings }` | upstream `dist/index.es.js#L9612-L9635` |
-| `submit` | `form.submit()`, after `presubmit`; throws if the form is read-only. | `{ data, errors }` | upstream `dist/index.es.js#L9643-L9659` |
-| `field.updated` | `_update` after a field value changes. | `{ field, indexes, fieldInstance, value }` | upstream `dist/index.es.js#L9803-L9825` |
+| `form.init` | At the end of the `Form` constructor, **before any schema is imported**. Evaluators therefore wait with `setTimeout`. | none | upstream `@bpmn-io/form-js-viewer dist/index.es.js#L9825-L9834` |
+| `changed` | Every `_setState` call, including the one inside `importSchema` and every keystroke. | the **whole state** `{ initialData, data, properties, errors, schema }`, **no `field` key** | upstream `dist/index.es.js#L10151-L10157` |
+| `import.done` | After `importSchema` set the state (also on error, with `error`). | `{ warnings }` or `{ error, warnings }` | upstream `dist/index.es.js#L9874-L9897` |
+| `submit` | `form.submit()`, after `presubmit`; throws if the form is read-only. | `{ data, errors }` | upstream `dist/index.es.js#L9905-L9921` |
+| `signal` | A click on a button with `action: 'signal'` (new in 2.3.0; the extension does not use it). | `{ name, data, path }` | upstream `dist/index.es.js#L9936-L9973` |
+| `field.updated` | `_update` after a field value changes. | `{ field, indexes, fieldInstance, value }` | upstream `dist/index.es.js#L10109-L10138` |
 
-Listener order: a higher priority runs first; equal priority keeps the order of registration (default 1000). No extension listener sets a priority. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L8272-L8300`
+Listener order: a higher priority runs first; equal priority keeps the order of registration (default 1000). No extension listener sets a priority. Upstream `@bpmn-io/form-js-viewer dist/index.es.js#L8501-L8529`
 
 ## Who listens, with which delay
 
@@ -103,7 +104,7 @@ All delays are `setTimeout` in milliseconds. "pp.updated" is `propertiesPanel.up
 
 Notes:
 
-- **The date-validation gate never filters.** It skips work unless `!field || isDateTimeField(field.id)`, but `changed` has no `field`, so it re-runs on every change. `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L80`; upstream `dist/index.es.js#L9838-L9844`
+- **The date-validation gate never filters.** It skips work unless `!field || isDateTimeField(field.id)`, but `changed` has no `field`, so it re-runs on every change. `src/formjs/extention/Validation/DateTimeValidationEvaluator.js#L69-L80`; upstream `dist/index.es.js#L10151-L10157`
 - **RecordAutoFill treats every data key as changed** on each `changed` event, because it reads `Object.keys(event.data)`. `src/formjs/extention/FeelRuntimeEvaluator/(record auto-fill evaluator).js#L42-L52`
 - **Nothing unsubscribes.** Evaluators never call `off`, and `CustomForm.destroy` only calls the base `destroy`. `src/formjs/index.ts#L131-L134`
 - Field wrappers also listen to `changed`: dropdown (`#L13`, plus `form.init` `#L27`), table (`#L12`, `#L26`), radio, checklist, html (on/off inside the component), attachment, image list. `src/formjs/fieldTypes/dropdown/render/index.js#L13-L30`, `src/formjs/fieldTypes/radio/render/index.js#L13-L37`, `src/formjs/fieldTypes/ImageViewField/render/index.js#L29-L54`
@@ -147,9 +148,9 @@ Listeners: FeelContextProvider stores the context (`src/formjs/extention/FeelCon
 
 | Event | Why | Ref |
 |---|---|---|
-| `propertiesPanel.updated` | fired only by the editor's properties panel; the evaluators are loaded only in the viewer | upstream `@bpmn-io/form-js-editor dist/index.es.js#L9674`; `src/formjs/index.ts#L56-L74`, `#L189-L220` |
-| `drag.start`, `drag.end` | fired only by the editor's drag-and-drop | upstream `@bpmn-io/form-js-editor dist/index.es.js#L2036-L2047` |
-| `drag.canceled` | fired nowhere: form-js fires `drag.cancel` | upstream `@bpmn-io/form-js-editor dist/index.es.js#L2069`; `src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L44` |
+| `propertiesPanel.updated` | fired only by the editor's properties panel; the evaluators are loaded only in the viewer | upstream `@bpmn-io/form-js-editor dist/index.es.js#L6310`; `src/formjs/index.ts#L56-L74`, `#L189-L220` |
+| `drag.start`, `drag.end` | fired only by the editor's drag-and-drop | upstream `@bpmn-io/form-js-editor dist/index.es.js#L6735-L6746` |
+| `drag.canceled` | fired nowhere: form-js fires `drag.cancel` | upstream `@bpmn-io/form-js-editor dist/index.es.js#L6768`; `src/formjs/extention/FeelRuntimeEvaluator/RequiredEvaluator.js#L44` |
 | `datetime.validation.changed` | no emitter in the code base | `src/formjs/extention/Validation/DateTimeValidationValidator.js#L16` |
 
 ## Expandos on the event bus

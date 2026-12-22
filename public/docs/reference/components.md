@@ -5,7 +5,7 @@ kind: reference
 group: "Architecture"
 group_order: 2
 status: verified-against-source
-summary: The 12 field types the source registers (4 new, 8 overrides of form-js 1.21.2 built-ins), the image provider, each config, data sources, value shapes, the React island and wrapper-service bridges, and the orphaned folders.
+summary: The 12 field types the source registers (4 new, 8 overrides of form-js built-ins), the image provider, each config, data sources, value shapes, the React island and wrapper-service bridges, and the orphaned folders.
 keywords: [components, field types, dropdown, gridfield, fileupload, newImageView, select, taglist, radio, checklist, html, dynamiclist, datetime, table, image, react island, createRoot, wrapper service, formFields.register, config, emptyValue, keyed, orphan]
 sources:
   - type: source
@@ -42,11 +42,11 @@ sources:
   - type: source
     ref: "src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L75"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6533-L6553 (built-in formFields list and FormFields registry)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6744-L6764 (built-in formFields list and FormFields registry)"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js (Table.config: type 'table', keyed false, group 'presentation'; FilePicker.config; Html.config; DynamicList.config)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js (Table.config: type 'table', keyed false, group 'presentation'; FilePicker.config; Html.config; DynamicList.config)"
   - type: upstream
-    ref: "didi@11.0.1 dist/index.js#L362-L425 (module loading)"
+    ref: "didi@12.0.0 dist/index.js#L382-L444 (module loading)"
   - type: decision
     ref: "Field Guide blueprint §9 (Components)"
 related: [reference/modules-and-di, reference/properties-panel-providers, reference/field-lock, reference/evaluator-binding, reference/known-risks, article/02-custom-field-four-layers, article/09-react-inside-preact, article/17-replacing-datetime, article/18-file-handling-lifecycle, article/13-conditional-options-algorithm]
@@ -54,7 +54,7 @@ related: [reference/modules-and-di, reference/properties-panel-providers, refere
 
 # Components (12 field types)
 
-The source registers 12 field types with `formFields.register(type, Component)`. Four are new types. Eight replace a form-js 1.21.2 built-in of the same name. One more module adds a properties entry to the built-in `image` type.
+The source registers 12 field types with `formFields.register(type, Component)`. Four are new types. Eight replace a form-js built-in of the same name. One more module adds a properties entry to the built-in `image` type.
 
 Source identifiers are quoted as they are in the code, except that the domain word for the host's work item is shown as "record". The original names are in the source ref paths.
 
@@ -79,9 +79,9 @@ Plus: a provider that adds a `key` entry to the built-in `image` type (`src/form
 
 ### Why `table` is an override
 
-- form-js-viewer 1.21.2 ships a built-in `table` field: `Table.config` has `type: 'table'`, `keyed: false` and `group: 'presentation'` (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`, `Table.config`; the built-in list is at `dist/index.es.js#L6533-L6538`).
+- The form-js viewer ships a built-in `table` field: `Table.config` has `type: 'table'`, `keyed: false` and `group: 'presentation'` (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js`, `Table.config`; the built-in list is at `dist/index.es.js#L6744-L6749`).
 - The source registers its own renderer under the same type `'table'` (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L20`, `src/formjs/fieldTypes/table/render/index.js#L67-L68`).
-- `FormFields.register` simply overwrites the map entry for that type (upstream: `dist/index.es.js#L6547-L6549`). So the custom table replaces the built-in one.
+- `FormFields.register` simply overwrites the map entry for that type (upstream: `dist/index.es.js#L6758-L6760`). So the custom table replaces the built-in one.
 - Its config changes the meaning of the type: `keyed: true`, group `selection`, and a `table_config` default object (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L612-L652`).
 - Saved schemas that used the built-in table (with `columns`, `dataSource`) are read through a legacy path that copies root `columns` into `table_config.columns` (`src/formjs/fieldTypes/table/render/TableFieldRenderer.js#L226-L250`).
 
@@ -180,7 +180,7 @@ The dropdown's `render/README.md` explains why the dropdown moved to the Set bro
 ### `html` (override)
 
 - If the field has a `key` and the form data has a value under it, that value replaces `content` (`src/formjs/fieldTypes/html/render/index.js#L40-L51`).
-- The content is still rendered by the built-in `Html`, which templates it and sanitises the result (upstream: `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js`, `Html`, `sanitize: true`).
+- The content is still rendered by the built-in `Html`, which templates it and sanitises the result (upstream: `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js`, `Html`, `sanitize: true`).
 - The built-in `Html.config` has `keyed: false`, so form-js does not bind or submit this key; only the wrapper reads it (upstream `Html.config`; `src/formjs/fieldTypes/html/render/index.js#L58-L60`).
 
 ### `dynamiclist` (override)
@@ -231,7 +231,7 @@ The dropdown's `render/README.md` explains why the dropdown moved to the Set bro
 
 - `ImageViewFieldForm/propertiesPanel` adds a `key` entry ("Variable key for dynamic image source") to the general group of `image` fields (`src/formjs/fieldTypes/ImageViewFieldForm/propertiesPanel/ImageViewPropertiesProvider.js#L13-L40`).
 - No viewer code reads that key: the file loaded as the "image render module" is a copy of the provider class, not a renderer (`src/formjs/fieldTypes/ImageViewFieldForm/render/index.js#L1-L46`, loaded at `src/formjs/index.ts#L65`).
-- didi treats each own key of a module object as a provider. The class's only own key is `$inject`, so loading it registers a stray provider named `$inject` and runs nothing (upstream: `didi@11.0.1 dist/index.js#L404-L423`).
+- didi treats each own key of a module object as a provider. The class's only own key is `$inject`, so loading it registers a stray provider named `$inject` and runs nothing (upstream: `didi@12.0.0 dist/index.js#L424-L443`).
 
 ## Orphaned folders and files
 

@@ -21,7 +21,7 @@ sources:
     url: "https://forum.bpmn.io/t/formjs-how-to-get-a-special-type-form-variables/13794"
     note: "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
   - type: upstream
-    ref: "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6592-L6665 (getSchemaVariables)"
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6803-L6875 (getSchemaVariables)"
 related: [issue/values-missing-at-submit, lesson/54-what-actually-gets-submitted, issue/disabled-readonly-no-effect]
 ---
 
@@ -36,7 +36,7 @@ related: [issue/values-missing-at-submit, lesson/54-what-actually-gets-submitted
 
 The function reads the schema, not a running form. It collects the key of every field and does not look at `disabled`. Fields with a `hide` condition are also in the list. That is right, because they may be shown later.
 
-The error comes from a template such as `{{ order.constructor }}` or `{{ order.valueOf }}`. The code looks up each part of the path in a plain object, and these names exist on every JavaScript object. This was reported for 2.2.3, and it happens in 1.21.2 too.
+The error comes from a template such as `{{ order.constructor }}` or `{{ order.valueOf }}`. The code looks up each part of the path in a plain object, and these names exist on every JavaScript object. This was reported for 2.2.3. It still happens in 2.3.0, and in 1.21.2 too.
 
 ## The fix
 
@@ -50,7 +50,7 @@ function withoutDisabled(node) {
   if (!node.components) return node;
   return {
     ...node,
-    components: node.components.filter((c) => c.disabled !== true).map(withoutDisabled)
+    components: node.components.filter((c) => !c.disabled).map(withoutDisabled)
   };
 }
 
@@ -61,7 +61,8 @@ export function submittedVariables(schema) {
 
 In our test, `inputs: false` also avoided the crash. If you need the inputs too, rename the field that is called `constructor` or `valueOf` in your data.
 
-- A field that is disabled by a FEEL expression stays in the list, because the result is only known at runtime.
+- form-js does not evaluate `disabled`. A text such as `"disabled": "=x > 1"` counts as true, so `submit()` always leaves that field out, and so does this function. See [The field is disabled as soon as any rule is typed](/issues/expression-in-static-flag).
+- A field that your own code disables while the form is open stays in the list, because the schema does not know about it.
 - Read-only fields stay in the list, because they are submitted.
 - Your own field types must be passed in, or they are left out: `getSchemaVariables(schema, { formFields, inputs: false })`.
 
@@ -80,7 +81,7 @@ This gives the key inside its group, without the path of the group.
 
 ## How to check
 
-Compare the list with `Object.keys(form.submit().data)` for a form with one disabled field. We ran both cases on form-js 1.21.2.
+Compare the list with `Object.keys(form.submit().data)` for a form with one disabled field. We ran both cases on form-js 2.3.0.
 
 ## In this site
 

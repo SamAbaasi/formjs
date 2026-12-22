@@ -29,22 +29,22 @@ sources:
     ref: "src/formjs/fieldTypes/radio/propertiesPanel/RadioPropertiesProvider.js#L13-L43"
     note: "the source's radio rules pushed into General; one id for every radio"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14235-L14248"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14920-L14933"
     note: "the built-in group order of the default provider"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L13464-L13559"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14093-L14198"
     note: "GeneralGroup: a new object with a new entries array on every call"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6220-L6238"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2633-L2651"
     note: "the edited dot: isEdited(input node), false when the entry has no node"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14211-L14233"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14896-L14918"
     note: "_filterVisibleEntries: isDefaultVisible(field) or the id listed in config.propertiesPanelEntries"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10060-L10071"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10471-L10482"
     note: "INPUTS (the built-in input types) and hasEntryConfigured"
   - type: upstream
-    ref: "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10526-L10545"
+    ref: "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10950-L10969"
     note: "the Key entry is visible for keyed types"
   - type: upstream
     ref: "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3971-L3980"
@@ -112,7 +112,7 @@ class ComputePropertiesProvider {
 
 **1. Run below 1000.** The default provider builds the built-in groups at 1000 (lesson 16). Below it, they exist when your provider runs.
 
-**2. Find the group by id, and guard.** The ids are stable: `general`, the option groups (`valuesSource`, `staticOptions`, `dynamicOptions`, `optionsExpression`), the table's header groups, `securityAttributes`, `condition`, `layout`, `appearance`, `serialization`, `constraints`, `validation` and `custom-values`, in that order (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L14241`). A group without entries is dropped (`#L14245-L14247`), and another provider may have removed one. So return the list unchanged when the group is missing. The lab uses `general?.`; the source's providers return early (`src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L294-L297`).
+**2. Find the group by id, and guard.** The ids are stable: `general`, the option groups (`valuesSource`, `staticOptions`, `dynamicOptions`, `optionsExpression`), the table's header groups, `securityAttributes`, `condition`, `layout`, `appearance`, `serialization`, `constraints`, `validation` and `custom-values`, in that order (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L14926`). A group without entries is dropped (`#L14930-L14932`), and another provider may have removed one. So return the list unchanged when the group is missing. The lab uses `general?.`; the source's providers return early (`src/formjs/fieldTypes/common/propertiesPanel/AutoFillPropertiesProvider.js#L294-L297`).
 
 **3. Pick the place.** `push` puts the entry at the end. To put it next to another entry, find that entry's id. The source's Tab title goes right after Key (`src/formjs/fieldTypes/common/propertiesPanel/TabTitlePropertiesProvider.js#L30-L50`, shortened):
 
@@ -122,18 +122,18 @@ if (at !== -1) general.entries.splice(at + 1, 0, tabTitleEntry);
 else general.entries.push(tabTitleEntry);
 ```
 
-Changing the group in place is safe here: `GeneralGroup` makes a new object with a new `entries` array on every call (upstream `#L13464-L13559`), and the panel calls it again on every change. Still, return the list from the updater.
+Changing the group in place is safe here: `GeneralGroup` makes a new object with a new `entries` array on every call (upstream `#L14093-L14198`), and the panel calls it again on every change. Still, return the list from the updater.
 
 **4. Guard on the type.** `getGroups` runs for every selected field, the form root included. Without the guard, a text field and a radio would get the setting too. The Tab title skips only the form root, so every component gets it (`TabTitlePropertiesProvider.js#L20-L23`).
 
 ## The entry itself
 
-- **The id carries the field id.** The panel looks up `[data-entry-id="…"]` in the whole document to set the group's "edited" dot (upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L6229`). With the field id in it, the entry also gets a fresh component when you select another field of the same type, so no local state is carried over. The source's radio rules use `'radio-conditional-rules'` for every radio (`src/formjs/fieldTypes/radio/propertiesPanel/RadioPropertiesProvider.js#L28`).
-- **`isEdited` reads the input node.** The panel calls `isEdited(input)` with the entry's `.bio-properties-panel-input`, and false when it finds no node (upstream `#L6230-L6234`). `isFeelEntryEdited` checks that the input has a value (upstream `@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3971-L3980`). Article 5's `isEdited: (element) => !!element.myProperty` reads a key of the DOM node, so it is always false. A closure works: the Tab title uses `() => !!get(field, ['tabTitle'])` (`TabTitlePropertiesProvider.js#L39-L42`).
+- **The id carries the field id.** The panel looks up `[data-entry-id="…"]` in the whole document to set the group's "edited" dot (upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L2642`). With the field id in it, the entry also gets a fresh component when you select another field of the same type, so no local state is carried over. The source's radio rules use `'radio-conditional-rules'` for every radio (`src/formjs/fieldTypes/radio/propertiesPanel/RadioPropertiesProvider.js#L28`).
+- **`isEdited` reads the input node.** The panel calls `isEdited(input)` with the entry's `.bio-properties-panel-input`, and false when it finds no node (upstream `#L2643-L2647`). `isFeelEntryEdited` checks that the input has a value (upstream `@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3971-L3980`). Article 5's `isEdited: (element) => !!element.myProperty` reads a key of the DOM node, so it is always false. A closure works: the Tab title uses `() => !!get(field, ['tabTitle'])` (`TabTitlePropertiesProvider.js#L39-L42`).
 
 ## Built-in entries for a new type
 
-The reverse case: your own field type needs a built-in entry, say Description. Most built-in entries check a fixed list of form-js types with `isDefaultVisible`. Description, Disabled and Read only show for the built-in inputs only (`INPUTS`, upstream `@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L10060-L10061`). The default provider keeps such an entry if `isDefaultVisible(field)` is true **or** the field type's config lists the entry id in `propertiesPanelEntries` (`#L14211-L14233`, `#L10063-L10071`). Key is visible for every keyed type (`#L10526-L10545`).
+The reverse case: your own field type needs a built-in entry, say Description. Most built-in entries check a fixed list of form-js types with `isDefaultVisible`. Description, Disabled and Read only show for the built-in inputs only (`INPUTS`, upstream `@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L10471-L10472`). The default provider keeps such an entry if `isDefaultVisible(field)` is true **or** the field type's config lists the entry id in `propertiesPanelEntries` (`#L14896-L14918`, `#L10474-L10482`). Key is visible for every keyed type (`#L10950-L10969`).
 
 So a new type switches entries on in its config. The Field Guide's Dropdown+ does (`src/formjs/fields/dropdown.ts#L270`):
 
