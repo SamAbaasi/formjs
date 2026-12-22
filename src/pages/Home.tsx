@@ -1,5 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from '../router';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BASE, Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
 import { openAsk, type AskTab } from '../assistant/openAsk';
 import { Arrow, Art, HeroArt } from './homeArt';
@@ -70,6 +70,52 @@ function Routes() {
   );
 }
 
+/** The video is only fetched when somebody presses play. Its captions are part of the picture. */
+const FILM = { src: `${BASE}/video/say-the-rule.mp4`, poster: `${BASE}/video/say-the-rule.jpg`, length: '0:52', title: 'Say the rule. The form follows.' };
+
+function useFilm() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
+  const play = () => {
+    const v = video.current!;
+    setOn(true);
+    v.focus({ preventScroll: true });
+    v.play().catch(() => {}); // the controls are there, whatever happens
+  };
+  // it grows while it plays, so bring it into view after that
+  useEffect(() => {
+    if (on) video.current!.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [on]);
+  // at the end the picture with the play button comes back
+  const end = () => { video.current!.load(); setOn(false); };
+  return { video, on, play, end };
+}
+
+function Film({ film }: { film: ReturnType<typeof useFilm> }) {
+  const { video, on, play, end } = film;
+  return (
+    <section className={on ? 'hv playing' : 'hv'} aria-labelledby="hv-title" data-testid="home-film" data-length={FILM.length}>
+      <figure>
+        <div className="hv-screen">
+          <video ref={video} src={FILM.src} poster={FILM.poster} width={1280} height={720} preload="none" playsInline controls={on} tabIndex={on ? 0 : -1} aria-label={`Video: ${FILM.title}`} onEnded={end} />
+          {!on && (
+            <button type="button" className="hv-play" onClick={play} aria-label={`Play the video, ${FILM.length}`}>
+              <span className="hv-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
+              <span className="hv-time" aria-hidden="true">{FILM.length}</span>
+            </button>
+          )}
+        </div>
+        <figcaption>{FILM.title} Voice: elevenlabs.io</figcaption>
+      </figure>
+      <div>
+        <h2 id="hv-title">Say it, and the form does it</h2>
+        <p>One minute: open a form, say a rule, see the field appear, download the form.</p>
+        <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { video.current?.pause(); openAsk('form', e.currentTarget); }}>Try it with my form</button>
+      </div>
+    </section>
+  );
+}
+
 function AskCard() {
   const [n, setN] = useState(0);
   const s = SAID[n];
@@ -124,6 +170,7 @@ function FeelCard() {
 }
 
 export default function Home() {
+  const film = useFilm();
   return (
     <div className="wrap home" data-testid="home">
       <section className="hh">
@@ -134,10 +181,12 @@ export default function Home() {
             <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>
             <Link to="/learn" className="btn">Start a lesson</Link>
             <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
+            <button type="button" className="btn hv-watch" onClick={film.play} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
           </p>
         </div>
         <HeroArt />
       </section>
+      <Film film={film} />
       <Routes />
       <section aria-labelledby="hp-title">
         <h2 id="hp-title">Three tools you will use the most</h2>

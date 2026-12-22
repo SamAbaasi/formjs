@@ -57,3 +57,34 @@ test('home: every place on the map opens @mobile', async ({ page }) => {
     await expect(page.getByText('Page not found'), href).toHaveCount(0);
   }
 });
+
+test('home: the video waits for a click, plays, and gives its picture back @mobile', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });
+  await page.goto('/');
+  const film = page.getByTestId('home-film');
+  const video = film.locator('video');
+  await film.scrollIntoViewIfNeeded();
+  await expect(film.getByRole('button', { name: /Play the video/ })).toBeVisible();
+  await expect(video).not.toHaveAttribute('controls');
+  expect(asked, 'nothing is fetched before play').toEqual([]);
+
+  await page.getByTestId('home-watch').click();
+  await expect(video).toHaveAttribute('controls');
+  await expect(video).toBeFocused();
+  await expect(video).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+
+  // H.264 is missing in the Chromium that CI installs
+  if (await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"') !== '')) {
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+    const length = await video.evaluate((v: HTMLVideoElement) => v.duration);
+    await expect(film, 'the length on the picture is the real one').toHaveAttribute('data-length', `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padStart(2, '0')}`);
+    await page.getByTestId('home-film-try').click();
+    await expect(page.getByTestId('ask-tab-form')).toHaveAttribute('aria-selected', 'true');
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await page.getByTestId('ask-close').click();
+    await video.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.2; return v.play(); });
+    await expect(film.getByRole('button', { name: /Play the video/ })).toBeVisible();
+  }
+});
