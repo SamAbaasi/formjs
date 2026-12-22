@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
  "site": "https://samabaasi.github.io/formjs",
- "count": 176,
+ "count": 186,
  "docs": [
   {
    "id": "agents",
@@ -6494,6 +6494,565 @@
    "symptom": "After an upgrade from form-js 1.x to 2.1 or newer, a rule with date() or a duration in minutes gives null: a field stays hidden, or a calculated value is empty. There is no error.",
    "seen": "found while this site moved from form-js 1.21.2 to 2.3.0; the division is also reported as nikku/feelin#194",
    "order": 41
+  },
+  {
+   "id": "issue/number-limits-saved-as-text",
+   "title": "Minimum and Maximum are saved as text, not as numbers",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The form-js editor saves Minimum, Maximum, Minimum length and Maximum length as strings once the box loses focus. The form itself still validates correctly. If your code reads the schema, turn these four values back into numbers when you save.",
+   "url": "/issues/number-limits-saved-as-text",
+   "md": "/docs/issue/number-limits-saved-as-text.md",
+   "headings": [
+    "Minimum and Maximum are saved as text, not as numbers",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "min",
+    "max",
+    "minLength",
+    "maxLength",
+    "minimum",
+    "maximum",
+    "validate",
+    "string instead of number",
+    "quotes",
+    "blur",
+    "properties panel",
+    "schema",
+    "number field"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Number validation constraints are written to the schema as strings on blur (bpmn-io/form-js#1548, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1548"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3022-L3050 (NumberField passes parseFloat(value) while you type)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/properties-panel@3.62.0 dist/index.esm.js#L3291-L3307 (the blur handler passes the text of the input)"
+    }
+   ],
+   "related": [
+    "lesson/28-types-numbers-ids-null-dates",
+    "issue/custom-validation-errors-not-shown",
+    "issue/expression-in-static-flag"
+   ],
+   "file": "content/issue/42-number-limits-saved-as-text.md",
+   "area": "Properties Panel",
+   "symptom": "You set Minimum to 1000 in the editor. The saved form has \"min\": \"1000\" in quotes, and your own code that reads the form compares text.",
+   "seen": "1 GitHub issue, 2026",
+   "order": 42
+  },
+  {
+   "id": "issue/template-empty-when-group-hidden",
+   "title": "A text shows a warning sign instead of the value when a group is hidden",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Hide if on a group with a path also removed its data for every other component. form-js 2.0.2 fixed this: the text now falls back to the initial value. In older versions, give the text its own variable outside that path.",
+   "url": "/issues/template-empty-when-group-hidden",
+   "md": "/docs/issue/template-empty-when-group-hidden.md",
+   "headings": [
+    "A text shows a warning sign instead of the value when a group is hidden",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "{{SIGN}}",
+    "warning sign",
+    "template",
+    "HTML component",
+    "text component",
+    "hidden group",
+    "path",
+    "nested variable",
+    "conditional.hide",
+    "Hide if",
+    "displayName",
+    "value disappears"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "HTML component cannot resolve nested variable when related group is hidden (camunda/camunda-modeler#6219, closed: fixed in form-js 2.0.2)",
+     "url": "https://github.com/camunda/camunda-modeler/issues/6219"
+    },
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 2.0.2: keep nested data available to other components while a sibling group is hidden",
+     "url": "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415 (useFilteredFormData merges the visible data over the initial data)"
+    }
+   ],
+   "related": [
+    "issue/rules-skip-nested-fields",
+    "issue/values-missing-at-submit",
+    "lesson/47-groups-dynamic-lists-and-scope"
+   ],
+   "file": "content/issue/43-template-empty-when-group-hidden.md",
+   "area": "Lock & visibility",
+   "symptom": "A Text or HTML component shows a value such as {{request.profile.displayName}}. When a group that has the same path is hidden, a warning sign appears instead of the value.",
+   "seen": "1 GitHub issue in the Camunda Modeler project, 2026",
+   "order": 43
+  },
+  {
+   "id": "issue/select-and-screen-readers",
+   "title": "A screen reader does not announce the options of a select",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The form-js Select is a text input with a list of plain div elements, without ARIA roles. A small module can add the roles combobox, listbox and option, and keep them right while the list opens and moves.",
+   "url": "/issues/select-and-screen-readers",
+   "md": "/docs/issue/select-and-screen-readers.md",
+   "headings": [
+    "A screen reader does not announce the options of a select",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "accessibility",
+    "a11y",
+    "screen reader",
+    "VoiceOver",
+    "NVDA",
+    "JAWS",
+    "select",
+    "combobox",
+    "listbox",
+    "option",
+    "aria-expanded",
+    "aria-activedescendant",
+    "WCAG",
+    "keyboard"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Select component is not accessible (bpmn-io/form-js#1066, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1066"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L4490-L4609 (SimpleSelect: an input without a role)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L2808-L2904 (DropdownList: div elements without a role)"
+    },
+    {
+     "type": "upstream",
+     "ref": "W3C ARIA Authoring Practices, select-only combobox",
+     "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/"
+    }
+   ],
+   "related": [
+    "issue/saved-select-value-disappears",
+    "issue/select-options-from-api",
+    "issue/first-error-out-of-view"
+   ],
+   "file": "content/issue/44-select-and-screen-readers.md",
+   "area": "Rendering",
+   "symptom": "With VoiceOver or another screen reader, a Select field is announced as a text field. The list and its options are not announced at all.",
+   "seen": "1 GitHub issue, open since 2024",
+   "order": 44
+  },
+  {
+   "id": "issue/listeners-left-after-destroy",
+   "title": "Clicks in the rest of the page stop working after a form was destroyed",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Before form-js 1.20.0, a form with a date field left two listeners of the date picker on the document after destroy(). Upgrade to 1.20.0 or newer, or destroy the date pickers yourself first.",
+   "url": "/issues/listeners-left-after-destroy",
+   "md": "/docs/issue/listeners-left-after-destroy.md",
+   "headings": [
+    "Clicks in the rest of the page stop working after a form was destroyed",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "destroy",
+    "detach",
+    "memory leak",
+    "event listener",
+    "mousedown",
+    "focus",
+    "document",
+    "flatpickr",
+    "date picker",
+    "Angular",
+    "PrimeNG",
+    "onRowSelect",
+    "ngOnDestroy",
+    "cleanup"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Event listeners are not cleaned up after destroying the form viewer (bpmn-io/form-js#1403, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1403"
+    },
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 1.20.0: ensure datepicker event listeners are cleaned up on datetime formField unmount",
+     "url": "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    }
+   ],
+   "related": [
+    "issue/form-renders-twice-in-react",
+    "issue/listener-never-runs",
+    "lesson/06-lifecycle-events"
+   ],
+   "file": "content/issue/45-listeners-left-after-destroy.md",
+   "area": "Event bus",
+   "symptom": "After form.destroy(), mousedown and focus listeners stay on the document. Other parts of the page, such as a table that listens for row clicks, behave strangely.",
+   "seen": "1 GitHub issue, 2025",
+   "order": 45
+  },
+  {
+   "id": "issue/form-with-several-steps",
+   "title": "Split a long form into steps with Next and Back",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js has no multi-page form yet. Make one group per step and show one group at a time with CSS. Do not use Hide if for this, because hidden fields are not submitted. A small helper gives you Next with validation, and Back.",
+   "url": "/issues/form-with-several-steps",
+   "md": "/docs/issue/form-with-several-steps.md",
+   "headings": [
+    "Split a long form into steps with Next and Back",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "multi-page",
+    "multipage",
+    "wizard",
+    "steps",
+    "stepper",
+    "pages",
+    "next",
+    "back",
+    "long form",
+    "onboarding",
+    "progress",
+    "group",
+    "tabs"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Support multi-page forms via a page container (bpmn-io/form-js#1551, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1551"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9978-L10013 (validate checks every field that is not hidden)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10176-L10196 (submit data without the fields that Hide if hides)"
+    }
+   ],
+   "related": [
+    "issue/values-missing-at-submit",
+    "issue/first-error-out-of-view",
+    "issue/which-button-was-clicked",
+    "lesson/47-groups-dynamic-lists-and-scope"
+   ],
+   "file": "content/issue/46-form-with-several-steps.md",
+   "area": "Rendering",
+   "symptom": "A form has too many fields for one page. form-js has no pages or wizard, and hiding the other steps with Hide if loses their values at submit.",
+   "seen": "1 GitHub issue, open since 2026",
+   "order": 46
+  },
+  {
+   "id": "issue/first-error-out-of-view",
+   "title": "Submit does nothing visible: the first error is out of view",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js shows errors next to the fields and does not scroll or move the focus. A module of about 15 lines listens to submit, scrolls to the first field with an error and puts the focus into it.",
+   "url": "/issues/first-error-out-of-view",
+   "md": "/docs/issue/first-error-out-of-view.md",
+   "headings": [
+    "Submit does nothing visible: the first error is out of view",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "validation error",
+    "scroll to error",
+    "first error",
+    "focus",
+    "submit does nothing",
+    "long form",
+    "accessibility",
+    "keyboard",
+    "scrollIntoView",
+    "fjs-has-errors"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Bring the first validation error into view on submit (bpmn-io/form-js#1597, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1597"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L9904-L9922 (submit validates and fires the event; it does not move the focus)"
+    }
+   ],
+   "related": [
+    "issue/custom-validation-errors-not-shown",
+    "issue/form-with-several-steps",
+    "issue/select-and-screen-readers"
+   ],
+   "file": "content/issue/47-first-error-out-of-view.md",
+   "area": "Validation & data",
+   "symptom": "In a long form you click Submit and nothing seems to happen. The errors are there, but above the part of the page you see.",
+   "seen": "1 GitHub issue, 2026",
+   "order": 47
+  },
+  {
+   "id": "issue/expression-field-empty-at-start",
+   "title": "An Expression field is empty when the form opens",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "An Expression field with Compute on: Form submission has no value until the submit. Set Compute on to Value changes: then form-js computes it as soon as the form opens. A FEEL rule in Default value is not computed at all.",
+   "url": "/issues/expression-field-empty-at-start",
+   "md": "/docs/issue/expression-field-empty-at-start.md",
+   "headings": [
+    "An Expression field is empty when the form opens",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "expression field",
+    "computeOn",
+    "compute on",
+    "change",
+    "presubmit",
+    "form load",
+    "empty at start",
+    "default value",
+    "null at the start"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Extend the Expression form component to compute variables when the form is loaded (bpmn-io/form-js#1182, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1182"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L5301-L5335 (ExpressionField: computeOn change runs after every render, also the first one)"
+    }
+   ],
+   "related": [
+    "issue/feel-in-custom-property",
+    "issue/feel-dates-null-after-upgrade",
+    "issue/select-options-from-api"
+   ],
+   "file": "content/issue/48-expression-field-empty-at-start.md",
+   "area": "FEEL",
+   "symptom": "An Expression field should compute a value for the form, but a text that shows it is empty at the start. The value is there only after the submit.",
+   "seen": "1 GitHub issue, open since 2024",
+   "order": 48
+  },
+  {
+   "id": "issue/document-preview-authorization",
+   "title": "Document preview needs an Authorization header",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js 1.21.0 added a hook for this: provide a service named documentEndpointBuilder with buildRequestInit(document). What it returns goes into fetch, so you can set headers or send cookies.",
+   "url": "/issues/document-preview-authorization",
+   "md": "/docs/issue/document-preview-authorization.md",
+   "headings": [
+    "Document preview needs an Authorization header",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "document preview",
+    "documentPreview",
+    "authorization",
+    "bearer token",
+    "headers",
+    "401",
+    "403",
+    "documentEndpointBuilder",
+    "buildRequestInit",
+    "buildUrl",
+    "Unable to download document",
+    "PDF",
+    "image",
+    "credentials",
+    "cookies"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Support custom headers in the document preview (bpmn-io/form-js#1428, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1428"
+    },
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 1.21.0: support custom RequestInit in document preview via documentEndpointBuilder.buildRequestInit",
+     "url": "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6590-L6593 (getDocumentRequestInit)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6282-L6284 (the address must be a complete URL)"
+    }
+   ],
+   "related": [
+    "issue/select-options-from-api",
+    "issue/file-picker-returns-files-key",
+    "issue/missing-inject-after-minify"
+   ],
+   "file": "content/issue/49-document-preview-authorization.md",
+   "area": "Validation & data",
+   "symptom": "The documents are behind a login. The Document preview shows Unable to download document, because the request has no Authorization header.",
+   "seen": "1 GitHub issue, 2025",
+   "order": 49
+  },
+  {
+   "id": "issue/field-cannot-be-resized",
+   "title": "A field in the editor cannot be made wider",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "A row has 16 columns. If the fields of a row have fixed widths that add up to 16, none of them can grow, and the editor does not say why. Set Columns of the neighbour to Auto, then the drag works.",
+   "url": "/issues/field-cannot-be-resized",
+   "md": "/docs/issue/field-cannot-be-resized.md",
+   "headings": [
+    "A field in the editor cannot be made wider",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "resize",
+    "columns",
+    "width",
+    "16 columns",
+    "layout",
+    "row",
+    "Auto",
+    "drag handle",
+    "New value exceeds the maximum",
+    "side by side",
+    "form editor"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Components with fixed columns width block other components in the same row from resizing (bpmn-io/form-js#607, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/607"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L6867-L6939 (FieldResizer: a width that is not allowed is ignored without a message)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@2.3.0 dist/index.es.js#L668-L731 (FormLayoutValidator: 16 columns per row)"
+    }
+   ],
+   "related": [
+    "issue/drop-does-nothing-on-wide-screen",
+    "issue/two-form-editors-drag-two-elements"
+   ],
+   "file": "content/issue/50-field-cannot-be-resized.md",
+   "area": "Rendering",
+   "symptom": "You drag the handle of a field in the form editor and nothing happens. The same works in another row.",
+   "seen": "1 GitHub issue, open since 2023",
+   "order": 50
+  },
+  {
+   "id": "issue/drop-does-nothing-on-wide-screen",
+   "title": "On a wide screen, a dropped field does not appear in the form",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The part of the form editor that takes a drop is at most 99rem (1584 pixels) wide, but the white area around it grows with the window. Two lines of CSS make the whole white area take the drop.",
+   "url": "/issues/drop-does-nothing-on-wide-screen",
+   "md": "/docs/issue/drop-does-nothing-on-wide-screen.md",
+   "headings": [
+    "On a wide screen, a dropped field does not appear in the form",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "drag and drop",
+    "drop",
+    "wide screen",
+    "large monitor",
+    "palette",
+    "nothing happens",
+    "drop area",
+    "99rem",
+    "1584px",
+    "max-inline-size",
+    "form editor",
+    "canvas"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "When editing forms, the drop area does not take all available space (bpmn-io/form-js#1445, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1445"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/assets/form-js-base.css#L262-L270 (.fjs-children: max-inline-size: 99rem)"
+    }
+   ],
+   "related": [
+    "issue/field-cannot-be-resized",
+    "issue/palette-entry-problems",
+    "issue/two-form-editors-drag-two-elements"
+   ],
+   "file": "content/issue/51-drop-does-nothing-on-wide-screen.md",
+   "area": "Rendering",
+   "symptom": "On a wide monitor you drag a field from the palette onto the white area and let go. Nothing is added. It works only closer to the middle.",
+   "seen": "1 GitHub issue, open since 2025",
+   "order": 51
   },
   {
    "id": "lesson/01-editor-viewer-and-why-we-extend-them",
