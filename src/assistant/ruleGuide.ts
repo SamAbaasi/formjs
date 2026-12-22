@@ -46,6 +46,8 @@ export function nextWords(text: string, fields: ReaderField[]): Guide {
   };
   const fieldSay = (f: ReaderField) => [`"${f.label}"`, f.label!];
   const fieldList = (fs: ReaderField[]): [string, string][] => fs.map((f) => [f.label!, write(f.label!)]);
+  /** "the" and "my" before a field are read over */
+  const takeField = (fs: ReaderField[]) => { const f = take(fs, fieldSay); const the = !f && rest().match(/^(?:the|my|this) /); if (!the) return f; at += the[0].length; return take(fs, fieldSay); };
   const optionSay = (o: { label: string }) => [`"${o.label}"`, o.label];
 
   const effect = take(EFFECTS, (e) => [e]);
@@ -54,7 +56,7 @@ export function nextWords(text: string, fields: ReaderField[]): Guide {
   const able = effect === 'Show' || effect === 'Hide' ? named : named.filter((f) => !NO_VALUE.has(f.type));
   for (;;) {
     const left = able.filter((x) => !targets.includes(x));
-    const f = take(left, fieldSay);
+    const f = takeField(left);
     if (!f) return offer('field', fieldList(left), 'Which field?');
     targets.push(f);
     if (!take(['and'], (x) => [x])) break;
@@ -63,7 +65,7 @@ export function nextWords(text: string, fields: ReaderField[]): Guide {
   const sources = named.filter((f) => !NO_VALUE.has(f.type) && !targets.includes(f) && !(f.list && !targets.every((t) => t.list === f.list)));
   let joined: string | null = null;
   for (;;) {
-    const f = take(sources, fieldSay);
+    const f = takeField(sources);
     if (!f) return offer('field', fieldList(sources), 'Which field decides it?');
     const tests = TESTS[kindOf(f)];
     const test = take(tests, (t) => [t[0]]);
@@ -85,7 +87,7 @@ export function nextWords(text: string, fields: ReaderField[]): Guide {
       if (wants === 'range') { if (!take(['and'], (x) => [x])) return offer('join', [['and', 'and']], 'Up to which number?'); if (!num()) return ask('Type the upper number.'); }
     } else if (wants === 'date') {
       const dates = sources.filter((x) => x.type === 'datetime' && x !== f);
-      if (!take(['today'], (x) => [x]) && !take(dates, fieldSay)) return offer('field', [...fieldList(dates), ['today', 'today']], 'Before or after what?');
+      if (!take(['today'], (x) => [x]) && !takeField(dates)) return offer('field', [...fieldList(dates), ['today', 'today']], 'Before or after what?');
     }
     const joins: string[] = joined ? [joined] : ['and', 'or'];
     const j: string | null = take(joins, (x) => [x]);

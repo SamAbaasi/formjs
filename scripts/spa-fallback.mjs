@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Marked } from 'marked';
+import { createServer } from 'vite';
 
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const SITE = (process.env.SITE_URL || 'https://samabaasi.github.io/formjs').replace(/\/$/, '');
@@ -38,8 +39,11 @@ if (components.length !== slugs) throw new Error(`spa-fallback: read ${component
 const pages = new Map();
 const page = (route, p) => pages.set(route.replace(/^\//, ''), p);
 
-page('', { title: `${NAME}: extend bpmn-io Form.js with the real editor`, description: 'Learn to extend bpmn-io Form.js: custom components, fx properties, FEEL at runtime and your own evaluators, with the real editor, Properties Panel and live preview.',
-  body: `<p>Custom components, fx properties, FEEL at runtime and your own evaluators for bpmn-io Form.js, with the real editor, the real Properties Panel and a live preview.</p><ul>${[['/learn', 'Lessons, each with a live lab'], ['/issues', 'Common Form.js issues and their fixes'], ['/components', 'Components you can use'], ['/articles', 'Articles'], ['/docs', 'Reference'], ['/feel', 'FEEL playground and practice'], ['/studio', 'Form Studio'], ['/logic', 'Why is this field locked?']].map(([to, t]) => `<li>${link(to, t)}</li>`).join('')}</ul>` });
+// Home is the page itself, drawing and all: nothing moves when the app takes over
+const vite = await createServer({ appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+const home = (await vite.ssrLoadModule('/src/prerender.tsx')).home();
+await vite.close();
+page('', { title: `${NAME}: extend bpmn-io Form.js with the real editor`, description: 'Learn to extend bpmn-io Form.js: custom components, fx properties, FEEL at runtime and your own evaluators, with the real editor, Properties Panel and live preview.', whole: home });
 page('issues', { title: 'Common Form.js issues: causes and fixes', description: `${of('issue').length} problems people hit when they extend bpmn-io Form.js: error messages, a properties panel that disappears, disabled that does nothing. Cause and fix for each.`, body: list(of('issue')) });
 const book = parts.map((p) => `<h2>Part ${p.part}: ${esc(p.title)}</h2>${list(p.lessons.filter((l) => l.url))}`).join('');
 const pdf = '<p><a href="https://github.com/SamAbaasi/formjs/releases/latest/download/formjs-field-guide.pdf">Download the whole book as a free PDF</a></p>';
@@ -75,7 +79,8 @@ function html(route, p) {
     `<meta property="og:title" content="${esc(p.title)}" />`, `<meta property="og:description" content="${esc(p.description)}" />`, `<meta property="og:url" content="${url}" />`, `<meta property="og:type" content="${p.type ? 'article' : 'website'}" />`, `<meta property="og:site_name" content="${NAME}" />`, '<meta name="twitter:card" content="summary" />',
     ...(p.md ? [`<link rel="alternate" type="text/markdown" href="${base}${p.md.replace(/^\//, '')}" />`] : []), data].filter(Boolean).join('\n    ');
   const nav = [['learn', 'Learn'], ['articles', 'Articles'], ['docs', 'Reference'], ['components', 'Components'], ['issues', 'Issues'], ['studio', 'Studio'], ['logic', 'Logic'], ['feel', 'FEEL']].map(([to, t]) => link(to, t)).join('');
-  const body = `<div class="app"><header class="topbar">${link('', NAME).replace('<a ', '<a class="brand" ').replace(`>${NAME}`, `><span class="mark"></span>${NAME}`)}<nav class="nav">${nav}</nav></header><main class="page"><div class="wrap static-page" data-static="/${route}"><article class="doc"><h1>${esc(p.title)}</h1>${p.body}</article></div></main></div>`;
+  const body = p.whole ? `<div data-static="/${route}"><div class="loading-bar"></div>${p.whole}</div>`
+    : `<div class="app"><header class="topbar">${link('', NAME).replace('<a ', '<a class="brand" ').replace(`>${NAME}`, `><span class="mark"></span>${NAME}`)}<nav class="nav">${nav}</nav></header><main class="page"><div class="wrap static-page" data-static="/${route}"><article class="doc"><h1>${esc(p.title)}</h1>${p.body}</article></div></main></div>`;
   return shell.replace(/<title>[\s\S]*?<\/title>/, () => head).replace(/\s*<meta name="description"[^>]*>/, (m, at) => (at < shell.indexOf('<title>') ? '' : m))
     .replace(/<div id="root">[\s\S]*?<\/div>\s*(?=<\/body>|<script)/, () => `<div id="root">${body}</div>\n    `);
 }

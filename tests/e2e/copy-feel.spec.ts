@@ -62,10 +62,12 @@ test('Ask: a click on the rule copies it, in English, in Persian and in "Rules f
   await page.getByRole('button', { name: 'Copy Hide of Reason' }).click();
   await expect.poll(() => copied(page)).toBe('visa != true');
 
+  await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-target').fill('note');
   await page.keyboard.press('Enter');
   await page.getByTestId('fr-field-0').fill('visa');
   await page.keyboard.press('Enter');
+  await page.getByTestId('form-result').locator('summary').click();
   const rule = page.getByTestId('form-feel');
   await rule.scrollIntoViewIfNeeded();
   await rule.click();

@@ -38,6 +38,26 @@
 .ha-star{fill:#fff;stroke:var(--primary);stroke-width:1.6;stroke-linejoin:round;transition:fill .15s}
 .ha-star.on{fill:var(--primary)}
 
+.ha-print{fill:none;stroke:#DDD7C9;stroke-width:4;stroke-linecap:round}
+.ha-cover{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.ha-leaf{transform-origin:300px 420px;animation:ha-leaf .8s calc(.1s - var(--ha-t)) both}
+.ha-cover{animation:ha-cover .8s calc(.1s - var(--ha-t)) both}
+.ha-form{animation:ha-form .75s cubic-bezier(.2,.9,.3,1.08) calc(.55s - var(--ha-t)) both}
+.ha-up{animation:ha-up .4s cubic-bezier(.2,.8,.3,1) calc(var(--at) - var(--ha-t)) both}
+.ha-fade{animation:ha-fade .4s calc(var(--at) - var(--ha-t)) both}
+.ha-drop{animation:ha-drop .45s cubic-bezier(.4,0,.6,1) calc(var(--at) - var(--ha-t)) both}
+/* still waiting for the scripts: the stars go on and off, one after the other */
+[data-static] .ha-star{animation:ha-wait 1.8s calc(2.4s + var(--n)*.17s) infinite}
+}
+@keyframes ha-leaf{0%{transform:scaleX(-1);animation-timing-function:ease-in}50%{transform:scaleX(0) skewY(-14deg);animation-timing-function:ease-out}100%{transform:none}}
+@keyframes ha-cover{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes ha-form{from{transform:translateY(352px)}to{transform:none}}
+@keyframes ha-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ha-fade{from{opacity:0}to{opacity:1}}
+@keyframes ha-drop{0%{opacity:0;transform:translateY(-34px)}60%{opacity:1;transform:translateY(3px)}80%{transform:translateY(-2px)}100%{opacity:1;transform:none}}
+@keyframes ha-wait{0%,45%{fill:var(--primary)}55%,100%{fill:#fff}}
+
 /* small drawings */
 .hart{width:46px;height:46px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hart .f1{fill:#F0C9BC}.hart .f2{fill:#fff}.hart .f3{fill:var(--primary)}.hart .f4{fill:#BFD8C9}

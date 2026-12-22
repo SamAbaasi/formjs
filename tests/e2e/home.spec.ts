@@ -88,3 +88,18 @@ test('home: the video waits for a click, plays, and gives its picture back @mobi
     await expect(film.getByRole('button', { name: /Play the video/ })).toBeVisible();
   }
 });
+
+test('the drawing makes itself, and stands still for a reader who wants no motion @mobile', async ({ page }) => {
+  await page.goto('/');
+  const running = () => page.evaluate(() => [...document.querySelectorAll('.ha-svg *')].flatMap((e) => e.getAnimations()).length);
+  expect(await running()).toBeGreaterThan(8);
+  // it ends as a drawing that works: everything visible, nothing moved
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.ha-up, .ha-fade, .ha-drop, .ha-form, .ha-leaf')].every((e) => getComputedStyle(e).opacity === '1' && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e).transform)))).toBe(true);
+  await page.getByTestId('hero-status').click();
+  await expect(page.locator('.ha-svg')).toContainText('nothing to lock');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.getByTestId('home').waitFor();
+  expect(await running()).toBe(0);
+  await expect(page.locator('.ha-cover')).toHaveCSS('opacity', '0');
+});

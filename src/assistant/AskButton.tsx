@@ -52,8 +52,8 @@ export function AskButton() {
         <Bubble size={15} />
         <span className="search-btn-text">Ask</span>
       </button>
-      {/* in <body>: the top bar's blur would otherwise become the box that "fixed" is measured from */}
-      {createPortal(
+      {/* in <body>: the top bar's blur would otherwise become the box that "fixed" is measured from. Not in the HTML of the build, which has no document. */}
+      {typeof document !== 'undefined' && createPortal(
         <>
           {!open && (
             <div className="ask-float">

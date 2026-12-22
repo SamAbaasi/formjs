@@ -1,10 +1,10 @@
 /** The form the reader opened in Ask, with the rules added so far. Kept while the site is open; nothing is stored. */
-import { applyChange, describe, draftToChange, nameOf, readerFields, review, fieldAt, sourcesFor, type OpenForm } from './formFile';
+import { applyChange, describe, draftToChange, nameOf, readerFields, review, fieldAt, mark, sourcesFor, type OpenForm } from './formFile';
 import { ruleToDraft } from './formSentence';
 import { provideOpened } from './bridge';
 import type { ReadRule } from './ruleReader';
 
-export interface Step { form: OpenForm; did: string }
+export interface Step { form: OpenForm; did: string; /** the same words with the names of the fields marked, see `mark` */ marked?: string }
 export interface Work { first: OpenForm; steps: Step[] }
 let kept: Work | null = null;
 export const keptWork = () => kept;
@@ -29,8 +29,9 @@ export function addRules(rules: ReadRule[], existing?: 'both' | 'replace'): Adde
     if (check.stop) return { ok: false, why: check.stop };
     if (check.existing && !existing) return { ok: false, field: nameOf(form, fieldAt(form, c.change.target)!), existing: check.existing };
     const did = describe(form, c.change);
+    const marked = describe(form, c.change, mark);
     form = applyChange(form, c.change, { existing: existing || 'both', upstream: true });
-    steps.push({ form, did });
+    steps.push({ form, did, marked });
   }
   kept = { ...kept, steps: [...kept.steps, ...steps] };
   return { ok: true, did: steps.map((s) => s.did), form: form.name, steps: kept.steps.length };

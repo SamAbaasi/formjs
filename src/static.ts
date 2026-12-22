@@ -10,3 +10,8 @@ let saved: { path: string; html: string } | null = node ? { path: node.dataset.s
 export const staticText = (path: string) => (saved && saved.path === path ? saved.html : null);
 /** The first page has arrived: later visits load as usual. */
 export const dropStatic = () => { saved = null; };
+/** On the page that was opened: how long ago the reader saw its first picture, in ms. Otherwise 0. */
+export const sinceFirstPaint = () => {
+  const first = saved && performance.getEntriesByType('paint')[0];
+  return first ? Math.max(0, performance.now() - first.startTime) : 0;
+};

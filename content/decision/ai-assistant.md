@@ -48,10 +48,10 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 | Step | What happens |
 |---|---|
 | Open | The file is parsed in the tab. It is not stored and not sent. The rules that are already in it are checked, with a repair where one is known. |
-| Say it | Type it in your own words, or fill in one sentence: show, hide, require, lock, disable or offer fewer options, and when. While you type, the page offers what can come next: the fields of that form, the tests that fit them, their options. |
-| Read back | The page shows how it read the sentence before anything is added. One message may hold several rules. If a word fits two fields, or a field is not in the form, it asks and does not guess. |
-| Check | A table shows the result for each value. A rule that would hide its own source, or two fields that wait for each other, are refused. |
-| Try | The real Form.js form runs beside the rule: only the fields of the rule, or the whole form. Each row of the table can be tried in it. |
+| Say it | One box: type the rule or speak it in your own words, or start from an example made of the form's own fields. While you type, the page offers what can come next: the fields of that form, the tests that fit them, their options. |
+| Read back | The page turns it into one sentence, such as "Show Screen size only when Kind of equipment is Monitor", before anything is added. Every word with a line under it can be clicked and changed: what the rule does, the field, the test ("is" too) and the value. One message may hold several rules. If a word fits two fields, or a field is not in the form, it asks and does not guess. |
+| Try | The real Form.js form runs beside the sentence: only the fields of the rule, or the whole form. The "Try" buttons put the values of each case into it. |
+| Check | "More" shows the result for each value in a table, and the FEEL to copy. A rule that would hide its own source, or two fields that wait for each other, are refused. |
 | Take | Add the rule, undo it, open the form in the Studio, or download the file with its formatting unchanged. |
 
 Hide, Read only and the options of a select are written to keys that Form.js 2.3 reads itself (`conditional.hide`, `readonly`, `valuesExpression`). Required and Disabled need the Form Logics extension, and the page says so. In a list row, a field of the same row is written as `this.key`.

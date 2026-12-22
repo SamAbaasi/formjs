@@ -211,9 +211,15 @@ export function changeBody(form: OpenForm, c: Change): string {
 /** The label, with the key when another field has the same label. */
 export const nameOf = (form: OpenForm, f: FormField) => (form.fields.some((x) => x !== f && x.label === f.label) ? showField(f) : f.label);
 
-export function describe(form: OpenForm, c: Change): string {
+const FROM = '\u0001', TO = '\u0002';
+/** Marks the name of a field in a sentence, so that it can be printed bold. */
+export const mark = (name: string) => `${FROM}${name}${TO}`;
+/** A marked sentence in pieces: every second one is the name of a field. */
+export const markedParts = (text: string) => text.split(new RegExp(`${FROM}([^${TO}]*)${TO}`));
+
+export function describe(form: OpenForm, c: Change, /** what to do with the name of a field, for example to print it bold */ mark: (name: string) => string = (n) => n): string {
   const target = fieldAt(form, c.target);
-  const label = (at: string) => { const f = fieldAt(form, at); return f ? nameOf(form, f) : at; };
+  const label = (at: string) => { const f = fieldAt(form, at); return mark(f ? nameOf(form, f) : at); };
   const valueOf = (p: Part) => {
     if (p.value === undefined || twoDates(p)) return p.value ? label(String(p.value)) : '';
     const options = fieldAt(form, p.key)?.options;

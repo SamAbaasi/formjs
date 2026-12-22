@@ -37,19 +37,27 @@ test('open a form, repair a rule, add one by hand, take the file back; nothing i
   await page.getByRole('button', { name: 'Use this instead' }).click();
   await expect(page.getByTestId('form-existing')).toContainText('1 rule in this form, no known problem');
 
+  await page.getByTestId('form-by-hand').click();
   await choose(page, 'fr-target', 'why');
   await expect(page.getByTestId('form-missing')).toContainText('depends on');
   await choose(page, 'fr-field-0', 'travel_kind');
   await page.getByTestId('fr-value-0').selectOption({ label: 'By plane' });
-  await expect(page.getByTestId('form-result').locator('tbody tr')).toHaveText(['Kind of trip: By planeshownTry', 'Kind of trip: By trainhiddenTry', 'Kind of trip is emptyhiddenTry']);
-  // the same rule, in a real form beside it
+  await expect(page.getByTestId('form-result').locator('tbody tr')).toHaveText(['Kind of trip: By planeshown', 'Kind of trip: By trainhidden', 'Kind of trip is emptyhidden']);
+  // the same rule, in a real form beside it: it starts with a case in which the rule does something
   const now = page.getByTestId('form-now');
+  await expect(now).toHaveText('Reason is shown now');
   await page.getByRole('button', { name: 'Try: Kind of trip: By train' }).click();
   await expect(now).toHaveText('Reason is hidden now');
   await expect(page.getByTestId('form-live').getByLabel('Reason')).toHaveCount(0);
   await page.getByRole('button', { name: 'Try: Kind of trip: By plane' }).click();
   await expect(now).toHaveText('Reason is shown now');
   await expect(page.getByTestId('form-live').getByLabel('Reason')).toBeVisible();
+  // the case that is marked is the one in the form, also after a change in the form itself
+  const cases = page.locator('.fr-try button[aria-pressed=true]');
+  await expect(cases).toHaveText('By plane');
+  await page.getByTestId('form-live').locator('.fjs-input-group').first().click();
+  await page.getByTestId('form-live').locator('.fjs-dropdownlist-item', { hasText: 'By train' }).click();
+  await expect(cases).toHaveText('By train');
   await page.getByTestId('fr-more').click();
   await choose(page, 'fr-field-1', 'visa');
   await page.getByTestId('fr-join').selectOption('or');
@@ -102,6 +110,7 @@ test('files that are not a form, circles and existing rules are explained', asyn
   await upload(page, 'x.json', '{"a":1}');
   await expect(page.getByTestId('form-why')).toContainText('not a Form.js form');
   await upload(page, 'trip.form', JSON.stringify(FORM).replace('==', '='));
+  await page.getByTestId('form-by-hand').click();
   await choose(page, 'fr-target', 'travel_kind');
   await choose(page, 'fr-field-0', 'flight');
   await page.getByTestId('fr-op-0').selectOption('is filled');
@@ -114,6 +123,7 @@ test('files that are not a form, circles and existing rules are explained', asyn
   await expect(page.getByTestId('form-has-rule')).toContainText('already has a rule');
   await page.getByTestId('form-add').click();
   await expect(page.getByTestId('form-existing')).toContainText('=(travel_kind = "T") or (visa != true)');
+  await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-effect').selectOption('require');
   await choose(page, 'fr-target', 'why');
   await choose(page, 'fr-field-0', 'flight');
@@ -141,6 +151,7 @@ test('a large form: fields are found by typing, rules by filter, and the panel c
   await expect(page.getByTestId('form-now')).toHaveText('Item 7.4 is hidden now');
   await page.getByTestId('form-existing').locator('summary').click();
   // twelve fields are called "Remark": the list says which is which
+  await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-target').fill('remark part 9');
   await expect(page.locator('.fr-list li')).toHaveCount(1);
   await expect(page.locator('.fr-list li')).toContainText('part9_item5 · textfield · in Part 9');
@@ -196,6 +207,7 @@ test('typing a rule: suggestions from the form, a question back, two rules from 
   await expect(page.getByTestId('form-result')).toContainText('Show Reason only when Kind of trip is By train');
 
   // a field that is not there is said while typing
+  await page.getByTestId('form-again').click();
   await typed.fill('require the invoice when ');
   await expect(next).toContainText('no field called "invoice"');
 
@@ -204,6 +216,7 @@ test('typing a rule: suggestions from the form, a question back, two rules from 
   await page.getByTestId('form-not-read').getByRole('button', { name: 'Home phone' }).click();
   await expect(page.getByTestId('form-result')).toContainText('Hide Home phone when Number of days is less than 2');
 
+  await page.getByTestId('form-again').click();
   await typed.fill('Hide the work phone unless number of days is more than 3. Require the reason when kind of trip is by plane.');
   await typed.press('Enter');
   await expect(page.getByTestId('form-result')).toContainText('Show Work phone only when Number of days is more than 3');
@@ -212,6 +225,45 @@ test('typing a rule: suggestions from the form, a question back, two rules from 
   await expect(page.getByTestId('form-result')).toContainText('Require Reason when Kind of trip is By plane');
   await page.getByTestId('form-add').click();
   await expect(page.getByTestId('form-done').locator('li')).toHaveCount(2);
+});
+
+test('the sentence: every word can be changed, "is" too, with the mouse and the keyboard @mobile', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify(FORM));
+  await page.getByTestId('form-typed').fill('lock the reason when the kind of trip is other');
+  await page.getByTestId('form-typed').press('Enter');
+  const words = () => page.locator('.fr-sentence .fr-w-text').allInnerTexts();
+  expect(await words()).toEqual(['Lock', 'Reason', 'Kind of trip', 'is', 'Other']);
+  // each word has its line, and the control lies exactly over it
+  for (const id of ['fr-effect', 'fr-target', 'fr-field-0', 'fr-op-0', 'fr-value-0']) {
+    const box = page.getByTestId(id).locator('..');
+    expect(await box.evaluate((e) => [parseFloat(getComputedStyle(e).borderBottomWidth) >= 2, Math.abs(e.clientWidth - (e.querySelector('select, input') as HTMLElement).offsetWidth) <= 1])).toEqual([true, true]);
+  }
+  await page.getByTestId('fr-op-0').selectOption('is not');
+  expect(await words()).toEqual(['Lock', 'Reason', 'Kind of trip', 'is not', 'Other']);
+  await expect(page.getByTestId('form-result')).toContainText('Lock Reason when Kind of trip is not Other');
+  await expect(page.getByTestId('form-now')).toHaveText('Reason is locked (read only) now');
+  // several values: boxes under the word
+  await page.getByTestId('fr-op-0').selectOption('is one of');
+  await page.locator('.fr-options').getByLabel('By train').check();
+  await picture(page);
+  await page.locator('.fr-options').getByRole('button', { name: 'Done' }).click();
+  await expect(page.locator('.fr-options')).toHaveCount(0);
+  expect(await words()).toEqual(['Lock', 'Reason', 'Kind of trip', 'is one of', 'By train, Other']);
+  // a field, only with the keyboard: Escape keeps it, Enter takes the new one
+  await page.getByTestId('fr-target').focus();
+  await page.keyboard.type('fli');
+  await expect(page.locator('.fr-list li')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  expect((await words())[1]).toBe('Reason');
+  await page.keyboard.type('fli');
+  await page.keyboard.press('Enter');
+  expect((await words())[1]).toBe('Flight number');
+  await picture(page);
+  // back to the box: the sentence is still there to be changed
+  await page.getByTestId('form-again').click();
+  await expect(page.getByTestId('form-typed')).toHaveValue(/lock the reason/);
+  await expect(page.getByTestId('form-sentence')).toHaveCount(0);
 });
 
 test('a conversation: go on, add it, undo, ask about the form', async ({ page }) => {

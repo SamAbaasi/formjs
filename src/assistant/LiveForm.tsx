@@ -10,7 +10,7 @@ import { idFor, previewSchema } from './formPreview';
 
 const PROPERTY: Partial<Record<Effect, LogicProperty>> = { lock: 'readonly', require: 'required', disable: 'disabled' };
 
-export default function LiveForm({ form, only, watch, tryData }: {
+export default function LiveForm({ form, only, watch, tryData, onData }: {
   form: OpenForm;
   /** the places of the fields to show; without it the whole form */
   only?: Set<string>;
@@ -18,6 +18,8 @@ export default function LiveForm({ form, only, watch, tryData }: {
   watch?: { at: string; effect: Effect; /** the rule alone, to tell its result from that of other rules */ body?: string; /** what else can hide it in the small form */ others?: string };
   /** values to put in; a new object each time */
   tryData?: Record<string, unknown> | null;
+  /** the values in the form now, after each change */
+  onData?: (data: Record<string, unknown>) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const data = useRef<Record<string, unknown>>({});
@@ -53,6 +55,7 @@ export default function LiveForm({ form, only, watch, tryData }: {
         if (box && field) box.scrollTop += field.getBoundingClientRect().top - box.getBoundingClientRect().top - 60;
       }
       first = false;
+      if (live) onData?.(data.current);
       if (!live || !watch || !target || target.scope.length) return;
       const e = effectOf(watch.effect);
       const id = idFor(watch.at);
