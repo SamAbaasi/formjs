@@ -64,8 +64,6 @@
 .ask-mic button:disabled{opacity:.5;cursor:default}
 .ask-mic button:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:1px}
 .ask-mic-note{position:absolute;z-index:6;right:12px;bottom:calc(100% + 6px);max-width:min(330px,84%);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(31,36,33,.18);font-size:13px;line-height:1.45}
-.ask-langs{display:flex;gap:12px;margin-top:6px}
-.ask-langs [aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:none}
 .fr-type .ask-mic-note{bottom:auto;top:calc(100% + 6px);right:0}
 .ask-tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
 .ask-tabs button{border:0;background:none;padding:9px 8px 8px;font:500 13.5px var(--sans);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}

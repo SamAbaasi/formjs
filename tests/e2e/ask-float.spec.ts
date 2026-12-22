@@ -86,6 +86,8 @@ test('a first question is answered with the form it was written from, also when 
 const speaks = (page: any, onDevice: Record<string, string>, says: string[][]) => page.addInitScript(([onDevice, says]: any) => {
   const w = window as any;
   w.__speech = [];
+  // no microphone track: one language at a time, as in a browser that cannot listen in two
+  Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => { throw new Error('no track'); } } });
   let n = 0;
   class Fake {
     static available = async (o: any) => (o.processLocally ? onDevice[o.langs[0].slice(0, 2)] || 'unavailable' : 'available');
@@ -144,10 +146,8 @@ test('speaking a language that is not on the device: says where the voice goes, 
   await page.getByRole('button', { name: 'Turn on voice' }).click();
   await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
   expect((await log(page))[0]).toEqual(['start', 'fa-IR', false]);
-  // one click changes the language, and the text stays
-  await page.getByRole('button', { name: 'English' }).click();
-  await expect.poll(async () => (await log(page)).at(-1)).toEqual(['start', 'en-US', true]);
-  await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
+  // there is no language to choose
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveCount(0);
 });
 
 test('the speech pack writes nothing: the reader is told, and the service starts only after a yes', async ({ page }) => {
@@ -155,12 +155,86 @@ test('the speech pack writes nothing: the reader is told, and the service starts
   await page.goto('/feel');
   await page.getByTestId('ask-float').click();
   await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic-note')).toContainText('your voice is sent there');
+  await page.getByRole('button', { name: 'only English, on this device' }).click();
   await expect(page.getByTestId('ask-mic-note')).toContainText('wrote nothing', { timeout: 9000 });
   await expect(page.getByTestId('ask-mic-note')).toContainText('your voice is sent there');
   expect((await log(page)).map((x: any) => x[2])).toEqual([true]);
   await page.getByRole('button', { name: 'Turn on voice' }).click();
   await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment');
   expect((await log(page))[1]).toEqual(['start', 'en-US', false]);
+});
+
+/** Two recognizers on one microphone: `says` holds, by language, what each writes and when (ms). "|" parts sentences, "." ends one. */
+const speaksBoth = (page: any, says: Record<string, [number, string][]>, before = {}) => page.addInitScript(([says, before]: any) => {
+  const w = window as any;
+  if (!localStorage.getItem('fg-speech')) localStorage.setItem('fg-speech', JSON.stringify({ service: true, ...before }));
+  w.__speech = [];
+  const track = () => ({ stop() { w.__speech.push(['track off']); }, clone: track });
+  Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => ({ getAudioTracks: () => [track()] }) } });
+  const used: Record<string, boolean> = {};
+  class Fake {
+    static available = async () => 'available';
+    lang = ''; ended = false; onresult: any; onend: any; onerror: any; onspeechstart: any;
+    end() { if (!this.ended) { this.ended = true; this.onend(); } }
+    start(t: any) {
+      const l = this.lang.slice(0, 2);
+      w.__speech.push(['start', this.lang, !!t]);
+      if (used[l]) return;
+      used[l] = true;
+      for (const [at, text] of says[l] || []) setTimeout(() => !this.ended && this.onresult({ resultIndex: 0, results: text.split('|').map((t: string, i: number, all: string[]) => Object.assign([{ transcript: t.replace('.', '') }], { isFinal: i < all.length - 1 || t.endsWith('.') })) }), at);
+    }
+    stop() { setTimeout(() => this.end(), 10); }
+    abort() { this.ended = true; }
+  }
+  Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
+  w.SpeechRecognition = Fake;
+}, [says, before]);
+
+test('speaking Persian or English: the language is found without a click', async ({ page }) => {
+  await speaksBoth(page, { en: [[60, 'told'], [120, 'told behind the alarm']], fa: [[200, 'توضیحات'], [260, 'توضیحات را مخفی کن']] });
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-input')).toHaveValue('توضیحات را مخفی کن');
+  expect(await log(page)).toEqual([['start', 'en-US', true], ['start', 'fa-IR', true]]);
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'false');
+  // the microphone is let go, and the text can be changed at once
+  expect((await log(page)).filter((x: any) => x[0] === 'track off')).toHaveLength(2);
+  await expect(page.getByTestId('ask-input')).toBeFocused();
+  await expect(page.getByTestId('ask-input')).toHaveValue('توضیحات را مخفی کن');
+});
+
+test('speaking English: Persian letters for English words change nothing, and there is no language to choose', async ({ page }) => {
+  await speaksBoth(page, { en: [[60, 'hide'], [900, 'hide the comment']], fa: [[90, 'هاید'], [1000, 'هاید د کامنت که']] });
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-input').fill('please');
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
+  await page.waitForTimeout(400);
+  await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveCount(0);
+});
+
+test('speaking an English sentence and then a Persian one: both stay', async ({ page }) => {
+  await speaksBoth(page, { en: [[60, 'hide the comment'], [900, 'hide the comment.'], [1300, 'hide the comment|told'], [1500, 'hide the comment|told behind']], fa: [[950, ''], [1400, '|توضیحات را'], [1600, '|توضیحات را مخفی کن']] });
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment');
+  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment توضیحات را مخفی کن');
+});
+
+test('speaking in two languages: what the reader changes by hand stays', async ({ page }) => {
+  await speaksBoth(page, { en: [[60, 'hide the comment'], [2500, 'hide the comment when']] });
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment');
+  await page.getByTestId('ask-input').fill('lock the price');
+  await expect(page.getByTestId('ask-input')).toHaveValue('lock the price hide the comment when', { timeout: 6000 });
 });
 
 test('no button to speak in a browser without speech recognition', async ({ page }) => {

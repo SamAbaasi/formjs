@@ -5,30 +5,26 @@
  * in Chrome on macOS (2026-12, real microphone) nothing was written any more after `install()`, on the device or by
  * the service, while the same sentence came out right in a profile without the pack. Where a pack is there and
  * writes nothing, the reader is told and offered the service.
+ * There is no language to choose. A recognizer must be told one. Chrome can give one microphone to two of them at once, so there
+ * both write, and the text of the one that understood is shown. Elsewhere it is English.
  */
 import { useEffect, useRef, useState } from 'react';
 
 const Speech: any = typeof window === 'undefined' ? null : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 /** The languages Ask can read. */
 type Lang = 'en' | 'fa';
-const LANGS: [Lang, string][] = [['en', 'English'], ['fa', 'فارسی']];
+const LANGS: Lang[] = ['en', 'fa'];
 type Where = 'device' | 'service' | 'none';
 type State = 'off' | 'ask' | 'on';
 
 const mine = () => (typeof navigator === 'undefined' ? [] : [...(navigator.languages || [navigator.language])]);
 const tagOf = (l: Lang) => mine().find((x) => x.toLowerCase().startsWith(`${l}-`)) || (l === 'fa' ? 'fa-IR' : 'en-US');
 const KEY = 'fg-speech';
-const saved = (): { lang?: Lang; service?: boolean; deaf?: number } => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const saved = (): { service?: boolean; device?: boolean; deaf?: number } => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
 const save = (x: object) => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...x })); } catch { /* private window */ } };
 
-/** The browser must be told the language, so this is a guess: the text so far, the last choice, the reader's own languages. */
-export function guessLang(text: string): Lang {
-  if (/[\u0600-\u06FF]/.test(text)) return 'fa';
-  const last = saved().lang;
-  if (last) return last;
-  // UTC+3:30 is used only where most people speak Persian
-  return mine().some((x) => /^fa\b/i.test(x)) || new Date().getTimezoneOffset() === -210 ? 'fa' : 'en';
-}
+/** One recognizer must be told its language: Persian after Persian text, English otherwise. */
+export const guessLang = (text: string): Lang => (/[\u0600-\u06FF]/.test(text) ? 'fa' : 'en');
 
 /** After speech began, this long without a word means that no words will come. */
 const DEAF = 5000;
@@ -54,6 +50,24 @@ const FAILED = 'Speech did not work in this browser. Please type.';
 export const join = (parts: string[]) => parts.reduce<string[]>((out, p) => { const last = out.at(-1); return last && /Android/i.test(navigator.userAgent) && p.toLowerCase().startsWith(last.toLowerCase()) ? [...out.slice(0, -1), p] : [...out, p]; }, []).join(' ');
 /** "Hide the comment" is often written down as "hi the comment" or "high the comment". */
 export const mend = (said: string) => said.replace(/(^|[.,;]\s*|\b(?:and|then)\s+)(?:hi|high|height|hyde)(?=\s+(?:the|my|this|that|these|those)\b)/gi, '$1hide');
+/** Words of nearly every Persian sentence here. Not the ones that sound like an English word, such as "to", "in" or "man". */
+const COMMON = new Set(('را رو از که یا تا است هست هستش نیست بود نبود باشد باشه نباشد نباشه شد شود بشه نشود نشه شده کن کنید کنم کند کنه نکن نکنید بکن بکنید کرد بده بدهید نده وقتی اگر اگه زمانی هنگامی موقعی مگر '
+  + 'همه هیچ فقط اما ولی چه چی چیست چیه چرا چطور چطوری چگونه کجا کدام کدوم برای روی باید نباید نشان نشون مخفی پنهان قفل اجباری اختیاری الزامی خالی پر باز بسته برابر مساوی بیشتر کمتر بزرگتر کوچکتر بالای زیر '
+  + 'مقدار فیلد فرم قانون شرط بذار بگذار حذف اضافه نمایش ببین بگو می نمی میخوام میخواهم خواهم سلام ممنون لطفا بله نه قبلی همین اون آن چند یک').split(' '));
+/** How many words of a sentence are common Persian ones. */
+const common = (fa: string) => fa.replace(/ي/g, 'ی').replace(/ك/g, 'ک').split(/[\s\u200c.,،؛؟!?]+/).filter((w) => COMMON.has(w)).length;
+/**
+ * Which of the two understood? English makes the Persian one write nothing, or no common word; Persian makes the
+ * English one write nonsense. Once English words are on the screen, one common Persian word is not enough to replace them.
+ */
+export const spokenLang = (en: string, fa: string, shown = false): Lang | null => {
+  if (fa.trim() && (!en.trim() || common(fa) > (shown ? 1 : 0))) return 'fa';
+  return en.trim() ? 'en' : null;
+};
+/** Only a browser that takes a microphone track can listen in two languages. */
+const canBoth = () => 'processLocally' in Speech.prototype && !/Android/i.test(navigator.userAgent) && !!navigator.mediaDevices?.getUserMedia;
+/** English words alone may be Persian that was heard wrong: they wait this long for the Persian ones. */
+const HOLD = 700;
 const add = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ');
 
 export function Mic({ text, onText }: { text: string; onText: (text: string) => void }) {
@@ -61,6 +75,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const [note, setNote] = useState('');
   const [lang, setLang] = useState<Lang>('en');
   const [mute, setMute] = useState(false);
+  /** The browser has a speech pack for the language: the voice can stay on the device, in that one language. */
+  const [pack, setPack] = useState(false);
   const rec = useRef<any>(null);
   const wanted = useRef(false);
   const now = useRef(text);
@@ -81,6 +97,100 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   };
+  const listenBoth = async (first: Lang) => {
+    off();
+    setNote('');
+    setMute(false);
+    wanted.current = true;
+    written.current = null;
+    let before = now.current;
+    let picked: Lang | null = null;
+    let settled: Lang | null = null;
+    let held = 0;
+    let failed = '';
+    let tracks: MediaStreamTrack[] = [];
+    const ears = LANGS.map((l) => ({ l, r: null as any, done: '', live: '', skip: 0, count: 0, quiet: 0, out: false }));
+    const free = () => { clearTimeout(timer.current); clearTimeout(held); tracks.forEach((t) => t.stop()); };
+    const finish = () => {
+      rec.current = null;
+      wanted.current = false;
+      free();
+      setState('off');
+      if (written.current) toText(); else if (failed) setNote(WHY[failed] || FAILED);
+    };
+    /** From here on only this language: it was heard, or the reader changed its text by hand. */
+    const settle = (l: Lang) => { settled = l; ears.forEach((e) => { if (e.l !== l) { e.out = true; e.r?.abort(); } }); };
+    const show = (late = false) => {
+      const [en, fa] = ears.map((e) => add(e.done, e.live));
+      const l = settled || spokenLang(en, fa, picked === 'en');
+      if (!l) return;
+      if (l === 'en' && !picked && !late) { held ||= window.setTimeout(() => { if (rec.current === hub && !picked) show(true); }, HOLD); return; }
+      picked = l;
+      if (l === 'fa' && !settled) settle(l);
+      written.current = now.current = add(before, mend(l === 'en' ? en : fa));
+      onText(written.current);
+    };
+    const hub = {
+      stop: () => { ears.forEach((e) => e.r?.stop()); timer.current = window.setTimeout(() => { if (rec.current === hub) { ears.forEach((e) => e.r?.abort()); finish(); } }, 3000); },
+      abort: () => { ears.forEach((e) => e.r?.abort()); free(); }
+    };
+    rec.current = hub;
+    setState('on');
+    const hear = (ear: (typeof ears)[number], track: MediaStreamTrack) => {
+      const r = new Speech();
+      let heard = false;
+      let error = '';
+      ear.r = r;
+      ear.skip = ear.count = 0;
+      r.lang = tagOf(ear.l);
+      r.interimResults = true;
+      r.continuous = true;
+      r.onspeechstart = () => { clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
+      r.onresult = (e: any) => {
+        if (rec.current !== hub || ear.out) return;
+        ear.count = e.results.length;
+        // the reader typed in between: keep that, and add only what is said from here on, in the same language
+        if (written.current !== null && picked && now.current !== written.current) {
+          settle(picked);
+          if (ear.out) return;
+          before = now.current;
+          ear.done = '';
+          ear.skip = e.resultIndex || 0;
+        }
+        ear.live = join([...e.results].slice(ear.skip).map((x: any) => x[0].transcript.trim()));
+        if (!ear.live.trim()) return;
+        heard = true;
+        ears.forEach((x) => { x.quiet = 0; });
+        clearTimeout(timer.current);
+        setMute(false);
+        show();
+        // a finished English sentence, and nothing in Persian: it stays, and the next one may be Persian
+        if (!settled && picked === 'en' && ear.l === 'en' && e.results[ear.count - 1].isFinal && !ears[1].live && !ears[1].done) {
+          before = written.current!;
+          ears.forEach((x) => { x.done = x.live = ''; x.skip = x.count; });
+        }
+      };
+      r.onerror = (e: any) => { error = e.error || 'unknown'; };
+      r.onend = () => {
+        if (rec.current !== hub || ear.r !== r) return;
+        ear.done = add(ear.done, ear.live);
+        ear.live = '';
+        ear.r = null;
+        if (error && error !== 'aborted') failed = error;
+        const stop = !wanted.current || ear.out || (error && error !== 'no-speech') || (!heard && ++ear.quiet >= 2);
+        if (!stop) { try { hear(ear, track); return; } catch { failed = 'unknown'; ear.r = null; } }
+        if (ears.every((x) => !x.r)) finish();
+      };
+      r.start(track);
+    };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      tracks = stream.getAudioTracks();
+      if (rec.current !== hub) { free(); return; }
+      tracks.push(tracks[0].clone());
+      ears.forEach((e, i) => hear(e, tracks[i]));
+    } catch { if (rec.current === hub) begin(first, true); }
+  };
   const listen = (l: Lang, local: boolean) => {
     off();
     setNote('');
@@ -93,7 +203,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     const noWords = async () => {
       if (!local) { setMute(true); return; }
       off();
-      save({ deaf: Date.now() });
+      save({ deaf: Date.now(), device: false });
+      setPack(false);
       const w = await whereFor(l);
       if (w === 'none') { setState('off'); setNote(FAILED); } else if (saved().service) listen(l, false); else { setMute(true); setState('ask'); }
     };
@@ -139,17 +250,20 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     };
     try { session(); setState('on'); } catch { off(); setState('off'); setNote(FAILED); }
   };
-  const begin = async (l: Lang) => {
+  const begin = async (l: Lang, one = false) => {
     off();
     setNote('');
     setLang(l);
     setMute(false);
+    if (!one && saved().service && canBoth()) { listenBoth(l); return; }
     const w = await whereFor(l);
+    setPack(w === 'device');
+    if (!one && w === 'device' && canBoth() && !saved().device) { setState('ask'); return; }
     if (w === 'none') { setState('off'); setNote(WHY['language-not-supported']); }
     else if (w === 'device' || saved().service) listen(l, w === 'device');
     else setState('ask');
   };
-  const agree = () => { save({ service: true }); listen(lang, false); };
+  const agree = () => { save({ service: true, device: false }); if (canBoth()) listenBoth(lang); else listen(lang, false); };
   if (!Speech) return null;
   const on = state === 'on';
   return (
@@ -160,10 +274,9 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       </button>
       {(note || state !== 'off') && (
         <span className="ask-mic-note" role="status" data-testid="ask-mic-note">
-          {state === 'ask' && <>{mute && 'The speech pack of your browser wrote nothing. '}Your browser uses its own speech service for this: your voice is sent there (in Chrome, to Google). This page gets only the text. <button type="button" className="linkish" onClick={agree}>Turn on voice</button></>}
+          {state === 'ask' && <>{mute && 'The speech pack of your browser wrote nothing. '}Your browser uses its own speech service for this: your voice is sent there (in Chrome, to Google). This page gets only the text. <button type="button" className="linkish" onClick={agree}>Turn on voice</button>{pack && <> or <button type="button" className="linkish" onClick={() => { save({ device: true }); listen(lang, true); }}>only {lang === 'fa' ? 'Persian' : 'English'}, on this device</button></>}</>}
           {on && (mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : <>Listening. Press the button again to stop.</>)}
           {state === 'off' && note}
-          {(on || state === 'ask') && <span className="ask-langs">{LANGS.map(([l, name]) => <button key={l} type="button" className="linkish" lang={l} aria-pressed={l === lang} onClick={() => { save({ lang: l }); if (l !== lang) begin(l); }}>{name}</button>)}</span>}
         </span>
       )}
     </span>
