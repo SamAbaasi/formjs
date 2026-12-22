@@ -1,0 +1,43 @@
+<style>
+/* the cover, drawn on a 1400 px wide sheet; build-book.mjs turns it into the pictures for page 1 and for the book's listings */
+.cover{position:relative;overflow:hidden;width:1400px;height:2000px;background:#1F2421;color:#F6F1E7;font:400 32px/normal "Helvetica Neue",Arial,sans-serif}
+.cover *{box-sizing:border-box;margin:0;padding:0}
+.cover .serif{font-family:"Iowan Old Style",Palatino,Georgia,serif}
+.cover .title{position:absolute;left:112px;top:112px;font-size:212px;line-height:.98;font-weight:600;letter-spacing:-4px}
+.cover .sub{position:absolute;left:118px;top:572px;font-size:45px;line-height:1.42;color:#D8D2C4}
+.cover .by{position:absolute;left:118px;bottom:112px;font-size:58px;font-weight:600}
+.cover .foot{position:absolute;right:112px;bottom:122px;font-size:29px;color:#B9B4A6}
+.cover .form{position:absolute;left:118px;top:806px;width:800px;height:880px;background:#F6F1E7;color:#1F2421;border-radius:26px;padding:58px 56px}
+.cover .f{margin-bottom:38px}
+.cover .l{font-size:28px;font-weight:600;margin-bottom:14px;color:#3F433E}
+.cover .i{height:82px;border:3px solid #CFC7B6;border-radius:12px;background:#fff;font-size:32px;display:flex;align-items:center;padding:0 26px;justify-content:space-between}
+.cover .own{margin:0 -28px 38px;padding:26px 28px 28px;border-radius:20px;background:#E0705A;color:#fff}
+.cover .own .l{color:#fff}
+.cover .own .i{border:0;color:#1F2421}
+.cover .who{display:flex;align-items:center;gap:20px}
+.cover .dot{width:46px;height:46px;border-radius:50%;background:#1F2421;color:#F6F1E7;font-size:20px;font-weight:700;display:grid;place-items:center;letter-spacing:.5px}
+.cover .panel{position:absolute;left:742px;top:1010px;width:760px;height:508px;background:#2C332F;border:3px solid #4A544E;border-radius:26px 0 0 26px;border-right:0;padding:40px 0 0 46px;box-shadow:-24px 30px 70px rgba(0,0,0,.45)}
+.cover .ph{font-size:23px;letter-spacing:3px;color:#B9B4A6;font-weight:600}
+.cover .pn{font-size:38px;font-weight:600;margin:8px 0 30px}
+.cover .r{border-top:2px solid #414A45;padding:25px 0 27px;font-size:29px;display:grid;grid-template-columns:172px 1fr;align-items:center;color:#D8D2C4}
+.cover .e{display:inline-flex;align-items:center;gap:18px;font:30px Menlo,monospace;color:#F6F1E7;white-space:nowrap}
+.cover .fx{font:italic 600 27px "Iowan Old Style",Palatino,serif;background:#E0705A;color:#fff;border-radius:9px;padding:5px 14px 7px}
+.cover .off{color:#B9B4A6}
+.cover .off .fx{background:none;box-shadow:inset 0 0 0 2px #5B665F;color:#B9B4A6}
+</style>
+<section class="cover">
+<div class="title serif">Form.js<br>Field Guide</div>
+<div class="sub serif">Custom components, fx properties, FEEL<br>and evaluators for bpmn-io Form.js</div>
+<div class="form">
+<div class="f"><div class="l">Request type</div><div class="i"><span>Purchase</span><svg width="26" height="16"><path d="M2 2l11 11L24 2" fill="none" stroke="#66695F" stroke-width="4"/></svg></div></div>
+<div class="f"><div class="l">Amount</div><div class="i"><span>1,250</span></div></div>
+<div class="own"><div class="l">Approver *</div><div class="i"><span class="who"><span class="dot">LK</span>Lena K.</span></div></div>
+<div class="f"><div class="l">Reason</div><div class="i" style="height:150px"></div></div>
+</div>
+<div class="panel"><div class="ph">CUSTOM FIELD</div><div class="pn">Approver</div>
+<div class="r"><span>Hide</span><div class="e"><b class="fx">fx</b>amount &lt; 1000</div></div>
+<div class="r"><span>Required</span><div class="e"><b class="fx">fx</b>type = "Purchase"</div></div>
+<div class="r"><span>Read-only</span><div class="e off"><b class="fx">fx</b>off</div></div>
+</div>
+<div class="by serif">{{author}}</div><div class="foot">{{lessons}} lessons with live labs</div>
+</section>

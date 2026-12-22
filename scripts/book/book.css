@@ -37,13 +37,8 @@ blockquote,.callout{margin:3mm 0 4mm;padding:2.6mm 4mm;border-left:2.5pt solid #
 .lab-title{font:600 11pt var(--sans);color:var(--primary);margin:0 0 1.5mm;break-after:avoid}
 .issue{border-top:.8pt solid var(--line);margin-top:9mm;padding-top:1mm}
 .issue .summary{font-size:10.4pt}
-.cover{page:cover;break-before:auto;height:297mm;padding:52mm 28mm 24mm;background:#1F2421;color:#F6F1E7;display:flex;flex-direction:column}
-.mark{width:17mm;height:17mm;border:2.2mm solid #E0705A;border-radius:4mm;position:relative}
-.mark::after{content:"";position:absolute;inset:2mm;background:#E0705A;border-radius:1mm}
-.cover-title{font:600 50pt/1.05 var(--serif);margin:14mm 0 9mm}
-.cover-sub{font:15pt/1.5 var(--serif);color:#D8D2C4}
-.cover-by{font:600 17pt var(--serif);margin-top:auto}
-.cover-foot{font:9.5pt var(--sans);color:#B9B4A6;margin:0}
+.cover{page:cover;break-before:auto;height:297mm;overflow:hidden}
+.cover img{display:block;width:210mm;height:297mm}
 .colophon{height:250mm;display:flex;align-items:flex-end;font-size:9.6pt;color:#3F433E}
 .quote{font-size:14pt;margin-bottom:45mm}
 .quote span{font-size:10pt;color:var(--muted)}

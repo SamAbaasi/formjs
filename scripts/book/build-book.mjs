@@ -67,11 +67,12 @@ ${parts.map((p) => `<h2 class="toc-part"><a href="#p${p.part}">Part ${p.part}. $
 <h2 class="toc-part"><a href="#issues">Appendix</a></h2><ul>${row('issues', 'Common issues and their fixes', n)}${issues.map((i) => row(`i-${i.slug}`, i.title, n, 'sub')).join('')}${row('more', 'The reference and the tools online', n)}</ul></section>`;
 
 const headers = lessons.map((l) => `@page l${l.order}{@top-left{content:"${l.order}. ${bare(l.title).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"}}`).join('\n');
+const coverPage = `<section class="cover"><img src="cover-a4.png" alt="Form.js Field Guide. Custom components, fx properties, FEEL and evaluators for bpmn-io Form.js. ${AUTHOR}."></section>`;
 const page = (n) => `<!doctype html><html lang="en" data-code-theme="paper"><head><meta charset="utf-8"><title>Form.js Field Guide</title><meta name="author" content="${AUTHOR}">
 <style>${readFileSync('src/styles/code.css', 'utf8')}
 ${readFileSync('scripts/book/book.css', 'utf8')}
 ${headers}</style></head><body>
-<section class="cover"><div class="mark"></div><p class="cover-title">Form.js<br>Field Guide</p><p class="cover-sub">Custom components, fx properties, FEEL and evaluators<br>for bpmn-io Form.js</p><p class="cover-by">${AUTHOR}</p><p class="cover-foot">${lessons.length} lessons with live labs · free edition · ${EDITION}</p></section>
+${coverPage}
 <section class="colophon" style="page:plain"><div><p class="quote">“The zakat of knowledge is spreading it.”<br><span>Imam Ali ibn Abi Talib</span></p>
 <p><b>Form.js Field Guide</b>, edition of ${EDITION}. Written for Form.js 1.21.2.</p>
 <p>The live site, with the labs, the FEEL playground and the Studio: <a href="${SITE}/">${SITE.replace('https://', '')}</a><br>Source: <a href="https://github.com/SamAbaasi/formjs">github.com/SamAbaasi/formjs</a></p>
@@ -111,6 +112,16 @@ print(json.dumps({"pages":len(r.pages),"at":{k.lstrip('/'):r.get_destination_pag
   const { pages, at } = JSON.parse(out);
   return { pages, at: new Map(Object.entries(at)) };
 }
+// The cover is a picture in the PDF too: macOS Preview draws a soft shadow as a hard dark box.
+const cover = readFileSync('scripts/book/cover.html', 'utf8').replace('{{author}}', AUTHOR).replace('{{lessons}}', String(lessons.length));
+async function picture(path, height, scale) {
+  const tab = await browser.newPage({ viewport: { width: 1400, height }, deviceScaleFactor: scale });
+  await tab.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:0">${cover}<style>.cover{height:${height}px}</style></body>`);
+  await tab.locator('.cover').screenshot({ path });
+  await tab.close();
+}
+await picture(`${OUT}/cover.png`, 2000, 1.5); // for the pages that list the book
+await picture(`${OUT}/cover-a4.png`, 1980, 2); // page 1
 const first = await print(new Map());
 const second = await print(first.at);
 // bookmarks (part → lesson, appendix → issue) and the document's own title and author
