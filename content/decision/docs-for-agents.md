@@ -36,9 +36,11 @@ Every HTML doc page shows its sources and links its Markdown copy.
 
 Each file's frontmatter lists:
 - `id`, `title`, `kind` (guide, lesson, article, reference, sample, decision, meta) and `summary` + `keywords` for search.
-- `status`: `verified-against-source`, `article-differs-source-wins`, `original-article`, `planned` or `decision`.
+- `status`: `verified-against-source`, `article-differs-source-wins`, `original-article`, `community-reported`, `planned` or `decision`.
 - `sources`: each with a `type` — a source file and lines (`src/formjs/…#L40-L72`), an article (number + dev.to link), a renamed sample (neutral id only), a decision in the blueprint, an upstream package, a test or a review.
 - `related`: ids of other docs. The build fails if one does not exist.
+
+`docs/index.json` adds `file`: the Markdown file in the repository, for the link "Improve this page".
 
 `meta/sources` lists every origin once. `agents` explains how to read and cite.
 

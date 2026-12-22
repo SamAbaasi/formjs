@@ -6,21 +6,18 @@
 //   docs/index.json     id, title, kind, status, summary, headings, sources, related
 //   docs/search.json    small heading-level chunks for keyword search
 // Fails the build if a doc has no sources, an unknown status, a duplicate id or a broken "related" link.
+// The checks of a single page, and their messages, are in scripts/contribute/check-page.mjs.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, dirname } from 'node:path';
+import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import YAML from 'yaml';
 import { sourceLink } from '../src/docs/sourceLinks.mjs';
+import { annotation, checkPage, closest, sameNumbers } from './contribute/check-page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const contentDir = join(root, 'content');
 const outDir = join(root, 'public');
 const docsOut = join(outDir, 'docs');
 const SITE = process.env.SITE_URL || 'https://samabaasi.github.io/formjs';
-
-const KINDS = ['guide', 'lesson', 'article', 'reference', 'sample', 'decision', 'meta', 'issue'];
-const STATUSES = ['verified-against-source', 'article-differs-source-wins', 'planned', 'decision', 'original-article'];
-const SOURCE_TYPES = ['source', 'article', 'sample', 'decision', 'upstream', 'test', 'review', 'community', 'history'];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -30,27 +27,27 @@ function walk(dir) {
 }
 
 const errors = [];
+const warnings = [];
 const docs = [];
-for (const file of walk(contentDir).sort()) {
-  const raw = readFileSync(file, 'utf8');
-  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  const rel = relative(root, file);
-  if (!m) { errors.push(`${rel}: missing frontmatter`); continue; }
-  let meta;
-  try { meta = YAML.parse(m[1]); } catch (e) { errors.push(`${rel}: bad YAML (${e.message})`); continue; }
-  const body = m[2].trim();
-  for (const k of ['id', 'title', 'kind', 'status', 'sources']) if (!meta[k]) errors.push(`${rel}: "${k}" is required`);
-  if (meta.kind && !KINDS.includes(meta.kind)) errors.push(`${rel}: kind "${meta.kind}" not in ${KINDS.join('|')}`);
-  if (meta.status && !STATUSES.includes(meta.status)) errors.push(`${rel}: status "${meta.status}" not in ${STATUSES.join('|')}`);
-  if (Array.isArray(meta.sources)) {
-    if (meta.sources.length === 0) errors.push(`${rel}: at least one source is required`);
-    meta.sources.forEach((s, i) => {
-      if (!s || !s.type || !s.ref) errors.push(`${rel}: sources[${i}] needs type and ref`);
-      else if (!SOURCE_TYPES.includes(s.type)) errors.push(`${rel}: sources[${i}].type "${s.type}" not in ${SOURCE_TYPES.join('|')}`);
-    });
-  }
-  const headings = [...body.matchAll(/^#{1,3}\s+(.+)$/gm)].map((h) => h[1].trim());
-  docs.push({ file: rel, meta, body, headings, raw });
+for (const path of walk(contentDir).sort()) {
+  const file = relative(root, path).split(sep).join('/');
+  const page = checkPage(file, readFileSync(path, 'utf8'));
+  errors.push(...page.errors);
+  // a page with TODOs can be looked at while you write it, but it is not published
+  (process.env.CI ? errors : warnings).push(...page.todos);
+  if (!page.meta) continue;
+  const headings = [...page.body.matchAll(/^#{1,3}\s+(.+)$/gm)].map((h) => h[1].trim());
+  docs.push({ file, meta: page.meta, body: page.body, headings, raw: page.raw });
+}
+warnings.push(...sameNumbers(docs));
+
+/** Prints what is wrong, one line each (GitHub also shows it beside the file), and stops on an error. */
+function report() {
+  if (process.env.GITHUB_ACTIONS) for (const [level, list] of [['error', errors], ['warning', warnings]]) list.slice(0, 20).forEach((m) => console.log(annotation(level, m)));
+  if (warnings.length) console.warn(`content: ${warnings.length} thing(s) to look at\n  ${warnings.slice(0, 20).join('\n  ')}`);
+  if (!errors.length) return;
+  console.error(`content: ${errors.length} mistake(s), nothing was built\n  ${errors.slice(0, 40).join('\n  ')}\nHow a page is written: CONTRIBUTING.md`);
+  process.exit(1);
 }
 
 // Lessons: the lab and steps the lesson page runs (content/meta/lesson-format.md).
@@ -109,27 +106,6 @@ for (const d of docs.filter((x) => x.meta.kind === 'lesson')) {
   });
 }
 
-// Common issues: an area each, the symptom in one line, and how often it was seen.
-const ISSUE_AREAS = ['Registration & DI', 'Event bus', 'Properties Panel', 'Rendering', 'FEEL', 'Lock & visibility', 'Validation & data', 'Build & packages'];
-for (const d of docs.filter((x) => x.meta.kind === 'issue')) {
-  const at = (msg) => errors.push(`${d.file}: ${msg}`);
-  if (!ISSUE_AREAS.includes(d.meta.area)) at(`area "${d.meta.area}" not in ${ISSUE_AREAS.join(' | ')}`);
-  if (typeof d.meta.symptom !== 'string' || !d.meta.symptom.trim()) at('"symptom" (one line: what you see) is required');
-  if (typeof d.meta.seen !== 'string' || !d.meta.seen.trim()) at('"seen" (how often, and where) is required');
-  if (typeof d.meta.order !== 'number') at('"order" is required');
-  for (const h of ['## What you see', '## Why it happens', '## The fix']) if (!d.body.includes(h)) at(`needs the section "${h}"`);
-  for (const s of d.meta.sources || []) if (s.type === 'community' && !/^https:\/\//.test(s.url || '')) at(`a community source needs its https "url" (${s.ref})`);
-}
-
-// Articles: a topic each (the series page filters by it); reference docs: a sidebar group.
-const TOPICS = ['Architecture', 'Properties Panel', 'FEEL & runtime', 'Components & data'];
-const GROUPS = ['FEEL', 'Runtime evaluators', 'Properties Panel', 'Architecture'];
-for (const d of docs) {
-  if (d.meta.kind === 'article' && !TOPICS.includes(d.meta.topic)) errors.push(`${d.file}: topic "${d.meta.topic}" not in ${TOPICS.join(' | ')}`);
-  if (d.meta.kind === 'article' && typeof d.meta.order !== 'number') errors.push(`${d.file}: "order" (the article number) is required`);
-  if (d.meta.kind === 'reference' && !GROUPS.includes(d.meta.group)) errors.push(`${d.file}: group "${d.meta.group}" not in ${GROUPS.join(' | ')}`);
-}
-
 // The book plan (content/guide/curriculum.md): parts and lesson rows, for the Learn page.
 function readCurriculum() {
   const text = docs.find((d) => d.meta.id === 'guide/curriculum')?.body || '';
@@ -152,10 +128,10 @@ for (const d of docs) for (const a of curriculum.flatMap((p) => p.lessons).flatM
 
 const ids = new Set();
 for (const d of docs) {
-  if (ids.has(d.meta.id)) errors.push(`duplicate id "${d.meta.id}"`);
+  if (ids.has(d.meta.id)) errors.push(`${d.file}: "id" is "${d.meta.id}", and another page has it already. Expected: an id of its own`);
   ids.add(d.meta.id);
 }
-for (const d of docs) for (const r of d.meta.related || []) if (!ids.has(r)) errors.push(`${d.file}: related "${r}" does not exist`);
+for (const d of docs) for (const r of d.meta.related || []) if (!ids.has(r)) errors.push(`${d.file}: "related" has "${r}", which is not a page.${closest(r, [...ids]) ? ` Did you mean "${closest(r, [...ids])}"?` : ' Expected: the id of a page, such as issue/my-page'}`);
 
 // links inside the site must lead to a page that exists
 const slugsIn = (file, re) => [...readFileSync(join(root, file), 'utf8').matchAll(re)].map((m) => m[1]);
@@ -170,19 +146,8 @@ for (const id of ids) {
 }
 for (const d of docs) for (const [, to] of d.raw.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(\/([^)\s]*)\)/g)) {
   const page = to.replace(/[?#].*$/, '').replace(/\/$/, '');
-  if (!pages.has(page)) errors.push(`${d.file}: link to "/${to}", which is not a page`);
+  if (!pages.has(page)) errors.push(`${d.file}: the link "/${to}" does not lead to a page of this site`);
 }
-
-if (errors.length) {
-  console.error('content: ' + errors.length + ' error(s)\n  ' + errors.slice(0, 20).join('\n  '));
-  process.exit(1);
-}
-
-const ORDER = { meta: 0, guide: 1, decision: 2, reference: 3, issue: 4, lesson: 5, sample: 6, article: 7 };
-docs.sort((a, b) => (ORDER[a.meta.kind] - ORDER[b.meta.kind]) || String(a.meta.order ?? a.meta.id).localeCompare(String(b.meta.order ?? b.meta.id), 'en', { numeric: true }));
-
-rmSync(docsOut, { recursive: true, force: true });
-mkdirSync(docsOut, { recursive: true });
 
 // Source references become links to GitHub (src/docs/sourceLinks.mjs): each needs its file and its lines.
 let links = 0;
@@ -194,12 +159,20 @@ for (const d of docs) {
     if (!link) continue;
     links++;
     const file = join(root, link.path);
-    if (!existsSync(file)) { errors.push(`${d.file}: "${ref}" links to ${link.path}, which does not exist`); continue; }
+    if (!existsSync(file)) { errors.push(`${d.file}: the source "${ref}" points to ${link.path}, and there is no such file`); continue; }
     if (!link.to || statSync(file).isDirectory()) continue;
     if (!lineCount.has(file)) lineCount.set(file, readFileSync(file, 'utf8').replace(/\n$/, '').split('\n').length);
-    if (link.to > lineCount.get(file)) errors.push(`${d.file}: "${ref}" ends after the last line of ${link.path} (${lineCount.get(file)})`);
+    if (link.to > lineCount.get(file)) errors.push(`${d.file}: the source "${ref}" ends after the last line of ${link.path}, which has ${lineCount.get(file)} lines`);
   }
 }
+
+report();
+
+const ORDER = { meta: 0, guide: 1, decision: 2, reference: 3, issue: 4, lesson: 5, sample: 6, article: 7 };
+docs.sort((a, b) => (ORDER[a.meta.kind] - ORDER[b.meta.kind]) || String(a.meta.order ?? a.meta.id).localeCompare(String(b.meta.order ?? b.meta.id), 'en', { numeric: true }));
+
+rmSync(docsOut, { recursive: true, force: true });
+mkdirSync(docsOut, { recursive: true });
 
 const index = [];
 const chunks = [];
@@ -209,12 +182,12 @@ for (const d of docs) {
   const mdPath = `/docs/${id}.md`;
   mkdirSync(dirname(join(outDir, mdPath)), { recursive: true });
   writeFileSync(join(outDir, mdPath), d.raw.endsWith('\n') ? d.raw : d.raw + '\n');
-  const entry = { id, title, kind, status, summary: summary || '', url: `/docs/${id}`, md: mdPath, headings: d.headings, keywords, sources, related };
+  const entry = { id, title, kind, status, summary: summary || '', url: `/docs/${id}`, md: mdPath, headings: d.headings, keywords, sources, related, file: d.file };
   if (kind === 'article') {
     const words = d.body.replace(/```[\s\S]*?```/g, (c) => c.split(/\s+/).slice(0, 60).join(' ')).split(/\s+/).length;
     const box = d.body.match(/^> \*\*Corrections from the source\*\*[\s\S]*?(?=\n\n(?!>))/m)?.[0] || '';
     const lessons = curriculum.flatMap((p) => p.lessons).filter((l) => l.articles.includes(id)).map((l) => l.order);
-    Object.assign(entry, { url: `/articles/${id.replace(/^article\//, '')}`, order: d.meta.order, topic: d.meta.topic, minutes: Math.max(1, Math.round(words / 230)), corrections: (box.match(/^> \d+\. /gm) || []).length, lessons });
+    Object.assign(entry, { url: `/articles/${id.replace(/^article\//, '')}`, order: d.meta.order, topic: d.meta.topic, author: d.meta.author, minutes: Math.max(1, Math.round(words / 230)), corrections: (box.match(/^> \d+\. /gm) || []).length, lessons });
   }
   if (kind === 'reference') Object.assign(entry, { group: d.meta.group, groupOrder: d.meta.group_order ?? 99 });
   if (kind === 'issue') Object.assign(entry, { url: `/issues/${id.replace(/^issue\//, '')}`, area: d.meta.area, symptom: d.meta.symptom, seen: d.meta.seen, order: d.meta.order });
@@ -241,11 +214,11 @@ writeFileSync(join(docsOut, 'curriculum.json'), JSON.stringify({ parts: curricul
 const label = { meta: 'About these docs', guide: 'Guides', decision: 'Decisions', reference: 'Reference', issue: 'Common issues (symptom, cause, fix)', lesson: 'Lessons', sample: 'Samples', article: 'Articles (original text, with corrections)' };
 let llms = `# Form.js Field Guide
 
-> Learn to extend bpmn-io Form.js: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. The examples run on Form.js 2.3.0; upstream line refs point to the 1.21.2 packages. Every claim is checked against the source code; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.
+> Learn to extend bpmn-io Form.js: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock. The examples run on Form.js 2.3.0; upstream line refs point to the 1.21.2 packages. Every claim is checked against the source code, except on pages with the status community-reported; each doc lists its sources (source file + lines, article, sample or decision) in its YAML frontmatter. When an article and the source disagree, the source wins and the doc says so.
 
 Rules for agents:
 - Cite the doc id and its sources when you answer.
-- status "verified-against-source" = checked against the code; "article-differs-source-wins" = the original article is kept for history, trust the corrections block; "planned" = not built yet.
+- status "verified-against-source" = checked against the code; "article-differs-source-wins" = the original article is kept for history, trust the corrections block; "community-reported" = sent in by a reader and not checked yet, say so when you use it; "planned" = not built yet.
 - Full text of everything: ${SITE}/llms-full.txt · machine index: ${SITE}/docs/index.json · search chunks: ${SITE}/docs/search.json
 `;
 for (const kind of Object.keys(ORDER)) {

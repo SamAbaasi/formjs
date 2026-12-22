@@ -23,7 +23,8 @@ const marked = new Marked({ gfm: true });
 /** site links get the base path */
 const local = (html) => html.replace(/(href|src)="\/(?!\/)/g, `$1="${base}`);
 const link = (to, text) => `<a href="${base}${to.replace(/^\//, '')}">${esc(text)}</a>`;
-const text = (d) => local(marked.parse(readFileSync(join('dist', d.md), 'utf8').replace(/^---\n[\s\S]*?\n---\n?/, '').replace(/^\s*# .+\n+/, '')));
+const NOT_CHECKED = '<p>Sent in by a reader. Nobody has checked this page against the code yet, so try it before you rely on it.</p>';
+const text = (d) => (d.status === 'community-reported' ? NOT_CHECKED : '') + local(marked.parse(readFileSync(join('dist', d.md), 'utf8').replace(/^---\n[\s\S]*?\n---\n?/, '').replace(/^\s*# .+\n+/, '')));
 const list = (items) => `<ul>${items.map((d) => `<li>${link(d.url, plain(d.title))}${d.symptom || d.summary ? ` — ${esc(plain(d.symptom || d.summary))}` : ''}</li>`).join('')}</ul>`;
 const of = (kind) => docs.filter((d) => d.kind === kind).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 

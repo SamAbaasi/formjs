@@ -70,6 +70,7 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 - `verified-against-source` — checked against the code.
 - `article-differs-source-wins` — an original article kept for history; read its *Corrections from the source* box and trust that.
 - `original-article` — an original article that matches the source.
+- `community-reported` — sent in by a reader; nobody has checked it against the code yet.
 - `planned` — described but not built yet.
 - `decision` — a choice the project made, with its reason.
 
@@ -77,6 +78,7 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 
 1. Answer from these docs and cite the doc id and its sources.
 2. If an article and the source disagree, the source wins; say so.
-3. Never guess schema keys: they are listed in the reference docs.
-4. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
-5. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.
+3. If a page is `community-reported`, say that it is not checked.
+4. Never guess schema keys: they are listed in the reference docs.
+5. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
+6. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.

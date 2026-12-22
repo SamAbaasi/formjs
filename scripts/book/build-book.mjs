@@ -26,7 +26,8 @@ const read = (dir) => readdirSync(`content/${dir}`).filter((f) => f.endsWith('.m
   return { ...front, slug: front.id.replace(/^[a-z]+\//, ''), md: raw.slice(end + 4).replace(/^\s+/, '').replace(/^#\s+.+\n+/, '') };
 });
 const lessons = read('lesson').sort((a, b) => a.order - b.order);
-const issues = read('issue').sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title));
+// pages that nobody has checked yet stay on the site, where a page can still change
+const issues = read('issue').filter((i) => i.status !== 'community-reported').sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title));
 const { parts } = JSON.parse(readFileSync('public/docs/curriculum.json', 'utf8'));
 const reference = JSON.parse(readFileSync('public/docs/index.json', 'utf8')).docs.filter((d) => d.kind === 'reference');
 

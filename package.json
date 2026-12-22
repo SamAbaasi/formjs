@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "content": "node scripts/build-content.mjs",
+    "new:issue": "node scripts/contribute/new-page.mjs issue",
+    "new:article": "node scripts/contribute/new-page.mjs article",
     "build": "node scripts/build-content.mjs && tsc --noEmit && vite build && node scripts/spa-fallback.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "test:unit": "vitest run --reporter=dot",
