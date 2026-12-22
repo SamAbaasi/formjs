@@ -6,8 +6,8 @@
  * entries in fieldTypes/common/propertiesPanel/(record auto-fill provider).js.
  *
  * Upstream API note: the source vendored a 4,420-line copy of @bpmn-io/properties-panel
- * just to pass `eventBus` as a prop. Here we use the package itself. form-js-editor 1.21
- * bundles its own copy of the panel, so the package's Preact contexts are empty inside the
+ * just to pass `eventBus` as a prop. Here we use the package itself. form-js-editor
+ * (1.21.2 and 2.3.0) bundles its own copy of the panel, so the package's Preact contexts are empty inside the
  * editor's panel; <PanelBridge> provides the two that its entries read (EventContext for
  * the FEEL popup and LayoutContext for "show entry"). vite.config.ts makes the package use
  * the same Preact as form-js.

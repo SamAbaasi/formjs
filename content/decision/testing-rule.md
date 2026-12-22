@@ -42,7 +42,7 @@ The runner prints only a short summary: page, step, first error line and seed. T
 
 ## The FEEL cases
 
-The 82 truth-table cases are the ones shown in `reference/feel-examples` (80) and `reference/feel-traps` (2 more). They pass on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2.
+The 82 truth-table cases are the ones shown in `reference/feel-examples` (80) and `reference/feel-traps` (2 more). They pass on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2. On 7.3.0, the engine inside 2.3.0, 80 of them give the same result; two date cases give `null` (`issue/feel-dates-null-after-upgrade`), and a unit test keeps that list.
 
 ## The docs
 

@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
  "site": "https://samabaasi.github.io/formjs",
- "count": 175,
+ "count": 176,
  "docs": [
   {
    "id": "agents",
@@ -2192,7 +2192,7 @@
    "title": "FEEL traps found in real forms",
    "kind": "reference",
    "status": "verified-against-source",
-   "summary": "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =.",
+   "summary": "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys, a double =, an in that swallows the and after it, and a Hide rule on an empty field.",
    "url": "/docs/reference/feel-traps",
    "md": "/docs/reference/feel-traps.md",
    "headings": [
@@ -2205,6 +2205,8 @@
     "6 · Duration bindings written in JavaScript",
     "7 · Keys that start with a digit",
     "8 · A double `=`",
+    "9 · `in` swallows the `and` after it",
+    "10 · Hide a field while another one is empty",
     "In the Field Guide rebuild"
    ],
    "keywords": [
@@ -5754,7 +5756,7 @@
    "sources": [
     {
      "type": "community",
-     "ref": "Submit which button was clicked (bpmn-io/form-js#223, open)",
+     "ref": "Submit which button was clicked (bpmn-io/form-js#223, closed: signal buttons are the feature)",
      "url": "https://github.com/bpmn-io/form-js/issues/223"
     },
     {
@@ -6184,7 +6186,7 @@
    "sources": [
     {
      "type": "community",
-     "ref": "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, open)",
+     "ref": "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, closed: fixed in the examples by #35)",
      "url": "https://github.com/bpmn-io/form-js-examples/issues/17"
     },
     {
@@ -6339,6 +6341,68 @@
    "symptom": "A form in Persian, Arabic or Hebrew is drawn from left to right, and the date field only has a Gregorian calendar.",
    "seen": "5 GitHub issues, all open, last activity 2024 to 2026",
    "order": 40
+  },
+  {
+   "id": "issue/feel-dates-null-after-upgrade",
+   "title": "FEEL dates give null after an upgrade to form-js 2",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js 2.1.0 moved to @bpmn-io/feelin 7. There, date() of a date-time string that ends in Z is null, and so is a duration divided by a duration. Write date(date and time(x)), and add up days, hours and minutes when the division gives null.",
+   "url": "/issues/feel-dates-null-after-upgrade",
+   "md": "/docs/issue/feel-dates-null-after-upgrade.md",
+   "headings": [
+    "FEEL dates give null after an upgrade to form-js 2",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site"
+   ],
+   "keywords": [
+    "upgrade",
+    "form-js 2",
+    "2.1.0",
+    "2.3.0",
+    "feelin 7",
+    "date()",
+    "date and time",
+    "duration",
+    "minutes",
+    "division",
+    "null",
+    "conditional.hide",
+    "expression field",
+    "is not a valid date"
+   ],
+   "sources": [
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 2.1.0: update to @bpmn-io/feelin@7",
+     "url": "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/feelin changelog, 7.0.0: temporal handling moved from luxon to Temporal",
+     "url": "https://github.com/bpmn-io/feelin/blob/main/CHANGELOG.md"
+    },
+    {
+     "type": "community",
+     "ref": "Duration division returns null for valid operands (nikku/feelin#194, open in December 2026)",
+     "url": "https://github.com/nikku/feelin/issues/194"
+    }
+   ],
+   "related": [
+    "reference/feel-traps",
+    "reference/feel-engine-and-fallbacks",
+    "reference/feel-examples",
+    "issue/floating-versions-no-lockfile",
+    "lesson/28-types-numbers-ids-null-dates",
+    "sample/incident-work-step"
+   ],
+   "area": "FEEL",
+   "symptom": "After an upgrade from form-js 1.x to 2.1 or newer, a rule with date() or a duration in minutes gives null: a field stays hidden, or a calculated value is empty. There is no error.",
+   "seen": "found while this site moved from form-js 1.21.2 to 2.3.0; the division is also reported as nikku/feelin#194",
+   "order": 41
   },
   {
    "id": "lesson/01-editor-viewer-and-why-we-extend-them",
@@ -11326,7 +11390,7 @@
     },
     {
      "type": "source",
-     "ref": "src/formjs/tools.ts#L93-L223 (Field Guide)",
+     "ref": "src/formjs/tools.ts#L93-L233 (Field Guide)",
      "note": "validateFeel, the trap linter of the playground"
     },
     {
@@ -18491,7 +18555,7 @@
     },
     {
      "type": "source",
-     "ref": "src/feel/playground.ts#L148-L163 (Field Guide)",
+     "ref": "src/feel/playground.ts#L150-L165 (Field Guide)",
      "note": "the playground runs the expression and the linter"
     },
     {

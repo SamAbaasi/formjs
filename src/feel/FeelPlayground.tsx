@@ -439,7 +439,7 @@ function RuleBuilder(props: { fields: PlaygroundField[]; use: UseId; setUse: (u:
   const [join, setJoin] = useState<'and' | 'or'>('and');
   const [when, setWhen] = useState<'match' | 'show'>('show');
   const hide = props.use === 'hide';
-  const expr = buildRule(conds, join, fields, hide ? when : 'match');
+  const expr = buildRule(conds, join, fields, hide ? when : 'match', props.use);
   const update = (i: number, patch: Partial<RuleCondition>) => setConds((c) => c.map((x, n) => (n === i ? { ...x, ...patch } : x)));
 
   return (

@@ -7,7 +7,7 @@
  * evaluateFeel, so the playground answers exactly what a rule on a field would see.
  */
 import { buildFeelContext, normalizeHostContext, RECORD_KEYS, type HostContext } from '../formjs/feel/context';
-import { evaluateFeel, feelString, parseFeel, stripEquals, toBoolean } from '../formjs/feel/engine';
+import { evaluateFeel, feelString, hides, parseFeel, stripEquals, toBoolean } from '../formjs/feel/engine';
 import { isTemporal } from '../formjs/feel/temporal';
 import { validateFeel, type FieldInfo, type FeelCheck } from '../formjs/tools';
 import examples from '../data/feel-examples.json';
@@ -143,6 +143,8 @@ export interface PlaygroundRun {
   ms: number;
   check: FeelCheck;
   steps: { text: string; value: string }[];
+  /** used as Hide, this result hides the field (null does too) */
+  hides: boolean;
 }
 
 /** Evaluate, lint and break the expression into its top-level and/or parts. */
@@ -160,7 +162,8 @@ export function runPlayground(expression: string, context: Record<string, unknow
     error: outcome.ok ? undefined : outcome.error,
     ms,
     check,
-    steps: outcome.ok ? steps(expression, context) : []
+    steps: outcome.ok ? steps(expression, context) : [],
+    hides: hides(expression, context)
   };
 }
 
@@ -195,11 +198,11 @@ export function steps(expression: string, context: Record<string, unknown>): { t
 }
 
 /** What the result does to the field when used as `use`. */
-export function effectSentence(use: UseId, run: Pick<PlaygroundRun, 'ok' | 'value'>): string {
+export function effectSentence(use: UseId, run: Pick<PlaygroundRun, 'ok' | 'value'> & { hides?: boolean }): string {
   if (!run.ok) return 'The rule has an error, so it does not change the field (the editor shows the error).';
   if (use === 'binding') return `The field gets the value ${showValue(run.value)}.`;
-  const on = toBoolean(run.value);
-  const note = typeof run.value === 'boolean' ? '' : ` (${showValue(run.value)} counts as ${on})`;
+  const on = use === 'hide' && run.hides !== undefined ? run.hides : toBoolean(run.value);
+  const note = typeof run.value === 'boolean' ? '' : use === 'hide' && run.value === null && on ? ' (a null result hides too: add a test such as x != null and …)' : ` (${showValue(run.value)} counts as ${on})`;
   const say: Record<Exclude<UseId, 'binding'>, [string, string]> = {
     hide: ['the field is hidden', 'the field is shown'],
     required: ['the field is required', 'the field is not required'],
@@ -282,7 +285,7 @@ const list = (v: unknown, f?: PlaygroundField) => (Array.isArray(v) ? v : [v]).m
  * instead of `x not in (...)`, `list contains()` for multi-selects, and empty means
  * null or "" (or an empty list).
  */
-export function conditionToFeel(c: RuleCondition, f?: PlaygroundField): string {
+export function conditionToFeel(c: RuleCondition, f?: PlaygroundField, use?: UseId): string {
   const k = c.key;
   const multi = f && (f.type === 'taglist' || f.type === 'checklist');
   switch (c.op) {
@@ -294,7 +297,8 @@ export function conditionToFeel(c: RuleCondition, f?: PlaygroundField): string {
     case 'is filled': return multi ? `(${k} != null and count(${k}) > 0)` : f?.type === 'number' || f?.type === 'datetime' ? `${k} != null` : `(${k} != null and ${k} != "")`;
     case 'contains': return `(${k} != null and list contains(${k}, ${lit(c.value)}))`;
     case 'does not contain': return `(${k} = null or not(list contains(${k}, ${lit(c.value)})))`;
-    case '>': case '>=': case '<': case '<=': return `${k} ${c.op} ${lit(c.value, f)}`;
+    // an empty field makes the comparison null, and Hide takes null as "hide"
+    case '>': case '>=': case '<': case '<=': return use === 'hide' ? `(${k} != null and ${k} ${c.op} ${lit(c.value, f)})` : `${k} ${c.op} ${lit(c.value, f)}`;
     case 'is checked': return `${k} = true`;
     case 'is not checked': return `${k} != true`;
     case 'is before now': return `(${k} != null and ${k} < now())`;
@@ -306,10 +310,16 @@ export function conditionToFeel(c: RuleCondition, f?: PlaygroundField): string {
  * The whole rule. For Hide, readers think "show when …", so `when: 'show'` wraps the
  * conditions in not(…): Hide is negative logic.
  */
-export function buildRule(conditions: RuleCondition[], join: 'and' | 'or', fields: PlaygroundField[], when: 'match' | 'show' = 'match'): string {
-  const parts = conditions.filter((c) => c.key).map((c) => conditionToFeel(c, fields.find((f) => f.key === c.key)));
+export function buildRule(conditions: RuleCondition[], join: 'and' | 'or', fields: PlaygroundField[], when: 'match' | 'show' = 'match', use?: UseId): string {
+  const used = conditions.filter((c) => c.key);
+  // `x in ("a") or y` reads the `or y` as part of the test, so a joined `in` gets brackets
+  const parts = used.map((c) => {
+    const feel = conditionToFeel(c, fields.find((f) => f.key === c.key), use);
+    return c.op === 'is one of' && used.length > 1 ? `(${feel})` : feel;
+  });
   if (!parts.length) return '=';
-  const body = parts.length === 1 ? parts[0] : parts.join(` ${join} `);
+  const guarded = parts.length === 1 && use === 'hide' && ['>', '>=', '<', '<='].includes(used[0].op);
+  const body = guarded ? parts[0].slice(1, -1) : parts.length === 1 ? parts[0] : parts.join(` ${join} `);
   return when === 'show' ? `=not(${body})` : `=${body}`;
 }
 
@@ -326,9 +336,9 @@ export function buildPrompt(input: { fields: PlaygroundField[]; use: UseId; targ
     return `- ${f.key} (${f.host ? 'record data' : f.type}${f.subtype ? `/${f.subtype}` : ''})${opts}`;
   });
   return [
-    `Write one FEEL expression for a bpmn-io Form.js 1.21 form (Form Logics extension).`,
+    `Write one FEEL expression for a bpmn-io Form.js form (Form Logics extension).`,
     ``,
-    `Property: ${useLabel}${input.target ? ` on the field "${input.target}"` : ''}. ${input.use === 'binding' ? 'The result is the field\'s value.' : 'The rule is on when the result is true.'}${input.use === 'hide' ? ' Hide is negative logic: write when the field must be HIDDEN.' : ''}`,
+    `Property: ${useLabel}${input.target ? ` on the field "${input.target}"` : ''}. ${input.use === 'binding' ? 'The result is the field\'s value.' : 'The rule is on when the result is true.'}${input.use === 'hide' ? ' Hide is negative logic: write when the field must be HIDDEN. A null result also hides, so guard an empty field: write x != null and x > 5, not x > 5.' : ''}`,
     `What I want: ${input.sentence.trim() || '(describe the rule here)'}`,
     ``,
     `Fields and values the expression can read:`,

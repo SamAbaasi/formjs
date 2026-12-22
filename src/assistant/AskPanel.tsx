@@ -126,7 +126,7 @@ function AnswerView({ a, q, go, again }: { a: Answer; q: string; go: (to: string
     );
   }
   const f = formAtHand();
-  const prompt = `${q}\n\nAnswer for bpmn-io Form.js 1.21. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
+  const prompt = `${q}\n\nAnswer for bpmn-io Form.js 2.3. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
   return (
     <div className="ask-a" data-testid="ask-unknown">
       <p>{a.why}</p>

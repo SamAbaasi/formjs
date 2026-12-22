@@ -24,7 +24,7 @@ related: [decision/naming-and-privacy, decision/licence, decision/not-in-v1, dec
 
 ## What it is
 
-The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js **1.21.2** (the version the source uses).
+The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js. The code it is based on uses Form.js **1.21.2**; the labs and tests run on **2.3.0**.
 
 Every lesson runs the real Form.js editor, the real Properties Panel and a live preview, laid out like the form-builder page of a production app. The reader changes something, sees what it did to the schema and to the running form, and then gets the exact code that makes it work.
 
@@ -55,7 +55,7 @@ Two more paths cover the Properties Panel and Data & AutoFill. The lesson number
 
 | Rule | What it means |
 |---|---|
-| Real tools, not pictures | The Studio and labs use @bpmn-io/form-js 1.21.2: the real FormEditor, Palette, Properties Panel and Form viewer, plus the Field Guide's extension modules. |
+| Real tools, not pictures | The Studio and labs use @bpmn-io/form-js 2.3.0: the real FormEditor, Palette, Properties Panel and Form viewer, plus the Field Guide's extension modules. |
 | Learning first | Interactivity exists only to teach. A lab loads only the modules its lesson needs. |
 | Neutral names everywhere | No company, product, operator or person names. See `decision/naming-and-privacy`. |
 | FEEL only | Expressions run through feelin only. Nothing a reader types or imports is run as JavaScript. See `reference/feel-engine-and-fallbacks`. |

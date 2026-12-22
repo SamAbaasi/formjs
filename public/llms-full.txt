@@ -1,4 +1,4 @@
-# Form.js Field Guide — all docs (175)
+# Form.js Field Guide — all docs (176)
 
 <!-- doc: agents | kind: meta | status: decision | md: https://samabaasi.github.io/formjs/docs/agents.md -->
 ---
@@ -166,9 +166,12 @@ The working notes are private because they quote private names.
 | `@bpmn-io/properties-panel` | 3.62.0 (installed; form-js-editor 1.21.2 asks for ^3.40.3) | Entries, `FeelEntry`, toggle switches. |
 | `feelin` | 4.6.0 | The FEEL engine the source's evaluators use; all truth tables. |
 | `@bpmn-io/feelin` | 6.1.1 | The FEEL engine inside form-js-viewer 1.21.2; the truth tables give the same results. |
+| `@bpmn-io/feelin` | 7.3.0 | The FEEL engine inside form-js-viewer 2.3.0; 80 of the 82 truth-table cases give the same result (`issue/feel-dates-null-after-upgrade`). |
 | `didi` | 11.0.1 | Dependency injection: `$inject`, name collisions. |
 
 Upstream refs look like `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300` (line numbers in the published bundle).
+
+The site itself runs on `@bpmn-io/form-js-viewer` and `@bpmn-io/form-js-editor` **2.3.0** since 22 December 2026. The upstream line numbers still point to the 1.21.2 bundles, because the source uses that version. All labs, components and tests run on 2.3.0.
 
 ## 6 · Tests
 
@@ -493,7 +496,7 @@ related: [decision/naming-and-privacy, decision/licence, decision/not-in-v1, dec
 
 ## What it is
 
-The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js **1.21.2** (the version the source uses).
+The Form.js Field Guide is an independent, interactive handbook for the Form.js and Camunda community. It teaches how to extend bpmn-io Form.js. The code it is based on uses Form.js **1.21.2**; the labs and tests run on **2.3.0**.
 
 Every lesson runs the real Form.js editor, the real Properties Panel and a live preview, laid out like the form-builder page of a production app. The reader changes something, sees what it did to the schema and to the running form, and then gets the exact code that makes it work.
 
@@ -524,7 +527,7 @@ Two more paths cover the Properties Panel and Data & AutoFill. The lesson number
 
 | Rule | What it means |
 |---|---|
-| Real tools, not pictures | The Studio and labs use @bpmn-io/form-js 1.21.2: the real FormEditor, Palette, Properties Panel and Form viewer, plus the Field Guide's extension modules. |
+| Real tools, not pictures | The Studio and labs use @bpmn-io/form-js 2.3.0: the real FormEditor, Palette, Properties Panel and Form viewer, plus the Field Guide's extension modules. |
 | Learning first | Interactivity exists only to teach. A lab loads only the modules its lesson needs. |
 | Neutral names everywhere | No company, product, operator or person names. See `decision/naming-and-privacy`. |
 | FEEL only | Expressions run through feelin only. Nothing a reader types or imports is run as JavaScript. See `reference/feel-engine-and-fallbacks`. |
@@ -638,7 +641,7 @@ related: [decision/scope-and-audience, decision/naming-and-privacy, meta/sources
 | What | Licence | Rule |
 |---|---|---|
 | The Field Guide's own code (site, extension modules, tests, scripts, these docs' build) | **MIT** (`LICENSE`, "Copyright (c) 2026 Sami") | Published in the GitHub repository `SamAbaasi/formjs`. |
-| bpmn-io Form.js (`@bpmn-io/form-js-viewer`, `@bpmn-io/form-js-editor` 1.21.2) | the **bpmn.io license**, not MIT | Its watermark stays visible in every embedded editor and viewer. |
+| bpmn-io Form.js (`@bpmn-io/form-js-viewer`, `@bpmn-io/form-js-editor` 2.3.0) | the **bpmn.io license**, not MIT | Its watermark stays visible in every embedded editor and viewer. |
 | Other dependencies (Preact, React, feelin, the properties panel, …) | their own licences | Used as npm packages, not copied. |
 
 ## Why
@@ -775,7 +778,7 @@ The runner prints only a short summary: page, step, first error line and seed. T
 
 ## The FEEL cases
 
-The 82 truth-table cases are the ones shown in `reference/feel-examples` (80) and `reference/feel-traps` (2 more). They pass on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2.
+The 82 truth-table cases are the ones shown in `reference/feel-examples` (80) and `reference/feel-traps` (2 more). They pass on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1, the engine inside form-js-viewer 1.21.2. On 7.3.0, the engine inside 2.3.0, 80 of them give the same result; two date cases give `null` (`issue/feel-dates-null-after-upgrade`), and a unit test keeps that list.
 
 ## The docs
 
@@ -1806,7 +1809,7 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 
 - form-js evaluates `conditional.hide` itself for every field, with its own FEEL engine and the **local** expression context, which knows about dynamic-list items (`@bpmn-io/form-js-viewer dist/index.es.js#L2081-L2082`, `#L1239-L1243`).
 - This evaluator uses `feelContextProvider.buildContext(data, { form, includeSchemaFields: false })`, a **global** context that adds host keys and coerces values (`#L215-L220`). See `reference/feel-context`.
-- The two can disagree. Example: an expression that reads a host key sees `null` natively but a value here. Another: a FEEL `null` result is "not hidden" natively, but here it triggers the JavaScript fallback.
+- The two can disagree. Example: an expression that reads a host key sees `null` natively but a value here. Another: a FEEL `null` result **hides** the field natively, because Form.js runs the rule as a unary test and `null` counts as a match (upstream `#L287-L302`; run in Chrome on 1.21.2 and 2.3.0: `=minutes > 5` hides the field while `minutes` is empty). Here it triggers the JavaScript fallback.
 - The DOM write from this evaluator and the native render both act on the same field.
 
 ## DOM lookup
@@ -1841,7 +1844,7 @@ The Hide evaluator reads the **upstream** key `conditional.hide`, the same key f
 Decisions from the blueprint (§3, §10), not source facts:
 
 - Hide is still evaluated **twice**, as in the source: Form.js evaluates `conditional.hide` with the form data (`@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L2081`), and `HideEvaluator` evaluates it again with the full Form Logics context (`src/formjs/runtime/ruleEvaluators.ts`, class `HideEvaluator`). The blueprint planned a single evaluation; it is not built. When the two disagree (a rule that reads a host key, such as `record_status`), FieldLock hides the field but Form.js still counts it as shown: its value stays in the submitted data and Form.js still validates it. Lesson 35 and the compare lab show the two answers side by side.
-- FEEL only; one truthiness rule; lookups scoped to the form.
+- FEEL only; one truthiness rule, with one exception: a `null` Hide rule hides the field, as in Form.js; lookups scoped to the form.
 - Hide rules in the samples are "negative logic": they say when to hide, not when to show. See `reference/feel-examples` and `reference/feel-traps`.
 
 
@@ -3308,6 +3311,7 @@ Test cases (truth table; the expression is evaluated without the leading `=`):
 | Host variant | =string(last_restored_at - incident_started_at)  (when the host pre-converts datetimes) |
 | Plain English | Outage length between start and restore. |
 | What it teaches | Never put JavaScript in an fx field; FEEL has durations. |
+| Engine | The minutes version divides two durations. In Form.js' own properties since 2.1.0 this gives `null`; the sample form uses a version that works on both engines (`issue/feel-dates-null-after-upgrade`). |
 | Sample | `sample/incident-work-step` |
 
 Test cases (truth table; the expression is evaluated without the leading `=`):
@@ -3461,7 +3465,7 @@ kind: reference
 group: "FEEL"
 group_order: 3
 status: verified-against-source
-summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =."
+summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys, a double =, an in that swallows the and after it, and a Hide rule on an empty field."
 keywords: ["FEEL", "traps", "not in", "list equality", "list contains", "contains", "date()", "date and time", "case-sensitive", "option value", "duration", "JavaScript binding", "IIFE", "digit key", "unary test"]
 sources:
   - type: review
@@ -3568,6 +3572,8 @@ Seen 7 times, e.g. `=date(resolved_at) > date(incident_started_at)` as a date ru
 
 Careful outside the Field Guide: in plain FEEL, `date and time(x)` returns `null` when `x` is already a date-time, so with the source's context provider `date and time(resolved_at)` is `null`. The Field Guide accepts both forms (see `reference/feel-context`, "In the Field Guide rebuild").
 
+In Form.js' own properties since 2.1.0, `date()` of a date-time string that ends in `Z` is `null`, not the day (`issue/feel-dates-null-after-upgrade`).
+
 As written in the forms:
 
 | Case | Input | Expected | feelin 4.6.0 |
@@ -3644,6 +3650,34 @@ Fixed:
 |---|---|---|---|
 | `DOUBLE-EQ` | `{"resolved_at":"x","restored_at":"y"}` | `error or null` | `a function (parsed as a unary test, not a value)` |
 
+
+## 9 · `in` swallows the `and` after it
+
+`change_type in ["Upgrade", "Relocation"] and minutes > 5` looks right and is never true. After `in`, FEEL reads one test, and that test is everything up to the end: `["Upgrade", "Relocation"] and minutes > 5`. The result is `null` or `false`. The same happens with one value in round brackets: `change_type in ("Upgrade") or minutes > 5`.
+
+Put brackets around the `in` part, or put it last:
+
+| Expression | Input | Result |
+|---|---|---|
+| `change_type in ["Upgrade", "Relocation"] and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `null` |
+| `change_type in ("Upgrade") or minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `false` |
+| `(change_type in ["Upgrade", "Relocation"]) and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+| `change_type in ("Upgrade", "Relocation") and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+| `minutes > 5 and change_type in ["Upgrade", "Relocation"]` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+
+Run on feelin 4.6.0 and @bpmn-io/feelin 7.3.0. Two or more values in round brackets are safe, because FEEL reads them as a list of tests.
+
+
+## 10 · Hide a field while another one is empty
+
+`=minutes > 5` in Hide if should hide the field from 6 minutes on. It also hides it while `minutes` is empty. A comparison with an empty field is `null`, and Form.js runs Hide if as a unary test, where `null` counts as a match.
+
+| Hide if | `minutes` empty | `minutes` 1 | `minutes` 9 |
+|---|---|---|---|
+| `=minutes > 5` | **hidden** | shown | hidden |
+| `=minutes != null and minutes > 5` | shown | shown | hidden |
+
+Run in Chrome on Form.js 1.21.2 and 2.3.0. A rule that reads a field that does not exist (`=missing > 5`) hides for the same reason. `=` and `in` are safe, because they give `false` for an empty field.
 
 
 ## In the Field Guide rebuild
@@ -4978,7 +5012,7 @@ Delete `node_modules` and run `npm ci` on two machines. `npm ls @bpmn-io/form-js
 
 ## In this site
 
-The Field Guide pins `@bpmn-io/form-js-editor` and `@bpmn-io/form-js-viewer` to `1.21.2` and commits its `package-lock.json`. Its build sends the panel's own Preact imports to the root copy; see [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
+The Field Guide pins `@bpmn-io/form-js-editor` and `@bpmn-io/form-js-viewer` to exact versions and commits its `package-lock.json`. It moved from `1.21.2` to `2.3.0` in one step: the extension code did not change, but one CSS rule did (the width of the panel), and so did one test selector (the text of a label now sits in a `span.fjs-label-content`). Its build sends the panel's own Preact imports to the root copy; see [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
 
 ## Asked in the community
 
@@ -5053,7 +5087,7 @@ Preact hooks do not receive the component as an argument. `preact/hooks` keeps a
 Form.js makes a second copy easy to get:
 
 - `@bpmn-io/properties-panel` carries its own Preact inside the package (`@bpmn-io/properties-panel/preact`, 10.29.8 in this install). It imports it with relative paths: `'../preact'`, `'../preact/hooks'`. Deduping by package name does not touch relative paths.
-- `@bpmn-io/form-js-editor` 1.21.2 imports the root `preact` (10.15.1 here).
+- `@bpmn-io/form-js-editor` imports the root `preact` (10.15.1 with form-js 1.21.2, 10.29.8 with 2.3.0). Two copies of the same version are still two copies.
 - `npm ls preact` shows one copy, because the panel's copy is a folder, not a dependency.
 
 A maintainer said Vite in particular did not dedupe this. That is why the official example uses webpack (form-js-examples#8). The Next.js report is still open (form-js#1312).
@@ -7890,7 +7924,7 @@ Until 1.25, these texts are fixed strings in the code. There is no `translate` s
 
 ## The fix
 
-**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. We read this in the form-js documentation and tests; we did not run it, because this site uses 1.21.2.
+**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. We ran this code in Chrome with form-js 2.3.0: both texts show under their fields and in `form.submit().errors`.
 
 ```js
 const texts = {
@@ -7990,7 +8024,7 @@ summary: "The form-js submit event has no button name. Read event.submitter from
 keywords: ["button", "cancel button", "save draft", "approve", "reject", "custom action", "submit event", "which button", "submitter", "signal", "call API on click", "action"]
 sources:
   - type: community
-    ref: "Submit which button was clicked (bpmn-io/form-js#223, open)"
+    ref: "Submit which button was clicked (bpmn-io/form-js#223, closed: signal buttons are the feature)"
     url: "https://github.com/bpmn-io/form-js/issues/223"
   - type: community
     ref: "Support a close or cancel button (bpmn-io/form-js#201, open)"
@@ -8027,7 +8061,19 @@ A button has no value. form-js writes its `action` into the `type` attribute of 
 
 ## The fix
 
-**form-js 2.3.0 or newer** has signal buttons for this. A button with `action: 'signal'` and a signal name fires the form event `signal` with that name and the data. We read this in the source of 2.3.0; we did not run it, because this site uses 1.21.2.
+**form-js 2.3.0 or newer** has signal buttons for this. A button with `action: 'signal'` and a signal name fires the form event `signal` with that name and the data. We ran this in Chrome with form-js 2.3.0:
+
+```json
+{ "type": "button", "label": "Reject", "action": "signal", "signal": { "name": "reject" } }
+```
+
+```js
+form.on('signal', ({ name, data }) => {
+  if (name === 'reject') reject(data);
+});
+```
+
+A signal fires even when a required field is empty. Add `"validate": true` to the `signal` object, and it fires only when the form is valid. The `submit` event does not fire for these buttons.
 
 **Older versions:** the browser's own submit event knows the button. Listen on the container in the capture phase, so that you hear it before form-js does. The button is found by its label, so every label must be different.
 
@@ -8101,7 +8147,7 @@ Click each button and log the id. We ran Reject, Approve, Cancel, Enter and `for
 
 ## Asked in the community
 
-- [Submit which button was clicked](https://github.com/bpmn-io/form-js/issues/223) (open)
+- [Submit which button was clicked](https://github.com/bpmn-io/form-js/issues/223) (closed: signal buttons are the feature for this)
 - [Support a close or cancel button](https://github.com/bpmn-io/form-js/issues/201) (open)
 - [Let a form throw custom events](https://github.com/bpmn-io/form-js/issues/8) (open)
 - [A button action that emits an event](https://github.com/bpmn-io/form-js/issues/1552) (closed)
@@ -8599,7 +8645,7 @@ summary: "If the Field label box in the properties panel is as tall as the windo
 keywords: ["properties panel", "input too tall", "height", "Field label", "Field description", "doctype", "<!DOCTYPE html>", "quirks mode", "BackCompat", "CSS", "layout broken"]
 sources:
   - type: community
-    ref: "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, open)"
+    ref: "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, closed: fixed in the examples by #35)"
     url: "https://github.com/bpmn-io/form-js-examples/issues/17"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@1.21.2 dist/assets/properties-panel.css#L1136-L1140 (min-height: 100% on the FEEL editor boxes)"
@@ -8645,7 +8691,7 @@ A comment in the thread names the same cause for the official example page. If y
 
 ## Asked in the community
 
-- [The input boxes in the properties panel are too tall](https://github.com/bpmn-io/form-js-examples/issues/17) (open)
+- [The input boxes in the properties panel are too tall](https://github.com/bpmn-io/form-js-examples/issues/17) (closed: the examples now have the doctype)
 
 
 <!-- doc: issue/get-schema-variables-wrong-result | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/get-schema-variables-wrong-result.md -->
@@ -8870,6 +8916,87 @@ With `2024-07-24` the field shows ۳ مرداد ۱۴۰۳. Change the date and su
 - [Jalali calendar for the date-time field](https://github.com/bpmn-io/form-js/issues/1207) (open)
 - [Show an Iranian calendar in the date picker](https://github.com/bpmn-io/form-js/issues/961) (open)
 - [Use another calendar package](https://github.com/bpmn-io/form-js/issues/968) (open)
+
+
+<!-- doc: issue/feel-dates-null-after-upgrade | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/feel-dates-null-after-upgrade.md -->
+---
+id: issue/feel-dates-null-after-upgrade
+title: "FEEL dates give null after an upgrade to form-js 2"
+kind: issue
+status: verified-against-source
+order: 41
+area: FEEL
+symptom: "After an upgrade from form-js 1.x to 2.1 or newer, a rule with date() or a duration in minutes gives null: a field stays hidden, or a calculated value is empty. There is no error."
+seen: "found while this site moved from form-js 1.21.2 to 2.3.0; the division is also reported as nikku/feelin#194"
+summary: "form-js 2.1.0 moved to @bpmn-io/feelin 7. There, date() of a date-time string that ends in Z is null, and so is a duration divided by a duration. Write date(date and time(x)), and add up days, hours and minutes when the division gives null."
+keywords: ["upgrade", "form-js 2", "2.1.0", "2.3.0", "feelin 7", "date()", "date and time", "duration", "minutes", "division", "null", "conditional.hide", "expression field", "is not a valid date"]
+sources:
+  - type: upstream
+    ref: "form-js changelog, 2.1.0: update to @bpmn-io/feelin@7"
+    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+  - type: upstream
+    ref: "@bpmn-io/feelin changelog, 7.0.0: temporal handling moved from luxon to Temporal"
+    url: "https://github.com/bpmn-io/feelin/blob/main/CHANGELOG.md"
+  - type: community
+    ref: "Duration division returns null for valid operands (nikku/feelin#194, open in December 2026)"
+    url: "https://github.com/nikku/feelin/issues/194"
+related: [reference/feel-traps, reference/feel-engine-and-fallbacks, reference/feel-examples, issue/floating-versions-no-lockfile, lesson/28-types-numbers-ids-null-dates, sample/incident-work-step]
+---
+
+# FEEL dates give null after an upgrade to form-js 2
+
+## What you see
+
+A form works with form-js 1.x. After the upgrade, a field stays hidden or a calculated field is empty. The console shows no error.
+
+We ran the same form in Chrome on both versions, with `from` = `2026-01-01T08:00:00Z` and `to` = `2026-01-02T09:30:00Z`:
+
+| Expression | form-js 1.21.2 | form-js 2.3.0 |
+| --- | --- | --- |
+| `floor((date and time(to) - date and time(from)) / duration("PT1M"))` | `1530` | `null` |
+| `date(to) > date(from)` | `true` | `null` |
+| `date(date and time(to)) > date(date and time(from))` | `true` | `true` |
+| `date and time(to) > date and time(from)` | `true` | `true` |
+| `(date and time(to) - date and time(from)) > duration("PT24H")` | `true` | `true` |
+
+## Why it happens
+
+form-js evaluates its own properties (`conditional.hide`, the `expression` field, `valuesExpression` and others) with `@bpmn-io/feelin`. Version 2.1.0 of form-js moved to `@bpmn-io/feelin` 7, which has a new date and time implementation:
+
+- `date("2026-01-02T09:30:00Z")` is now `null`. The `Z` is the reason: without it, or with an offset such as `+01:00`, `date()` still returns the day. A date field with `timeSerializingFormat: "utc_normalized"` always writes the `Z`.
+- A duration divided by a duration is `null`. FEEL allows this division, and it is reported as a bug.
+- The parts of a duration are now right. One day, one hour and 30 minutes has `.days` 1, `.hours` 1 and `.minutes` 30. Before, all three were 0.
+
+What `null` does depends on the property. **Hide if is the surprise:** a `null` result hides the field, on both versions, because form-js runs this rule as a unary test and `null` counts as a match. An `expression` field becomes empty.
+
+## The fix
+
+**Compare days:** convert the string first. This works on both versions.
+
+```
+=date(date and time(to)) > date(date and time(from))
+```
+
+**A duration in minutes:** use the division when it works, and the parts when it does not. This also works on both versions, and it stays right when the division is fixed.
+
+```
+={
+  d: date and time(to) - date and time(from),
+  m: if d / duration("PT1M") != null
+     then floor(d / duration("PT1M"))
+     else d.days * 1440 + d.hours * 60 + d.minutes
+}.m
+```
+
+**Only a limit?** Do not divide. Compare the duration itself: `(date and time(to) - date and time(from)) > duration("PT24H")`.
+
+## How to check
+
+Before the upgrade, search your saved forms for `date(` and `/ duration(`. Then open the forms you found with real dates on the new version and compare the values.
+
+## In this site
+
+The sample form [Incident work step](/docs/sample/incident-work-step) had the division in an `expression` field, and its text "Outage so far" disappeared with 2.3.0. It now uses the formula above. The Form Logics rules of this site run on `feelin` 4.6.0, where the division still works. A unit test runs all truth tables on both engines and names the two cases that differ.
 
 
 <!-- doc: lesson/01-editor-viewer-and-why-we-extend-them | kind: lesson | status: article-differs-source-wins | md: https://samabaasi.github.io/formjs/docs/lesson/01-editor-viewer-and-why-we-extend-them.md -->
@@ -13296,7 +13423,7 @@ sources:
   - type: upstream
     ref: "feelin 4.6.0 and @bpmn-io/feelin 6.1.1 (field-guide/node_modules): the E19 cases run on both"
   - type: source
-    ref: "src/formjs/tools.ts#L93-L223 (Field Guide)"
+    ref: "src/formjs/tools.ts#L93-L233 (Field Guide)"
     note: "validateFeel, the trap linter of the playground"
   - type: sample
     ref: "sample/field-visit-accept"
@@ -13375,7 +13502,7 @@ E10 reads a host list, `assigned_groups` (its second name is `assignees`; see le
 
 ## Why the linter helps
 
-These traps parse without an error and give a plausible answer, so nobody notices. The playground runs the Field Guide's linter, `validateFeel` (`src/formjs/tools.ts#L93-L223`). It warns about `x not in (...)`, `not contains(...)`, `=` or `in` on a list field, text functions on a list, `date(x)`, unknown names, and texts that match no option (with a hint when only the case differs).
+These traps parse without an error and give a plausible answer, so nobody notices. The playground runs the Field Guide's linter, `validateFeel` (`src/formjs/tools.ts#L93-L233`). It warns about `x not in (...)`, `x in [...] and …`, `not contains(...)`, `=` or `in` on a list field, text functions on a list, `date(x)`, unknown names, and texts that match no option (with a hint when only the case differs).
 
 In the lab, the rule from E19 never hides anything: it is `false` for every request type. After the fix the truth table is right (cases from `reference/feel-examples`, run on feelin 4.6.0 and on @bpmn-io/feelin 6.1.1):
 
@@ -13510,7 +13637,7 @@ There is also no way to compute the value of a *visible* input field, and no "ke
 
 - A value is FEEL when it is a string that starts with `=` (`#L228-L230`). Form.js cuts off the `=` and runs the rest with its own engine, @bpmn-io/feelin (`#L262-L277`).
 - Hide if and a FEEL Read only run as **unary tests** (`#L287-L302`, `#L2081`, `#L1293-L1306`). A boolean expression gives its boolean, with one trap: a comparison with an **empty** field gives `null`, and a unary test counts `null` as a match. So Hide if `visitors > 10` hides the field while *Visitors* is empty (feelin 4.6.0: `unaryTest('visitors > 10', { visitors: null })` is `true`; lesson 49). Write `visitors != null and visitors > 10` when empty must mean "show".
-- An error does not stop the form. Form.js fires an `error` event and uses `null` (`#L262-L302`). A `null` Hide if shows the field; a FEEL Read only counts only when the result is exactly `true` (`#L1303-L1305`).
+- An error does not stop the form. Form.js fires an `error` event (`#L262-L302`). After an error, Hide if shows the field; a FEEL Read only counts only when the result is exactly `true` (`#L1303-L1305`).
 - The context is the form data, with hidden fields' values removed (lesson 27). No host record, no type changes, dates as text.
 - A template is a text that starts with `=` or contains `{{ }}` (`#L316-L318`), so `**Record {{record_number}}**` in a text field works when the data has `record_number`.
 
@@ -19232,7 +19359,7 @@ sources:
     ref: "src/formjs/feel/engine.ts#L50-L63 (Field Guide)"
     note: "the form's FEEL runs in the browser with feelin"
   - type: source
-    ref: "src/feel/playground.ts#L148-L163 (Field Guide)"
+    ref: "src/feel/playground.ts#L150-L165 (Field Guide)"
     note: "the playground runs the expression and the linter"
   - type: upstream
     ref: "Camunda 7 docs: Expression Language (JUEL)"
@@ -19409,12 +19536,12 @@ The component file is generated from your choices (`src/book/build/rating.ts#L12
 ## Install
 
 ```sh
-npm i -E @bpmn-io/form-js-viewer@1.21.2 @bpmn-io/form-js-editor@1.21.2 htm
+npm i -E @bpmn-io/form-js-viewer@2.3.0 @bpmn-io/form-js-editor@2.3.0 htm
 ```
 
-- **Pin the version** (`-E`) and commit the lockfile. Extensions use internals such as `_setState`, so a minor upgrade can break them ([the version issue](/issues/floating-versions-no-lockfile)). The Field Guide pins both packages to 1.21.2 (`package.json#L19-L20`).
-- **Preact comes with form-js.** The editor accepts `preact` from 10.5.14 to 10.15.1. If your app installs its own, keep it in that range.
-- **An evaluator** with FEEL also needs `feelin` (`package.json#L25`).
+- **Pin the version** (`-E`) and commit the lockfile. Extensions use internals such as `_setState`, so a minor upgrade can break them ([the version issue](/issues/floating-versions-no-lockfile)). The Field Guide pins both packages to 2.3.0 (`package.json#L20-L21`).
+- **Preact comes with form-js.** Editor 2.3.0 asks for `preact` `^10.29.5` (1.21.2 accepted only 10.5.14 to 10.15.1). If your app installs its own, keep it in that range.
+- **An evaluator** with FEEL also needs `feelin` (`package.json#L26`).
 
 ## One Preact
 
@@ -19682,7 +19809,7 @@ The step where an engineer works an incident. The radio `action` picks a mode an
 | `resolved_at` (datetime, in "Resolution") | `validation_rules` | `=date and time(resolved_at) <= now() — "Resolved time cannot be in the future"` | extension: date/time validation pair |
 | `solution` (textarea, in "Resolution") | `validate.required` | `true` | stock Form.js |
 | `last_restored_at` (expression) | `expression` | `=if action = "Resolve" then resolved_at else if action = "Restore Service" then restored_at else null` | stock Form.js `expression` field (`computeOn: change`) |
-| `outage_minutes` (expression) | `expression` | `=if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration("PT1M"))` | stock Form.js `expression` field (`computeOn: change`) |
+| `outage_minutes` (expression) | `expression` | `=if incident_started_at = null or last_restored_at = null then null else { d: date and time(last_restored_at) - date and time(incident_started_at), m: if d / duration("PT1M") != null then floor(d / duration("PT1M")) else d.days * 1440 + d.hours * 60 + d.minutes }.m` | stock Form.js `expression` field (`computeOn: change`) |
 | `Field_outage_text` (text) | `text` | `{{#if outage_minutes != null}}Outage so far: **{{outage_minutes}} minutes**{{/if}}` | stock Form.js text template |
 
 ## What the rules do

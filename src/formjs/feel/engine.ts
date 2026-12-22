@@ -9,7 +9,7 @@
  * syntax such as `and`/`or` into JavaScript errors. Here an error is reported as an error,
  * and null stays null.
  */
-import { evaluate, parseExpression } from 'feelin';
+import { evaluate, parseExpression, unaryTest } from 'feelin';
 
 const isDateTime = (v: unknown) => !!v && typeof v === 'object' && (v as any).isLuxonDateTime === true;
 
@@ -88,4 +88,20 @@ export function feelString(value: unknown): string {
     if (typeof text === 'string') return text;
   } catch { /* not a FEEL value */ }
   return String(value);
+}
+
+/**
+ * Does a Hide rule hide the field? Form.js runs `conditional.hide` as a unary test, and there
+ * a null result counts as a match. So `minutes > 5` hides the field while `minutes` is empty.
+ * An error shows the field.
+ */
+export function hides(expression: string, context: Record<string, unknown> = {}): boolean {
+  const outcome = evaluateFeel(expression, context);
+  if (!outcome.ok) return false;
+  if (toBoolean(outcome.value)) return true;
+  try {
+    return (unaryTest(stripEquals(expression), { ...FEEL_BUILTINS, ...context }) as unknown) === true;
+  } catch {
+    return false;
+  }
 }

@@ -81,7 +81,7 @@ Delete `node_modules` and run `npm ci` on two machines. `npm ls @bpmn-io/form-js
 
 ## In this site
 
-The Field Guide pins `@bpmn-io/form-js-editor` and `@bpmn-io/form-js-viewer` to `1.21.2` and commits its `package-lock.json`. Its build sends the panel's own Preact imports to the root copy; see [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
+The Field Guide pins `@bpmn-io/form-js-editor` and `@bpmn-io/form-js-viewer` to exact versions and commits its `package-lock.json`. It moved from `1.21.2` to `2.3.0` in one step: the extension code did not change, but one CSS rule did (the width of the panel), and so did one test selector (the text of a label now sits in a `span.fjs-label-content`). Its build sends the panel's own Preact imports to the root copy; see [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
 
 ## Asked in the community
 

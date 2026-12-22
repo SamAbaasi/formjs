@@ -19,7 +19,7 @@ sources:
     ref: "src/formjs/feel/engine.ts#L50-L63 (Field Guide)"
     note: "the form's FEEL runs in the browser with feelin"
   - type: source
-    ref: "src/feel/playground.ts#L148-L163 (Field Guide)"
+    ref: "src/feel/playground.ts#L150-L165 (Field Guide)"
     note: "the playground runs the expression and the linter"
   - type: upstream
     ref: "Camunda 7 docs: Expression Language (JUEL)"

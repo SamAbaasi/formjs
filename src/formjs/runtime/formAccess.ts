@@ -9,7 +9,7 @@
  * so we keep the last payload. Only before the first `changed` (or with a test double that
  * never fires it) do we fall back to `_getState()`.
  *
- * Writes cannot: form-js 1.21 has no public "set data" call (`importSchema` would re-import
+ * Writes cannot: form-js (1.21.2 and 2.3.0) has no public "set data" call (`importSchema` would re-import
  * and reset validation), so `setData` and `rerender` use `_setState`.
  */
 export interface FormState {

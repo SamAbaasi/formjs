@@ -63,7 +63,7 @@ Preact hooks do not receive the component as an argument. `preact/hooks` keeps a
 Form.js makes a second copy easy to get:
 
 - `@bpmn-io/properties-panel` carries its own Preact inside the package (`@bpmn-io/properties-panel/preact`, 10.29.8 in this install). It imports it with relative paths: `'../preact'`, `'../preact/hooks'`. Deduping by package name does not touch relative paths.
-- `@bpmn-io/form-js-editor` 1.21.2 imports the root `preact` (10.15.1 here).
+- `@bpmn-io/form-js-editor` imports the root `preact` (10.15.1 with form-js 1.21.2, 10.29.8 with 2.3.0). Two copies of the same version are still two copies.
 - `npm ls preact` shows one copy, because the panel's copy is a folder, not a dependency.
 
 A maintainer said Vite in particular did not dedupe this. That is why the official example uses webpack (form-js-examples#8). The Next.js report is still open (form-js#1312).

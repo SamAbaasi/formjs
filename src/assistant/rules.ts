@@ -169,10 +169,10 @@ function readConditions(text: string, fields: PlaygroundField[], invent: Playgro
 }
 
 /** "and" binds tighter than "or"; groups are bracketed so nobody has to remember that. */
-function toBody(parts: Part[], fields: PlaygroundField[]) {
+function toBody(parts: Part[], fields: PlaygroundField[], use: UseId) {
   const groups: string[][] = [];
   for (const p of parts) {
-    const text = conditionToFeel(p, fields.find((f) => f.key === p.key));
+    const text = conditionToFeel(p, fields.find((f) => f.key === p.key), use);
     if (p.join === 'and' && groups.length) groups[groups.length - 1].push(text);
     else groups.push([text]);
   }
@@ -262,17 +262,17 @@ export function sentenceToRule(sentence: string, fields: PlaygroundField[] = [])
   if (typeof parts === 'string') return { ok: false, why: `I understood the effect, but not this part of the condition: "${parts}".` };
   if (!parts.length) return { ok: false, why: 'The condition is missing.' };
   const all = [...fields, ...invent];
-  const single = toBody(parts, all);
+  const single = toBody(parts, all, effect.use);
   // one comparison is simply turned around; anything longer is wrapped in not( … )
   const one = parts.length === 1 && FLIP[parts[0].op];
-  const body = !effect.negate ? single : one ? conditionToFeel({ ...parts[0], op: one }, all.find((f) => f.key === parts[0].key)) : `not(${single})`;
+  const body = !effect.negate ? single : one ? conditionToFeel({ ...parts[0], op: one }, all.find((f) => f.key === parts[0].key), effect.use) : `not(${bare(single)})`;
   const targetField = effect.target ? findField(effect.target, all) : undefined;
   if (effect.target && !targetField && fields.length) notes.push(`There is no field called "${effect.target}" here; put the rule on the one you mean.`);
   if (!fields.length) notes.push('I guessed the field keys from your words. Use the Key and the option Value from your Properties Panel: they are case-sensitive.');
   return {
     ok: true,
     rule: {
-      use: effect.use, target: targetField?.key || (effect.target ? slug(effect.target) : undefined), body: body.replace(/^\((.*)\)$/s, (m, inner) => (balanced(inner) ? inner : m)),
+      use: effect.use, target: targetField?.key || (effect.target ? slug(effect.target) : undefined), body: bare(body),
       read: parts.map((p, i) => `${i ? `${p.join} ` : ''}${p.key} ${p.op}${NO_VALUE.includes(p.op) ? '' : ` ${Array.isArray(p.value) ? p.value.join(', ') : p.value}`}`), notes, fields: all
     }
   };
@@ -282,6 +282,9 @@ const FLIP: Partial<Record<RuleOp, RuleOp>> = {
   is: 'is not', 'is not': 'is', 'is one of': 'is none of', 'is none of': 'is one of', 'is empty': 'is filled', 'is filled': 'is empty',
   contains: 'does not contain', 'does not contain': 'contains', 'is checked': 'is not checked', 'is not checked': 'is checked'
 };
+
+/** Without a pair of brackets around the whole text. */
+const bare = (s: string) => s.replace(/^\((.*)\)$/s, (m, inner) => (balanced(inner) ? inner : m));
 
 function balanced(s: string) {
   let n = 0;

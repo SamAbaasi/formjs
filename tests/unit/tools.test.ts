@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import starter from '../../src/samples/starter-service-request.form.json';
 import { applyExpression, getFormFields, runTruthTable, validateFeel, type FieldInfo } from '../../src/formjs/tools';
+import { evaluateFeel } from '../../src/formjs/feel/engine';
 
 const codes = (expr: string, fields: FieldInfo[] = []) => validateFeel(expr, fields).warnings.map((w) => w.code);
 
@@ -47,6 +48,17 @@ describe('validateFeel', () => {
 
   it('catches `x not in (...)`', () => {
     expect(codes('=priority not in ("low", "high")', fields)).toContain('not-in');
+  });
+
+  it('catches `x in [...] and y`: the rest is read as part of the test', () => {
+    for (const rule of ['priority in ["low", "high"] and minutes_spent > 5', 'priority in ("low") or minutes_spent > 5']) {
+      expect(codes(`=${rule}`, fields)).toEqual(['in-swallows']);
+      expect((evaluateFeel(`=${rule}`, { priority: 'low', minutes_spent: 9 }) as any).value).not.toBe(true);
+    }
+    for (const rule of ['(priority in ["low", "high"]) and minutes_spent > 5', 'priority in ("low", "high") and minutes_spent > 5', 'minutes_spent > 5 and priority in ("low")']) {
+      expect(codes(`=${rule}`, fields)).toEqual([]);
+      expect(evaluateFeel(`=${rule}`, { priority: 'low', minutes_spent: 9 })).toEqual({ ok: true, value: true });
+    }
   });
 
   it('catches `not contains(...)`', () => {

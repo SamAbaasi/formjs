@@ -67,6 +67,22 @@ describe('rule builder', () => {
     expect(validateFeel(rule, fields as any).errors).toEqual([]);
     expect(validateFeel(rule, fields as any).warnings).toEqual([]);
   });
+  it('a joined "is one of" gets brackets, also with one value', () => {
+    const rule = buildRule([{ key: 'priority', op: 'is one of', value: ['low'] }, { key: 'minutes', op: '>', value: '5' }], 'or', fields as any);
+    expect(rule).toBe('=(priority in ("low")) or minutes > 5');
+    expect(evaluateFeel(rule, { priority: 'low', minutes: 1 })).toEqual({ ok: true, value: true });
+    expect(validateFeel(rule, fields as any).warnings).toEqual([]);
+  });
+  it('a Hide rule guards an empty number, because null hides', () => {
+    const more = [{ key: 'minutes', op: '>', value: '5' }] as any;
+    expect(buildRule(more, 'and', fields as any, 'match', 'hide')).toBe('=minutes != null and minutes > 5');
+    expect(buildRule(more, 'and', fields as any, 'show', 'hide')).toBe('=not(minutes != null and minutes > 5)');
+    expect(buildRule(more, 'and', fields as any, 'match', 'required')).toBe('=minutes > 5');
+    const effect = (rule: string, minutes: unknown) => effectSentence('hide', runPlayground(rule, playgroundContext({ minutes }, fields as any), fields as any));
+    expect(effect('=minutes > 5', null)).toMatch(/is hidden \(a null result hides too/);
+    expect(effect('=minutes != null and minutes > 5', null)).toMatch(/the field is shown/);
+    expect(effect('=not(minutes != null and minutes > 5)', null)).toMatch(/the field is hidden/);
+  });
   it('"show when" wraps the rule for Hide', () => {
     const rule = buildRule([{ key: 'priority', op: 'is', value: 'critical' }], 'and', fields as any, 'show');
     expect(rule).toBe('=not(priority = "critical")');

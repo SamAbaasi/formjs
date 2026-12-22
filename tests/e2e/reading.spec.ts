@@ -164,3 +164,13 @@ test('code blocks: colours, long blocks fold, the light/dark switch is kept @mob
   await expect(page.locator('figure.codeblock[data-lang="feel"] .hljs-built_in').first()).toBeVisible();
   await layoutInvariants(page);
 });
+
+test('a lesson opened directly hides the "#" of its headings until hover', async ({ page }) => {
+  await page.goto('/book/11-give-it-its-own-properties-group');
+  const heading = page.getByTestId('lesson-body').locator('h2').first();
+  const mark = heading.locator('.anchor');
+  await expect(heading).toBeVisible({ timeout: 20_000 });
+  await expect(mark).toHaveCSS('opacity', '0');
+  await heading.hover();
+  await expect(mark).toHaveCSS('opacity', '1');
+});

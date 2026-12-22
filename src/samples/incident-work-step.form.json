@@ -147,7 +147,7 @@
       "type": "expression",
       "id": "Field_outage_minutes",
       "key": "outage_minutes",
-      "expression": "=if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration(\"PT1M\"))",
+      "expression": "=if incident_started_at = null or last_restored_at = null then null else { d: date and time(last_restored_at) - date and time(incident_started_at), m: if d / duration(\"PT1M\") != null then floor(d / duration(\"PT1M\")) else d.days * 1440 + d.hours * 60 + d.minutes }.m",
       "computeOn": "change",
       "layout": { "row": "Row_10", "columns": null }
     },

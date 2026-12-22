@@ -355,6 +355,7 @@ Test cases (truth table; the expression is evaluated without the leading `=`):
 | Host variant | =string(last_restored_at - incident_started_at)  (when the host pre-converts datetimes) |
 | Plain English | Outage length between start and restore. |
 | What it teaches | Never put JavaScript in an fx field; FEEL has durations. |
+| Engine | The minutes version divides two durations. In Form.js' own properties since 2.1.0 this gives `null`; the sample form uses a version that works on both engines (`issue/feel-dates-null-after-upgrade`). |
 | Sample | `sample/incident-work-step` |
 
 Test cases (truth table; the expression is evaluated without the leading `=`):

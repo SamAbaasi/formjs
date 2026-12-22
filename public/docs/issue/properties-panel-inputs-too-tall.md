@@ -11,7 +11,7 @@ summary: "If the Field label box in the properties panel is as tall as the windo
 keywords: ["properties panel", "input too tall", "height", "Field label", "Field description", "doctype", "<!DOCTYPE html>", "quirks mode", "BackCompat", "CSS", "layout broken"]
 sources:
   - type: community
-    ref: "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, open)"
+    ref: "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, closed: fixed in the examples by #35)"
     url: "https://github.com/bpmn-io/form-js-examples/issues/17"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@1.21.2 dist/assets/properties-panel.css#L1136-L1140 (min-height: 100% on the FEEL editor boxes)"
@@ -57,4 +57,4 @@ A comment in the thread names the same cause for the official example page. If y
 
 ## Asked in the community
 
-- [The input boxes in the properties panel are too tall](https://github.com/bpmn-io/form-js-examples/issues/17) (open)
+- [The input boxes in the properties panel are too tall](https://github.com/bpmn-io/form-js-examples/issues/17) (closed: the examples now have the doctype)

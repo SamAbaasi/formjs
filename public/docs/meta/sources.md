@@ -105,9 +105,12 @@ The working notes are private because they quote private names.
 | `@bpmn-io/properties-panel` | 3.62.0 (installed; form-js-editor 1.21.2 asks for ^3.40.3) | Entries, `FeelEntry`, toggle switches. |
 | `feelin` | 4.6.0 | The FEEL engine the source's evaluators use; all truth tables. |
 | `@bpmn-io/feelin` | 6.1.1 | The FEEL engine inside form-js-viewer 1.21.2; the truth tables give the same results. |
+| `@bpmn-io/feelin` | 7.3.0 | The FEEL engine inside form-js-viewer 2.3.0; 80 of the 82 truth-table cases give the same result (`issue/feel-dates-null-after-upgrade`). |
 | `didi` | 11.0.1 | Dependency injection: `$inject`, name collisions. |
 
 Upstream refs look like `@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8272-L8300` (line numbers in the published bundle).
+
+The site itself runs on `@bpmn-io/form-js-viewer` and `@bpmn-io/form-js-editor` **2.3.0** since 22 December 2026. The upstream line numbers still point to the 1.21.2 bundles, because the source uses that version. All labs, components and tests run on 2.3.0.
 
 ## 6 · Tests
 

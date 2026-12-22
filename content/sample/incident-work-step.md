@@ -64,7 +64,7 @@ The step where an engineer works an incident. The radio `action` picks a mode an
 | `resolved_at` (datetime, in "Resolution") | `validation_rules` | `=date and time(resolved_at) <= now() — "Resolved time cannot be in the future"` | extension: date/time validation pair |
 | `solution` (textarea, in "Resolution") | `validate.required` | `true` | stock Form.js |
 | `last_restored_at` (expression) | `expression` | `=if action = "Resolve" then resolved_at else if action = "Restore Service" then restored_at else null` | stock Form.js `expression` field (`computeOn: change`) |
-| `outage_minutes` (expression) | `expression` | `=if incident_started_at = null or last_restored_at = null then null else floor((date and time(last_restored_at) - date and time(incident_started_at)) / duration("PT1M"))` | stock Form.js `expression` field (`computeOn: change`) |
+| `outage_minutes` (expression) | `expression` | `=if incident_started_at = null or last_restored_at = null then null else { d: date and time(last_restored_at) - date and time(incident_started_at), m: if d / duration("PT1M") != null then floor(d / duration("PT1M")) else d.days * 1440 + d.hours * 60 + d.minutes }.m` | stock Form.js `expression` field (`computeOn: change`) |
 | `Field_outage_text` (text) | `text` | `{{#if outage_minutes != null}}Outage so far: **{{outage_minutes}} minutes**{{/if}}` | stock Form.js text template |
 
 ## What the rules do

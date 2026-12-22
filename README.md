@@ -1,6 +1,6 @@
 # Form.js Field Guide
 
-Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) 1.21.2 with the real editor in front of you: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock.
+Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) with the real editor in front of you: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock.
 
 - **Studio** (`/studio`): the real FormEditor, Properties Panel and a live Form preview. Bottom tabs show Schema, Diff, Input, Output, Context, Runtime state, Events and Code. *Standard* loads only official Form.js modules; *Extended* adds Form Logics.
 - **Logic lab** (`/logic`): "Why is this field locked?"

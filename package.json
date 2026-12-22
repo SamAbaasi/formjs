@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@bpmn-io/feel-editor": "^2.8.1",
-    "@bpmn-io/form-js-editor": "1.21.2",
-    "@bpmn-io/form-js-viewer": "1.21.2",
+    "@bpmn-io/form-js-editor": "2.3.0",
+    "@bpmn-io/form-js-viewer": "2.3.0",
     "@bpmn-io/properties-panel": "^3.40.3",
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/view": "^6.44.3",

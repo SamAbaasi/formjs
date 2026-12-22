@@ -11,7 +11,7 @@ const ready = async (page: Page, url: string) => {
   await expect(page.getByTestId('panel').locator('.bio-properties-panel-header')).toBeVisible();
 };
 const preview = (page: Page) => page.getByTestId('preview');
-const field = (page: Page, label: string) => preview(page).locator('.fjs-form-field').filter({ has: page.locator(`label:text-is("${label}")`) }).first();
+const field = (page: Page, label: string) => preview(page).locator('.fjs-form-field').filter({ has: page.locator(`label:text-is("${label}"), label .fjs-label-content:text-is("${label}")`) }).first();
 const options = (page: Page) => preview(page).getByRole('option');
 
 test('components index: a card per component, each opens its page @mobile', async ({ page }) => {

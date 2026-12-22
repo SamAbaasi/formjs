@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import neutral from './fixtures/neutral-examples.tests.json';
 import teaching from './fixtures/teaching-examples.json';
+import { evaluate as formJsEvaluate, unaryTest as formJsUnaryTest } from '@bpmn-io/feelin';
+import { evaluateFeel, hides } from '../../src/formjs/feel/engine';
 import { runTruthTable, validateFeel, type FieldInfo } from '../../src/formjs/tools';
 
 type NeutralCase = { id: string; expr: string; cases: [Record<string, unknown>, unknown][] };
@@ -17,6 +19,38 @@ describe('neutral examples: truth tables', () => {
       expect(failed).toEqual([]);
     });
   }
+});
+
+// Form.js evaluates its own properties (conditional.hide, expression, …) with @bpmn-io/feelin,
+// the Form Logics evaluators use feelin. The docs name the cases where the two differ.
+describe('the engine inside form-js-viewer', () => {
+  const inFormJs = (expr: string, data: Record<string, unknown>) => (formJsEvaluate(expr, data as any) as any).value;
+  it('gives the same results, except for the two date cases the docs name', () => {
+    const plain = (v: unknown) => JSON.parse(JSON.stringify(v ?? null));
+    const different = (neutral as unknown as NeutralCase[]).filter((ex) => ex.cases.some(([data]) => {
+      const own = evaluateFeel(`=${ex.expr}`, data as any);
+      return own.ok && JSON.stringify(plain(own.value)) !== JSON.stringify(plain(inFormJs(ex.expr, data)));
+    }));
+    expect(different.map((ex) => ex.id)).toEqual(['E14-minutes', 'E15-original']);
+  });
+  it('a Hide rule gives the same answer as in Form.js, also when the result is null', () => {
+    const rules = ['n > 5', 'n != null and n > 5', 'not(n > 5)', 'not(n != null and n > 5)', 't = "a"', 't != "a"', 't in ("a", "b")', 't = "a" and n > 5', 'missing > 5', 'list contains(l, "a")'];
+    for (const rule of rules) for (const data of [{}, { n: null, t: null, l: null }, { n: 1, t: 'a', l: ['a'] }, { n: 9, t: 'c', l: [] }]) {
+      expect([rule, data, hides(`=${rule}`, data)]).toEqual([rule, data, (formJsUnaryTest(rule, data as any) as any).value === true]);
+    }
+    expect(hides('=n > 5', { n: null })).toBe(true);
+    expect(hides('=n >', { n: null })).toBe(false);
+  });
+  it('the minutes formula and the day comparison of the issue page work on both', () => {
+    const minutes = '{ d: date and time(b) - date and time(a), m: if d / duration("PT1M") != null then floor(d / duration("PT1M")) else d.days * 1440 + d.hours * 60 + d.minutes }.m';
+    const day = 'date(date and time(b)) > date(date and time(a))';
+    for (const [a, b, m, later] of [['2026-01-01T08:00:00Z', '2026-01-02T09:30:00Z', 1530, true], ['2026-01-01T08:00:00Z', '2026-01-01T10:30:00Z', 150, false], ['2026-01-01T08:00', '2026-03-01T09:30', 85050, true]] as const) {
+      expect(evaluateFeel(`=${minutes}`, { a, b })).toEqual({ ok: true, value: m });
+      expect(inFormJs(minutes, { a, b })).toBe(m);
+      expect(evaluateFeel(`=${day}`, { a, b })).toEqual({ ok: true, value: later });
+      expect(inFormJs(day, { a, b })).toBe(later);
+    }
+  });
 });
 
 /** Every FEEL string inside a teaching example's `expression` (string, list or object). */

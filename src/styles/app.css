@@ -60,6 +60,8 @@ a.card:hover{border-color:#C9C2B2}
 footer.site{border-top:1px solid var(--line);padding:14px 22px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
 footer.site q{font-style:italic}
 footer.site .heart{color:var(--primary)}
+footer.site .star-link{color:inherit}
+footer.site .star-link:hover{color:var(--primary)}
 
 /* ======== Studio ======== */
 .studio{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 53px);min-height:620px}
@@ -157,3 +159,11 @@ footer.site .heart{color:var(--primary)}
 .doc td{font-size:13.5px}
 .search-btn{color:var(--muted)}
 .search-loading{display:flex;align-items:center;gap:9px}
+
+/* The "#" link before a heading of rendered Markdown: hidden until the heading is hovered.
+   It lives here because lessons and Ask load without docs.css. */
+:is(h1,h2,h3,h4):has(> .anchor){position:relative}
+:is(h1,h2,h3,h4) > .anchor{position:absolute;left:-1.1em;width:1em;color:#C9C2B2;text-decoration:none;opacity:0;font-weight:400}
+:is(h2,h3):hover > .anchor{opacity:1}
+.ask-md .anchor{display:none}
+@media (max-width:900px){:is(h1,h2,h3,h4) > .anchor{display:none}}

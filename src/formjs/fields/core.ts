@@ -4,7 +4,7 @@
  * - `html`: htm bound to Preact's `h`. Form.js renders with Preact, so field renderers are
  *   Preact components; htm gives JSX-like markup without a build step (the source used the
  *   same thing through diagram-js/lib/ui).
- * - `useService`: a viewer or editor service. form-js 1.21 does not export its `useService`
+ * - `useService`: a viewer or editor service. form-js-viewer (1.21.2 and 2.3.0) does not export its `useService`
  *   hook, so we read FormContext ourselves (as the source's useFormService did). It returns
  *   null when the service does not exist. Careful: on the editor canvas `form` is a stub,
  *   not null; use `useInViewer()` to tell the viewer from the editor.

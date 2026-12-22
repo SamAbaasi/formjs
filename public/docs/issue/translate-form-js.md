@@ -51,7 +51,7 @@ Until 1.25, these texts are fixed strings in the code. There is no `translate` s
 
 ## The fix
 
-**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. We read this in the form-js documentation and tests; we did not run it, because this site uses 1.21.2.
+**form-js 1.26.0 or newer:** pass a `translate` function. The key is the English text. We ran this code in Chrome with form-js 2.3.0: both texts show under their fields and in `form.submit().errors`.
 
 ```js
 const texts = {

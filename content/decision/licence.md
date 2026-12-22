@@ -23,7 +23,7 @@ related: [decision/scope-and-audience, decision/naming-and-privacy, meta/sources
 | What | Licence | Rule |
 |---|---|---|
 | The Field Guide's own code (site, extension modules, tests, scripts, these docs' build) | **MIT** (`LICENSE`, "Copyright (c) 2026 Sami") | Published in the GitHub repository `SamAbaasi/formjs`. |
-| bpmn-io Form.js (`@bpmn-io/form-js-viewer`, `@bpmn-io/form-js-editor` 1.21.2) | the **bpmn.io license**, not MIT | Its watermark stays visible in every embedded editor and viewer. |
+| bpmn-io Form.js (`@bpmn-io/form-js-viewer`, `@bpmn-io/form-js-editor` 2.3.0) | the **bpmn.io license**, not MIT | Its watermark stays visible in every embedded editor and viewer. |
 | Other dependencies (Preact, React, feelin, the properties panel, …) | their own licences | Used as npm packages, not copied. |
 
 ## Why

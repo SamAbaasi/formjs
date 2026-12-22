@@ -13,13 +13,13 @@
  * - an evaluation error means "off" (false).
  *
  * Changed:
- * - FEEL only (see feel/engine.ts) and one truthiness rule (toBoolean);
+ * - FEEL only (see feel/engine.ts) and one truthiness rule (toBoolean; for Hide, null is on too);
  * - evaluators do not listen to events or use timers themselves. FormLogicsRuntime calls
  *   `evaluateAll()` in a fixed order with one shared context (see FormLogicsRuntime.ts);
  * - each state keeps the static flag, the expression, the raw result and any error, so the
  *   Studio can explain *why* a field is locked.
  */
-import { evaluateFeel, toBoolean } from '../feel/engine';
+import { evaluateFeel, hides, toBoolean } from '../feel/engine';
 import type { FeelContextProvider } from '../feel/context';
 import type { FormAccess } from './formAccess';
 import { allComponents, identifierOf, type Component } from './schema';
@@ -85,7 +85,7 @@ export abstract class BooleanRuleEvaluator {
     if (!expression) return { id, fieldId: c.id, static: staticValue, expression: null, result: undefined, error: null, value: staticValue };
     const outcome = evaluateFeel(expression, context);
     return outcome.ok
-      ? { id, fieldId: c.id, static: staticValue, expression, result: outcome.value, error: null, value: toBoolean(outcome.value) }
+      ? { id, fieldId: c.id, static: staticValue, expression, result: outcome.value, error: null, value: this.property === 'hidden' ? hides(expression, context) : toBoolean(outcome.value) }
       : { id, fieldId: c.id, static: staticValue, expression, result: null, error: outcome.error, value: false };
   }
 

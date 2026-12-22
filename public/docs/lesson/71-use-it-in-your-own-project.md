@@ -85,12 +85,12 @@ The component file is generated from your choices (`src/book/build/rating.ts#L12
 ## Install
 
 ```sh
-npm i -E @bpmn-io/form-js-viewer@1.21.2 @bpmn-io/form-js-editor@1.21.2 htm
+npm i -E @bpmn-io/form-js-viewer@2.3.0 @bpmn-io/form-js-editor@2.3.0 htm
 ```
 
-- **Pin the version** (`-E`) and commit the lockfile. Extensions use internals such as `_setState`, so a minor upgrade can break them ([the version issue](/issues/floating-versions-no-lockfile)). The Field Guide pins both packages to 1.21.2 (`package.json#L19-L20`).
-- **Preact comes with form-js.** The editor accepts `preact` from 10.5.14 to 10.15.1. If your app installs its own, keep it in that range.
-- **An evaluator** with FEEL also needs `feelin` (`package.json#L25`).
+- **Pin the version** (`-E`) and commit the lockfile. Extensions use internals such as `_setState`, so a minor upgrade can break them ([the version issue](/issues/floating-versions-no-lockfile)). The Field Guide pins both packages to 2.3.0 (`package.json#L20-L21`).
+- **Preact comes with form-js.** Editor 2.3.0 asks for `preact` `^10.29.5` (1.21.2 accepted only 10.5.14 to 10.15.1). If your app installs its own, keep it in that range.
+- **An evaluator** with FEEL also needs `feelin` (`package.json#L26`).
 
 ## One Preact
 

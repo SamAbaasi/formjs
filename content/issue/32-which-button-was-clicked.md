@@ -11,7 +11,7 @@ summary: "The form-js submit event has no button name. Read event.submitter from
 keywords: ["button", "cancel button", "save draft", "approve", "reject", "custom action", "submit event", "which button", "submitter", "signal", "call API on click", "action"]
 sources:
   - type: community
-    ref: "Submit which button was clicked (bpmn-io/form-js#223, open)"
+    ref: "Submit which button was clicked (bpmn-io/form-js#223, closed: signal buttons are the feature)"
     url: "https://github.com/bpmn-io/form-js/issues/223"
   - type: community
     ref: "Support a close or cancel button (bpmn-io/form-js#201, open)"
@@ -48,7 +48,19 @@ A button has no value. form-js writes its `action` into the `type` attribute of 
 
 ## The fix
 
-**form-js 2.3.0 or newer** has signal buttons for this. A button with `action: 'signal'` and a signal name fires the form event `signal` with that name and the data. We read this in the source of 2.3.0; we did not run it, because this site uses 1.21.2.
+**form-js 2.3.0 or newer** has signal buttons for this. A button with `action: 'signal'` and a signal name fires the form event `signal` with that name and the data. We ran this in Chrome with form-js 2.3.0:
+
+```json
+{ "type": "button", "label": "Reject", "action": "signal", "signal": { "name": "reject" } }
+```
+
+```js
+form.on('signal', ({ name, data }) => {
+  if (name === 'reject') reject(data);
+});
+```
+
+A signal fires even when a required field is empty. Add `"validate": true` to the `signal` object, and it fires only when the form is valid. The `submit` event does not fire for these buttons.
 
 **Older versions:** the browser's own submit event knows the button. Listen on the container in the capture phase, so that you hear it before form-js does. The button is found by its label, so every label must be different.
 
@@ -122,7 +134,7 @@ Click each button and log the id. We ran Reject, Approve, Cancel, Enter and `for
 
 ## Asked in the community
 
-- [Submit which button was clicked](https://github.com/bpmn-io/form-js/issues/223) (open)
+- [Submit which button was clicked](https://github.com/bpmn-io/form-js/issues/223) (closed: signal buttons are the feature for this)
 - [Support a close or cancel button](https://github.com/bpmn-io/form-js/issues/201) (open)
 - [Let a form throw custom events](https://github.com/bpmn-io/form-js/issues/8) (open)
 - [A button action that emits an event](https://github.com/bpmn-io/form-js/issues/1552) (closed)

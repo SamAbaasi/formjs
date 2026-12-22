@@ -106,6 +106,7 @@ export function Footer() {
     <footer className="site" data-region="footer">
       <div>Made with love by Sami <span className="heart" aria-hidden="true">♥</span></div>
       <div><q>The zakat of knowledge is spreading it.</q> — Imam Ali ibn Abi Talib</div>
+      <div><a className="star-link" href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" data-testid="star-link"><span aria-hidden="true">☆</span> Star this guide</a> (opens GitHub, press Star there)</div>
     </footer>
   );
 }

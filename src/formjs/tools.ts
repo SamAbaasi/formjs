@@ -97,6 +97,7 @@ function stringLiterals(src: string, n: SyntaxNode | null | undefined): SyntaxNo
  *  - `not contains(...)`: parses as a function named "not contains" (does not exist);
  *  - comparing a multi-select (taglist/checklist) to a list or string with `=`, `!=` or `in`,
  *    or passing it to a string function such as contains();
+ *  - `x in [...] and y`: everything after `in` is one test, so the rule is null or false;
  *  - `date(x)` drops the time of a date-time;
  *  - a string literal that matches no option value of the field (case included).
  */
@@ -160,6 +161,15 @@ export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck 
         const real = leftName!.replace(/\s+not$/, '');
         warnings.push({ code: 'not-in', message: `"${leftName} in (...)" reads as a variable named "${leftName}", which is always null. Write not(${real} in (...)).`, from: left.from, to: left.to });
       }
+      // trap: `x in ["a"] and y = 1` (or one value in brackets): the whole `["a"] and y = 1` is read
+      // as the test of `in`, so the result is null or false
+      const swallowed = opText === 'in' && right?.name === 'PositiveUnaryTest' && ['Conjunction', 'Disjunction'].includes(right.firstChild?.name || '') ? right.firstChild! : null;
+      if (swallowed) {
+        const first = text(body, swallowed.firstChild!);
+        const word = swallowed.name === 'Conjunction' ? 'and' : 'or';
+        warnings.push({ code: 'in-swallows', message: `Everything after "in" is read as one test, also the "${word} …", so the result is null or false. Put brackets around the first part: (${leftName || text(body, left)} in ${first}) ${word} …`, from: n.from, to: n.to });
+      }
+      const tested = swallowed ? swallowed.firstChild! : right;
       const leftField = leftName ? byKey.get(leftName) : undefined;
       const rightField = rightName ? byKey.get(rightName) : undefined;
       // trap: a multi-select compared to a list or a string
@@ -174,7 +184,7 @@ export function validateFeel(expr: string, fields: FieldInfo[] = []): FeelCheck 
         warnings.push({ code: 'list-equality', message: `${rightField!.key} is a list (${rightField!.type}). "${opText}" is only true for exactly that list. Use list contains(${rightField!.key}, "...").`, from: n.from, to: n.to });
       }
       // trap: option literal that is not an option
-      if (leftField && (opText === '=' || opText === '!=' || opText === 'in')) stringLiterals(body, right).forEach((lit) => warnOptions(leftField, lit));
+      if (leftField && (opText === '=' || opText === '!=' || opText === 'in')) stringLiterals(body, tested).forEach((lit) => warnOptions(leftField, lit));
       if (rightField && (opText === '=' || opText === '!=')) stringLiterals(body, left).forEach((lit) => warnOptions(rightField, lit));
     }
 

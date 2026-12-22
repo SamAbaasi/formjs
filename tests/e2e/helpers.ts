@@ -105,8 +105,9 @@ export async function layoutInvariants(page: Page) {
         if (ox === 'auto' || ox === 'scroll') break;
       }
     });
-    // text must not be clipped by its own button
-    document.querySelectorAll<HTMLElement>('button, .btn').forEach((b) => {
+    // text must not be clipped by its own button (form-js's own palette buttons are 72px wide
+    // with 78px of padding and text box, and nothing visible is cut)
+    document.querySelectorAll<HTMLElement>('button:not(.fjs-palette-field), .btn').forEach((b) => {
       if (b.offsetParent && b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflow !== 'visible') out.push(`button text clipped: "${b.innerText.slice(0, 30)}"`);
     });
     return out;

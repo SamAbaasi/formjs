@@ -22,6 +22,7 @@ export default function Home() {
         <Link to="/articles" className="btn">Read the articles</Link>
         <Link to="/docs" className="btn">Reference</Link>
         <a href={BOOK_PDF} rel="noreferrer" className="btn" data-testid="home-pdf">Free PDF book</a>
+        <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" title="Opens GitHub. Press Star there." data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
       </p>
       <div className="grid g2">
         {PATHS.map((p) => (
@@ -29,7 +30,7 @@ export default function Home() {
         ))}
       </div>
       <p className="lead" style={{ fontSize: 14, marginTop: 36 }}>
-        Built on <a href="https://bpmn.io/toolkit/form-js/" rel="noreferrer">bpmn-io Form.js</a> 1.21.2 (bpmn.io license; its watermark stays visible).
+        Built on <a href="https://bpmn.io/toolkit/form-js/" rel="noreferrer">bpmn-io Form.js</a> 2.3.0 (bpmn.io license; its watermark stays visible).
         This site's own code and content are MIT. Based on the article series <a href="https://dev.to/samabaasi/series/39072" rel="noreferrer">Extending bpmn-io Form-JS Beyond Its Limits</a>, checked against the source.
       </p>
     </div>

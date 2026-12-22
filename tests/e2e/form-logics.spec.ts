@@ -125,6 +125,13 @@ test('Validation rules: a date rule shows its message in the preview and clears 
   await expect(preview(page)).not.toContainText('Resolved time must be after the incident start time');
 });
 
+test('Expression field: the minutes between two date-times show in the preview (Form.js\'s own FEEL engine)', async ({ page }) => {
+  await page.goto('/studio?sample=incident-work-step&mode=standard');
+  await studioReady(page);
+  await page.evaluate(() => (window as any).__fgLab.setData({ action: 'Resolve', incident_started_at: '2026-01-01T08:00:00Z', resolved_at: '2026-01-02T09:30:00Z' }));
+  await expect(preview(page)).toContainText('Outage so far: 1530 minutes');
+});
+
 test('Validation rules: + adds a rule, delete removes it, each is one undo step', async ({ page }) => {
   await page.goto('/studio?sample=incident-work-step&mode=extended');
   await studioReady(page);

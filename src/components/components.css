@@ -45,7 +45,8 @@
 .cmp-preview-host .fjs-container{max-width:none}
 .cmp-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 16px}
 .cmp-error{margin:0 16px 14px;color:#B42318;font-size:13.5px}
-.cmp-panel-host{flex:1;min-height:420px;max-height:640px;overflow:auto;--properties-panel-width:100%}
+.cmp-panel-host{flex:1;min-height:420px;max-height:640px;overflow:auto}
+.cmp-panel-host .fjs-properties-container{width:100%}
 .cmp-panel-host > *{width:100%}
 .cmp-panel-host .bio-properties-panel{height:auto;min-height:100%}
 .cmp-canvas-host{position:absolute;left:-10000px;top:0;width:800px;visibility:hidden;pointer-events:none}

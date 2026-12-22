@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 // @bpmn-io/properties-panel ships its own copy of Preact and imports it with relative paths
-// ("../preact/hooks"). form-js-editor 1.21 renders the panel with the root Preact, so hooks
+// ("../preact/hooks"). form-js-editor renders the panel with the root Preact, so hooks
 // from a second copy would crash. These rules send those imports to the root Preact:
 // the Vite plugin covers the dev server, the build and Vitest; the esbuild plugin covers
 // Vite's dependency pre-bundling, which resolves imports on its own.

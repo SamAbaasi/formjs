@@ -5,7 +5,7 @@ kind: reference
 group: "FEEL"
 group_order: 3
 status: verified-against-source
-summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys and a double =."
+summary: "The FEEL mistakes found in production forms, each with the broken and the fixed expression and a truth table: not in parsing, list equality, contains on lists, date() dropping the time, option-value case, JavaScript-only duration bindings, digit-first keys, a double =, an in that swallows the and after it, and a Hide rule on an empty field."
 keywords: ["FEEL", "traps", "not in", "list equality", "list contains", "contains", "date()", "date and time", "case-sensitive", "option value", "duration", "JavaScript binding", "IIFE", "digit key", "unary test"]
 sources:
   - type: review
@@ -112,6 +112,8 @@ Seen 7 times, e.g. `=date(resolved_at) > date(incident_started_at)` as a date ru
 
 Careful outside the Field Guide: in plain FEEL, `date and time(x)` returns `null` when `x` is already a date-time, so with the source's context provider `date and time(resolved_at)` is `null`. The Field Guide accepts both forms (see `reference/feel-context`, "In the Field Guide rebuild").
 
+In Form.js' own properties since 2.1.0, `date()` of a date-time string that ends in `Z` is `null`, not the day (`issue/feel-dates-null-after-upgrade`).
+
 As written in the forms:
 
 | Case | Input | Expected | feelin 4.6.0 |
@@ -188,6 +190,34 @@ Fixed:
 |---|---|---|---|
 | `DOUBLE-EQ` | `{"resolved_at":"x","restored_at":"y"}` | `error or null` | `a function (parsed as a unary test, not a value)` |
 
+
+## 9 · `in` swallows the `and` after it
+
+`change_type in ["Upgrade", "Relocation"] and minutes > 5` looks right and is never true. After `in`, FEEL reads one test, and that test is everything up to the end: `["Upgrade", "Relocation"] and minutes > 5`. The result is `null` or `false`. The same happens with one value in round brackets: `change_type in ("Upgrade") or minutes > 5`.
+
+Put brackets around the `in` part, or put it last:
+
+| Expression | Input | Result |
+|---|---|---|
+| `change_type in ["Upgrade", "Relocation"] and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `null` |
+| `change_type in ("Upgrade") or minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `false` |
+| `(change_type in ["Upgrade", "Relocation"]) and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+| `change_type in ("Upgrade", "Relocation") and minutes > 5` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+| `minutes > 5 and change_type in ["Upgrade", "Relocation"]` | `{"change_type":"Upgrade","minutes":9}` | `true` |
+
+Run on feelin 4.6.0 and @bpmn-io/feelin 7.3.0. Two or more values in round brackets are safe, because FEEL reads them as a list of tests.
+
+
+## 10 · Hide a field while another one is empty
+
+`=minutes > 5` in Hide if should hide the field from 6 minutes on. It also hides it while `minutes` is empty. A comparison with an empty field is `null`, and Form.js runs Hide if as a unary test, where `null` counts as a match.
+
+| Hide if | `minutes` empty | `minutes` 1 | `minutes` 9 |
+|---|---|---|---|
+| `=minutes > 5` | **hidden** | shown | hidden |
+| `=minutes != null and minutes > 5` | shown | shown | hidden |
+
+Run in Chrome on Form.js 1.21.2 and 2.3.0. A rule that reads a field that does not exist (`=missing > 5`) hides for the same reason. `=` and `in` are safe, because they give `false` for an empty field.
 
 
 ## In the Field Guide rebuild
