@@ -19,12 +19,14 @@ type State = 'off' | 'ask' | 'on';
 
 const mine = () => (typeof navigator === 'undefined' ? [] : [...(navigator.languages || [navigator.language])]);
 const tagOf = (l: Lang) => mine().find((x) => x.toLowerCase().startsWith(`${l}-`)) || (l === 'fa' ? 'fa-IR' : 'en-US');
+/** Such a reader gets a Persian example too. UTC+3:30 is used only where most people speak Persian. */
+export const readsPersian = () => mine().some((x) => /^fa\b/i.test(x)) || new Date().getTimezoneOffset() === -210;
 const KEY = 'fg-speech';
 const saved = (): { service?: boolean; device?: boolean; deaf?: number } => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
 const save = (x: object) => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), ...x })); } catch { /* private window */ } };
 
 /** One recognizer must be told its language: Persian after Persian text, English otherwise. */
-export const guessLang = (text: string): Lang => (/[\u0600-\u06FF]/.test(text) ? 'fa' : 'en');
+const guessLang = (text: string): Lang => (/[\u0600-\u06FF]/.test(text) ? 'fa' : 'en');
 
 /** After speech began, this long without a word means that no words will come. */
 const DEAF = 5000;

@@ -16,7 +16,7 @@ import { TEXT } from './persian';
 import { looksLikeRule } from './rules';
 import { formAtHand, sendToPlayground } from './bridge';
 import { starterFa, startersFor } from './hints';
-import { guessLang, Mic } from './Mic';
+import { Mic, readsPersian } from './Mic';
 import { Copy } from './Copy';
 import FormRules from './FormRules';
 import './ask.css';
@@ -31,7 +31,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   const { go, path } = useRouter();
   const [turns, setTurns] = useState<Turn[]>(history);
   const [q, setQ] = useState('');
-  const [persianToo] = useState(() => guessLang('') === 'fa');
+  const [persianToo] = useState(readsPersian);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState(start || lastTab);
   const [big, setBig] = useState(lastBig);
