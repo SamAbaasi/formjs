@@ -71,7 +71,7 @@ You are not sure? Say so in the text. "I saw this only with version 2.3.0" is a 
 
 **The status says who has checked it.** A new page has the status `community-reported`. The site shows "not checked yet" until somebody other than the writer has tried the fix. Then the status becomes `verified-against-source` for an issue, or `original-article` for an article.
 
-**Do not copy** texts from other places. Say it in your own words and link to the original. Leave out private data: passwords, tokens, names of customers or colleagues. A check also refuses some words from the private project behind this guide. If it stops you by chance, choose a neutral word such as "record" or "request".
+**Do not copy** texts from other places. Say it in your own words and link to the original. Leave out private data: passwords, tokens, names of customers or colleagues. A check also refuses a few words that must not appear here. If it stops you by chance, choose a neutral word such as "record" or "request".
 
 ## Licence
 

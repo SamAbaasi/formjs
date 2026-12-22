@@ -30,7 +30,8 @@
      "ref": "Blueprint review (approved)"
     }
    ],
-   "related": []
+   "related": [],
+   "file": "content/meta/agents.md"
   },
   {
    "id": "meta/sources",
@@ -96,7 +97,8 @@
     "decision/naming-and-privacy",
     "decision/review-history",
     "guide/curriculum"
-   ]
+   ],
+   "file": "content/meta/sources.md"
   },
   {
    "id": "meta/lesson-format",
@@ -136,7 +138,8 @@
    "related": [
     "agents",
     "guide/curriculum"
-   ]
+   ],
+   "file": "content/meta/lesson-format.md"
   },
   {
    "id": "guide/curriculum",
@@ -220,7 +223,8 @@
     "article/21-subclassing-form-and-editor",
     "article/22-scoped-re-evaluation",
     "article/23-full-architecture"
-   ]
+   ],
+   "file": "content/guide/curriculum.md"
   },
   {
    "id": "decision/scope-and-audience",
@@ -282,7 +286,8 @@
     "decision/phases",
     "guide/curriculum",
     "meta/sources"
-   ]
+   ],
+   "file": "content/decision/scope-and-audience.md"
   },
   {
    "id": "decision/naming-and-privacy",
@@ -339,7 +344,8 @@
     "reference/events",
     "reference/autofill",
     "meta/sources"
-   ]
+   ],
+   "file": "content/decision/naming-and-privacy.md"
   },
   {
    "id": "decision/licence",
@@ -387,7 +393,8 @@
     "decision/scope-and-audience",
     "decision/naming-and-privacy",
     "meta/sources"
-   ]
+   ],
+   "file": "content/decision/licence.md"
   },
   {
    "id": "decision/not-in-v1",
@@ -430,7 +437,8 @@
     "decision/phases",
     "decision/ai-assistant",
     "decision/docs-for-agents"
-   ]
+   ],
+   "file": "content/decision/not-in-v1.md"
   },
   {
    "id": "decision/phases",
@@ -477,7 +485,8 @@
     "decision/docs-for-agents",
     "decision/not-in-v1",
     "guide/curriculum"
-   ]
+   ],
+   "file": "content/decision/phases.md"
   },
   {
    "id": "decision/testing-rule",
@@ -528,7 +537,8 @@
     "reference/feel-examples",
     "reference/feel-traps",
     "reference/field-lock"
-   ]
+   ],
+   "file": "content/decision/testing-rule.md"
   },
   {
    "id": "decision/docs-for-agents",
@@ -580,7 +590,8 @@
     "decision/naming-and-privacy",
     "decision/testing-rule",
     "decision/ai-assistant"
-   ]
+   ],
+   "file": "content/decision/docs-for-agents.md"
   },
   {
    "id": "decision/review-history",
@@ -646,7 +657,8 @@
     "reference/modules-and-di",
     "reference/events",
     "reference/validation"
-   ]
+   ],
+   "file": "content/decision/review-history.md"
   },
   {
    "id": "decision/ai-assistant",
@@ -709,7 +721,8 @@
     "reference/feel-traps",
     "reference/schema-keys",
     "reference/feel-context"
-   ]
+   ],
+   "file": "content/decision/ai-assistant.md"
   },
   {
    "id": "reference/autofill",
@@ -826,6 +839,7 @@
     "article/12-cascading-configuration-ui",
     "article/19-form-logics-group"
    ],
+   "file": "content/reference/autofill.md",
    "group": "Runtime evaluators",
    "groupOrder": 10
   },
@@ -981,6 +995,7 @@
     "article/18-file-handling-lifecycle",
     "article/13-conditional-options-algorithm"
    ],
+   "file": "content/reference/components.md",
    "group": "Architecture",
    "groupOrder": 2
   },
@@ -1093,6 +1108,7 @@
     "article/13-conditional-options-algorithm",
     "article/03-feel-at-runtime"
    ],
+   "file": "content/reference/evaluator-binding.md",
    "group": "Runtime evaluators",
    "groupOrder": 6
   },
@@ -1183,6 +1199,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/evaluator-disabled.md",
    "group": "Runtime evaluators",
    "groupOrder": 3
   },
@@ -1269,6 +1286,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/19-form-logics-group"
    ],
+   "file": "content/reference/evaluator-hide.md",
    "group": "Runtime evaluators",
    "groupOrder": 4
   },
@@ -1359,6 +1377,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/15-event-bus-communication-layer"
    ],
+   "file": "content/reference/evaluator-latest-binding.md",
    "group": "Runtime evaluators",
    "groupOrder": 7
   },
@@ -1431,6 +1450,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/evaluator-persistent.md",
    "group": "Runtime evaluators",
    "groupOrder": 5
   },
@@ -1505,6 +1525,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/evaluator-readonly.md",
    "group": "Runtime evaluators",
    "groupOrder": 2
   },
@@ -1589,6 +1610,7 @@
     "article/19-form-logics-group",
     "article/15-event-bus-communication-layer"
    ],
+   "file": "content/reference/evaluator-record-autofill.md",
    "group": "Runtime evaluators",
    "groupOrder": 9
   },
@@ -1670,6 +1692,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/evaluator-required.md",
    "group": "Runtime evaluators",
    "groupOrder": 1
   },
@@ -1735,6 +1758,7 @@
     "article/08-five-evaluators-one-pattern",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/evaluator-show-latest-value.md",
    "group": "Runtime evaluators",
    "groupOrder": 8
   },
@@ -1867,6 +1891,7 @@
     "reference/known-risks",
     "article/15-event-bus-communication-layer"
    ],
+   "file": "content/reference/events.md",
    "group": "Architecture",
    "groupOrder": 1
   },
@@ -1959,6 +1984,7 @@
     "reference/feel-examples",
     "article/04-feel-context-type-coercion"
    ],
+   "file": "content/reference/feel-context.md",
    "group": "FEEL",
    "groupOrder": 0
   },
@@ -2084,6 +2110,7 @@
     "reference/feel-traps",
     "article/03-feel-at-runtime"
    ],
+   "file": "content/reference/feel-engine-and-fallbacks.md",
    "group": "FEEL",
    "groupOrder": 1
   },
@@ -2186,6 +2213,7 @@
     "sample/change-request-scoping",
     "sample/notification-recipients"
    ],
+   "file": "content/reference/feel-examples.md",
    "group": "FEEL",
    "groupOrder": 2
   },
@@ -2271,6 +2299,7 @@
     "sample/field-visit-accept",
     "sample/incident-work-step"
    ],
+   "file": "content/reference/feel-traps.md",
    "group": "FEEL",
    "groupOrder": 3
   },
@@ -2354,6 +2383,7 @@
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
    ],
+   "file": "content/reference/field-lock.md",
    "group": "Runtime evaluators",
    "groupOrder": 0
   },
@@ -2475,6 +2505,7 @@
     "reference/field-lock",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/reference/fx-toggle-pattern.md",
    "group": "Properties Panel",
    "groupOrder": 1
   },
@@ -2594,6 +2625,7 @@
     "decision/not-in-v1",
     "decision/licence"
    ],
+   "file": "content/reference/known-risks.md",
    "group": "Architecture",
    "groupOrder": 4
   },
@@ -2711,6 +2743,7 @@
     "article/21-subclassing-form-and-editor",
     "article/23-full-architecture"
    ],
+   "file": "content/reference/modules-and-di.md",
    "group": "Architecture",
    "groupOrder": 0
   },
@@ -2853,6 +2886,7 @@
     "article/16-excel-import-export",
     "article/19-form-logics-group"
    ],
+   "file": "content/reference/properties-panel-providers.md",
    "group": "Properties Panel",
    "groupOrder": 0
   },
@@ -2966,6 +3000,7 @@
     "reference/components",
     "reference/properties-panel-providers"
    ],
+   "file": "content/reference/schema-keys.md",
    "group": "Properties Panel",
    "groupOrder": 2
   },
@@ -3092,6 +3127,7 @@
     "article/10-hooking-into-validation",
     "article/17-replacing-datetime"
    ],
+   "file": "content/reference/validation.md",
    "group": "Architecture",
    "groupOrder": 3
   },
@@ -3182,6 +3218,7 @@
     "reference/modules-and-di",
     "issue/duplicate-preact-hooks-crash"
    ],
+   "file": "content/issue/01-floating-versions-no-lockfile.md",
    "area": "Build & packages",
    "symptom": "Yesterday's build works. Today a clean install breaks the build or the form builder, and git shows no code change.",
    "seen": "About 13 fix commits in one project over 13 months · 3 GitHub threads on a Preact pin",
@@ -3293,6 +3330,7 @@
     "issue/panel-entries-lose-event-bus",
     "issue/floating-versions-no-lockfile"
    ],
+   "file": "content/issue/02-duplicate-preact-hooks-crash.md",
    "area": "Rendering",
    "symptom": "Cannot read properties of undefined (reading '__H') or (reading 'context') the moment a custom field is dropped on the canvas or selected.",
    "seen": "7 GitHub issues, 2022 to 2024, 5 of them still open · 1 build-config fix in one project",
@@ -3385,6 +3423,7 @@
     "issue/duplicate-preact-hooks-crash",
     "issue/provider-order-and-blank-panel"
    ],
+   "file": "content/issue/03-panel-entries-lose-event-bus.md",
    "area": "Properties Panel",
    "symptom": "A FeelEntry or NumberFieldEntry imported from @bpmn-io/properties-panel throws Cannot read properties of null (reading 'context'), or renders but its FEEL popup fails because eventBus is null.",
    "seen": "About 18 commits passing eventBus by hand and 4 build fixes in one project over 10 months · 2 GitHub issues, both open",
@@ -3474,6 +3513,7 @@
     "issue/listener-never-runs",
     "issue/custom-validation-errors-not-shown"
    ],
+   "file": "content/issue/04-changed-setstate-loop.md",
    "area": "Event bus",
    "symptom": "The page freezes or re-renders without end after a rule, binding or validator calls form._setState inside a changed listener.",
    "seen": "7 fix commits in one project over 9 months, in 5 different evaluators · 3 GitHub issues about setting data",
@@ -3561,6 +3601,7 @@
     "issue/value-shape-mismatch",
     "issue/disabled-readonly-no-effect"
    ],
+   "file": "content/issue/05-values-missing-at-submit.md",
    "area": "Validation & data",
    "symptom": "submit().data has no entry for a custom field or a disabled field, a hidden field still sends an old value, or a value is undefined right after import.",
    "seen": "7 fix commits in one project over 9 months · 3 related GitHub issues",
@@ -3650,6 +3691,7 @@
     "issue/changed-setstate-loop",
     "issue/values-missing-at-submit"
    ],
+   "file": "content/issue/06-custom-validation-errors-not-shown.md",
    "area": "Validation & data",
    "symptom": "Your rule says the value is invalid, yet the field gets no red border or message, the message lands on another field, or submit returns an old error.",
    "seen": "6 fix commits in one project over 3 months, across 4 validators · 3 GitHub issues",
@@ -3729,6 +3771,7 @@
     "reference/schema-keys",
     "issue/values-missing-at-submit"
    ],
+   "file": "content/issue/07-value-shape-mismatch.md",
    "area": "Validation & data",
    "symptom": "A custom select shows no selected option, a read-only select is blank, a saved multi-select reloads as one odd value, or a dependent field throws TypeError: val.join is not a function.",
    "seen": "11 fix commits in one project over 9 months",
@@ -3826,6 +3869,7 @@
     "issue/missing-inject-after-minify",
     "issue/field-type-not-registered"
    ],
+   "file": "content/issue/08-no-provider-in-editor.md",
    "area": "Registration & DI",
    "symptom": "The form builder fails to start with Error: No provider for \"form\"! (Resolving: myFields -> form), or a panel entry throws No provider for \"debounceInput\"!, while the same code works in the viewer.",
    "seen": "7 fix commits in one project; one came back after 9 months · no GitHub thread on this exact error was found",
@@ -3926,6 +3970,7 @@
     "issue/changed-setstate-loop",
     "issue/no-provider-in-editor"
    ],
+   "file": "content/issue/09-listener-never-runs.md",
    "area": "Event bus",
    "symptom": "A field that should react to another field never updates: this._eventBus is undefined inside the renderer, or the listener waits for an event form-js never fires, such as form.rendered.",
    "seen": "9 fix commits in one project over 3 months · 3 GitHub threads on events and their typings, none on this exact bug · 1 forum thread known only from a search excerpt",
@@ -4000,6 +4045,7 @@
     "lesson/28-types-numbers-ids-null-dates",
     "article/04-feel-context-type-coercion"
    ],
+   "file": "content/issue/10-feel-context-types.md",
    "area": "FEEL",
    "symptom": "date and time(start) gives null, due < today() is false for every date, or code = \"00123\" gives null, although the form data looks right.",
    "seen": "5 fix commits in one project over 10 months · each case re-run on feelin 4.6.0 and @bpmn-io/feelin 6.1.1",
@@ -4089,6 +4135,7 @@
     "reference/components",
     "issue/duplicate-preact-hooks-crash"
    ],
+   "file": "content/issue/11-react-inside-preact.md",
    "area": "Rendering",
    "symptom": "Invalid hook call, or a React widget inside a field forgets its state and handlers on re-render, shows up in the wrong field, or logs errors when the field hides.",
    "seen": "4 fix commits in one project, the same bridge copied into 6 renderers · 2 GitHub threads on the related build problem (duplicate Preact, React aliases); none on the island itself",
@@ -4180,6 +4227,7 @@
     "article/06-overriding-default-entries",
     "issue/missing-entries-for-custom-type"
    ],
+   "file": "content/issue/12-provider-order-and-blank-panel.md",
    "area": "Properties Panel",
    "symptom": "Properties provider does not implement #getGroups(element) API in the console, the panel is blank for some field types, or your group sits above General.",
    "seen": "4 fix commits in one project over 9 months · no GitHub thread found; the contract is shown in the official blog and example · each case reproduced on 1.21.2",
@@ -4273,6 +4321,7 @@
     "article/19-form-logics-group",
     "issue/provider-order-and-blank-panel"
    ],
+   "file": "content/issue/13-missing-entries-for-custom-type.md",
    "area": "Properties Panel",
    "symptom": "Your custom field's panel has no Label, Description, Disabled, Read only or Required entries, or your own logic entries are missing for the newest type.",
    "seen": "5 fix commits in one project over 10 months · 2 GitHub issues and the official blog · reproduced on 1.21.2",
@@ -4362,6 +4411,7 @@
     "issue/no-provider-in-editor",
     "issue/field-type-not-registered"
    ],
+   "file": "content/issue/14-missing-inject-after-minify.md",
    "area": "Registration & DI",
    "symptom": "npm run dev works, but the minified build throws Error: No provider for \"e\"! (Resolving: myField -> e), or asks for formFields2.",
    "seen": "2 GitHub issues, 2022 to 2024 · 1 forum thread known only from a search excerpt · the official example still has a class without $inject",
@@ -4463,6 +4513,7 @@
     "issue/palette-entry-problems",
     "issue/no-provider-in-editor"
    ],
+   "file": "content/issue/15-field-type-not-registered.md",
    "area": "Registration & DI",
    "symptom": "importSchema rejects with form field of type <myfield> not supported (or <undefined>), or the field renders in the viewer but is missing from the editor's palette.",
    "seen": "3 GitHub issues, 2021 to 2024 · 2 forum threads known only from search excerpts · the official blog explains the module options · each error reproduced on 1.21.2",
@@ -4538,6 +4589,7 @@
     "lesson/30-what-formjs-does-natively-with-feel",
     "article/07-toggle-or-feel"
    ],
+   "file": "content/issue/16-expression-in-static-flag.md",
    "area": "Lock & visibility",
    "symptom": "A field turns disabled (or required) the moment a FEEL rule is typed into its Disabled entry, whatever the rule says, and switching back to the toggle leaves both values set.",
    "seen": "4 fix commits in one project in one month; the same split ended up on 5 properties",
@@ -4631,6 +4683,7 @@
     "issue/expression-in-static-flag",
     "issue/read-only-form-still-changes"
    ],
+   "file": "content/issue/17-disabled-readonly-no-effect.md",
    "area": "Lock & visibility",
    "symptom": "A field marked disabled or read-only still accepts input in your custom control, radio buttons and checkboxes still toggle, or a rule's lock disappears on the next render.",
    "seen": "3 fix commits in one project over 13 months · 2 related GitHub issues",
@@ -4709,6 +4762,7 @@
     "issue/disabled-readonly-no-effect",
     "issue/changed-setstate-loop"
    ],
+   "file": "content/issue/18-read-only-form-still-changes.md",
    "area": "Lock & visibility",
    "symptom": "A completed step opened with readOnly shows another value than the one submitted, a computed field recalculates, or a custom select is blank.",
    "seen": "4 commits in one project over 13 months (3 fixes and 1 styling revert)",
@@ -4794,6 +4848,7 @@
     "article/05-properties-panel-contract",
     "issue/panel-entries-lose-event-bus"
    ],
+   "file": "content/issue/19-panel-values-leak-between-fields.md",
    "area": "Properties Panel",
    "symptom": "You edit a custom property, the read-only toggle or a default value on one field, click another field, and the same value appears there too.",
    "seen": "2 fix commits in one project · 3 GitHub issues, fixed upstream in form-js 1.20.0",
@@ -4865,6 +4920,7 @@
     "reference/evaluator-persistent",
     "issue/values-missing-at-submit"
    ],
+   "file": "content/issue/20-rules-skip-nested-fields.md",
    "area": "Lock & visibility",
    "symptom": "A disabled, required, hide or binding rule works for top-level fields and does nothing for the same field inside a group or a nested group.",
    "seen": "5 fix commits in one project over 9 months",
@@ -4950,6 +5006,7 @@
     "issue/feel-context-types",
     "issue/expression-in-static-flag"
    ],
+   "file": "content/issue/21-feel-in-custom-property.md",
    "area": "FEEL",
    "symptom": "A custom property set to =amount * 2 reaches the renderer as the string \"=amount * 2\", or an expression inside a dynamic list sees the wrong data.",
    "seen": "2 GitHub issues, 2025 to 2026, and 3 FEEL context fixes in the changelog",
@@ -5047,6 +5104,7 @@
     "issue/field-type-not-registered",
     "issue/missing-entries-for-custom-type"
    ],
+   "file": "content/issue/22-palette-entry-problems.md",
    "area": "Registration & DI",
    "symptom": "A custom field shows in the palette as \"Number\" or \"Text field\", its icon is empty, or the palette throws Cannot read properties of undefined (reading 'entries').",
    "seen": "2 GitHub issues, 2022 to 2024 · the official example shows the wrong name",
@@ -5147,6 +5205,7 @@
     "lesson/58-dropdown-five-data-sources",
     "lesson/56-cache-cancel-and-stale-responses"
    ],
+   "file": "content/issue/23-select-options-from-api.md",
    "area": "Validation & data",
    "symptom": "You fetch the options of a select after importSchema, and calling importSchema again resets what the user has typed.",
    "seen": "4 GitHub issues and 3 forum threads, 2021 to 2025",
@@ -5217,6 +5276,7 @@
     "issue/value-shape-mismatch",
     "lesson/58-dropdown-five-data-sources"
    ],
+   "file": "content/issue/24-saved-select-value-disappears.md",
    "area": "Validation & data",
    "symptom": "You import saved data for a select, radio, checklist or taglist with dynamic options, and the field is empty: the value became null or [].",
    "seen": "3 GitHub issues, 2023 to 2026",
@@ -5281,6 +5341,7 @@
     "issue/rules-skip-nested-fields",
     "issue/feel-in-custom-property"
    ],
+   "file": "content/issue/25-dynamic-list-this-prefix.md",
    "area": "FEEL",
    "symptom": "In a dynamic list, a text like {{title}} or an expression like =qty * 2 shows nothing, although the row has that field.",
    "seen": "2 GitHub issues and 1 forum thread, 2025 to 2026",
@@ -5350,6 +5411,7 @@
     "issue/values-missing-at-submit",
     "lesson/49-how-formjs-validates"
    ],
+   "file": "content/issue/26-validate-returns-empty-object.md",
    "area": "Validation & data",
    "symptom": "form.validate() returns {} right after importSchema although a required field is empty, and there is no option to disable the submit button.",
    "seen": "3 GitHub issues, 2023 to 2026",
@@ -5420,6 +5482,7 @@
     "lesson/45-scheduling-guards-and-loops",
     "issue/read-only-form-still-changes"
    ],
+   "file": "content/issue/27-typed-text-disappears.md",
    "area": "Validation & data",
    "symptom": "Characters vanish from a text field while typing, or the error message and the changed event come about 300 ms late.",
    "seen": "3 GitHub issues, 2023 to 2024",
@@ -5495,6 +5558,7 @@
     "lesson/13-replace-a-built-in-type-date-and-time",
     "issue/feel-context-types"
    ],
+   "file": "content/issue/28-datetime-value-empty-or-shifted.md",
    "area": "Validation & data",
    "symptom": "You import a date like 2024-07-24T10:00:00Z or 24.07.2024 and the field stays empty, or the submitted time has lost its time zone.",
    "seen": "1 forum thread and 2 GitHub issues about dates, 2022 to 2024",
@@ -5561,6 +5625,7 @@
     "issue/saved-select-value-disappears",
     "lesson/10-values-onchange-and-value-shape"
    ],
+   "file": "content/issue/29-taglist-values-map-is-not-a-function.md",
    "area": "Rendering",
    "symptom": "values.map is not a function (or memoizedValues.some is not a function), the form is empty, and the next form on the page stays empty too.",
    "seen": "2 GitHub issues, 2022 to 2024",
@@ -5632,6 +5697,7 @@
     "issue/field-type-not-registered",
     "lesson/09-register-it-see-it-in-the-palette"
    ],
+   "file": "content/issue/30-hide-built-in-fields-from-palette.md",
    "area": "Registration & DI",
    "symptom": "You want the form editor to offer only some components, but there is no option to restrict the palette or to list the type names.",
    "seen": "2 GitHub issues and 2 forum threads, 2022 to 2026",
@@ -5719,6 +5785,7 @@
     "issue/custom-validation-errors-not-shown",
     "lesson/50-the-merge-errors-pattern"
    ],
+   "file": "content/issue/31-translate-form-js.md",
    "area": "Validation & data",
    "symptom": "The labels are in your language, but messages like \"Field is required.\" and texts like \"Select\" stay English.",
    "seen": "6 GitHub issues, 2021 to 2026",
@@ -5800,6 +5867,7 @@
     "issue/values-missing-at-submit",
     "lesson/06-lifecycle-events"
    ],
+   "file": "content/issue/32-which-button-was-clicked.md",
    "area": "Event bus",
    "symptom": "A form has several buttons, but the submit event does not say which one was clicked, and the action can only be submit or reset.",
    "seen": "4 GitHub issues and 1 forum thread, 2021 to 2026",
@@ -5878,6 +5946,7 @@
     "lesson/63-image-capture-and-annotation",
     "issue/value-shape-mismatch"
    ],
+   "file": "content/issue/33-file-picker-returns-files-key.md",
    "area": "Validation & data",
    "symptom": "After submit, the value of a file picker is a string like files::7xwuht87i0v, JSON.stringify(files) is {}, and a saved form shows No files selected.",
    "seen": "2 GitHub issues and 2 forum threads, 2025 to 2026",
@@ -5941,6 +6010,7 @@
     "issue/typed-text-disappears",
     "lesson/02-embed-a-form-import-data-submit"
    ],
+   "file": "content/issue/34-form-renders-twice-in-react.md",
    "area": "Rendering",
    "symptom": "In a React app the form or the editor appears two times in development, or its content disappears when the parent component renders.",
    "seen": "2 forum threads about form-js and bpmn-js in React",
@@ -6011,6 +6081,7 @@
     "issue/duplicate-preact-hooks-crash",
     "lesson/67-testing-extensions-with-vitest"
    ],
+   "file": "content/issue/35-keyboardevent-is-not-defined-ssr.md",
    "area": "Build & packages",
    "symptom": "ReferenceError: KeyboardEvent is not defined (or document is not defined) when form-js is imported in Next.js, another server-rendered app, or Node.",
    "seen": "2 GitHub issues and 1 forum thread about importing form-js outside a bundler",
@@ -6098,6 +6169,7 @@
     "issue/floating-versions-no-lockfile",
     "lesson/71-use-it-in-your-own-project"
    ],
+   "file": "content/issue/36-typescript-eventbus-is-not-generic.md",
    "area": "Build & packages",
    "symptom": "TypeScript reports TS2315: Type 'EventBus' is not generic, or TS2307: Cannot find module 'diagram-js/lib/core/EventBus', in the form-js type files.",
    "seen": "5 GitHub issues and 1 forum thread, 2023 to 2024",
@@ -6151,6 +6223,7 @@
     "issue/floating-versions-no-lockfile",
     "issue/palette-entry-problems"
    ],
+   "file": "content/issue/37-two-form-editors-drag-two-elements.md",
    "area": "Rendering",
    "symptom": "With two FormEditor instances on a page, one drag shows two moving elements, and the drop throws Cannot read properties of undefined (reading 'components').",
    "seen": "1 GitHub issue, still open",
@@ -6200,6 +6273,7 @@
     "issue/provider-order-and-blank-panel",
     "issue/no-provider-in-editor"
    ],
+   "file": "content/issue/38-properties-panel-inputs-too-tall.md",
    "area": "Properties Panel",
    "symptom": "The Field label and Field description boxes in the properties panel are as tall as the whole window.",
    "seen": "1 GitHub issue in the examples project, open since 2025",
@@ -6262,6 +6336,7 @@
     "lesson/54-what-actually-gets-submitted",
     "issue/disabled-readonly-no-effect"
    ],
+   "file": "content/issue/39-get-schema-variables-wrong-result.md",
    "area": "FEEL",
    "symptom": "getSchemaVariables(schema, { inputs: false }) lists disabled fields that are never submitted, or throws depthOffsets.reduce is not a function.",
    "seen": "2 GitHub issues and 1 forum thread, 2023 to 2026",
@@ -6339,6 +6414,7 @@
     "article/17-replacing-datetime",
     "issue/datetime-value-empty-or-shifted"
    ],
+   "file": "content/issue/40-rtl-and-persian-calendar.md",
    "area": "Rendering",
    "symptom": "A form in Persian, Arabic or Hebrew is drawn from left to right, and the date field only has a Gregorian calendar.",
    "seen": "5 GitHub issues, all open, last activity 2024 to 2026",
@@ -6401,6 +6477,7 @@
     "lesson/28-types-numbers-ids-null-dates",
     "sample/incident-work-step"
    ],
+   "file": "content/issue/41-feel-dates-null-after-upgrade.md",
    "area": "FEEL",
    "symptom": "After an upgrade from form-js 1.x to 2.1 or newer, a rule with date() or a duration in minutes gives null: a field stays hidden, or a calculated value is empty. There is no error.",
    "seen": "found while this site moved from form-js 1.21.2 to 2.3.0; the division is also reported as nikku/feelin#194",
@@ -6529,6 +6606,7 @@
     "lesson/02-embed-a-form-import-data-submit",
     "lesson/04-modules-and-dependency-injection"
    ],
+   "file": "content/lesson/01-editor-viewer-and-why-we-extend-them.md",
    "order": 1,
    "part": 1,
    "tracks": [],
@@ -6699,6 +6777,7 @@
     "reference/events",
     "reference/validation"
    ],
+   "file": "content/lesson/02-embed-a-form-import-data-submit.md",
    "order": 2,
    "part": 1,
    "tracks": [],
@@ -6868,6 +6947,7 @@
     "issue/field-type-not-registered",
     "issue/expression-in-static-flag"
    ],
+   "file": "content/lesson/03-what-the-editor-writes-schema-round-trip.md",
    "order": 3,
    "part": 1,
    "tracks": [],
@@ -7053,6 +7133,7 @@
     "lesson/05-start-up-order-and-service-name-collisions",
     "lesson/06-lifecycle-events"
    ],
+   "file": "content/lesson/04-modules-and-dependency-injection.md",
    "order": 4,
    "part": 1,
    "tracks": [],
@@ -7248,6 +7329,7 @@
     "lesson/04-modules-and-dependency-injection",
     "lesson/13-replace-a-built-in-type-date-and-time"
    ],
+   "file": "content/lesson/05-start-up-order-and-service-name-collisions.md",
    "order": 5,
    "part": 1,
    "tracks": [],
@@ -7438,6 +7520,7 @@
     "lesson/04-modules-and-dependency-injection",
     "lesson/07-anatomy-of-a-field-config"
    ],
+   "file": "content/lesson/06-lifecycle-events.md",
    "order": 6,
    "part": 1,
    "tracks": [],
@@ -7616,6 +7699,7 @@
     "lesson/08-write-a-preact-renderer",
     "lesson/09-register-it-see-it-in-the-palette"
    ],
+   "file": "content/lesson/07-anatomy-of-a-field-config.md",
    "order": 7,
    "part": 2,
    "tracks": [
@@ -7798,6 +7882,7 @@
     "lesson/09-register-it-see-it-in-the-palette",
     "lesson/10-values-onchange-and-value-shape"
    ],
+   "file": "content/lesson/08-write-a-preact-renderer.md",
    "order": 8,
    "part": 2,
    "tracks": [
@@ -7971,6 +8056,7 @@
     "lesson/08-write-a-preact-renderer",
     "lesson/11-give-it-its-own-properties-group"
    ],
+   "file": "content/lesson/09-register-it-see-it-in-the-palette.md",
    "order": 9,
    "part": 2,
    "tracks": [
@@ -8148,6 +8234,7 @@
     "lesson/13-replace-a-built-in-type-date-and-time",
     "lesson/28-types-numbers-ids-null-dates"
    ],
+   "file": "content/lesson/10-values-onchange-and-value-shape.md",
    "order": 10,
    "part": 2,
    "tracks": [
@@ -8325,6 +8412,7 @@
     "lesson/09-register-it-see-it-in-the-palette",
     "lesson/32-fx-toggle-static-or-expression"
    ],
+   "file": "content/lesson/11-give-it-its-own-properties-group.md",
    "order": 11,
    "part": 2,
    "tracks": [
@@ -8479,6 +8567,7 @@
     "lesson/09-register-it-see-it-in-the-palette",
     "lesson/13-replace-a-built-in-type-date-and-time"
    ],
+   "file": "content/lesson/12-wrap-dont-replace-extend-a-built-in.md",
    "order": 12,
    "part": 2,
    "tracks": [
@@ -8659,6 +8748,7 @@
     "lesson/12-wrap-dont-replace-extend-a-built-in",
     "lesson/28-types-numbers-ids-null-dates"
    ],
+   "file": "content/lesson/13-replace-a-built-in-type-date-and-time.md",
    "order": 13,
    "part": 2,
    "tracks": [
@@ -8822,6 +8912,7 @@
     "lesson/08-write-a-preact-renderer",
     "lesson/13-replace-a-built-in-type-date-and-time"
    ],
+   "file": "content/lesson/14-react-inside-preact-one-root-per-field.md",
    "order": 14,
    "part": 2,
    "tracks": [
@@ -9004,6 +9095,7 @@
     "lesson/11-give-it-its-own-properties-group",
     "lesson/16-priority-and-ordering-corrected"
    ],
+   "file": "content/lesson/15-the-provider-contract.md",
    "order": 15,
    "part": 3,
    "tracks": [
@@ -9212,6 +9304,7 @@
     "lesson/15-the-provider-contract",
     "lesson/17-add-an-entry-to-a-built-in-group"
    ],
+   "file": "content/lesson/16-priority-and-ordering-corrected.md",
    "order": 16,
    "part": 3,
    "tracks": [
@@ -9387,6 +9480,7 @@
     "lesson/16-priority-and-ordering-corrected",
     "lesson/18-replace-or-remove-a-default-entry"
    ],
+   "file": "content/lesson/17-add-an-entry-to-a-built-in-group.md",
    "order": 17,
    "part": 3,
    "tracks": [
@@ -9555,6 +9649,7 @@
     "lesson/19-show-entries-conditionally-3-patterns",
     "lesson/32-fx-toggle-static-or-expression"
    ],
+   "file": "content/lesson/18-replace-or-remove-a-default-entry.md",
    "order": 18,
    "part": 3,
    "tracks": [
@@ -9735,6 +9830,7 @@
     "lesson/22-cascading-config-with-async-data",
     "lesson/58-dropdown-five-data-sources"
    ],
+   "file": "content/lesson/19-show-entries-conditionally-3-patterns.md",
    "order": 19,
    "part": 3,
    "tracks": [],
@@ -9939,6 +10035,7 @@
     "lesson/24-list-editors-rules-you-add-and-remove",
     "lesson/60-table"
    ],
+   "file": "content/lesson/20-the-entry-toolkit.md",
    "order": 20,
    "part": 3,
    "tracks": [],
@@ -10124,6 +10221,7 @@
     "lesson/18-replace-or-remove-a-default-entry",
     "lesson/32-fx-toggle-static-or-expression"
    ],
+   "file": "content/lesson/21-one-shared-form-logics-group.md",
    "order": 21,
    "part": 3,
    "tracks": [
@@ -10294,6 +10392,7 @@
     "lesson/56-cache-cancel-and-stale-responses",
     "lesson/58-dropdown-five-data-sources"
    ],
+   "file": "content/lesson/22-cascading-config-with-async-data.md",
    "order": 22,
    "part": 3,
    "tracks": [],
@@ -10472,6 +10571,7 @@
     "lesson/22-cascading-config-with-async-data",
     "lesson/58-dropdown-five-data-sources"
    ],
+   "file": "content/lesson/23-a-searchable-select-in-the-panel.md",
    "order": 23,
    "part": 3,
    "tracks": [],
@@ -10652,6 +10752,7 @@
     "lesson/25-excel-import-and-export-of-options",
     "lesson/44-conditional-options-priority-vs-merge"
    ],
+   "file": "content/lesson/24-list-editors-rules-you-add-and-remove.md",
    "order": 24,
    "part": 3,
    "tracks": [],
@@ -10829,6 +10930,7 @@
     "lesson/52-grid-cell-validation",
     "lesson/59-grid"
    ],
+   "file": "content/lesson/25-excel-import-and-export-of-options.md",
    "order": 25,
    "part": 3,
    "tracks": [],
@@ -10970,6 +11072,7 @@
     "reference/feel-traps",
     "lesson/27-building-the-context"
    ],
+   "file": "content/lesson/26-feel-in-ten-minutes.md",
    "order": 26,
    "part": 4,
    "tracks": [
@@ -11122,6 +11225,7 @@
     "lesson/26-feel-in-ten-minutes",
     "lesson/28-types-numbers-ids-null-dates"
    ],
+   "file": "content/lesson/27-building-the-context.md",
    "order": 27,
    "part": 4,
    "tracks": [
@@ -11278,6 +11382,7 @@
     "lesson/27-building-the-context",
     "lesson/29-real-conditions-from-real-forms"
    ],
+   "file": "content/lesson/28-types-numbers-ids-null-dates.md",
    "order": 28,
    "part": 4,
    "tracks": [
@@ -11417,6 +11522,7 @@
     "lesson/28-types-numbers-ids-null-dates",
     "lesson/30-what-formjs-does-natively-with-feel"
    ],
+   "file": "content/lesson/29-real-conditions-from-real-forms.md",
    "order": 29,
    "part": 4,
    "tracks": [
@@ -11589,6 +11695,7 @@
     "lesson/29-real-conditions-from-real-forms",
     "lesson/32-fx-toggle-static-or-expression"
    ],
+   "file": "content/lesson/30-what-formjs-does-natively-with-feel.md",
    "order": 30,
    "part": 4,
    "tracks": [
@@ -11805,6 +11912,7 @@
     "lesson/29-real-conditions-from-real-forms",
     "lesson/36-binding-computed-values"
    ],
+   "file": "content/lesson/31-feel-only-the-javascript-fallback-story.md",
    "order": 31,
    "part": 4,
    "tracks": [
@@ -11968,6 +12076,7 @@
     "lesson/30-what-formjs-does-natively-with-feel",
     "lesson/33-required-static-to-fx"
    ],
+   "file": "content/lesson/32-fx-toggle-static-or-expression.md",
    "order": 32,
    "part": 5,
    "tracks": [
@@ -12137,6 +12246,7 @@
     "lesson/32-fx-toggle-static-or-expression",
     "lesson/34-disabled-vs-read-only"
    ],
+   "file": "content/lesson/33-required-static-to-fx.md",
    "order": 33,
    "part": 5,
    "tracks": [
@@ -12338,6 +12448,7 @@
     "lesson/33-required-static-to-fx",
     "lesson/35-hide-native-vs-custom-rule"
    ],
+   "file": "content/lesson/34-disabled-vs-read-only.md",
    "order": 34,
    "part": 5,
    "tracks": [
@@ -12519,6 +12630,7 @@
     "lesson/34-disabled-vs-read-only",
     "lesson/36-binding-computed-values"
    ],
+   "file": "content/lesson/35-hide-native-vs-custom-rule.md",
    "order": 35,
    "part": 5,
    "tracks": [
@@ -12652,6 +12764,7 @@
     "lesson/28-types-numbers-ids-null-dates",
     "lesson/35-hide-native-vs-custom-rule"
    ],
+   "file": "content/lesson/36-binding-computed-values.md",
    "order": 36,
    "part": 5,
    "tracks": [
@@ -12855,6 +12968,7 @@
     "lesson/36-binding-computed-values",
     "lesson/38-anatomy-of-an-evaluator"
    ],
+   "file": "content/lesson/37-variable-hints-in-fx-fields.md",
    "order": 37,
    "part": 5,
    "tracks": [
@@ -13039,6 +13153,7 @@
     "lesson/39-one-pattern-nine-evaluators",
     "lesson/40-fieldlock-form-static-and-rule-locks"
    ],
+   "file": "content/lesson/38-anatomy-of-an-evaluator.md",
    "order": 38,
    "part": 6,
    "tracks": [
@@ -13213,6 +13328,7 @@
     "lesson/38-anatomy-of-an-evaluator",
     "lesson/40-fieldlock-form-static-and-rule-locks"
    ],
+   "file": "content/lesson/39-one-pattern-nine-evaluators.md",
    "order": 39,
    "part": 6,
    "tracks": [],
@@ -13382,6 +13498,7 @@
     "lesson/38-anatomy-of-an-evaluator",
     "lesson/41-required-at-runtime-and-validation"
    ],
+   "file": "content/lesson/40-fieldlock-form-static-and-rule-locks.md",
    "order": 40,
    "part": 6,
    "tracks": [
@@ -13563,6 +13680,7 @@
     "lesson/39-one-pattern-nine-evaluators",
     "lesson/40-fieldlock-form-static-and-rule-locks"
    ],
+   "file": "content/lesson/41-required-at-runtime-and-validation.md",
    "order": 41,
    "part": 6,
    "tracks": [
@@ -13729,6 +13847,7 @@
     "lesson/27-building-the-context",
     "lesson/43-persistent-and-show-latest-value"
    ],
+   "file": "content/lesson/42-latest-binding-values-from-history.md",
    "order": 42,
    "part": 6,
    "tracks": [],
@@ -13925,6 +14044,7 @@
     "lesson/42-latest-binding-values-from-history",
     "lesson/44-conditional-options-priority-vs-merge"
    ],
+   "file": "content/lesson/43-persistent-and-show-latest-value.md",
    "order": 43,
    "part": 6,
    "tracks": [],
@@ -14094,6 +14214,7 @@
     "lesson/12-wrap-dont-replace-extend-a-built-in",
     "lesson/43-persistent-and-show-latest-value"
    ],
+   "file": "content/lesson/44-conditional-options-priority-vs-merge.md",
    "order": 44,
    "part": 6,
    "tracks": [],
@@ -14265,6 +14386,7 @@
     "lesson/46-scoped-re-evaluation-for-big-forms",
     "lesson/48-build-an-evaluator-from-scratch"
    ],
+   "file": "content/lesson/45-scheduling-guards-and-loops.md",
    "order": 45,
    "part": 6,
    "tracks": [
@@ -14447,6 +14569,7 @@
     "lesson/45-scheduling-guards-and-loops",
     "lesson/47-groups-dynamic-lists-and-scope"
    ],
+   "file": "content/lesson/46-scoped-re-evaluation-for-big-forms.md",
    "order": 46,
    "part": 6,
    "tracks": [],
@@ -14613,6 +14736,7 @@
     "lesson/46-scoped-re-evaluation-for-big-forms",
     "lesson/48-build-an-evaluator-from-scratch"
    ],
+   "file": "content/lesson/47-groups-dynamic-lists-and-scope.md",
    "order": 47,
    "part": 6,
    "tracks": [],
@@ -14781,6 +14905,7 @@
     "reference/feel-context",
     "article/08-five-evaluators-one-pattern"
    ],
+   "file": "content/lesson/48-build-an-evaluator-from-scratch.md",
    "order": 48,
    "part": 6,
    "tracks": [
@@ -14964,6 +15089,7 @@
     "lesson/34-disabled-vs-read-only",
     "lesson/50-the-merge-errors-pattern"
    ],
+   "file": "content/lesson/49-how-formjs-validates.md",
    "order": 49,
    "part": 7,
    "tracks": [],
@@ -15138,6 +15264,7 @@
     "lesson/51-date-and-time-rules-in-feel",
     "lesson/52-grid-cell-validation"
    ],
+   "file": "content/lesson/50-the-merge-errors-pattern.md",
    "order": 50,
    "part": 7,
    "tracks": [],
@@ -15304,6 +15431,7 @@
     "lesson/50-the-merge-errors-pattern",
     "lesson/52-grid-cell-validation"
    ],
+   "file": "content/lesson/51-date-and-time-rules-in-feel.md",
    "order": 51,
    "part": 7,
    "tracks": [],
@@ -15472,6 +15600,7 @@
     "lesson/51-date-and-time-rules-in-feel",
     "lesson/10-values-onchange-and-value-shape"
    ],
+   "file": "content/lesson/52-grid-cell-validation.md",
    "order": 52,
    "part": 7,
    "tracks": [],
@@ -15653,6 +15782,7 @@
     "lesson/56-cache-cancel-and-stale-responses",
     "lesson/58-dropdown-five-data-sources"
    ],
+   "file": "content/lesson/53-data-adapters-and-a-mock-api.md",
    "order": 53,
    "part": 8,
    "tracks": [
@@ -15823,6 +15953,7 @@
     "lesson/43-persistent-and-show-latest-value",
     "lesson/49-how-formjs-validates"
    ],
+   "file": "content/lesson/54-what-actually-gets-submitted.md",
    "order": 54,
    "part": 8,
    "tracks": [],
@@ -16002,6 +16133,7 @@
     "lesson/56-cache-cancel-and-stale-responses",
     "lesson/69-api-autofill-from-host-hook-to-module"
    ],
+   "file": "content/lesson/55-record-autofill-watch-map-fill.md",
    "order": 55,
    "part": 8,
    "tracks": [
@@ -16178,6 +16310,7 @@
     "lesson/55-record-autofill-watch-map-fill",
     "lesson/69-api-autofill-from-host-hook-to-module"
    ],
+   "file": "content/lesson/56-cache-cancel-and-stale-responses.md",
    "order": 56,
    "part": 8,
    "tracks": [
@@ -16362,6 +16495,7 @@
     "lesson/10-values-onchange-and-value-shape",
     "lesson/54-what-actually-gets-submitted"
    ],
+   "file": "content/lesson/57-files-from-selection-to-upload.md",
    "order": 57,
    "part": 8,
    "tracks": [
@@ -16573,6 +16707,7 @@
     "lesson/10-values-onchange-and-value-shape",
     "lesson/12-wrap-dont-replace-extend-a-built-in"
    ],
+   "file": "content/lesson/58-dropdown-five-data-sources.md",
    "order": 58,
    "part": 9,
    "tracks": [],
@@ -16766,6 +16901,7 @@
     "lesson/58-dropdown-five-data-sources",
     "lesson/60-table"
    ],
+   "file": "content/lesson/59-grid.md",
    "order": 59,
    "part": 9,
    "tracks": [],
@@ -16946,6 +17082,7 @@
     "lesson/59-grid",
     "lesson/10-values-onchange-and-value-shape"
    ],
+   "file": "content/lesson/60-table.md",
    "order": 60,
    "part": 9,
    "tracks": [],
@@ -17132,6 +17269,7 @@
     "lesson/07-anatomy-of-a-field-config",
     "lesson/62-html-with-data"
    ],
+   "file": "content/lesson/61-dynamic-list-with-limits.md",
    "order": 61,
    "part": 9,
    "tracks": [],
@@ -17295,6 +17433,7 @@
     "lesson/61-dynamic-list-with-limits",
     "lesson/07-anatomy-of-a-field-config"
    ],
+   "file": "content/lesson/62-html-with-data.md",
    "order": 62,
    "part": 9,
    "tracks": [],
@@ -17476,6 +17615,7 @@
     "lesson/62-html-with-data",
     "lesson/10-values-onchange-and-value-shape"
    ],
+   "file": "content/lesson/63-image-capture-and-annotation.md",
    "order": 63,
    "part": 9,
    "tracks": [],
@@ -17640,6 +17780,7 @@
     "lesson/27-building-the-context",
     "lesson/34-disabled-vs-read-only"
    ],
+   "file": "content/lesson/64-feeding-host-context-and-re-evaluating.md",
    "order": 64,
    "part": 10,
    "tracks": [],
@@ -17799,6 +17940,7 @@
     "issue/read-only-form-still-changes",
     "lesson/64-feeding-host-context-and-re-evaluating"
    ],
+   "file": "content/lesson/65-forms-in-a-workflow-tasks-and-variables.md",
    "order": 65,
    "part": 10,
    "tracks": [],
@@ -17947,6 +18089,7 @@
     "issue/listener-never-runs",
     "lesson/64-feeding-host-context-and-re-evaluating"
    ],
+   "file": "content/lesson/66-debugging-with-the-event-trace.md",
    "order": 66,
    "part": 10,
    "tracks": [
@@ -18098,6 +18241,7 @@
     "issue/changed-setstate-loop",
     "issue/duplicate-preact-hooks-crash"
    ],
+   "file": "content/lesson/67-testing-extensions-with-vitest.md",
    "order": 67,
    "part": 10,
    "tracks": [],
@@ -18273,6 +18417,7 @@
     "reference/components",
     "lesson/64-feeding-host-context-and-re-evaluating"
    ],
+   "file": "content/lesson/68-the-full-architecture-map.md",
    "order": 68,
    "part": 10,
    "tracks": [],
@@ -18448,6 +18593,7 @@
     "lesson/64-feeding-host-context-and-re-evaluating",
     "lesson/68-the-full-architecture-map"
    ],
+   "file": "content/lesson/69-api-autofill-from-host-hook-to-module.md",
    "order": 69,
    "part": 10,
    "tracks": [
@@ -18585,6 +18731,7 @@
     "reference/feel-traps",
     "reference/feel-engine-and-fallbacks"
    ],
+   "file": "content/lesson/70-feel-in-forms-vs-juel-in-gateways.md",
    "order": 70,
    "part": 10,
    "tracks": [],
@@ -18747,6 +18894,7 @@
     "issue/panel-entries-lose-event-bus",
     "issue/field-type-not-registered"
    ],
+   "file": "content/lesson/71-use-it-in-your-own-project.md",
    "order": 71,
    "part": 10,
    "tracks": [],
@@ -18836,7 +18984,8 @@
     "reference/feel-traps",
     "reference/evaluator-hide",
     "reference/components"
-   ]
+   ],
+   "file": "content/sample/change-request-scoping.md"
   },
   {
    "id": "sample/field-visit-accept",
@@ -18885,7 +19034,8 @@
     "reference/feel-traps",
     "reference/evaluator-hide",
     "reference/evaluator-required"
-   ]
+   ],
+   "file": "content/sample/field-visit-accept.md"
   },
   {
    "id": "sample/incident-work-step",
@@ -18943,7 +19093,8 @@
     "reference/evaluator-persistent",
     "reference/evaluator-hide",
     "reference/feel-context"
-   ]
+   ],
+   "file": "content/sample/incident-work-step.md"
   },
   {
    "id": "sample/notification-recipients",
@@ -18999,7 +19150,8 @@
     "reference/evaluator-required",
     "reference/evaluator-readonly",
     "reference/feel-context"
-   ]
+   ],
+   "file": "content/sample/notification-recipients.md"
   },
   {
    "id": "sample/starter-service-request",
@@ -19053,7 +19205,8 @@
     "reference/field-lock",
     "reference/fx-toggle-pattern",
     "guide/curriculum"
-   ]
+   ],
+   "file": "content/sample/starter-service-request.md"
   },
   {
    "id": "article/01-module-system",
@@ -19132,6 +19285,7 @@
     "reference/properties-panel-providers",
     "reference/events"
    ],
+   "file": "content/article/01-module-system.md",
    "order": 1,
    "topic": "Architecture",
    "minutes": 11,
@@ -19224,6 +19378,7 @@
     "reference/modules-and-di",
     "reference/properties-panel-providers"
    ],
+   "file": "content/article/02-custom-field-four-layers.md",
    "order": 2,
    "topic": "Components & data",
    "minutes": 10,
@@ -19318,6 +19473,7 @@
     "reference/evaluator-binding",
     "reference/evaluator-disabled"
    ],
+   "file": "content/article/03-feel-at-runtime.md",
    "order": 3,
    "topic": "FEEL & runtime",
    "minutes": 13,
@@ -19393,6 +19549,7 @@
     "reference/feel-traps",
     "reference/feel-engine-and-fallbacks"
    ],
+   "file": "content/article/04-feel-context-type-coercion.md",
    "order": 4,
    "topic": "FEEL & runtime",
    "minutes": 14,
@@ -19477,6 +19634,7 @@
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
    ],
+   "file": "content/article/05-properties-panel-contract.md",
    "order": 5,
    "topic": "Properties Panel",
    "minutes": 17,
@@ -19560,6 +19718,7 @@
     "reference/properties-panel-providers",
     "reference/fx-toggle-pattern"
    ],
+   "file": "content/article/06-overriding-default-entries.md",
    "order": 6,
    "topic": "Properties Panel",
    "minutes": 12,
@@ -19658,6 +19817,7 @@
     "reference/evaluator-readonly",
     "reference/evaluator-show-latest-value"
    ],
+   "file": "content/article/07-toggle-or-feel.md",
    "order": 7,
    "topic": "Properties Panel",
    "minutes": 13,
@@ -19765,6 +19925,7 @@
     "reference/field-lock",
     "reference/events"
    ],
+   "file": "content/article/08-five-evaluators-one-pattern.md",
    "order": 8,
    "topic": "FEEL & runtime",
    "minutes": 13,
@@ -19846,6 +20007,7 @@
    "related": [
     "reference/components"
    ],
+   "file": "content/article/09-react-inside-preact.md",
    "order": 9,
    "topic": "Components & data",
    "minutes": 10,
@@ -19935,6 +20097,7 @@
     "reference/modules-and-di",
     "reference/evaluator-required"
    ],
+   "file": "content/article/10-hooking-into-validation.md",
    "order": 10,
    "topic": "FEEL & runtime",
    "minutes": 13,
@@ -20009,6 +20172,7 @@
     "reference/components",
     "reference/schema-keys"
    ],
+   "file": "content/article/11-dynamic-properties-panels.md",
    "order": 11,
    "topic": "Properties Panel",
    "minutes": 11,
@@ -20072,6 +20236,7 @@
     "reference/properties-panel-providers",
     "reference/evaluator-record-autofill"
    ],
+   "file": "content/article/12-cascading-configuration-ui.md",
    "order": 12,
    "topic": "Properties Panel",
    "minutes": 10,
@@ -20157,6 +20322,7 @@
     "reference/schema-keys",
     "reference/known-risks"
    ],
+   "file": "content/article/13-conditional-options-algorithm.md",
    "order": 13,
    "topic": "Components & data",
    "minutes": 13,
@@ -20236,6 +20402,7 @@
     "reference/properties-panel-providers",
     "reference/autofill"
    ],
+   "file": "content/article/14-searchable-select.md",
    "order": 14,
    "topic": "Properties Panel",
    "minutes": 13,
@@ -20321,6 +20488,7 @@
     "reference/field-lock",
     "reference/feel-context"
    ],
+   "file": "content/article/15-event-bus-communication-layer.md",
    "order": 15,
    "topic": "Architecture",
    "minutes": 16,
@@ -20404,6 +20572,7 @@
     "reference/components",
     "reference/properties-panel-providers"
    ],
+   "file": "content/article/16-excel-import-export.md",
    "order": 16,
    "topic": "Properties Panel",
    "minutes": 13,
@@ -20477,6 +20646,7 @@
     "reference/validation",
     "reference/feel-context"
    ],
+   "file": "content/article/17-replacing-datetime.md",
    "order": 17,
    "topic": "Components & data",
    "minutes": 12,
@@ -20558,6 +20728,7 @@
     "reference/components",
     "reference/events"
    ],
+   "file": "content/article/18-file-handling-lifecycle.md",
    "order": 18,
    "topic": "Components & data",
    "minutes": 13,
@@ -20662,6 +20833,7 @@
     "reference/fx-toggle-pattern",
     "reference/schema-keys"
    ],
+   "file": "content/article/19-form-logics-group.md",
    "order": 19,
    "topic": "Properties Panel",
    "minutes": 14,
@@ -20741,6 +20913,7 @@
     "reference/evaluator-record-autofill",
     "reference/events"
    ],
+   "file": "content/article/20-async-autofill-caching.md",
    "order": 20,
    "topic": "Components & data",
    "minutes": 13,
@@ -20817,6 +20990,7 @@
     "reference/field-lock",
     "reference/events"
    ],
+   "file": "content/article/21-subclassing-form-and-editor.md",
    "order": 21,
    "topic": "Architecture",
    "minutes": 11,
@@ -20885,6 +21059,7 @@
     "reference/events",
     "reference/known-risks"
    ],
+   "file": "content/article/22-scoped-re-evaluation.md",
    "order": 22,
    "topic": "FEEL & runtime",
    "minutes": 12,
@@ -20974,6 +21149,7 @@
     "reference/events",
     "reference/field-lock"
    ],
+   "file": "content/article/23-full-architecture.md",
    "order": 23,
    "topic": "Architecture",
    "minutes": 15,

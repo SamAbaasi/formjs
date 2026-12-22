@@ -27,7 +27,7 @@ export interface ShownRule { kind: 'rule'; rule: RuleAnswer; form: string | null
 export type Answer =
   | ShownRule
   | { kind: 'check'; expression: string; problems: { level: 'error' | 'warning'; message: string }[]; fixed: string | null }
-  | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[] }
+  | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[]; /** a page from a reader that nobody has checked yet */ unchecked?: boolean }
   | { kind: 'choose'; message: string; picks: Pick[] }
   | { kind: 'say'; md: string }
   /** a rule that gives a value or options, checked on the opened form */
@@ -204,6 +204,6 @@ export async function fromDocs(q: string, ruleFailed: Answer | null): Promise<An
       if (r.ok) part = excerpt(await r.text(), top.heading, top.doc.kind);
     } catch { /* the summary is still an answer */ }
   }
-  return { kind: 'doc', page: link(top.doc), heading: part.title, md: part.md || top.doc.summary || '', more: more.slice(1) };
+  return { kind: 'doc', page: link(top.doc), heading: part.title, md: part.md || top.doc.summary || '', more: more.slice(1), ...((top.doc as { status?: string }).status === 'community-reported' ? { unchecked: true } : {}) };
 }
 export const KNOWN = 0.6;

@@ -206,6 +206,7 @@ function AnswerView({ a, fa, q, go, again, toForm, seeForm, last }: ViewProps) {
         {fa && <p {...own}>{T.docs}</p>}
         <p className="ask-from"><button type="button" className="linkish" onClick={() => go(a.page.url)} data-testid="ask-page">{a.page.title}</button>{a.heading ? <span className="small"> › {a.heading}</span> : null}</p>
         <div className="ask-md" onClick={routeLinks(go)} dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} />
+        {a.unchecked && <p className="ask-note">{T.unchecked}</p>}
         <Pages title={T.also} list={a.more} go={go} />
       </div>
     );

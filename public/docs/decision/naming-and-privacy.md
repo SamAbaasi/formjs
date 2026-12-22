@@ -47,7 +47,7 @@ In these docs, a source identifier that carries the old domain word is masked ev
 ## How the privacy check works
 
 - The private names are never stored in the repository. `scripts/privacy-hashes.json` holds only SHA-256 hashes of normalised terms.
-- `npm run privacy` lower-cases every scanned file, splits it into words, hashes every 1–10 word sequence and compares the hashes. It scans `content`, `src`, `public`, `index.html` and `README.md`.
+- `npm run privacy` lower-cases every scanned file, splits it into words, hashes every 1–10 word sequence and compares the hashes. It scans `content`, `original`, `src`, `public`, `index.html`, `README.md`, and the files for contributors (`CONTRIBUTING.md`, `.github`, `scripts/community`, `scripts/contribute`).
 - The hash list is refreshed locally from the private dictionary; the dictionary itself never enters the repo or its CI.
 - Because the check works on word sequences, a blocked term stays blocked in any spelling: `a_b_c`, `a-b-c` and `a b c` all match. The articles' "Names neutralised" notes say where words were changed for this reason.
 

@@ -73,6 +73,7 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 - `verified-against-source` — checked against the code.
 - `article-differs-source-wins` — an original article kept for history; read its *Corrections from the source* box and trust that.
 - `original-article` — an original article that matches the source.
+- `community-reported` — sent in by a reader; nobody has checked it against the code yet.
 - `planned` — described but not built yet.
 - `decision` — a choice the project made, with its reason.
 
@@ -80,9 +81,10 @@ Each doc lists its `sources` in its frontmatter. Every origin is listed once in 
 
 1. Answer from these docs and cite the doc id and its sources.
 2. If an article and the source disagree, the source wins; say so.
-3. Never guess schema keys: they are listed in the reference docs.
-4. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
-5. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.
+3. If a page is `community-reported`, say that it is not checked.
+4. Never guess schema keys: they are listed in the reference docs.
+5. Use the neutral names ("record", not the original domain word); a source path that carries the old word is masked, with the masked part in parentheses.
+6. Field Guide code is MIT. bpmn-io Form.js is under the bpmn.io license; its watermark must stay visible.
 
 
 <!-- doc: meta/sources | kind: meta | status: decision | md: https://samabaasi.github.io/formjs/docs/meta/sources.md -->
@@ -629,7 +631,7 @@ In these docs, a source identifier that carries the old domain word is masked ev
 ## How the privacy check works
 
 - The private names are never stored in the repository. `scripts/privacy-hashes.json` holds only SHA-256 hashes of normalised terms.
-- `npm run privacy` lower-cases every scanned file, splits it into words, hashes every 1–10 word sequence and compares the hashes. It scans `content`, `src`, `public`, `index.html` and `README.md`.
+- `npm run privacy` lower-cases every scanned file, splits it into words, hashes every 1–10 word sequence and compares the hashes. It scans `content`, `original`, `src`, `public`, `index.html`, `README.md`, and the files for contributors (`CONTRIBUTING.md`, `.github`, `scripts/community`, `scripts/contribute`).
 - The hash list is refreshed locally from the private dictionary; the dictionary itself never enters the repo or its CI.
 - Because the check works on word sequences, a blocked term stays blocked in any spelling: `a_b_c`, `a-b-c` and `a b c` all match. The articles' "Names neutralised" notes say where words were changed for this reason.
 
@@ -851,9 +853,11 @@ Every HTML doc page shows its sources and links its Markdown copy.
 
 Each file's frontmatter lists:
 - `id`, `title`, `kind` (guide, lesson, article, reference, sample, decision, meta) and `summary` + `keywords` for search.
-- `status`: `verified-against-source`, `article-differs-source-wins`, `original-article`, `planned` or `decision`.
+- `status`: `verified-against-source`, `article-differs-source-wins`, `original-article`, `community-reported`, `planned` or `decision`.
 - `sources`: each with a `type` — a source file and lines (`src/formjs/…#L40-L72`), an article (number + dev.to link), a renamed sample (neutral id only), a decision in the blueprint, an upstream package, a test or a review.
 - `related`: ids of other docs. The build fails if one does not exist.
+
+`docs/index.json` adds `file`: the Markdown file in the repository, for the link "Improve this page".
 
 `meta/sources` lists every origin once. `agents` explains how to read and cite.
 
