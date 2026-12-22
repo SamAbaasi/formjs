@@ -1,7 +1,9 @@
 /** "set the total to price times quantity", "offer only A and B when …": rules that give a value or options. */
 import { fieldAt, nameIn, sourcesFor, type OpenForm } from './formFile';
 import { sayProblem, wordsOf } from './formSentence';
-import { checkRule, type AnswerRule, type PropertyId } from './roundTrip';
+import { applyRule, checkRule, type AnswerRule, type PropertyId } from './roundTrip';
+import type { Talk } from './talk';
+import { addStep, openedForm } from './work';
 import { readOptionRule, readValueRule, type Problem, type ReaderField, type ValueRule } from './ruleReader';
 
 export const PROPERTY: Record<ValueRule['key'], PropertyId> = { feelExpression: 'value', valuesExpression: 'options', persistentExpression: 'keep', showLatestValueExpression: 'latest' };
@@ -35,4 +37,14 @@ export function onForm(form: OpenForm, rule: ValueRule): { card: AnswerRule; say
   }
   const card = checkRule(form, target.at, PROPERTY[rule.key], `=${body}`);
   return 'skip' in card ? { why: card.skip } : { card, say: rule.said };
+}
+
+/** "Add it", for the value rule that was read last. */
+export function addValue(v: NonNullable<Talk['value']>): { form: string; steps: number } | { no: 'form' | 'fit' | 'new' } {
+  const form = openedForm();
+  if (!form) return { no: 'form' };
+  const card = checkRule(form, v.at, v.property, v.expression);
+  if ('skip' in card || card.status === 'stop') return { no: 'fit' };
+  if (card.existing === card.expression) return { no: 'new' };
+  return { form: form.name, steps: addStep(applyRule(form, card), v.say) };
 }

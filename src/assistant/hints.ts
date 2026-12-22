@@ -27,6 +27,13 @@ export function startersFor(path: string, form?: FormContext | null) {
   return (hintFor(path)?.starters || GENERAL).map((s) => (s === RULE ? own : s));
 }
 
+/** The same first rule in Persian, with the names that are on the form. */
+export function starterFa(form?: FormContext | null): string | null {
+  const of = form?.fields.find((f) => (f.options?.length || 0) > 1 && f.type !== 'checklist' && f.type !== 'taglist');
+  const other = form?.fields.find((f) => f !== of && f.type !== 'checkbox');
+  return of && other ? `«${other.label || other.key}» را نشان بده وقتی «${of.label || of.key}» برابر «${of.options![0]}» باشد` : null;
+}
+
 const KEY = 'fg-ask-hint-v1';
 const read = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const write = (v: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: the hint may come back */ } };

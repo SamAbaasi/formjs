@@ -2,7 +2,7 @@
 import { componentAt, nameIn, nameOf, rulesIn, sourcesFor, type FormField, type OpenForm } from './formFile';
 import { feelToCond } from './feelToCond';
 import { wordsOf } from './formSentence';
-import { describeRule, readRequest, type Effect, type ReaderField } from './ruleReader';
+import { describeRule, readRequest, type Cond, type Effect, type ReaderField } from './ruleReader';
 import { clean, makeRule } from './talk';
 
 const EFFECT: Record<string, Effect> = { 'conditional.hide': 'hide', requiredExpression: 'require', readonly: 'lock', readonlyExpression: 'lock', disabledExpression: 'disable' };
@@ -19,6 +19,16 @@ export const plain = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', 
 const code = (s: string) => `\`${s.replace(/`/g, "'").replace(/\s+/g, ' ')}\``;
 export const smallTalk = (text: string): string | null => SMALL.find(([re]) => re.test(clean(text)))?.[1] ?? null;
 
+/** "x is filled in and x is more than 3" says the same as "x is more than 3": the guard is for FEEL, not for people. */
+export function unguarded(c: Cond): Cond {
+  if ('or' in c) return { or: c.or.map(unguarded) };
+  if ('not' in c) return { not: unguarded(c.not) };
+  if (!('and' in c)) return c;
+  const all = c.and.map(unguarded);
+  const rest = all.filter((x) => !('op' in x && x.op === 'filled' && all.some((y) => 'op' in y && y.field === x.field && ['eq', 'gt', 'ge', 'lt', 'le'].includes(y.op))));
+  return rest.length === 1 ? rest[0] : { and: rest };
+}
+
 /** Every rule of the form in words, where it is a plain condition; otherwise the expression itself. */
 function rulesInWords(form: OpenForm) {
   const { fields, at } = wordsOf(form);
@@ -28,7 +38,7 @@ function rulesInWords(form: OpenForm) {
     const sources = sourcesFor(form, r.field);
     const reader = (name: string): ReaderField | null => { const s = sources.find((x) => nameIn(x, r.field) === name); return s ? fields.find((f) => f.key === keyOf.get(s.at)) || null : null; };
     const c = effect ? feelToCond(r.expression, reader) : { skip: '' };
-    const said = effect && !('skip' in c) ? describeRule(makeRule(keyOf.get(r.field.at)!, effect, c), fields) : null;
+    const said = effect && !('skip' in c) ? describeRule(makeRule(keyOf.get(r.field.at)!, effect, unguarded(c)), fields) : null;
     const reads = sources.filter((s) => { const n = nameIn(s, r.field)!; return new RegExp(`(^|[^\\w.])${n.replace(/[.$]/g, '\\$&')}(?![\\w])`).test(r.expression); });
     return { ...r, effect, said, reads };
   });

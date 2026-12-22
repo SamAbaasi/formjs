@@ -51,9 +51,9 @@ export async function replyFa(q: string, form: FormContext | null, talk: Talk, o
     const asked = r.problems.find((p) => (p.choices?.length || 0) > 1 && withChoice(q, p.text, p.choices![0]));
     if (asked) return { a: { kind: 'choose', message: asked.message, picks: asked.choices!.map((c) => ({ label: c, say: withChoice(q, asked.text, c)! })) }, talk: { rules: talk.rules, open: { sentence: q, text: asked.text, choices: asked.choices! } }, fa: true };
     if (!asks || !topics) return { a: { kind: 'unknown', why: r.problems.map((p) => p.message).join(' '), more: [] }, talk, fa: true };
-  } else if (!asks) return say('اول فرمت را باز کن («Rules for my form» همین بالا)، بعد بگو کدام فیلد چه بشود و چه وقت. مثلاً: «توضیح را نشان بده وقتی وضعیت بسته باشد».');
+  } else if (!asks) return say('اول فرمتان را باز کنید («Rules for my form» همین بالا)، بعد بگویید کدام فیلد چه بشود و چه وقت. مثلاً: «توضیح را نشان بده وقتی وضعیت بسته باشد».');
   if (!topics) return say('جواب این را ندارم. من فقط Form.js، زبان FEEL و همین راهنما را می‌شناسم.');
   const a = await fromDocs(topics, null);
-  const none: Answer = { kind: 'unknown', why: 'صفحه‌ای دربارهٔ این پیدا نکردم. متن‌های راهنما به انگلیسی است؛ با کلمه‌های انگلیسی هم امتحان کن.', more: 'more' in a ? a.more : [] };
+  const none: Answer = { kind: 'unknown', why: 'صفحه‌ای دربارهٔ این پیدا نکردم. متن‌های راهنما به انگلیسی است؛ با کلمه‌های انگلیسی هم امتحان کنید.', more: 'more' in a ? a.more : [] };
   return { a: a.kind === 'doc' ? a : none, talk, fa: true };
 }

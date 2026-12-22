@@ -981,6 +981,10 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 
 **It is a conversation.** The next message can go on from the last rule: "also when …", "but only if …", "the same for the comment", "make it required instead", "no, by train", "undo". With an opened form, "add it" puts the rule in, and Ask answers questions about that form: "what rules are there?", "when is the reason hidden?". Like the reader below, this is a list of known ways to go on (`src/assistant/talk.ts`), not a model.
 
+**Values and options, too.** "set the total to price times pieces", "copy the phone from the customer", "offer only A and B in the plan when …" are read as rules of their own. The page shows the expression, a table of cases and what it would replace, then "Add it". A calculated value needs the Form Logics extension; `valuesExpression` is read by Form.js itself.
+
+**In Persian.** A message in Persian is read by a parser of its own (`src/assistant/ruleReaderFa.ts`) that builds the same rules, and the answer comes back in Persian, from right to left. The names of the fields may be in either language. The docs themselves are in English. Values and calculations are read in English only.
+
 **Rules for my form.** The reader opens a `.form` or `.json` file, or uses the form on the page.
 
 | Step | What happens |
@@ -1018,6 +1022,8 @@ Off by default. The reader chooses one:
 | Local model | An OpenAI-compatible endpoint on the reader's machine, e.g. Ollama with `qwen2.5-coder:7b` at `http://localhost:11434/v1`. | Free and private. The browser can call it only if `OLLAMA_ORIGINS` allows the site's origin. |
 | Bring your own key | The Anthropic Messages API called from the browser with the reader's key, model `claude-haiku-5-5` (small and cheap). | The key stays in the reader's browser session; there is no server of ours to see it. Direct browser calls need Anthropic's browser-access header. |
 
+**An assistant that can start programs** (Claude Code, Claude Desktop, Cursor, VS Code) can use the guide as a local MCP server: [Connect your own assistant](/agents).
+
 ## 4 · Rules for any model
 
 1. **The model only proposes FEEL** (one expression for one property). It never edits the schema or runs code.
@@ -1034,7 +1040,6 @@ Off by default. The reader chooses one:
 
 ## Later
 
-- An MCP server with `search_docs` and `get_doc` over the same Markdown files (blueprint §15).
 - WebMCP, so an agent in the reader's browser can call the site's tools (rule builder, validator, truth table).
 - WebLLM, to run a small model inside the browser with no install.
 

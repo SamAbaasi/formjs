@@ -1,0 +1,2252 @@
+[
+ {
+  "id": "hard-a-57",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "اگه تاریخ شروع بعد از تاریخ پایان افتاده بود توضیحات باید پر بشه",
+  "want": "required why : start_on after end_on",
+  "note": "two date fields with 'after'"
+ },
+ {
+  "id": "hard-a-20",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه توی Affected parts هم Screen بود هم Battery، فوریت نباید خالی بمونه",
+  "want": "required urgency : fault_area has scr & fault_area has bat",
+  "note": "both-and on taglist; 'must not stay empty' = required; Persian for Urgency"
+ },
+ {
+  "id": "hard-a-77",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "هر وقت تاریخ نیاز گذشته بود فوری رو قفل کن",
+  "want": "readonly rush : needed_by past",
+  "note": "'gozashte bud' = date past"
+ },
+ {
+  "id": "hard-a-30",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "میشه برای Urgency دو تا شرط همزمان گذاشت؟",
+  "want": "?",
+  "note": "a question, not a rule"
+ },
+ {
+  "id": "hard-a-99",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اولویت که کم نبود و سن هم بین ۶۰ و ۸۰ بود تلفن منزل رو نشون بده",
+  "want": "show home_phone : urgency!=lo & age>=60 & age<=80",
+  "note": "negated option plus between"
+ },
+ {
+  "id": "hard-a-61",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "اگر تعداد روز بین ٣ و ٧ بود و مدیر تایید کرده بود جانشین را نشان بده",
+  "want": "show stand_in : days_off>=3 & days_off<=7 & lead_ok on",
+  "note": "Arabic-Indic digits, formal 'ra', between plus checkbox"
+ },
+ {
+  "id": "hard-a-6",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "تلفن رو مخفی کن وقتی Half day only تیک خورده",
+  "want": "?",
+  "note": "'phone' fits Emergency phone and Work phone"
+ },
+ {
+  "id": "hard-a-76",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه تعداد حداکثر ۳ تا بود و فروش تو واحدها تیک داشت، نظر تأییدکننده اختیاری باشه",
+  "want": "optional approver_remark : qty<=3 & centres has sales",
+  "note": "at most is <=, checklist has"
+ },
+ {
+  "id": "hard-a-80",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "کد تخفیف پر که بود روش پرداخت نباید اقساطی باشه",
+  "want": "?",
+  "note": "restricts a value (validation), not a rule effect"
+ },
+ {
+  "id": "hard-a-7",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "اگه نه Phone نه Email توی How to reach you تیک نخورده بود Work phone رو اجباری کن",
+  "want": "required work_phone : !(reach_by has tel) & !(reach_by has mail)",
+  "note": "neither-nor on checklist"
+ },
+ {
+  "id": "hard-a-89",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "تاریخ آخرین مراجعه واسه پیگیری باید پر بشه، واسه بقیه نه",
+  "want": "required last_seen : visit_reason=fu",
+  "note": "colloquial 'vase', select field implied"
+ },
+ {
+  "id": "hard-a-71",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "بسته بندی هدیه فقط برای لوازم اداری نشون داده بشه",
+  "want": "show gift : category=office",
+  "note": "field of the option implied, missing half-space"
+ },
+ {
+  "id": "hard-a-85",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "زیر ۱۸ سال نام سرپرست اجباریه",
+  "want": "required guardian : age<18",
+  "note": "no 'if' word and age label implied by 'sal'"
+ },
+ {
+  "id": "hard-a-37",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "وقتی «This is urgent» تیک خورده Needed by اجباری بشه",
+  "want": "required needed_by : rush on",
+  "note": "label in Persian quotes"
+ },
+ {
+  "id": "hard-a-73",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "نشانی صورت حساب رو غیرفعال کن مگر اینکه روش پرداخت کارت یا اقساطی باشه",
+  "want": "enable bill_to : pay in card/inst",
+  "note": "disable unless = enable"
+ },
+ {
+  "id": "hard-a-28",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "note رو وقتی Urgency روی Low هست مخفی کن",
+  "want": "?",
+  "note": "'note' fits Customer note and Technician note"
+ },
+ {
+  "id": "hard-a-78",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "روش پرداخت چک که بود دلیل خرید اجباری بشه",
+  "want": "?",
+  "note": "option 'cheque' does not exist"
+ },
+ {
+  "id": "hard-a-31",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "وقتی Device یا Phone باشه یا Laptop، و Battery هم توی Affected parts باشه، Estimated cost رو اجباری کن",
+  "want": "required est_cost : device_type in ph/lap & fault_area has bat",
+  "note": "or inside and, settled by commas and 'ya ... ya'"
+ },
+ {
+  "id": "hard-a-72",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه فوری تیک خورده بود و تاریخ نیاز خالی بود دلیل خرید رو اجباری کن",
+  "want": "required justify : rush on & needed_by empty",
+  "note": "checkbox and empty date"
+ },
+ {
+  "id": "hard-a-41",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه هیچ‌کدام از Marketing و Research توی Cost centres تیک نخورده بود Budget holder رو اجباری کن",
+  "want": "required budget_owner : !(centres has mk) & !(centres has rd)",
+  "note": "none-of on checklist"
+ },
+ {
+  "id": "hard-a-91",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه بارداری «بله» یا «مطمئن نیستم» بود داروهای فعلی اجباری شه",
+  "want": "required meds : expecting in y/u",
+  "note": "quoted options, value u"
+ },
+ {
+  "id": "hard-a-81",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "تعداد رو فقط وقتی فعال کن که دسته‌بندی یکی از سخت‌افزار، نرم‌افزار یا لوازم اداری باشه",
+  "want": "enable qty : category in hw/sw/office",
+  "note": "one-of with three options"
+ },
+ {
+  "id": "hard-a-98",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه حساسیت پوستی تیک خورده ولی تب نه، داروهای فعلی رو اجباری کن",
+  "want": "required meds : symptoms has rash & !(symptoms has fever)",
+  "note": "'but not' on checklist"
+ },
+ {
+  "id": "hard-a-42",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه Category سخت‌افزار بود یا Software بود و مبلغ بالای ۵۰۰۰ بود Approver comment رو اجباری کن",
+  "want": "?",
+  "note": "or/and mixed with nothing to settle grouping"
+ },
+ {
+  "id": "hard-a-38",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه Supplier already known خیر بود، Justification اجباریه و Budget holder هم همینطور",
+  "want": "required justify : known_vendor=n ; required budget_owner : known_vendor=n",
+  "note": "'likewise' makes a second rule; Persian for No"
+ },
+ {
+  "id": "hard-a-13",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "Replacement colleague رو مخفی کن مگر اینکه Number of days بین ۲ و ۵ باشه",
+  "want": "show stand_in : days_off>=2 & days_off<=5",
+  "note": "hide unless = show; between is inclusive"
+ },
+ {
+  "id": "hard-a-48",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Budget holder رو فعال کن فقط وقتی Operations توی Cost centres تیک داره و مبلغ حداکثر ۳۰۰۰ هست",
+  "want": "enable budget_owner : centres has ops & amount<=3000",
+  "note": "enable only when; 'at most' is <=; Persian for amount"
+ },
+ {
+  "id": "hard-a-10",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "reason اختیاری باشه به شرطی که leave type «Vacation» باشه و روزها زیر پنج",
+  "want": "optional why : leave_kind=vac & days_off<5",
+  "note": "label words reordered, quoted option, verb omitted at end"
+ },
+ {
+  "id": "hard-a-50",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه Needed by تو گذشته بود Justification رو اجباری کن و This is urgent رو غیرفعال",
+  "want": "required justify : needed_by past ; disabled rush : needed_by past",
+  "note": "past date, two rules, second verb dropped"
+ },
+ {
+  "id": "hard-a-43",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Approval level رو قفل کن اگه Total amount زیر ۲۰۰ باشه",
+  "want": "readonly level : amount<200",
+  "note": "'zir' is strict less"
+ },
+ {
+  "id": "hard-a-24",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه urgency برابر Urgent بود، Problem description اجباری بشه؛ در غیر این صورت اختیاری",
+  "want": "required fault_text : urgency=urg",
+  "note": "required + otherwise optional is one rule; Persian semicolon"
+ },
+ {
+  "id": "hard-a-15",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "تعداد روزها رو خودش از First day و Last day حساب کنه",
+  "want": "?",
+  "note": "asks for a calculation, rules cannot do it"
+ },
+ {
+  "id": "hard-a-74",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "دسته بندي سفر كه بود نشاني تحويل و بسته‌بندي هديه رو مخفي كن، دليل خريد رو هم اجباري",
+  "want": "hide ship_to : category=trv ; hide gift : category=trv ; required justify : category=trv",
+  "note": "Arabic letters, three rules in one message"
+ },
+ {
+  "id": "hard-a-93",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه تلفن همراه خالی بود تلفن منزل اجباری بشه",
+  "want": "required home_phone : mobile_phone empty",
+  "note": "both phone fields named in full, so not ambiguous"
+ },
+ {
+  "id": "hard-a-40",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Invoice address رو قایم کن مگر اینکه Recurring purchase روی Yes باشه",
+  "want": "show bill_to : recurring=y",
+  "note": "hide unless = show"
+ },
+ {
+  "id": "hard-a-45",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Total amount نباید منفی باشه",
+  "want": "?",
+  "note": "validation, rules cannot do it"
+ },
+ {
+  "id": "hard-a-5",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "Emergency phone رو نشون بده اگه Travelling abroad بله بود",
+  "want": "show emg_phone : travel_abroad=y",
+  "note": "Persian 'bale' for option Yes, condition after verb"
+ },
+ {
+  "id": "hard-a-58",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "به جز مرخصی استحقاقی، برای بقیه توضیحات اجباری باشه",
+  "want": "required why : leave_kind!=vac",
+  "note": "'except' fronted"
+ },
+ {
+  "id": "hard-a-51",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "شماره گواهی پزشک باید پر بشه اگه مرخصی استعلاجیه و تعداد روز از دو بیشتره",
+  "want": "required doc_ref : leave_kind=sick & days_off>2",
+  "note": "number word, colloquial copula endings"
+ },
+ {
+  "id": "hard-a-44",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه دسته بندی نرم‌افزار بود Quantity رو غیرفعال کن",
+  "want": "disabled qty : category=sw",
+  "note": "Persian words for Category and Software, missing half-space"
+ },
+ {
+  "id": "hard-a-67",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "وقتی هم تلفن اضطراری پره هم تلفن محل کار، راه تماس رو اختیاری کن",
+  "want": "optional reach_by : emg_phone filled & work_phone filled",
+  "note": "both-and with 'filled' said once"
+ },
+ {
+  "id": "hard-a-16",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "وقتی Messenger تیک خورده و Travelling abroad خیر هست Emergency phone رو غیرفعال کن",
+  "want": "disabled emg_phone : reach_by has chat & travel_abroad=n",
+  "note": "checklist option without naming the field; Persian 'kheyr' for No"
+ },
+ {
+  "id": "hard-a-27",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه Water damage جزو Affected parts بود Still under warranty رو غیرفعال کن و Estimated cost رو اجباری",
+  "want": "disabled in_warranty : fault_area has liquid ; required est_cost : fault_area has liquid",
+  "note": "two rules, second verb dropped"
+ },
+ {
+  "id": "hard-a-3",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "تا وقتی Manager approved تیک نخورده، First day و Last day قفل باشن",
+  "want": "readonly start_on : lead_ok off ; readonly end_on : lead_ok off",
+  "note": "until-not-ticked, two targets"
+ },
+ {
+  "id": "hard-a-97",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "نام سرپرست رو نشون نده مگر اینکه سن زیر هجده باشه یا اینکه بارداری بله باشه",
+  "want": "show guardian : age<18 | expecting=y",
+  "note": "hide unless with or"
+ },
+ {
+  "id": "hard-a-23",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "Pickup time رو غیرفعال کن تا وقتی که مشتری quote رو قبول نکرده",
+  "want": "disabled pickup_at : quote_ok off",
+  "note": "checkbox described in a Persian paraphrase"
+ },
+ {
+  "id": "hard-a-17",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه دستگاه لپ‌تاپ بود Serial number اجباریه",
+  "want": "required serial_no : device_type=lap",
+  "note": "Persian words for Device and Laptop; 'ejbariye' copula"
+ },
+ {
+  "id": "hard-a-96",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه سیگاری تیک نخورده و علائم هم خالیه داروهای فعلی رو اختیاری کن",
+  "want": "optional meds : smoker off & symptoms empty",
+  "note": "unticked checkbox and empty checklist"
+ },
+ {
+  "id": "hard-a-46",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "هر وقت Needed by خالی نبود This is urgent رو نشون بده",
+  "want": "show rush : needed_by filled",
+  "note": "'not empty' = filled"
+ },
+ {
+  "id": "hard-a-39",
+  "set": "hard-tuning",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "برای Hardware و Furniture که Quantity شون ده تا یا بیشتره Delivery address رو اجباری کن",
+  "want": "required ship_to : category in hw/furn & qty>=10",
+  "note": "'and' between options of one select means either; 'ten or more' is >="
+ },
+ {
+  "id": "hard-b-26",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "قواعد زیر اعمال گردد:\n1) Estimated cost بین 100 تا 1000 باشد ← Customer accepted the quote الزامی شود\n2) Urgency برابر Low باشد ← Pickup time اختیاری شود\n3) Problem description خالی باشد ← Technician note غیرفعال گردد",
+  "want": "required quote_ok : est_cost>=100 & est_cost<=1000 ; optional pickup_at : urgency=lo ; disabled tech_note : fault_text empty",
+  "note": "numbered list with arrows, Latin digits, range"
+ },
+ {
+  "id": "hard-b-4",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "تنها زمانی که در بخش How to reach you گزینه Phone علامت خورده باشد، فیلد Emergency phone نمایش داده شود.",
+  "want": "show emg_phone : reach_by has tel",
+  "note": "checklist has; Phone is an option here, target is explicit"
+ },
+ {
+  "id": "hard-b-50",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "چنانچه سطح تأیید «مدیر ارشد» (Director) باشد و حداقل یکی از دو شرط زیر برقرار باشد، Approver comment قفل شود: مبلغ کل بیش از پنجاه هزار باشد، یا Supplier already known برابر No باشد.",
+  "want": "readonly approver_remark : level=l3 & (amount>50000 | known_vendor=n)",
+  "note": "at-least-one-of-the-following gives the grouping; number word fifty thousand"
+ },
+ {
+  "id": "hard-b-9",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "چنانچه First day در گذشته باشد، Reason الزامی شود؛ همچنین در صورتی که Last day پیش از First day قرار گیرد، Manager approved غیرفعال گردد.",
+  "want": "required why : start_on past ; disabled lead_ok : end_on before start_on",
+  "note": "date past and date-before-date, semicolon separated"
+ },
+ {
+  "id": "hard-b-29",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "چنانچه هم Screen و هم Keyboard در Affected parts انتخاب شده باشند و Device نیز Laptop باشد، Estimated cost الزامی و Technician note نمایش داده شود.",
+  "want": "required est_cost : fault_area has scr & fault_area has kbd & device_type=lap ; show tech_note : fault_area has scr & fault_area has kbd & device_type=lap",
+  "note": "both options in a taglist, two targets with different effects"
+ },
+ {
+  "id": "hard-b-34",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "در صورتی که Total amount بیش از ۱۰٬۰۰۰ باشد، Approval level الزامی شود و Justification نیز نمایش داده شود.",
+  "want": "required level : amount>10000 ; show justify : amount>10000",
+  "note": "Persian thousands separator inside the number"
+ },
+ {
+  "id": "hard-b-71",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "کد تخفیف تنها زمانی فعال باشد که روش پرداخت نقدی یا کارت باشد؛ در پرداخت اقساطی غیرفعال گردد.",
+  "want": "enable discount_code : pay in cash/card",
+  "note": "enable; second clause is the redundant complement"
+ },
+ {
+  "id": "hard-b-93",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "چنانچه تلفن همراه وارد نشده باشد و سن بیمار نیز از هفتاد سال بیشتر باشد، تلفن منزل الزامی شود.",
+  "want": "required home_phone : mobile_phone empty & age>70",
+  "note": "both phones named fully so no ambiguity; number word"
+ },
+ {
+  "id": "hard-b-37",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "تنها زمانی که Supplier already known برابر Yes است و Recurring purchase روی «No» قرار دارد، فیلد Approver comment پنهان گردد.",
+  "want": "hide approver_remark : known_vendor=y & recurring=n",
+  "note": "two Yes/No radios with opposite values"
+ },
+ {
+  "id": "hard-b-48",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "هرگاه مرکز هزینهٔ Operations انتخاب نشده باشد، Delivery address و Invoice address هر دو اختیاری باشند.",
+  "want": "optional ship_to : !(centres has ops) ; optional bill_to : !(centres has ops)",
+  "note": "negated checklist option, two targets optional"
+ },
+ {
+  "id": "hard-b-2",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "پس از آنکه Manager approved تیک خورد، فیلدهای First day و Last day هر دو غیرقابل ویرایش باشند.",
+  "want": "readonly start_on : lead_ok on ; readonly end_on : lead_ok on",
+  "note": "two targets, readonly wording"
+ },
+ {
+  "id": "hard-b-87",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "هرگاه میزان درد حداقل ۷ باشد یا اینکه علت مراجعه آسیب‌دیدگی باشد، اولویت غیرقابل ویرایش گردد.",
+  "want": "readonly urgency : pain>=7 | visit_reason=inj",
+  "note": "at-least, or"
+ },
+ {
+  "id": "hard-b-73",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "مشروط بر اینکه از میان واحدها، هم فروش و هم پشتیبانی انتخاب شده باشند، نشانی صورت‌حساب الزامی شود.",
+  "want": "required bill_to : centres has sales & centres has sup",
+  "note": "both options of a checklist"
+ },
+ {
+  "id": "hard-b-20",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "تنها زمانی که Estimated cost از ۵۰۰ بیشتر است و مشتری هنوز پیش‌فاکتور را نپذیرفته (Customer accepted the quote تیک ندارد)، Pickup time غیرفعال شود.",
+  "want": "disabled pickup_at : est_cost>500 & quote_ok off",
+  "note": "only-when with disabled, negated checkbox described in words"
+ },
+ {
+  "id": "hard-b-82",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "چنانچه دسته‌بندی هیچ‌یک از دو مورد سخت‌افزار و نرم‌افزار نباشد، تاریخ نیاز اختیاری شود.",
+  "want": "optional needed_by : !(category in hw/sw)",
+  "note": "none-of on a select"
+ },
+ {
+  "id": "hard-b-30",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در صورتی که Date of purchase خالی نباشد و در گذشته قرار داشته باشد، Still under warranty فعال گردد؛ در غیر این صورت غیرفعال بماند.",
+  "want": "enable in_warranty : bought_on filled & bought_on past",
+  "note": "enable with otherwise-disabled; same field filled and past"
+ },
+ {
+  "id": "hard-b-56",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "مشروط بر اینکه نوع مرخصی غیر از استحقاقی باشد، فیلد توضیحات نمایش داده شود و تکمیل آن الزامی باشد.",
+  "want": "show why : leave_kind!=vac ; required why : leave_kind!=vac",
+  "note": "other-than, two effects with pronoun reference"
+ },
+ {
+  "id": "hard-b-3",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "هرگاه نوع مرخصی یکی از دو گزینهٔ Unpaid یا Parental باشد، یا اینکه تعداد روزها از ده روز تجاوز کند، درج Reason اجباری گردد.",
+  "want": "required why : leave_kind in unpaid/parental | days_off>10",
+  "note": "Persian label for English field, number word, or with list"
+ },
+ {
+  "id": "hard-b-32",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در حالتی که هیچ‌یک از گزینه‌های Battery و Water damage در Affected parts انتخاب نشده باشد و هزینهٔ برآوردی حداکثر دویست باشد، تأیید پیش‌فاکتور توسط مشتری اختیاری گردد.",
+  "want": "optional quote_ok : !(fault_area has bat) & !(fault_area has liquid) & est_cost<=200",
+  "note": "none-of, number word with at-most, Persian paraphrases of two labels"
+ },
+ {
+  "id": "hard-b-84",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "در صورتی که سن بیمار کمتر از ۱۸ سال باشد، فیلد نام سرپرست نمایش داده شود و الزامی گردد.",
+  "want": "show guardian : age<18 ; required guardian : age<18",
+  "note": "two effects on one target"
+ },
+ {
+  "id": "hard-b-57",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "در صورتی که تاریخ پایان پیش از تاریخ شروع وارد شده باشد، تأیید مدیر غیرفعال گردد.",
+  "want": "disabled lead_ok : end_on before start_on",
+  "note": "date before date"
+ },
+ {
+  "id": "hard-b-40",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "اگر دسته‌بندی سخت‌افزار یا مبلمان باشد، فیلد آدرس اجباری گردد.",
+  "want": "?",
+  "note": "address fits ship_to and bill_to"
+ },
+ {
+  "id": "hard-b-19",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "هرگاه در Affected parts گزینهٔ Water damage وجود داشته باشد یا اینکه Urgency روی Urgent تنظیم شده باشد، تکمیل Technician note الزامی است.",
+  "want": "required tech_note : fault_area has liquid | urgency=urg",
+  "note": "taglist has, or"
+ },
+ {
+  "id": "hard-b-65",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "در صورتی که نوع مرخصی یکی از موارد استحقاقی، بدون حقوق یا ساعتی باشد، شماره گواهی پزشک غیرفعال شود.",
+  "want": "disabled doc_ref : leave_kind in vac/unpaid/hourly",
+  "note": "three-item list with comma and ya"
+ },
+ {
+  "id": "hard-b-33",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در صورت انتخاب Urgent برای Urgency، مشروط بر اینکه Estimated cost کمتر از ۵۰ نباشد، Pickup time الزامی گردد.",
+  "want": "required pickup_at : urgency=urg & !(est_cost<50)",
+  "note": "negated less-than, equivalent to >=50"
+ },
+ {
+  "id": "hard-b-86",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "فیلد بارداری تنها برای مراجعانی نمایش داده شود که سن آنان بین ۱۲ تا ۵۵ سال است.",
+  "want": "show expecting : age>=12 & age<=55",
+  "note": "condition as a relative clause, range"
+ },
+ {
+  "id": "hard-b-36",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "هرگاه «This is urgent» تیک خورده باشد، Needed by الزامی شود و Justification نیز.",
+  "want": "required needed_by : rush on ; required justify : rush on",
+  "note": "second target appended elliptically"
+ },
+ {
+  "id": "hard-b-89",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "مشروط بر اینکه در علائم، تب و سرفه هم‌زمان انتخاب شده باشند و بیمار سیگاری نیز باشد، داروهای فعلی الزامی گردد.",
+  "want": "required meds : symptoms has fever & symptoms has cough & smoker on",
+  "note": "simultaneously = both options; checkbox as adjective"
+ },
+ {
+  "id": "hard-b-52",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "چنانچه نوع مرخصی ساعتی انتخاب شده باشد، فیلدهای تاریخ پایان و تعداد روز هر دو پنهان گردند.",
+  "want": "hide end_on : leave_kind=hourly ; hide days_off : leave_kind=hourly",
+  "note": "two targets"
+ },
+ {
+  "id": "hard-b-96",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "در صورتی که تاریخ آخرین مراجعه خالی باشد و علت مراجعه پیگیری نباشد، فیلد داروهای فعلی اختیاری شود.",
+  "want": "optional meds : last_seen empty & visit_reason!=fu",
+  "note": "empty date, optional"
+ },
+ {
+  "id": "hard-b-28",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "اگر Device برابر Phone باشد یا Screen در Affected parts باشد و Still under warranty تیک نخورده باشد، Estimated cost الزامی گردد.",
+  "want": "?",
+  "note": "or then and, no grouping"
+ },
+ {
+  "id": "hard-b-60",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "۱. نوع مرخصی بدون حقوق ← توضیحات الزامی\n۲. تاریخ شروع در گذشته ← تأیید مدیر الزامی\n۳. سفر خارج از کشور برابر خیر ← تلفن اضطراری اختیاری",
+  "want": "required why : leave_kind=unpaid ; required lead_ok : start_on past ; optional emg_phone : abroad=n",
+  "note": "telegraphic numbered list with arrows and no verbs"
+ },
+ {
+  "id": "hard-b-79",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "چنانچه مبلغ کل بین پانصد هزار تا دو میلیون باشد و واحد پژوهش در فهرست واحدها نباشد، فیلد کد تخفیف نمایش داده شود.",
+  "want": "show discount_code : amount>=500000 & amount<=2000000 & !(centres has rd)",
+  "note": "range in number words (500000 to 2000000), negated checklist option"
+ },
+ {
+  "id": "hard-b-7",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "۱. اگر Type of leave برابر Vacation نباشد، Reason نمایش داده شود.\n۲. اگر Number of days حداقل 5 باشد، Replacement colleague الزامی شود.\n۳. چنانچه Half day only فعال باشد، Last day پنهان گردد.",
+  "want": "show why : leave_kind!=vac ; required stand_in : days_off>=5 ; hide end_on : half_day on",
+  "note": "numbered list with Persian numerals, three rules, >= with Latin digit"
+ },
+ {
+  "id": "hard-b-62",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "فیلد توضیحات در فرم مرخصی باید الزامی و غیرقابل ویرایش باشد.",
+  "want": "?",
+  "note": "no condition given"
+ },
+ {
+  "id": "hard-b-22",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "چنانچه Pickup time از زمان حال گذشته باشد، Customer note فقط‌خواندنی گردد و Urgency نیز غیرفعال شود.",
+  "want": "readonly cust_note : pickup_at past ; disabled urgency : pickup_at past",
+  "note": "datetime past, two different effects"
+ },
+ {
+  "id": "hard-b-91",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "مادامی که پاسخ بارداری «بله» یا «مطمئن نیستم» است، فیلد داروهای فعلی نمایش داده شود و الزامی باشد.",
+  "want": "show meds : expecting in y/u ; required meds : expecting in y/u",
+  "note": "multi-word option, two effects"
+ },
+ {
+  "id": "hard-b-21",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "مادامی که Serial number خالی است، فیلد «Still under warranty» غیرقابل ویرایش باشد.",
+  "want": "readonly in_warranty : serial_no empty",
+  "note": "as-long-as, empty text"
+ },
+ {
+  "id": "hard-b-80",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "فیلد بسته‌بندی هدیه پنهان گردد مگر در شرایطی که دسته‌بندی لوازم اداری بوده، تعداد دست‌کم ۲ و حداکثر ۲۰ باشد.",
+  "want": "show gift : category=office & qty>=2 & qty<=20",
+  "note": "hide-unless, at-least and at-most as a range"
+ },
+ {
+  "id": "hard-b-92",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "اگر سن بالای ۶۵ باشد یا سیگاری باشد و سرفه در علائم باشد اولویت قفل شود",
+  "want": "?",
+  "note": "or then and, no grouping"
+ },
+ {
+  "id": "hard-b-1",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "چنانچه Number of days بیش از ۳ روز باشد و «Half day only» انتخاب نشده باشد، تعیین Replacement colleague الزامی شود.",
+  "want": "required stand_in : days_off>3 & half_day off",
+  "note": "strict > with Persian digit, negated checkbox"
+ },
+ {
+  "id": "hard-b-27",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "فیلد Customer note را پنهان کنید، مگر در مواردی که Urgency چیزی غیر از Normal باشد.",
+  "want": "show cust_note : urgency!=norm",
+  "note": "hide-unless with other-than"
+ },
+ {
+  "id": "hard-b-16",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "چنانچه First day پس از Last day باشد، فیلد Number of days غیرفعال و Manager approved پنهان گردد.",
+  "want": "disabled days_off : start_on after end_on ; hide lead_ok : start_on after end_on",
+  "note": "date after date, two different effects sharing one verb"
+ },
+ {
+  "id": "hard-b-54",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "هرگاه متقاضی سفر خارج از کشور را «بله» اعلام کند، یا اینکه مدت مرخصی حداقل پانزده روز باشد، تلفن اضطراری الزامی شود.",
+  "want": "required emg_phone : abroad=y | days_off>=15",
+  "note": "key is abroad on this form; duration means days_off; number word with at-least"
+ },
+ {
+  "id": "hard-b-55",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "تنها زمانی که راه تماس «تلفن» انتخاب شده است، شمارهٔ تلفن نمایش داده شود.",
+  "want": "?",
+  "note": "target phone number fits two phone fields"
+ },
+ {
+  "id": "hard-b-72",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "مادامی که بسته‌بندی هدیه انتخاب شده است، نشانی الزامی باشد.",
+  "want": "?",
+  "note": "address fits ship_to and bill_to"
+ },
+ {
+  "id": "hard-b-81",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "هرگاه کد تخفیف وارد شده باشد، روش پرداخت قفل شود؛ و هرگاه کد تخفیف خالی باشد و مبلغ کل از ۳۰۰۰۰۰ تجاوز کند، دلیل خرید الزامی گردد.",
+  "want": "readonly pay : discount_code filled ; required justify : discount_code empty & amount>300000",
+  "note": "filled versus empty of the same field in two rules"
+ },
+ {
+  "id": "hard-b-67",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "در حالتی که تأیید مدیر ثبت شده و تاریخ پایان نیز از امروز گذشته باشد، فیلدهای نوع مرخصی و تاریخ شروع و توضیحات قفل شوند.",
+  "want": "readonly leave_kind : lead_ok on & end_on past ; readonly start_on : lead_ok on & end_on past ; readonly why : lead_ok on & end_on past",
+  "note": "three targets, date past"
+ },
+ {
+  "id": "hard-b-85",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "چنانچه گزینهٔ «بیمه دارم» انتخاب شده باشد، درج نام بیمه الزامی است؛ در غیر این صورت این فیلد پنهان گردد.",
+  "want": "required insurer : insured on ; hide insurer : insured off",
+  "note": "otherwise carries a different effect, so it is a second rule"
+ },
+ {
+  "id": "hard-b-18",
+  "set": "hard-tuning",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "چنانچه دستگاه همچنان تحت گارانتی باشد (Still under warranty)، فیلد Estimated cost پنهان گردد.",
+  "want": "hide est_cost : in_warranty on",
+  "note": "Persian paraphrase with English label in brackets"
+ },
+ {
+  "id": "strange-a-13",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Type of leave روی Maternity بود Reason اجباری بشه",
+  "want": "?",
+  "note": "option Maternity does not exist (only Parental)"
+ },
+ {
+  "id": "strange-a-77",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "اگه فوری بود",
+  "want": "?",
+  "note": "condition only"
+ },
+ {
+  "id": "strange-a-90",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه علت مراجعه تب بود میزان درد اجباری",
+  "want": "?",
+  "note": "تب is an option of علائم, not علت مراجعه"
+ },
+ {
+  "id": "strange-a-43",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "address رو اجباری کن وقتی This is urgent تیک خورد",
+  "want": "?",
+  "note": "address fits Delivery address and Invoice address"
+ },
+ {
+  "id": "strange-a-79",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "If the amount is over 1000, make the reason required",
+  "want": "?",
+  "note": "pure English on a Persian-label form"
+ },
+ {
+  "id": "strange-a-35",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "اگه Estimated cost صفر یا بیشتر بود یا کمتر از صفر بود، Problem description اجباری",
+  "want": "?",
+  "note": "condition is always true, probably a mistake"
+ },
+ {
+  "id": "strange-a-56",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "سلام وقت بخیر، نوع مرخصی = ساعتی ⇒ تعداد روز hide کن 😅",
+  "want": "hide days_off : leave_kind=hourly",
+  "note": "greeting, symbols, hide keyword, emoji"
+ },
+ {
+  "id": "strange-a-28",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "اگه Urgency روی Laptop بود Technician note رو نشون بده",
+  "want": "?",
+  "note": "Laptop is an option of Device, not Urgency"
+ },
+ {
+  "id": "strange-a-31",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "وقتی Still under warranty تیک خورد Estimated cost رو هم نشون بده هم مخفی کن",
+  "want": "?",
+  "note": "show and hide same field under same condition"
+ },
+ {
+  "id": "strange-a-27",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "Estimated cost اگه بین ۱۰۰۰ و ۲۰۰ بود Customer note اجباری بشه",
+  "want": "?",
+  "note": "range upside down"
+ },
+ {
+  "id": "strange-a-74",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "مبلغ کل رو با کد تخفیف کم کن",
+  "want": "?",
+  "note": "calculation"
+ },
+ {
+  "id": "strange-a-69",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "کد تخفیف رو disable کن اگه روش پرداخت اقساطی بود",
+  "want": "disabled discount_code : pay=inst",
+  "note": "disable keyword"
+ },
+ {
+  "id": "strange-a-12",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Sick leave بود phone رو نشون بده",
+  "want": "?",
+  "note": "phone fits Emergency phone and Work phone"
+ },
+ {
+  "id": "strange-a-1",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Number of days >= 3 → Replacement colleague required بشه",
+  "want": "required stand_in : days_off>=3",
+  "note": "symbols >= and arrow, English keyword required"
+ },
+ {
+  "id": "strange-a-4",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "Reason رو disable کن تا وقتی Manager approved تیک نخورده",
+  "want": "disabled why : !(lead_ok on)",
+  "note": "disable until ticked = disabled while not ticked"
+ },
+ {
+  "id": "strange-a-38",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "\"Approver comment\" رو show کن فقط برای وقتی که \"Approval level\" یا Department head باشه یا Director",
+  "want": "show approver_remark : level in l2/l3",
+  "note": "quoted labels, show keyword, یا ... یا over one field"
+ },
+ {
+  "id": "strange-a-58",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "Show the doctor's note number when the leave type is sick.",
+  "want": "?",
+  "note": "pure English on a Persian-label form"
+ },
+ {
+  "id": "strange-a-60",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "تلفن رو اجباری کن اگه سفر خارج از کشور بله بود",
+  "want": "?",
+  "note": "تلفن fits تلفن اضطراری and تلفن محل کار"
+ },
+ {
+  "id": "strange-a-44",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "برچسب Justification رو عوض کن بذار «چرا می‌خوای؟»",
+  "want": "?",
+  "note": "changing a label, not possible"
+ },
+ {
+  "id": "strange-a-41",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "سلام، خوبی؟ امروز چقدر کار ریخته سرمون",
+  "want": "?",
+  "note": "chit-chat"
+ },
+ {
+  "id": "strange-a-61",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "توضیحات رو اجباری کن",
+  "want": "?",
+  "note": "no condition"
+ },
+ {
+  "id": "strange-a-91",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه جنسیت مرد بود بارداری رو مخفی کن",
+  "want": "?",
+  "note": "no gender field on the form"
+ },
+ {
+  "id": "strange-a-81",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "نظر تأییدکننده رو وقتی فوری تیک خورده اجباری کن و همون موقع اختیاری هم باشه",
+  "want": "?",
+  "note": "required and optional under same condition"
+ },
+ {
+  "id": "strange-a-19",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "Estimated cost > 500 بود؟ پس Customer accepted the quote اجباری",
+  "want": "required quote_ok : est_cost>500",
+  "note": "condition as a rhetorical question, > symbol"
+ },
+ {
+  "id": "strange-a-22",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "تو Affected parts اگه Water damage بود، اجباری کن Problem description رو، همین",
+  "want": "required fault_text : fault_area has liquid",
+  "note": "effect in the middle of the sentence, taglist"
+ },
+ {
+  "id": "strange-a-89",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه گروه خونی هم A بود هم B، داروهای فعلی اجباری",
+  "want": "?",
+  "note": "select cannot be two options; maybe they mean AB, must ask"
+ },
+ {
+  "id": "strange-a-54",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "اگه «سفر خارج از کشور» روی «بله» بود، «تلفن اضطراری» اجباری بشه",
+  "want": "required emg_phone : abroad=y",
+  "note": "guillemet-quoted labels, key is abroad on this form"
+ },
+ {
+  "id": "strange-a-9",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "Number of days رو خودش از روی First day و Last day حساب کنه",
+  "want": "?",
+  "note": "calculation, rules cannot do"
+ },
+ {
+  "id": "strange-a-8",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "مرسی عالی بود 🌹",
+  "want": "?",
+  "note": "thanks only"
+ },
+ {
+  "id": "strange-a-6",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه تو \"How to reach you\" گزینه‌ی \"Phone\" تیک خورده بود، \"Work phone\" نشون داده بشه",
+  "want": "show work_phone : reach_by has tel",
+  "note": "quoted labels, Phone is a checklist option here and target is explicit"
+ },
+ {
+  "id": "strange-a-10",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "Doctor's note number رو اجباری کن",
+  "want": "?",
+  "note": "no condition"
+ },
+ {
+  "id": "strange-a-51",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "بی‌زحمت اگه زحمتی نیست قربون دستت وقتی نوع مرخصی استعلاجی بود شماره گواهی پزشک اجباری بشه",
+  "want": "required doc_ref : leave_kind=sick",
+  "note": "stacked politeness, no punctuation"
+ },
+ {
+  "id": "strange-a-85",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "میزان درد >= ۸ → اولویت readonly",
+  "want": "readonly urgency : pain>=8",
+  "note": "all symbols, no verb"
+ },
+ {
+  "id": "strange-a-36",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "Total amount >= 10000 و Category = Hardware → Justification required بشه",
+  "want": "required justify : amount>=10000 & category=hw",
+  "note": "symbols mixed into Persian, two conditions with and"
+ },
+ {
+  "id": "strange-a-18",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "Other device name فقط فقط فقط وقتی دیده بشه که Device روی Something else باشه",
+  "want": "show other_device : device_type=other",
+  "note": "repeated word for emphasis"
+ },
+ {
+  "id": "strange-a-17",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Type of leave هم Vacation بود هم Unpaid، Reason رو نشون بده",
+  "want": "?",
+  "note": "single select cannot be two options at once"
+ },
+ {
+  "id": "strange-a-55",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "تا وقتی تأیید مدیر تیک نخورده توضیحات قفل باشه قفل قفل",
+  "want": "readonly why : !(lead_ok on)",
+  "note": "until-not pattern, repeated word"
+ },
+ {
+  "id": "strange-a-3",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه travelling abroad بله بود emergency phone اجباری بشه",
+  "want": "required emg_phone : travel_abroad=y",
+  "note": "no punctuation, lower-case labels, phone is named exactly"
+ },
+ {
+  "id": "strange-a-24",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "Device = Laptop یا Phone → Serial number اجباری",
+  "want": "required serial_no : device_type in lap/ph",
+  "note": "symbols, two options of same radio"
+ },
+ {
+  "id": "strange-a-21",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "وقتی urgency روی urgent بود pickup time اجباری بشه دیگه 🙏🙏🔥",
+  "want": "required pickup_at : urgency=urg",
+  "note": "one run, no punctuation, emoji at end"
+ },
+ {
+  "id": "strange-a-73",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "دمت گرم خیلی باحاله این",
+  "want": "?",
+  "note": "praise, no request"
+ },
+ {
+  "id": "strange-a-52",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "تعداد روز > ۵ → جانشین required بشه",
+  "want": "required stand_in : days_off>5",
+  "note": "symbols and English keyword, Persian digit"
+ },
+ {
+  "id": "strange-a-65",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "نوع مرخصی هر چی که بود، هر کدوم، جانشین رو نشون بده",
+  "want": "?",
+  "note": "condition always true"
+ },
+ {
+  "id": "strange-a-47",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "Vendor name رو نشون بده اگه Supplier already known بله بود",
+  "want": "?",
+  "note": "field Vendor name is not on the form"
+ },
+ {
+  "id": "strange-a-40",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "اگه Cost centres شامل Research بود Justification اجباری، مرسی اه",
+  "want": "required justify : centres has rd",
+  "note": "checklist contains, trailing filler"
+ },
+ {
+  "id": "strange-a-99",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "نام سرپرست رو نشون بده اگه سن زیر ۱۸ نبود، نه یعنی بود، نه اصلاً ولش کن",
+  "want": "?",
+  "note": "self-cancelling request"
+ },
+ {
+  "id": "strange-a-34",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "یه فیلد جدید اضافه کن برای مدل دستگاه",
+  "want": "?",
+  "note": "adding a field, not possible"
+ },
+ {
+  "id": "strange-a-30",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "رنگ Urgency رو قرمز کن وقتی Urgent بود",
+  "want": "?",
+  "note": "colours not possible"
+ },
+ {
+  "id": "strange-a-7",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "این فیلد Reason دقیقاً برای چیه؟",
+  "want": "?",
+  "note": "question about the form, not a rule"
+ },
+ {
+  "id": "strange-a-87",
+  "set": "strange-tuning",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "سن از ۶۵ به بالا تلفن منزل اجباری",
+  "want": "required home_phone : age>=65",
+  "note": "از ... به بالا is >=, phone named exactly"
+ },
+ {
+  "id": "strange-b-32",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "فقط وقتی Water damage بین Affected parts هست Technician note اجباری باشه",
+  "want": "required tech_note : fault_area has liquid",
+  "note": "faghat on the condition, not on the option"
+ },
+ {
+  "id": "strange-b-55",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه جواب سفر خارج از کشور خیر بود تلفن اضطراری رو نشون نده",
+  "want": "hide emg_phone : abroad=n",
+  "note": "option kheir; 'neshoon nade' = hide"
+ },
+ {
+  "id": "strange-b-12",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Type of leave نه Vacation بود نه Parental، Reason اجباری باشه",
+  "want": "required why : leave_kind!=vac & leave_kind!=parental",
+  "note": "na..na = neither"
+ },
+ {
+  "id": "strange-b-2",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "Half day only که تیک خورد Number of days دیگه لازم نباشه",
+  "want": "optional days_off : half_day on",
+  "note": "label contains 'only'; negative wording of required"
+ },
+ {
+  "id": "strange-b-7",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Type of leave هم Sick leave بود هم Parental، Doctor's note number رو نشون بده",
+  "want": "?",
+  "note": "select cannot have two options at once"
+ },
+ {
+  "id": "strange-b-99",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "علائم و تب رو اجباری کن اگه سن بالای ۶۰ بود",
+  "want": "?",
+  "note": "'tab' is an option, not a field; cannot require an option"
+ },
+ {
+  "id": "strange-b-20",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "Estimated cost اگه 1,000 یا بیشتر بود Technician note رو نشون بده",
+  "want": "show tech_note : est_cost>=1000",
+  "note": "comma thousands; subject before 'if'"
+ },
+ {
+  "id": "strange-b-37",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Yes بود Approver comment رو نشون بده",
+  "want": "?",
+  "note": "two Yes/No radios on the form"
+ },
+ {
+  "id": "strange-b-64",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه توی توضیحات نوشته بود «فوری» تأیید مدیر رو اجباری کن",
+  "want": "?",
+  "note": "'contains text' vs equals; only equals exists"
+ },
+ {
+  "id": "strange-b-28",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Estimated cost صفر بود رنگش رو قرمز کن",
+  "want": "?",
+  "note": "colours are not a rule effect"
+ },
+ {
+  "id": "strange-b-82",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "تا وقتی فوری تیک نخورده، تاریخ نیاز اجباری نباشه",
+  "want": "optional needed_by : rush off",
+  "note": "ta vaghti + negative effect; must not become required"
+ },
+ {
+  "id": "strange-b-45",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Needed by بعد از Date of purchase بود Justification رو نشون بده",
+  "want": "?",
+  "note": "Date of purchase is not on this form"
+ },
+ {
+  "id": "strange-b-90",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "تلفن رو اجباری کن اگه سن بالای ۷۰ بود",
+  "want": "?",
+  "note": "home or mobile phone"
+ },
+ {
+  "id": "strange-b-77",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه دسته‌بندی سفر بود نشانی تحویل رو مخفی کن و اون یکی نشانی رو هم اجباری کن",
+  "want": "hide ship_to : category=trv ; required bill_to : category=trv",
+  "note": "'the other address' resolves to bill_to"
+ },
+ {
+  "id": "strange-b-94",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه علائم هم تب بود هم سرفه ولی سردرد نه، اولویت رو غیرفعال کن",
+  "want": "disabled urgency : symptoms has fever & symptoms has cough & !(symptoms has head)",
+  "note": "both plus a trailing 'but not'"
+ },
+ {
+  "id": "strange-b-18",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "وقتی Urgent شد Urgency رو قفل کن",
+  "want": "?",
+  "note": "Urgent is an option of Urgency itself: self-dependent rule"
+ },
+ {
+  "id": "strange-b-73",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه روش پرداخت نقدی یا کارت بود کد تخفیف فعال باشه",
+  "want": "enable discount_code : pay in cash/card",
+  "note": "ya between two options"
+ },
+ {
+  "id": "strange-b-72",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه مبلغ کل زیر ۱٬۰۰۰ بود دلیل خرید دیگه لازم نباشه",
+  "want": "optional justify : amount<1000",
+  "note": "Persian thousands separator; negative effect"
+ },
+ {
+  "id": "strange-b-29",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "Customer accepted the quote تا وقتی تیک نخورده Pickup time قابل ویرایش نباشه",
+  "want": "readonly pickup_at : quote_ok off",
+  "note": "ta vaghti + negative effect wording"
+ },
+ {
+  "id": "strange-b-92",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه تاریخ آخرین مراجعه خالی بود گزینه پیگیری رو از علت مراجعه بردار",
+  "want": "?",
+  "note": "hiding one option is not possible"
+ },
+ {
+  "id": "strange-b-9",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "Last day رو تا وقتی First day پر نشده غیرفعال نگه دار",
+  "want": "disabled end_on : start_on empty",
+  "note": "ta vaghti ... nashode reversal"
+ },
+ {
+  "id": "strange-b-8",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه How to reach you هم Email داشت هم Messenger، Work phone رو مخفی کن",
+  "want": "hide work_phone : reach_by has mail & reach_by has chat",
+  "note": "ham..ham on a checklist is a real AND"
+ },
+ {
+  "id": "strange-b-78",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "بسته‌بندی هدیه رو غیرفعال کن مگر اینکه دسته‌بندی لوازم اداری باشه",
+  "want": "enable gift : category=office",
+  "note": "magar inke reversal; 'baste-bandi' vs 'daste-bandi' look alike"
+ },
+ {
+  "id": "strange-b-66",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تعداد روز زیاد بود جانشین رو اجباری کن",
+  "want": "?",
+  "note": "'a lot' has no number"
+ },
+ {
+  "id": "strange-b-10",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه First day امروز بود Manager approved رو اجباری کن",
+  "want": "?",
+  "note": "'today' is not past/future"
+ },
+ {
+  "id": "strange-b-25",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Urgency، Low نبود و Still under warranty هم نبود، Customer accepted the quote اجباری باشه",
+  "want": "required quote_ok : urgency!=lo & in_warranty off",
+  "note": "'nabood' means != for select and off for checkbox"
+ },
+ {
+  "id": "strange-b-84",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه بیمه ندارم نام بیمه رو مخفی کن",
+  "want": "hide insurer : insured off",
+  "note": "label 'bime daram' negated in speech"
+ },
+ {
+  "id": "strange-b-43",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Recurring purchase روی Yes نبود Needed by اجباری نباشه",
+  "want": "optional needed_by : recurring!=y",
+  "note": "negated condition and negated effect; label 'Needed by'"
+ },
+ {
+  "id": "strange-b-69",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه تعداد از ۵ بیشتر بود کد تخفیف رو نشون بده",
+  "want": "show discount_code : qty>5",
+  "note": "label 'tedad' looks like a count word; 'az 5 bishtar'"
+ },
+ {
+  "id": "strange-b-6",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Travelling abroad روی Yes تیک خورده بود Emergency phone اجباری بشه",
+  "want": "required emg_phone : travel_abroad=y",
+  "note": "radio described with tick wording, Yes named explicitly"
+ },
+ {
+  "id": "strange-b-27",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Serial number خالی نبود قابل ویرایش نباشه",
+  "want": "?",
+  "note": "implicit target is the same field: self-dependent"
+ },
+ {
+  "id": "strange-b-1",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "فیلد Reason رو فقط وقتی نشون بده که Type of leave روی Unpaid باشه",
+  "want": "show why : leave_kind=unpaid",
+  "note": "label Reason looks like a keyword; faghat before condition"
+ },
+ {
+  "id": "strange-b-26",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "note رو وقتی Device لپ‌تاپه نشون بده",
+  "want": "?",
+  "note": "Customer note or Technician note"
+ },
+ {
+  "id": "strange-b-70",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه تعداد واحدها بیشتر از ۲ تا بود دلیل خرید اجباری بشه",
+  "want": "?",
+  "note": "count of ticked checklist options is not expressible; tedad is also a field"
+ },
+ {
+  "id": "strange-b-17",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Device روی Something else بود Other device name رو نشون بده و اجباری کن",
+  "want": "show other_device : device_type=other ; required other_device : device_type=other",
+  "note": "two effects on one target; 'else' and 'Other' as option names"
+ },
+ {
+  "id": "strange-b-85",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه اولویت کم بود میزان درد اجباری نباشه",
+  "want": "optional pain : urgency=lo",
+  "note": "option 'kam' is a real option here"
+ },
+ {
+  "id": "strange-b-19",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Estimated cost بالای ۵ هزار بود Customer accepted the quote اجباری بشه",
+  "want": "required quote_ok : est_cost>5000",
+  "note": "thousand word; balaye is >"
+ },
+ {
+  "id": "strange-b-87",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه میزان درد ۷ یا بیشتر بود یا علائم تب داشت، اولویت رو اجباری کن",
+  "want": "required urgency : pain>=7 | symptoms has fever",
+  "note": "first 'ya' is part of >=, second joins conditions"
+ },
+ {
+  "id": "strange-b-23",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Still under warranty روشن بود Estimated cost رو قفل کن، وگرنه اجباری‌ش کن",
+  "want": "readonly est_cost : in_warranty on ; required est_cost : in_warranty off",
+  "note": "vagarna with a different second effect; checkbox as roshan"
+ },
+ {
+  "id": "strange-b-11",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "Number of days رو اگه Number of days بیشتر از ۳۰ بود قفل کن",
+  "want": "?",
+  "note": "field depends on itself"
+ },
+ {
+  "id": "strange-b-14",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Number of days ۲٫۵ یا کمتر بود Replacement colleague لازم نیست",
+  "want": "optional stand_in : days_off<=2.5",
+  "note": "Persian decimal separator; 'ya kamtar' is <="
+ },
+ {
+  "id": "strange-b-21",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Affected parts هم Screen رو داشت هم Water damage رو، Still under warranty غیرفعال بشه",
+  "want": "disabled in_warranty : fault_area has scr & fault_area has liquid",
+  "note": "taglist both; passive disable"
+ },
+ {
+  "id": "strange-b-35",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Category روی Travel بود Delivery address و Invoice address رو مخفی کن",
+  "want": "hide ship_to : category=trv ; hide bill_to : category=trv",
+  "note": "'va' between two targets"
+ },
+ {
+  "id": "strange-b-22",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Affected parts، Battery نداشت Technician note رو مخفی کن",
+  "want": "hide tech_note : !(fault_area has bat)",
+  "note": "negated has"
+ },
+ {
+  "id": "strange-b-13",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Sick leave بود یا Number of days بیشتر از ۲ بود و Manager approved تیک نداشت، Doctor's note number اجباری بشه",
+  "want": "?",
+  "note": "or/and mixed without grouping"
+ },
+ {
+  "id": "strange-b-51",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "جانشین رو فقط وقتی مخفی کن که نیم‌روز تیک نخورده باشه",
+  "want": "hide stand_in : half_day off",
+  "note": "faghat + hide + unticked, must not flip"
+ },
+ {
+  "id": "strange-b-54",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تلفن تیک خورده بود تلفن رو اجباری کن",
+  "want": "?",
+  "note": "target telefon fits two fields"
+ },
+ {
+  "id": "strange-b-95",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "نام سرپرست رو فقط وقتی مخفی کن که سن کمتر از ۱۸ نباشه",
+  "want": "hide guardian : !(age<18)",
+  "note": "faghat + hide + negated comparison"
+ },
+ {
+  "id": "strange-b-40",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Total amount بین 1,000 و 5,000 بود Approval level رو نشون بده",
+  "want": "show level : amount>=1000 & amount<=5000",
+  "note": "between with comma thousands; va belongs to the range"
+ },
+ {
+  "id": "strange-b-16",
+  "set": "strange-tuning",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه First day هفته بعد بود Replacement colleague رو نشون بده",
+  "want": "?",
+  "note": "'next week' cannot be expressed"
+ },
+ {
+  "id": "strange-c-11",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "نه ببخشید منظورم first day نبود last day بود اونو قفل کن وقتی manager approved خورده",
+  "want": "?",
+  "note": "self-correction referring to an earlier message"
+ },
+ {
+  "id": "strange-c-3",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "تا مدیر تایید نکرده first day و last day قفل باشن",
+  "want": "readonly start_on : lead_ok off ; readonly end_on : lead_ok off",
+  "note": "until-not pattern, two targets, checkbox described in Persian"
+ },
+ {
+  "id": "strange-c-4",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "phone رو اجباری کن اگه half day تیک خورده",
+  "want": "?",
+  "note": "phone fits emergency phone and work phone"
+ },
+ {
+  "id": "strange-c-36",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "address رو اجباری کن وقتی hardware بود",
+  "want": "?",
+  "note": "delivery or invoice address"
+ },
+ {
+  "id": "strange-c-86",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه علت مراجعه آسیب دیده گی بود میزان درد رو نشونبده",
+  "want": "show pain : visit_reason=inj",
+  "note": "wrong spaces, glued verb"
+ },
+ {
+  "id": "strange-c-80",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه فوري بود و كارت نبود كد تخفيف رو مخفي كن",
+  "want": "hide discount_code : rush on & pay!=card",
+  "note": "Arabic kaf/yeh, option without field"
+ },
+ {
+  "id": "strange-c-56",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "تأیید مدیر که خورد نــوع مرخصی قفل بشه",
+  "want": "readonly leave_kind : lead_ok on",
+  "note": "kashida, hamza, 'khord' = ticked"
+ },
+ {
+  "id": "strange-c-13",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه تعداد روز بین دو و پنج بود replacement colleague رو نشون بده",
+  "want": "show stand_in : days_off>=2 & days_off<=5",
+  "note": "Persian name for an English label, between = inclusive"
+ },
+ {
+  "id": "strange-c-87",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "میزان درد از هفت به بالا که شد اولویت قفل بشه",
+  "want": "readonly urgency : pain>=7",
+  "note": ">= with 'be bala'"
+ },
+ {
+  "id": "strange-c-95",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "نه ببخشید منظورم سن نبود میزان درد بود",
+  "want": "?",
+  "note": "bare self-correction"
+ },
+ {
+  "id": "strange-c-67",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه فوری رو زده بود تاریخ نیاز اجباری",
+  "want": "required needed_by : rush on",
+  "note": "'zade bud' = ticked"
+ },
+ {
+  "id": "strange-c-7",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه how to reach you روی messenger بود work phone رو مخفی کن",
+  "want": "hide work_phone : reach_by has chat",
+  "note": "checklist needs has, not ="
+ },
+ {
+  "id": "strange-c-12",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "سلام خسته نباشید میشه بگید این فرم چجوری کار میکنه",
+  "want": "?",
+  "note": "question, no rule"
+ },
+ {
+  "id": "strange-c-57",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه مرخصي بدون حقوق بود توضيحات اجباري",
+  "want": "required why : leave_kind=unpaid",
+  "note": "Arabic yeh, no verb"
+ },
+ {
+  "id": "strange-c-96",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه حساسیت پوستی زده باشه و بیمه نداشته باشه نام سرپرست",
+  "want": "?",
+  "note": "no effect stated"
+ },
+ {
+  "id": "strange-c-51",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "تعداد روز اگه از هفت به بالا بود جانشین اجباری بشه",
+  "want": "required stand_in : days_off>=7",
+  "note": "from seven up is >="
+ },
+ {
+  "id": "strange-c-48",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "وقتی catagory نه hardwar بود نه sofware دیگه delivery adress لازم نباشه",
+  "want": "optional ship_to : category!=hw & category!=sw",
+  "note": "typos, neither-nor, 'not needed' = optional"
+ },
+ {
+  "id": "strange-c-5",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "وقتی تیک half day only رو زدم last day دیگه نشون داده نشه",
+  "want": "hide end_on : half_day on",
+  "note": "first person, passive negative = hide"
+ },
+ {
+  "id": "strange-c-17",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "وقتی مشتری قبول کرد estimated cost قفل بشه",
+  "want": "readonly est_cost : quote_ok on",
+  "note": "describes customer accepting the quote"
+ },
+ {
+  "id": "strange-c-24",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه affected parts توش screen یا battery بود problem description اجباری",
+  "want": "required fault_text : fault_area has scr | fault_area has bat",
+  "note": "or over two taglist options"
+ },
+ {
+  "id": "strange-c-68",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "نشانی رو مخفی کن اگه نرم افزار بود",
+  "want": "?",
+  "note": "two address fields"
+ },
+ {
+  "id": "strange-c-6",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه unpaid بود reason اجباری باشه همینطور manager approved",
+  "want": "required why : leave_kind=unpaid ; required lead_ok : leave_kind=unpaid",
+  "note": "second target shares effect and condition via hamintor"
+ },
+ {
+  "id": "strange-c-31",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "pickup time تا وقتی customer accepted the quote تیک نخورده غیرفعال باشه",
+  "want": "disabled pickup_at : quote_ok off",
+  "note": "until-not with disabled"
+ },
+ {
+  "id": "strange-c-44",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "invoice address رو قایم کن مگه اینکه furniture باشه",
+  "want": "show bill_to : category=furn",
+  "note": "hide unless = show; colloquial ghayem"
+ },
+ {
+  "id": "strange-c-46",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "vendor name رو نشون بده اگه supplier already known بله بود",
+  "want": "?",
+  "note": "vendor name field does not exist"
+ },
+ {
+  "id": "strange-c-35",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه this is urgent تیک خورد needed by اجباری بشه ممنون",
+  "want": "required needed_by : rush on",
+  "note": "ends with thanks"
+ },
+ {
+  "id": "strange-c-14",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "emergency phone رو فقط وقتی نشون بده که traveling abroad رو yes زده باشه وگرنه مخفی",
+  "want": "show emg_phone : travel_abroad=y",
+  "note": "otherwise-hide is just show; one-l spelling"
+ },
+ {
+  "id": "strange-c-8",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "leav type که parental شد replacment colleague اجباری",
+  "want": "required stand_in : leave_kind=parental",
+  "note": "typos in English labels, no verb"
+ },
+ {
+  "id": "strange-c-99",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "تا وقتی بیمه دارم تیک نخورده نام بیمه غیرفعال باشه",
+  "want": "disabled insurer : insured off",
+  "note": "label is first-person phrase, until-not"
+ },
+ {
+  "id": "strange-c-97",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه مرد بود بارداری رو نشون نده",
+  "want": "?",
+  "note": "no gender field"
+ },
+ {
+  "id": "strange-c-61",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی استحغاقی نبود تایید مدیر اجباری بشه",
+  "want": "required lead_ok : leave_kind!=vac",
+  "note": "negation, gh/q slip, plain tayid"
+ },
+ {
+  "id": "strange-c-47",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه quantity بیشتر از پنج بود total amount رو ضرب کن تو تعداد",
+  "want": "?",
+  "note": "calculation not possible"
+ },
+ {
+  "id": "strange-c-90",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه گروه خوني ab بود نام بيمه اجباري",
+  "want": "required insurer : blood=ab",
+  "note": "lower-case option, Arabic yeh"
+ },
+ {
+  "id": "strange-c-84",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه کاربر سیگاری بود داروهای فعلی اجباری",
+  "want": "required meds : smoker on",
+  "note": "describes user"
+ },
+ {
+  "id": "strange-c-20",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "note رو مخفی کن اگه urgency لو بود",
+  "want": "?",
+  "note": "customer note or technician note"
+ },
+ {
+  "id": "strange-c-71",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه تعداد حداقل ده تا باشه نظر تایید کننده رو نشون بده",
+  "want": "show approver_remark : qty>=10",
+  "note": "at least, spaced label"
+ },
+ {
+  "id": "strange-c-2",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "number of days اگه بیشتر از سه روز شد replacement colleague باید پر بشه",
+  "want": "required stand_in : days_off>3",
+  "note": "number word, strict >, 'must be filled' = required"
+ },
+ {
+  "id": "strange-c-55",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه راه تماس تلفن توش بود تلفن محل کار رو نشون بده",
+  "want": "show work_phone : reach_by has tel",
+  "note": "telefon as option and as field in one sentence"
+ },
+ {
+  "id": "strange-c-81",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "سلام وقت بخیر یه سوال داشتم کد تخفیف کجا وارد میشه",
+  "want": "?",
+  "note": "question"
+ },
+ {
+  "id": "strange-c-23",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه هزينه بيشتر از ٥٠٠ بود customer accepted the quote اجباري بشه",
+  "want": "required quote_ok : est_cost>500",
+  "note": "Arabic yeh and Arabic digits, cost in Persian"
+ },
+ {
+  "id": "strange-c-34",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "total amount بالای ده هزار که شد justification اجباری بشه",
+  "want": "required justify : amount>10000",
+  "note": "number words, balaye is >"
+ },
+ {
+  "id": "strange-c-60",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "توضیحات رو اجباری کن",
+  "want": "?",
+  "note": "no condition"
+ },
+ {
+  "id": "strange-c-42",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه software بود یا recurring purchase یس بود و amount زیر صد بود justification اختیاری",
+  "want": "?",
+  "note": "or and and mixed, two readings"
+ },
+ {
+  "id": "strange-c-89",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه بارداری بله یا مطمئن نیستم بود داروهای فعلی اجباری بشه در ضمن سیگاری هم نشون داده بشه",
+  "want": "required meds : expecting in y/u ; show smoker : expecting in y/u",
+  "note": "multi-word option, dar zemn second rule"
+ },
+ {
+  "id": "strange-c-26",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه serial number خالی بود still under warranty غیر فعال باشه",
+  "want": "disabled in_warranty : serial_no empty",
+  "note": "empty text, split word gheyr faal"
+ },
+ {
+  "id": "strange-c-59",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "مرخصی تشویقی که بود جانشین نمیخواد",
+  "want": "?",
+  "note": "option does not exist"
+ },
+ {
+  "id": "strange-c-40",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه cost centres هم marketing داشت هم research اون budget holder رو اجباری کن",
+  "want": "required budget_owner : centres has mk & centres has rd",
+  "note": "ham...ham = and over checklist"
+ },
+ {
+  "id": "strange-c-43",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه خرید تکراری بود budget holder رو اجباری کن",
+  "want": "required budget_owner : recurring=y",
+  "note": "radio described in Persian"
+ },
+ {
+  "id": "strange-c-9",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه last day غبل از first day بود reason رو اجباری کن",
+  "want": "required why : end_on before start_on",
+  "note": "date comparison, homophone slip qabl"
+ },
+ {
+  "id": "strange-c-38",
+  "set": "strange-tuning",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "approver comment رو فقط خوندنی کن اگه approval level تیم لید بود",
+  "want": "readonly approver_remark : level=l1",
+  "note": "read-only wording, option in Persian letters"
+ }
+]

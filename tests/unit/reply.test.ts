@@ -1,3 +1,5 @@
+import { unguarded } from '../../src/assistant/about';
+import { holds } from '../../src/assistant/ruleReader';
 import { describe, expect, it } from 'vitest';
 import { openForm, readerFields, sourcesFor } from '../../src/assistant/formFile';
 import { reply } from '../../src/assistant/ask';
@@ -73,5 +75,15 @@ describe('in Persian', () => {
     expect(r.fa).toBe(true);
     expect([a.kind, a.rule.use, a.rule.target, a.rule.body]).toEqual(['rule', 'required', 'reason', 'visa = true']);
     expect(a.rows.map((x: any) => x.result)).toContain('اجباری است');
+  });
+});
+
+describe('a guard against null', () => {
+  it('is not said to people, and means the same', () => {
+    const more = { field: 'days', op: 'gt' as const, value: 3 };
+    expect(unguarded({ and: [{ field: 'days', op: 'filled' }, more] })).toEqual(more);
+    for (const days of [null, 0, 3, 4]) expect(holds({ and: [{ field: 'days', op: 'filled' }, more] }, { days })).toBe(holds(more, { days }));
+    const two = { and: [{ field: 'reason', op: 'filled' as const }, more] };
+    expect(unguarded(two)).toEqual(two);
   });
 });

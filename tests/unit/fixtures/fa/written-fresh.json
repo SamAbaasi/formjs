@@ -1,0 +1,1082 @@
+[
+ {
+  "id": "fresh-0",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه Type of leave روی Sick leave بود، Doctor's note number رو نشون بده و اجباری هم بکن",
+  "want": "show doc_ref : leave_kind=sick ; required doc_ref : leave_kind=sick",
+  "note": "hard: two effects on one target, mixed English labels"
+ },
+ {
+  "id": "fresh-1",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "وقتی تعداد روزها بیشتر از سه تا شد جانشین (Replacement colleague) اجباری بشه",
+  "want": "required stand_in : days_off>3",
+  "note": "hard: number word, Persian paraphrase plus English label in brackets"
+ },
+ {
+  "id": "fresh-2",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "Emergency phone فقط وقتی دیده بشه که Travelling abroad بله باشه، وگرنه مخفی",
+  "want": "show emg_phone : travel_abroad=y",
+  "note": "hard: show-only-when plus vagarna collapses to one show rule"
+ },
+ {
+  "id": "fresh-3",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "تا وقتی مدیر تایید نکرده، فیلد Last day قفل باشه",
+  "want": "readonly end_on : !(lead_ok on)",
+  "note": "hard: until-not-yet pattern, checkbox named by paraphrase"
+ },
+ {
+  "id": "fresh-4",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگر مرخصی از نوع Vacation یا Parental باشد و تعداد روز از ۱۰ به بالا، Reason الزامی است.",
+  "want": "required why : leave_kind in vac/parental & days_off>=10",
+  "note": "hard: formal, option list plus 'az 10 be bala' is >="
+ },
+ {
+  "id": "fresh-5",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "reason رو مخفی کن مگر اینکه half day تیک خورده باشه",
+  "want": "show why : half_day on",
+  "note": "hard: hide-unless becomes show, lowercase labels"
+ },
+ {
+  "id": "fresh-6",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه تعداد روز بین ٢ و ٥ بود Replacement colleague رو نشون بده؛ اگه هم Messenger جزو راههای تماس بود Work phone اختیاری بشه",
+  "want": "show stand_in : days_off>=2 & days_off<=5 ; optional work_phone : reach_by has chat",
+  "note": "hard: two rules, Arabic digits, range, missing half-space, checklist has"
+ },
+ {
+  "id": "fresh-7",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "تلفن رو اجباری کن اگه سفر خارجی داره",
+  "want": "?",
+  "note": "trap: 'telefon' fits emg_phone and work_phone"
+ },
+ {
+  "id": "fresh-8",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه Travelling abroad نه بود، Emergency phone رو غیرفعال کن",
+  "want": "disabled emg_phone : travel_abroad=n",
+  "note": "trap: 'na' is the No option of a radio, not a negation of the sentence"
+ },
+ {
+  "id": "fresh-9",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه راه تماس فقط Email بود Work phone رو مخفی کن",
+  "want": "hide work_phone : reach_by has mail & !(reach_by has tel) & !(reach_by has chat)",
+  "note": "trap: 'faghat' on a checklist means mail and none of the others"
+ },
+ {
+  "id": "fresh-10",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه نوع مرخصی هم Sick leave بود هم Unpaid، Doctor's note number رو اجباری کن",
+  "want": "?",
+  "note": "trap: ham...ham on a single-choice select is impossible"
+ },
+ {
+  "id": "fresh-11",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "Reason رو نشون بده اگه Reason خالی نبود",
+  "want": "?",
+  "note": "trap: field depends on itself"
+ },
+ {
+  "id": "fresh-12",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه Number of days تا ۳ بود نیازی به Replacement colleague نیست، اختیاریش کن",
+  "want": "optional stand_in : days_off<=3",
+  "note": "trap: 'ta 3' is up to 3 (<=), not a range and not <"
+ },
+ {
+  "id": "fresh-13",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه نوع مرخصی Sick leave بود و Half day only تیک داشت یا Number of days بیشتر از ۵ بود Reason اجباری بشه",
+  "want": "?",
+  "note": "trap: and/or mixed with no grouping"
+ },
+ {
+  "id": "fresh-14",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "سلام، خسته نباشید. این فرم رو کی طراحی کرده؟",
+  "want": "?",
+  "note": "odd: greeting and a question, no rule"
+ },
+ {
+  "id": "fresh-15",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "age leave type sick bood doctor's note number ro neshun bede",
+  "want": "show doc_ref : leave_kind=sick",
+  "note": "odd: Persian in Latin letters, clear rule"
+ },
+ {
+  "id": "fresh-16",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "تعداد روزها رو خودکار از روی First day و Last day حساب کن",
+  "want": "?",
+  "note": "odd: asks for a calculation, rules cannot do it"
+ },
+ {
+  "id": "fresh-17",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "بی‌زحمت اگه امکانش هست و زحمتی نیست، لطف کنید هر وقت Unpaid انتخاب شد فیلد Manager approved رو غیرفعال کنید، ممنون میشم",
+  "want": "disabled lead_ok : leave_kind=unpaid",
+  "note": "odd: heavy politeness around a clear rule, option named without its field"
+ },
+ {
+  "id": "fresh-18",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "half day ک تیک خورد last day بره قایم شه",
+  "want": "hide end_on : half_day on",
+  "note": "odd: text-message style, slang for hide"
+ },
+ {
+  "id": "fresh-19",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "leave",
+  "text": "اگه Last day قبل از First day بود خطا بده",
+  "want": "?",
+  "note": "odd: wants an error message / validation, not a rule effect"
+ },
+ {
+  "id": "fresh-20",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگر Device روی Something else بود، Other device name را نمایش بده و الزامی کن؛ در غیر این صورت پنهان باشد.",
+  "want": "show other_device : device_type=other ; required other_device : device_type=other",
+  "note": "hard: formal, show+required, otherwise-hidden folds into show"
+ },
+ {
+  "id": "fresh-21",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "هزینه تخمینی بالای پانصد شد، تیک Customer accepted the quote اجباری بشه",
+  "want": "required quote_ok : est_cost>500",
+  "note": "hard: number word, no 'if' word, Persian paraphrase of Estimated cost"
+ },
+ {
+  "id": "fresh-22",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه دستگاه لپتاپ یا پرینتر بود و هنوز گارانتی داشت Estimated cost رو مخفی کن",
+  "want": "hide est_cost : device_type in lap/prn & in_warranty on",
+  "note": "hard: options in Persian transliteration, missing half-space, clear or-then-and grouping"
+ },
+ {
+  "id": "fresh-23",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "Technician note قفل بمونه تا وقتی که Serial number پر نشده",
+  "want": "readonly tech_note : !(serial_no filled)",
+  "note": "hard: until-not-filled, effect first"
+ },
+ {
+  "id": "fresh-24",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "وقتی Water damage توی Affected parts هست Problem description اجباریه، وقتی هم Urgency روی Urgent ـه Pickup time اجباری",
+  "want": "required fault_text : fault_area has liquid ; required pickup_at : urgency=urg",
+  "note": "hard: two rules in one message, taglist has, colloquial copula"
+ },
+ {
+  "id": "fresh-25",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "Serial number را غیرفعال کن مگر اینکه Device یکی از Laptop، Phone یا Printer باشد",
+  "want": "enable serial_no : device_type in lap/ph/prn",
+  "note": "hard: disabled-unless becomes enable, list of three options"
+ },
+ {
+  "id": "fresh-26",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه زمان تحویل (Pickup time) هنوز نرسیده و تو آینده‌ست، Customer note رو نشون بده",
+  "want": "show cust_note : pickup_at future",
+  "note": "hard: date in the future said two ways, one condition only"
+ },
+ {
+  "id": "fresh-27",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه دستگاه نه Laptop بود نه Phone، Serial number اختیاری بشه",
+  "want": "optional serial_no : !(device_type in lap/ph)",
+  "note": "trap: na...na means neither; same as device_type!=lap & device_type!=ph"
+ },
+ {
+  "id": "fresh-28",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "نوت رو فقط‌خواندنی کن وقتی Customer accepted the quote تیک خورد",
+  "want": "?",
+  "note": "trap: 'note' fits cust_note and tech_note"
+ },
+ {
+  "id": "fresh-29",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه Device روی Urgent بود Pickup time رو اجباری کن",
+  "want": "?",
+  "note": "trap: Urgent is an option of Urgency, not of Device"
+ },
+ {
+  "id": "fresh-30",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "Estimated cost رو فقط وقتی مخفی نکن که دستگاه گارانتی نداشته باشه",
+  "want": "show est_cost : in_warranty off",
+  "note": "trap: 'do not hide only when not under warranty' is show when unticked"
+ },
+ {
+  "id": "fresh-31",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه Estimated cost بیشتر از ۱۰۰ و کمتر از ۵۰ بود Technician note اجباری بشه",
+  "want": "?",
+  "note": "trap: condition can never be true"
+ },
+ {
+  "id": "fresh-32",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "اگه Screen و Battery همزمان جزو Affected parts بودن، Technician note اجباری بشه",
+  "want": "required tech_note : fault_area has scr & fault_area has bat",
+  "note": "trap: hamzaman on a multi-value taglist is possible, both must be present"
+ },
+ {
+  "id": "fresh-33",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "Problem description همیشه باید پر بشه، اجباریش کن",
+  "want": "?",
+  "note": "trap: no condition given ('always')"
+ },
+ {
+  "id": "fresh-34",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "میشه Estimated cost رو قرمز کنی وقتی از هزار بیشتر شد؟",
+  "want": "?",
+  "note": "odd: colours are not possible"
+ },
+ {
+  "id": "fresh-35",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "salam, age warranty dasht est cost ro hide kon lotfan",
+  "want": "hide est_cost : in_warranty on",
+  "note": "odd: Latin-letter Persian mixed with English words, clear rule"
+ },
+ {
+  "id": "fresh-36",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "Customer note، اگه Urgency روی Low بود، مخفی بشه بهتره",
+  "want": "hide cust_note : urgency=lo",
+  "note": "odd: target first, condition in the middle, soft wording"
+ },
+ {
+  "id": "fresh-37",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "چند تا فیلد میتونم به این فرم اضافه کنم؟",
+  "want": "?",
+  "note": "odd: question about the tool, no rule"
+ },
+ {
+  "id": "fresh-38",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "سلام وقت بخیر، ی سوال: quote ک تایید شد est cost دیگ عوض نشه",
+  "want": "readonly est_cost : quote_ok on",
+  "note": "odd: text-message spelling, 'should not change any more' is readonly"
+ },
+ {
+  "id": "fresh-39",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "repair",
+  "text": "پیش‌فرض Urgency رو بذار روی Normal",
+  "want": "?",
+  "note": "odd: default values are not possible"
+ },
+ {
+  "id": "fresh-40",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگر Total amount از ۵۰۰۰ بیشتر بود، Justification اجباری شود و Approver comment هم نمایش داده شود.",
+  "want": "required justify : amount>5000 ; show approver_remark : amount>5000",
+  "note": "hard: one condition, two targets with different effects"
+ },
+ {
+  "id": "fresh-41",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "وقتی Category روی Travel هست Delivery address رو قایم کن",
+  "want": "hide ship_to : category=trv",
+  "note": "hard: colloquial 'ghayem kon' for hide"
+ },
+ {
+  "id": "fresh-42",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Quantity حداقل ده تا بود یا This is urgent تیک خورده بود، Budget holder اجباری بشه",
+  "want": "required budget_owner : qty>=10 | rush on",
+  "note": "hard: number word with hadeaghal (>=), simple or"
+ },
+ {
+  "id": "fresh-43",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "Approver comment تا وقتی Approval level انتخاب نشده قفل باشه",
+  "want": "readonly approver_remark : !(level filled)",
+  "note": "hard: until-not-chosen on a radio"
+ },
+ {
+  "id": "fresh-44",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه سطح تایید Department head یا Director بود و مبلغ کل هم حداقل ۱۰۰۰ بود، Budget holder رو اجباری کن",
+  "want": "required budget_owner : level in l2/l3 & amount>=1000",
+  "note": "hard: Persian paraphrases of English labels, or inside and with 'ham'"
+ },
+ {
+  "id": "fresh-45",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "Invoice address رو نشون بده اگه Marketing تو Cost centres تیک خورده، وگرنه نه",
+  "want": "show bill_to : centres has mk",
+  "note": "hard: checklist has, trailing 'vagarna na' adds nothing"
+ },
+ {
+  "id": "fresh-46",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "در صورتی که خرید تکراری (Recurring purchase = Yes) باشد و دسته‌بندی Software، فیلد Needed by اختیاری است",
+  "want": "optional needed_by : recurring=y & category=sw",
+  "note": "hard: formal, verb dropped in second clause, optional effect"
+ },
+ {
+  "id": "fresh-47",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Supplier already known خیر بود Justification اجباری بشه",
+  "want": "required justify : known_vendor=n",
+  "note": "trap: 'kheyr' is the No option, not a negated sentence"
+ },
+ {
+  "id": "fresh-48",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "آدرس رو اجباری کن وقتی Category سخت‌افزاره",
+  "want": "?",
+  "note": "trap: 'address' fits ship_to and bill_to"
+ },
+ {
+  "id": "fresh-49",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Yes بود Budget holder رو نشون بده",
+  "want": "?",
+  "note": "trap: Yes belongs to both known_vendor and recurring, field not named"
+ },
+ {
+  "id": "fresh-50",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Total amount بزرگ‌تر یا مساوی صفر بود یا کمتر از صفر، Justification رو نشون بده",
+  "want": "?",
+  "note": "trap: condition is always true"
+ },
+ {
+  "id": "fresh-51",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه نه Marketing تیک داشت نه Operations، Budget holder رو اجباری کن",
+  "want": "required budget_owner : !(centres has mk) & !(centres has ops)",
+  "note": "trap: na...na on a checklist, neither ticked"
+ },
+ {
+  "id": "fresh-52",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "Delivery address اجباری: Category=Furniture یا Category=Travel و Quantity>1",
+  "want": "?",
+  "note": "trap: or/and mixed without grouping, shorthand style"
+ },
+ {
+  "id": "fresh-53",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "مبلغ کل رو ضربدر تعداد کن بذار تو یه فیلد جدید",
+  "want": "?",
+  "note": "odd: calculation and a new field, impossible"
+ },
+ {
+  "id": "fresh-54",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "دستت درد نکنه، عالی شد!",
+  "want": "?",
+  "note": "odd: thanks, chit-chat"
+ },
+ {
+  "id": "fresh-55",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "ببخشید مزاحم میشم، اگر برایتان مقدور است لطفاً ترتیبی بدهید که هرگاه This is urgent علامت خورد، Needed by الزامی گردد. با سپاس فراوان",
+  "want": "required needed_by : rush on",
+  "note": "odd: very polite formal wrapping around a clear rule"
+ },
+ {
+  "id": "fresh-56",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "vaghti category travel shod delivery address o invoice address ro ghayem kon",
+  "want": "hide ship_to : category=trv ; hide bill_to : category=trv",
+  "note": "odd: Latin-letter Persian, two targets joined by 'o'"
+ },
+ {
+  "id": "fresh-57",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Total amount منفی بود نذار فرم ثبت بشه",
+  "want": "?",
+  "note": "odd: blocking submit / validation is not possible"
+ },
+ {
+  "id": "fresh-58",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "rush تیک خورد => level اجباری شه لطفا",
+  "want": "required level : rush on",
+  "note": "odd: arrow shorthand, field keys used instead of labels"
+ },
+ {
+  "id": "fresh-59",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "buy",
+  "text": "اگه Recurring purchase بله بود نشون بده Budget holder رو",
+  "want": "show budget_owner : recurring=y",
+  "note": "odd: verb before object, effect in the middle"
+ },
+ {
+  "id": "fresh-60",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "شماره گواهی پزشک فقط برای مرخصی استعلاجی لازمه؛ همون موقع نشونش بده و اجباریش کن",
+  "want": "show doc_ref : leave_kind=sick ; required doc_ref : leave_kind=sick",
+  "note": "hard: condition stated as a fact first, then pronoun effects"
+ },
+ {
+  "id": "fresh-61",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگر تعداد روز از هفت روز بیشتر شد جانشین باید حتما مشخص بشه",
+  "want": "required stand_in : days_off>7",
+  "note": "hard: number word, 'must be specified' means required"
+ },
+ {
+  "id": "fresh-62",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "تا وقتی که تأیید مدیر تیک نخورده، تاریخ شروع و تاریخ پایان غیرقابل ویرایش باشن",
+  "want": "readonly start_on : !(lead_ok on) ; readonly end_on : !(lead_ok on)",
+  "note": "hard: until-not, two targets, 'not editable' is readonly"
+ },
+ {
+  "id": "fresh-63",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی ساعتی بود تعداد روز رو مخفی کن و نیم روز رو هم غیرفعال",
+  "want": "hide days_off : leave_kind=hourly ; disabled half_day : leave_kind=hourly",
+  "note": "hard: two different effects, missing half-space in nim-rooz, verb dropped"
+ },
+ {
+  "id": "fresh-64",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "تلفن اضطراری را پنهان کن مگر اینکه سفر خارج از کشور «بله» باشد یا تعداد روز دست‌کم ۱۵ باشد.",
+  "want": "show emg_phone : abroad=y | days_off>=15",
+  "note": "hard: hide-unless with an or, dast-e-kam is >="
+ },
+ {
+  "id": "fresh-65",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه مرخصی بدون حقوق یا استحقاقی بود و تعداد روز بین ٣ تا ١٠ بود، توضیحات اجباری بشه",
+  "want": "required why : leave_kind in unpaid/vac & days_off>=3 & days_off<=10",
+  "note": "hard: option list, Arabic digits, inclusive range"
+ },
+ {
+  "id": "fresh-66",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "در صورتی که تاریخ پایان قبل از تاریخ شروع باشد، توضیحات الزامی شود",
+  "want": "required why : end_on before start_on",
+  "note": "hard: formal, comparison of two date fields"
+ },
+ {
+  "id": "fresh-67",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه سفر خارج از کشور خیر بود تلفن اضطراری رو مخفی کن",
+  "want": "hide emg_phone : abroad=n",
+  "note": "trap: 'kheyr' is an option value of the radio"
+ },
+ {
+  "id": "fresh-68",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی ایمیل بود جانشین رو مخفی کن",
+  "want": "?",
+  "note": "trap: 'email' is an option of reach_by, not of leave_kind"
+ },
+ {
+  "id": "fresh-69",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه هم تلفن هم ایمیل تو راه تماس تیک خورده بود، تلفن محل کار رو اجباری کن",
+  "want": "required work_phone : reach_by has tel & reach_by has mail",
+  "note": "trap: ham...ham on a checklist is fine (both ticked); 'telefon' here is the option, target is named fully"
+ },
+ {
+  "id": "fresh-70",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "جانشین رو نشون نده، مگر وقتی که نیم‌روز تیک نخورده",
+  "want": "show stand_in : half_day off",
+  "note": "trap: negated effect plus unless plus negated checkbox"
+ },
+ {
+  "id": "fresh-71",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "نیم‌روز رو غیرفعال کن اگه نیم‌روز تیک خورده",
+  "want": "?",
+  "note": "trap: field depends on itself"
+ },
+ {
+  "id": "fresh-72",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی استعلاجی نبود یا بود، شماره گواهی پزشک اجباری بشه",
+  "want": "?",
+  "note": "trap: 'was not or was' is always true, effectively no condition"
+ },
+ {
+  "id": "fresh-73",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "امروز چندمه؟",
+  "want": "?",
+  "note": "odd: unrelated question"
+ },
+ {
+  "id": "fresh-74",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "تعداد روز نباید از ۳۰ بیشتر بشه",
+  "want": "?",
+  "note": "odd: value validation, not possible"
+ },
+ {
+  "id": "fresh-75",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "age safar kharej az keshvar bale bood telefon ezterari ejbari beshe",
+  "want": "required emg_phone : abroad=y",
+  "note": "odd: Persian in Latin letters, clear rule"
+ },
+ {
+  "id": "fresh-76",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "سلام، روزتون بخیر. اگر زحمتی نیست، خواهشمندم در صورتی که نیم‌روز انتخاب شده باشد تاریخ پایان را از دید کاربر پنهان فرمایید. پیشاپیش سپاسگزارم.",
+  "want": "hide end_on : half_day on",
+  "note": "odd: heavy formal politeness around a clear rule"
+ },
+ {
+  "id": "fresh-77",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "وقتی فرم ثبت شد به مدیر ایمیل بزن",
+  "want": "?",
+  "note": "odd: sending email is not a rule; 'email' is not the checklist option here"
+ },
+ {
+  "id": "fresh-78",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "استعلاجی = گواهی پزشک اجباری",
+  "want": "required doc_ref : leave_kind=sick",
+  "note": "odd: telegraphic note style with equals sign, shortened label"
+ },
+ {
+  "id": "fresh-79",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "morakhasi",
+  "text": "نظرت چیه توضیحات رو کلا برداریم؟",
+  "want": "?",
+  "note": "odd: asks an opinion about deleting a field, no rule"
+ },
+ {
+  "id": "fresh-80",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه روش پرداخت اقساطی بود، نظر تأییدکننده رو نشون بده و دلیل خرید رو هم اجباری کن",
+  "want": "show approver_remark : pay=inst ; required justify : pay=inst",
+  "note": "hard: one condition, two targets, two effects"
+ },
+ {
+  "id": "fresh-81",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "مبلغ کل که از دو میلیون رد شد دلیل خرید باید پر بشه",
+  "want": "required justify : amount>2000000",
+  "note": "hard: number words for a large number, 'rad shod' is >, 'must be filled' is required"
+ },
+ {
+  "id": "fresh-82",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "کد تخفیف غیرفعال باشه مگر اینکه روش پرداخت نقدی یا کارت باشه",
+  "want": "enable discount_code : pay in cash/card",
+  "note": "hard: disabled-unless becomes enable, two options"
+ },
+ {
+  "id": "fresh-83",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگر دسته‌بندی سفر نبود و تعداد حداکثر ۵ عدد بود، نشانی تحویل اجباری شود.",
+  "want": "required ship_to : category!=trv & qty<=5",
+  "note": "hard: negated option plus hadeaksar (<=), formal"
+ },
+ {
+  "id": "fresh-84",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "تا وقتی دسته بندی انتخاب نشده مبلغ کل قفل بمونه",
+  "want": "readonly amount : !(category filled)",
+  "note": "hard: until-not-chosen, missing half-space in label"
+ },
+ {
+  "id": "fresh-85",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "وقتی بسته‌بندی هدیه تیک خورده نشانی صورت‌حساب رو نشون بده؛ واحد پژوهش هم اگه انتخاب شده بود نظر تأییدکننده اجباری بشه",
+  "want": "show bill_to : gift on ; required approver_remark : centres has rd",
+  "note": "hard: two independent rules, checklist option named as 'vahed-e pazhuhesh'"
+ },
+ {
+  "id": "fresh-86",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "نشانی رو اجباری کن اگه فوری تیک خورده",
+  "want": "?",
+  "note": "trap: 'neshani' fits ship_to and bill_to"
+ },
+ {
+  "id": "fresh-87",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه واحدها فقط فروش بود کد تخفیف رو نشون بده",
+  "want": "show discount_code : centres has sales & !(centres has rd) & !(centres has sup)",
+  "note": "trap: 'faghat' on a checklist, sales and no other unit"
+ },
+ {
+  "id": "fresh-88",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "پرداخت نقدی و اقساطی همزمان بود → کد تخفیف مخفی",
+  "want": "?",
+  "note": "trap: hamzaman on a single-choice radio is impossible"
+ },
+ {
+  "id": "fresh-89",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه تعداد تا ۱۰ تا بود بسته‌بندی هدیه رو فعال کن",
+  "want": "enable gift : qty<=10",
+  "note": "trap: 'ta 10' is up to 10 (<=); the second 'ta' is a counter word"
+ },
+ {
+  "id": "fresh-90",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه فوری نه، تاریخ نیاز رو اختیاری کن",
+  "want": "optional needed_by : rush off",
+  "note": "trap: bare 'na' after a checkbox name means unticked"
+ },
+ {
+  "id": "fresh-91",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه دسته‌بندی سخت‌افزار یا نرم‌افزار بود و مبلغ کل بالای ۱۰۰۰ یا فوری تیک داشت دلیل خرید اجباری",
+  "want": "?",
+  "note": "trap: or/and/or chain, last 'or' has two readings"
+ },
+ {
+  "id": "fresh-92",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه کد ملی خالی بود نشانی تحویل رو قفل کن",
+  "want": "?",
+  "note": "trap: 'code melli' does not exist; a careless match would pick discount_code"
+ },
+ {
+  "id": "fresh-93",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "تخفیف ده درصدی رو خودت از مبلغ کل کم کن",
+  "want": "?",
+  "note": "odd: calculation, not possible"
+ },
+ {
+  "id": "fresh-94",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "مرسی، فعلا کاری ندارم",
+  "want": "?",
+  "note": "odd: chit-chat"
+ },
+ {
+  "id": "fresh-95",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "age ravesh pardakht naghdi bood code takhfif ro neshoon bede",
+  "want": "show discount_code : pay=cash",
+  "note": "odd: Persian in Latin letters, clear rule"
+ },
+ {
+  "id": "fresh-96",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "فوری ک تیک خورد تاریخ نیاز اجباری شه",
+  "want": "required needed_by : rush on",
+  "note": "odd: text-message spelling"
+ },
+ {
+  "id": "fresh-97",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "نشانی تحویل رو، هر وقت دسته‌بندی سفر بود، لطفاً مخفی کنید",
+  "want": "hide ship_to : category=trv",
+  "note": "odd: condition inserted between target and effect"
+ },
+ {
+  "id": "fresh-98",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "این قانون‌ها رو کجا ذخیره می‌کنی؟",
+  "want": "?",
+  "note": "odd: question about the tool"
+ },
+ {
+  "id": "fresh-99",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "kharid",
+  "text": "اگه مبلغ کل بالای ۵۰۰ بود یه پیام هشدار نشون بده",
+  "want": "?",
+  "note": "odd: has 'show' and a condition but wants a warning message, not a field"
+ },
+ {
+  "id": "fresh-100",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه سن زیر ۱۸ بود نام سرپرست رو نشون بده و اجباری کن",
+  "want": "show guardian : age<18 ; required guardian : age<18",
+  "note": "hard: 'zir' is <, two effects"
+ },
+ {
+  "id": "fresh-101",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "نام بیمه رو مخفی کن مگر اینکه «بیمه دارم» تیک خورده باشه",
+  "want": "show insurer : insured on",
+  "note": "hard: hide-unless, two labels that both contain 'bime'"
+ },
+ {
+  "id": "fresh-102",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگر علت مراجعه آسیب‌دیدگی یا پیگیری باشد و میزان درد از هفت به بالا، اولویت الزامی شود.",
+  "want": "required urgency : visit_reason in inj/fu & pain>=7",
+  "note": "hard: formal, option list, number word with 'be bala' (>=)"
+ },
+ {
+  "id": "fresh-103",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "وقتی تب یا سرفه جزو علائم بود داروهای فعلی اجباری بشه",
+  "want": "required meds : symptoms has fever | symptoms has cough",
+  "note": "hard: or over two checklist options"
+ },
+ {
+  "id": "fresh-104",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "بارداری رو فقط وقتی نشون بده که سن بین ۱۵ و ۵۰ باشه، وگرنه مخفی بمونه",
+  "want": "show expecting : age>=15 & age<=50",
+  "note": "hard: range, 'faghat vaghti' here is just show-when, vagarna folds in"
+ },
+ {
+  "id": "fresh-105",
+  "set": "fresh-hard",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "تا وقتی که سن وارد نشده، میزان درد و گروه خونی قفل باشن",
+  "want": "readonly pain : !(age filled) ; readonly blood : !(age filled)",
+  "note": "hard: until-not-entered, two targets"
+ },
+ {
+  "id": "fresh-106",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه بارداری خیر نبود داروهای فعلی اجباری بشه",
+  "want": "required meds : expecting!=n",
+  "note": "trap: 'not No' on a three-option radio is !=n, not =y"
+ },
+ {
+  "id": "fresh-107",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "تلفن رو اجباری کن اگه سن بالای ۶۵ بود",
+  "want": "?",
+  "note": "trap: 'telefon' fits home_phone and mobile_phone"
+ },
+ {
+  "id": "fresh-108",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه اینطور نبود که بیمه نداشته باشه، نام بیمه اجباری بشه",
+  "want": "required insurer : insured on",
+  "note": "trap: double negation, means insured is ticked"
+ },
+ {
+  "id": "fresh-109",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "برای سن تا ۱۲ سال، نام سرپرست اجباریه",
+  "want": "required guardian : age<=12",
+  "note": "trap: 'ta 12' is up to 12 (<=), no 'if' word"
+ },
+ {
+  "id": "fresh-110",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه گروه خونی A و B بود داروهای فعلی رو اجباری کن",
+  "want": "?",
+  "note": "trap: single-choice cannot be A and B; could mean AB or A-or-B, must ask"
+ },
+ {
+  "id": "fresh-111",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "میزان درد رو مخفی کن اگه علت مراجعه واکسن بود، اولویت رو هم همینطور",
+  "want": "hide pain : visit_reason=vax ; hide urgency : visit_reason=vax",
+  "note": "trap: 'this one too, likewise' adds a second target, not a second condition"
+ },
+ {
+  "id": "fresh-112",
+  "set": "fresh-trap",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه سیگاری نیست علائم رو اختیاری کن، نه اجباری",
+  "want": "optional symptoms : smoker off",
+  "note": "trap: trailing 'na ejbari' is emphasis, not a second rule or a negation of the effect"
+ },
+ {
+  "id": "fresh-113",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "سرم خیلی درد می‌کنه، به نظرت چی بخورم؟",
+  "want": "?",
+  "note": "odd: chit-chat that contains 'dard', no rule"
+ },
+ {
+  "id": "fresh-114",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "سن نباید منفی باشه، چکش کن",
+  "want": "?",
+  "note": "odd: validation, not possible"
+ },
+ {
+  "id": "fresh-115",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "age bime dasht esme bime ro ejbari kon",
+  "want": "required insurer : insured on",
+  "note": "odd: Persian in Latin letters, 'bime' used for checkbox then for text field"
+ },
+ {
+  "id": "fresh-116",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "با عرض سلام و احترام، استدعا دارم چنانچه مراجعه‌کننده سیگاری بود، فیلد داروهای فعلی اجباری گردد. با تشکر",
+  "want": "required meds : smoker on",
+  "note": "odd: bureaucratic politeness around a clear rule"
+ },
+ {
+  "id": "fresh-117",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "واکسن ک بود علائم نمیخاد، قایمش کن",
+  "want": "hide symptoms : visit_reason=vax",
+  "note": "odd: text-message spelling, option named without its field, pronoun target"
+ },
+ {
+  "id": "fresh-118",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "این فرم به کدوم دکتر می‌رسه؟",
+  "want": "?",
+  "note": "odd: question, no rule"
+ },
+ {
+  "id": "fresh-119",
+  "set": "fresh-odd",
+  "cat": "fresh",
+  "form": "darmangah",
+  "text": "اگه میزان درد ۱۰ بود پس‌زمینه رو قرمز کن",
+  "want": "?",
+  "note": "odd: has a valid condition but asks for a colour, not possible"
+ }
+]

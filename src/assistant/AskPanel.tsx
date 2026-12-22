@@ -8,15 +8,15 @@ import { renderMarkdown, routeLinks } from '../markdown';
 import { USES, buildPrompt } from '../feel/playground';
 import { reply, type Answer, type Link as PageLink, type Said } from './ask';
 import { plain } from './about';
-import { addRules, addStep, openedForm, undoLast } from './work';
+import { addRules, openedForm, undoLast } from './work';
 import { rulesIn, type OpenForm } from './formFile';
 import type { AnswerRule } from './roundTrip';
 import type { Talk } from './talk';
 import { TEXT } from './persian';
 import { looksLikeRule } from './rules';
 import { formAtHand, sendToPlayground } from './bridge';
-import { startersFor } from './hints';
-import { Mic } from './Mic';
+import { starterFa, startersFor } from './hints';
+import { guessLang, Mic } from './Mic';
 import { Copy } from './Copy';
 import FormRules from './FormRules';
 import './ask.css';
@@ -31,6 +31,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   const { go, path } = useRouter();
   const [turns, setTurns] = useState<Turn[]>(history);
   const [q, setQ] = useState('');
+  const [persianToo] = useState(() => guessLang('') === 'fa');
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState(start || lastTab);
   const [big, setBig] = useState(lastBig);
@@ -93,6 +94,8 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
             <p>Tell me what a field should do, and go on from there: “also when …”, “the same for the phone”, “undo”. Paste a FEEL expression and I check it. Or ask about Form.js: I answer from this guide, with the page.</p>
             <p className="small">{form ? `I can see ${form.label}: ${form.fields.slice(0, 5).map((f) => f.key).join(', ')}${form.fields.length > 5 ? '…' : ''}.` : 'Open a form in the Studio or the FEEL page and I use its fields.'} I am not a language model: I do not make things up, but I miss some questions.</p>
             {startersFor(path, form).map((s) => <button key={s} type="button" className="ask-chip" onClick={() => send(s, form)}>{s}</button>)}
+            {persianToo && <p className="small" dir="rtl" lang="fa" data-testid="ask-fa">فارسی هم می‌توانید بنویسید. اگر فرمتان باز باشد، قانون را می‌سازم و به فارسی جواب می‌دهم. متن‌های راهنما به انگلیسی است.</p>}
+            {persianToo && starterFa(form) && <button type="button" className="ask-chip" dir="rtl" lang="fa" onClick={() => send(starterFa(form)!, form)}>{starterFa(form)}</button>}
           </div>
         )}
         {turns.map((t, i) => (
@@ -119,17 +122,13 @@ async function act({ a, talk, fa }: Said, before: Talk): Promise<Turned> {
   if (a.kind === 'undo') {
     const did = undoLast();
     if (did) return { a: { kind: 'say', md: `Taken back: ${plain(did)}` }, talk };
-    return { a: { kind: 'say', md: before.rules.length ? 'Forgotten. Tell me the next rule.' : 'There is nothing to take back.' }, talk: { rules: [] } };
+    return { a: { kind: 'say', md: before.rules.length || before.value ? 'Forgotten. Tell me the next rule.' : 'There is nothing to take back.' }, talk: { rules: [] } };
   }
   if (a.kind !== 'add') return { a, talk };
   if (before.value) {
-    const form = openedForm();
-    const v = before.value;
-    const { applyRule, checkRule } = await import('./roundTrip');
-    const card = form && checkRule(form, v.at, v.property, v.expression);
-    if (!form || !card || 'skip' in card || card.status === 'stop') return { a: { kind: 'say', md: form ? 'This rule does not fit the form any more. Say it again.' : 'Open your form first. Then I can put the rule in it, and you can download it.' }, talk };
-    if (card.existing === card.expression) return { a: { kind: 'say', md: 'This rule is in your form already.' }, talk };
-    return { a: { kind: 'added', did: [v.say], form: form.name, steps: addStep(applyRule(form, card), v.say) }, talk };
+    const done = (await import('./valueRule')).addValue(before.value);
+    if ('no' in done) return { a: { kind: 'say', md: { form: 'Open your form first. Then I can put the rule in it, and you can download it.', fit: 'This rule does not fit the form any more. Say it again.', new: 'This rule is in your form already.' }[done.no] }, talk };
+    return { a: { kind: 'added', did: [before.value.say], ...done }, talk };
   }
   const done = addRules(before.rules, a.existing);
   if (done.ok) return { a: { kind: 'added', did: done.did, form: done.form, steps: done.steps }, talk };

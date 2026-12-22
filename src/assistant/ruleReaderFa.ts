@@ -218,10 +218,10 @@ const MSG = {
   logic: '«و» و «یا» با هم آمده‌اند و این جمله دو جور خوانده می‌شود. با ویرگول یا پرانتز بگویید کدام‌ها با هم هستند.',
   two: 'این جمله دو جور خوانده می‌شود: معلوم نیست شرط کجا تمام می‌شود. بین شرط و کار یک ویرگول بگذارید.',
   never: 'این شرط هیچ‌وقت درست نمی‌شود (مثلا یک فیلد هم‌زمان دو مقدار داشته باشد، یا بازه‌ای که سر و ته آن جابه‌جاست).',
-  always: 'این شرط همیشه درست است و قاعده به چیزی وابسته نمی‌شود. منظورتان همین است؟',
-  self: (f: string) => `${q(f)} هم در شرط آمده و هم قاعده روی خودش است. یک فیلد نمی‌تواند به مقدار خودش وابسته باشد.`,
+  always: 'این شرط همیشه درست است و قانون به چیزی وابسته نمی‌شود. منظورتان همین است؟',
+  self: (f: string) => `${q(f)} هم در شرط آمده و هم قانون روی خودش است. یک فیلد نمی‌تواند به مقدار خودش وابسته باشد.`,
   clash: 'برای یک فیلد دو کار ضد هم خواسته شده است. کدام را می‌خواهید؟',
-  question: 'این بیشتر شبیه سؤال یا گفت‌وگوست تا قاعده. قاعده می‌گوید برای یک فیلد چه اتفاقی بیفتد و چه وقت؛ مثلا «اگر اولویت زیاد بود، توضیحات را اجباری کن».',
+  question: 'این بیشتر شبیه سؤال یا گفت‌وگوست تا قانون. قانون می‌گوید برای یک فیلد چه اتفاقی بیفتد و چه وقت؛ مثلا «اگر اولویت زیاد بود، توضیحات را اجباری کن».',
   latin: 'فارسی با حروف انگلیسی را مطمئن نمی‌خوانم. لطفا با حروف فارسی یا به انگلیسی بنویسید.',
   until: 'معلوم نیست منظور «تا وقتی که این‌طور هست» است یا «تا وقتی که این‌طور بشود». با «وقتی» یا «مگر اینکه» بنویسید.',
   empty: 'بنویسید چه اتفاقی برای کدام فیلد بیفتد و چه وقت.',
@@ -690,7 +690,7 @@ class Fa {
         // «اجباری کن توضیحات رو»: the field after the verb
         const late = full() && !cur.targets.length && !out.length;
         if (full() && !late && !close()) return null;
-        if (!x.f) { this.note('unknown-field', x.w, `${q(x.w)} یک گزینه است، نه یک فیلد. قاعده روی کدام فیلد باشد؟`, 4, [...new Set((x.o || []).map((o) => show(o.f)))]); return null; }
+        if (!x.f) { this.note('unknown-field', x.w, `${q(x.w)} یک گزینه است، نه یک فیلد. قانون روی کدام فیلد باشد؟`, 4, [...new Set((x.o || []).map((o) => show(o.f)))]); return null; }
         if (x.f.many) { this.note('ambiguous-field', x.w, MSG.which(x.w), 5, x.f.many.map(show)); return null; }
         cur.targets.push(x.f.one!); cur.any = true; continue;
       }
@@ -868,7 +868,7 @@ function sentence(fa: Fa, text: string, ctx: Ctx): Reading {
   for (const f of all) for (const l of leavesOf(hit.c)) {
     if (l.field === f.key || ((l.op === 'before' || l.op === 'after') && l.value === f.key)) return fail('not-understood', MSG.self(show(f)), show(f));
     const src = fa.ix.fields.find((x) => x.key === l.field);
-    if (src?.list && src.list !== f.list) return fail('out-of-reach', `${q(show(src))} در یک ردیف فهرست است و قاعده‌ای که روی ${q(show(f))} باشد آن را نمی‌بیند.`, show(src));
+    if (src?.list && src.list !== f.list) return fail('out-of-reach', `${q(show(src))} در یک ردیف فهرست است و قانونی که روی ${q(show(f))} باشد آن را نمی‌بیند.`, show(src));
   }
   const rules: ReadRule[] = [];
   const add = (effect: Effect, f: ReaderField, said: Cond) => { const [property, neg] = PROPERTY[effect]; rules.push({ target: f.key, effect, said, property, when: neg ? not(said) : said }); };
@@ -1034,7 +1034,7 @@ export function nextWordsFa(text: string, fields: ReaderField[]): Guide {
   const targets = named.filter((f) => !used.includes(f));
   if (!take(targets, fieldSay)) return offer('field', fieldList(targets), 'برای کدام فیلد؟');
   const typed = rest();
-  if (EFFECTS_FA.some((x) => typed === light(x) || typed === light(x) + ' ')) return { complete: true, hint: 'این یک قاعده‌ی کامل است.', suggestions: [{ kind: 'done', label: 'تمام', insert: '', replace: 0 }] };
+  if (EFFECTS_FA.some((x) => typed === light(x) || typed === light(x) + ' ')) return { complete: true, hint: 'این یک قانون کامل است.', suggestions: [{ kind: 'done', label: 'تمام', insert: '', replace: 0 }] };
   return offer('effect', EFFECTS_FA.map((x) => [x.replace(/^را /, ''), x]), 'چه اتفاقی بیفتد؟');
 }
 /** The text after a suggestion was picked. */

@@ -24,7 +24,7 @@ export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text:
   const whole = useMemo(() => guide.complete || (!!text.trim() && nextWords(`${text} `, wordsOf(form).fields).complete), [guide, text, form, nextWords]);
   // nothing to offer: the words may still be fine, except for a field that is not there
   const hint = useMemo(() => {
-    if (persian) return guide.hint && fa ? guide.hint : 'با کلمه‌های خودت ادامه بده، بعد Enter را بزن.';
+    if (persian) return guide.hint && fa ? guide.hint : 'با کلمه‌های خودتان ادامه بدهید، بعد Enter را بزنید.';
     if (guide.suggestions.length || !text.trim()) return guide.hint;
     const gone = readRequest(text.replace(/\s+(only\s+)?(when|if|unless)\s*$/i, ''), wordsOf(form).fields).problems.find((p) => p.kind === 'unknown-field' && text.toLowerCase().includes(p.text.toLowerCase()));
     return gone ? sayProblem(gone.message) : 'Go on in your own words, then press Enter.';
@@ -49,7 +49,7 @@ export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text:
           aria-label="Say it in your own words" placeholder="Say it: lock the end date when the status is closed" data-testid="form-typed" />
         {shown && (
           <div className="fr-next" data-testid="form-next">
-            <p className="small" dir="auto">{hint}{whole && (persian ? ' Enter را بزن تا استفاده شود.' : ' Press Enter to use it.')}</p>
+            <p className="small" dir="auto">{hint}{whole && (persian ? ' Enter را بزنید تا استفاده شود.' : ' Press Enter to use it.')}</p>
             <ul ref={list} id="fr-next" role="listbox" aria-label="What can come next" hidden={!items.length}>
               {items.map((s, i) => <li key={s.kind + s.label + i} id={`fr-next-${i}`} role="option" aria-selected={i === at} className={i === at ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); take(s); }} dir="auto">{s.label}</li>)}
             </ul>

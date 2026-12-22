@@ -1,0 +1,2252 @@
+[
+ {
+  "id": "hard-a-83",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "در صورتی که نشانی تحویل خالی نباشه و پرداخت هم با کارت باشه، کد تخفیف رو نمایش بده",
+  "want": "show discount_code : ship_to filled & pay=card",
+  "note": "formal connective, not-empty, paraphrased radio"
+ },
+ {
+  "id": "hard-a-35",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Justification باید پر بشه وقتی Total amount بیشتر از ۱۰۰۰ میشه",
+  "want": "required justify : amount>1000",
+  "note": "missing half-space in mishe, strict greater"
+ },
+ {
+  "id": "hard-a-9",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "Half day only رو غیرفعال کن اگه Number of days بالای ۱ بود",
+  "want": "disabled half_day : days_off>1",
+  "note": "'balaye' is strict greater"
+ },
+ {
+  "id": "hard-a-62",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "تاریخ شروع اگه تو آینده نبود تأیید مدیر رو غیرفعال کن",
+  "want": "disabled lead_ok : !(start_on future)",
+  "note": "negated future, subject before 'age'"
+ },
+ {
+  "id": "hard-a-55",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "تا مدير تاييد نكرده توضيحات قفل باشه",
+  "want": "readonly why : lead_ok off",
+  "note": "Arabic letters, checkbox paraphrased as a verb, until-not"
+ },
+ {
+  "id": "hard-a-94",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "گروه خونی رو غیرفعال کن به جز وقتی که علت مراجعه واکسن یا معاینه هست",
+  "want": "enable blood : visit_reason in vax/check",
+  "note": "disable except when = enable"
+ },
+ {
+  "id": "hard-a-2",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "هر وقت Number of days از ۳ بیشتر شد Replacement colleague اجباری شه",
+  "want": "required stand_in : days_off>3",
+  "note": "Persian digit, strict greater"
+ },
+ {
+  "id": "hard-a-60",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "سلام، خسته نباشید. این فرم کی آماده میشه؟",
+  "want": "?",
+  "note": "chit-chat"
+ },
+ {
+  "id": "hard-a-49",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "آدرس رو اجباری کن وقتی Category برابر Hardware هست",
+  "want": "?",
+  "note": "'address' fits Delivery address and Invoice address"
+ },
+ {
+  "id": "hard-a-4",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "اگه Last day قبل از First day بود فیلد دلیل رو اجباری کن",
+  "want": "required why : end_on before start_on",
+  "note": "two date fields; Persian word 'dalil' for Reason"
+ },
+ {
+  "id": "hard-a-34",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه Category برابر Travel بود Delivery address رو مخفی کن",
+  "want": "hide ship_to : category=trv",
+  "note": "plain mixed sentence, value trv not travel"
+ },
+ {
+  "id": "hard-a-64",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "نیم‌روز رو نشون بده به شرطی که نوع مرخصی هیچ‌کدوم از بدون حقوق و ساعتی نباشه",
+  "want": "show half_day : !(leave_kind in unpaid/hourly)",
+  "note": "none-of on a select"
+ },
+ {
+  "id": "hard-a-19",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "وقتی Still under warranty تیک خورده Estimated cost رو قایم کن",
+  "want": "hide est_cost : in_warranty on",
+  "note": "colloquial hide"
+ },
+ {
+  "id": "hard-a-56",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "مرخصی ساعتی که بود تعداد روز و تاریخ پایان رو غیرفعال کن",
+  "want": "disabled days_off : leave_kind=hourly ; disabled end_on : leave_kind=hourly",
+  "note": "'ke bud' condition, two targets"
+ },
+ {
+  "id": "hard-a-86",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "میزان درد رو فقط وقتی نشون بده که علت مراجعه آسیب دیدگی باشه",
+  "want": "show pain : visit_reason=inj",
+  "note": "missing half-space in option"
+ },
+ {
+  "id": "hard-a-65",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "اگه کد پرسنلی خالی بود جانشین رو قفل کن",
+  "want": "?",
+  "note": "field 'personnel code' does not exist"
+ },
+ {
+  "id": "hard-a-88",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "بارداری رو مخفی کن اگه سن کمتر از دوازده یا بیشتر از ۵۵ بود",
+  "want": "hide expecting : age<12 | age>55",
+  "note": "number word and digit mixed, or of two ranges"
+ },
+ {
+  "id": "hard-a-66",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "توضیحات خالی که بود تایید مدیر قفل شه",
+  "want": "readonly lead_ok : why empty",
+  "note": "empty text field, label without hamze"
+ },
+ {
+  "id": "hard-a-14",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "اگه First day توی گذشته بود Reason اجباری بشه",
+  "want": "required why : start_on past",
+  "note": "date in the past"
+ },
+ {
+  "id": "hard-a-29",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه Serial number خالی بود Pickup time رو نشوون نده",
+  "want": "hide pickup_at : serial_no empty",
+  "note": "'do not show' = hide; typo in neshun"
+ },
+ {
+  "id": "hard-a-82",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه بسته‌بندی هدیه تیک نخورده و مبلغ کل زیر صد هزاره نشانی صورت‌حساب رو نشون نده",
+  "want": "hide bill_to : gift off & amount<100000",
+  "note": "unticked, number word hundred thousand"
+ },
+ {
+  "id": "hard-a-87",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه تب و سرفه هر دو تو علائم تیک خورده بودن اولویت رو قفل کن",
+  "want": "readonly urgency : symptoms has fever & symptoms has cough",
+  "note": "'both' on checklist"
+ },
+ {
+  "id": "hard-a-8",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "وقتي نوع مرخصي يكي از Vacation يا Parental بود و تعداد روز حداقل ده تا بود، Replacement colleague بايد پر بشه",
+  "want": "required stand_in : leave_kind in vac/parental & days_off>=10",
+  "note": "Arabic ye/kaf, one-of, number word, at least"
+ },
+ {
+  "id": "hard-a-22",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "در صورتی که Estimated cost از ۵۰۰ به بالا بود و گارانتی نداشت، Customer note باید پر بشه",
+  "want": "required cust_note : est_cost>=500 & in_warranty off",
+  "note": "'az 500 be bala' is >=; 'no warranty' = checkbox off"
+ },
+ {
+  "id": "hard-a-95",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه گروه خونی O منفی بود اولویت رو زیاد کن",
+  "want": "?",
+  "note": "option does not exist and it asks to set a value"
+ },
+ {
+  "id": "hard-a-0",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "اگه type of leave روی unpaid بود reason باید پر بشه",
+  "want": "required why : leave_kind=unpaid",
+  "note": "lower-case English labels, colloquial 'must be filled'"
+ },
+ {
+  "id": "hard-a-53",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "جانشین رو اجباری کن اگه تعداد روز حداقل ۵ تا باشه",
+  "want": "required stand_in : days_off>=5",
+  "note": "at least is >="
+ },
+ {
+  "id": "hard-a-63",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "ایمیل که تو راه تماس تیک خورد تلفن محل کار دیگه لازم نیست پر بشه",
+  "want": "optional work_phone : reach_by has mail",
+  "note": "'no longer needs to be filled' = optional"
+ },
+ {
+  "id": "hard-a-75",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه مبلغ کل بیشتر از ۵ میلیون بود کد تخفیف رو خودکار ده درصد بذار",
+  "want": "?",
+  "note": "asks for a default value"
+ },
+ {
+  "id": "hard-a-68",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه روش پرداخت اقساطی بود دلیل خرید باید پر بشه",
+  "want": "required justify : pay=inst",
+  "note": "plain colloquial required"
+ },
+ {
+  "id": "hard-a-54",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "اگه سفر خارج از کشور بله بود تلفن اضطراری اجباریه وگرنه نه",
+  "want": "required emg_phone : abroad=y",
+  "note": "'otherwise not' is the same single rule"
+ },
+ {
+  "id": "hard-a-25",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه Date of purchase توی آینده افتاده بود Technician note رو اجباری کن",
+  "want": "required tech_note : bought_on future",
+  "note": "date in the future"
+ },
+ {
+  "id": "hard-a-26",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "برای هر دستگاهی به جز Printer فیلد Affected parts رو نشون بده",
+  "want": "show fault_area : device_type!=prn",
+  "note": "'except' gives not-equal"
+ },
+ {
+  "id": "hard-a-11",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "sick leave که بود doctor's note number رو هم نشون بده هم اجبارری کن",
+  "want": "show doc_ref : leave_kind=sick ; required doc_ref : leave_kind=sick",
+  "note": "both-and gives two rules; typo in ejbari; field for the option implied"
+ },
+ {
+  "id": "hard-a-70",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "مبلغ کل که از بیست و پنج میلیون رد شد نظر تأییدکننده اجباری شه",
+  "want": "required approver_remark : amount>25000000",
+  "note": "compound number word with million; 'passed' is strict greater"
+ },
+ {
+  "id": "hard-a-36",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "Approver comment رو فقط وقتی نشون بده که Approval level روی Director هست",
+  "want": "show approver_remark : level=l3",
+  "note": "option value l3"
+ },
+ {
+  "id": "hard-a-21",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "Technician note قفل شه هر وقت Customer accepted the quote تیک خورد",
+  "want": "readonly tech_note : quote_ok on",
+  "note": "lock = readonly, condition after effect"
+ },
+ {
+  "id": "hard-a-90",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "تلفن رو اجباری کن اگه سن بالای ۶۵ بود",
+  "want": "?",
+  "note": "'phone' fits home and mobile phone"
+ },
+ {
+  "id": "hard-a-59",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "اگه نه تلفن نه پیام رسان تو راه تماس تیک نخورده، تلفن محل کار رو نشون نده",
+  "want": "hide work_phone : !(reach_by has tel) & !(reach_by has chat)",
+  "note": "neither-nor; 'telefon' here is a checklist option, target is named in full"
+ },
+ {
+  "id": "hard-a-84",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "اگه بیمه دارم تیک خورد نام بیمه رو نشون بده و اجباریش کن",
+  "want": "show insurer : insured on ; required insurer : insured on",
+  "note": "label is itself a sentence; clitic pronoun on second verb"
+ },
+ {
+  "id": "hard-a-33",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "فيلد Problem description رو فقط وقتي فعال كن كه Device انتخاب شده باشه",
+  "want": "enable fault_text : device_type filled",
+  "note": "Arabic letters; 'has been chosen' = filled; enable only when"
+ },
+ {
+  "id": "hard-a-92",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "darmangah",
+  "text": "میزان درد ۸ یا بیشتر که شد علائم اجبارى بشه",
+  "want": "required symptoms : pain>=8",
+  "note": "'8 or more' is >=; Arabic alef-maqsura in ejbari"
+ },
+ {
+  "id": "hard-a-47",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "buy",
+  "text": "اگه Approval level یکی از Department head یا Director بود Approver comment اجباری، وگرنه اختیاری",
+  "want": "required approver_remark : level in l2/l3",
+  "note": "one-of, verbs dropped, otherwise optional"
+ },
+ {
+  "id": "hard-a-1",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "doctor's note number فقط وقتی نشون داده بشه که نوع مرخصی sick leave باشه وگرنه قایمش کن",
+  "want": "show doc_ref : leave_kind=sick",
+  "note": "show + otherwise hide is one rule; Persian word for Type of leave"
+ },
+ {
+  "id": "hard-a-79",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "اگه پژوهش یا پشتیبانی جزو واحدها بود دلیل خرید رو نشون بده، وگرنه مخفب کن",
+  "want": "show justify : centres has rd | centres has sup",
+  "note": "or on checklist, otherwise hide, typo in makhfi"
+ },
+ {
+  "id": "hard-a-69",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "kharid",
+  "text": "کد تخفیف رو قایم کن وقتی پرداخت نقدی نیست",
+  "want": "hide discount_code : pay!=cash",
+  "note": "negated option, shortened label"
+ },
+ {
+  "id": "hard-a-32",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "اگه Estimated cost کمتر از ۱۰۰ بود یا Urgency برابر Low بود Customer accepted the quote اختیاری باشه",
+  "want": "optional quote_ok : est_cost<100 | urgency=lo",
+  "note": "plain or, optional"
+ },
+ {
+  "id": "hard-a-18",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "repair",
+  "text": "Other device name فقط وقتی دیده بشه که Device روی Something else باشه",
+  "want": "show other_device : device_type=other",
+  "note": "'be seen only when' = show"
+ },
+ {
+  "id": "hard-a-12",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "leave",
+  "text": "Reason رو اجباری کن لطفا",
+  "want": "?",
+  "note": "no condition given"
+ },
+ {
+  "id": "hard-a-52",
+  "set": "hard-heldout",
+  "cat": "hard-a",
+  "form": "morakhasi",
+  "text": "وقتی نیم روز تیک خورده تاریخ پایان رو قایم کن",
+  "want": "hide end_on : half_day on",
+  "note": "missing half-space in label"
+ },
+ {
+  "id": "hard-b-69",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "چنانچه دسته‌بندی «سفر» باشد، نشانی تحویل و بسته‌بندی هدیه هر دو پنهان گردند.",
+  "want": "hide ship_to : category=trv ; hide gift : category=trv",
+  "note": "two targets"
+ },
+ {
+  "id": "hard-b-53",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "مادامی که تأیید مدیر صورت نگرفته است، فیلد جانشین غیرفعال باشد.",
+  "want": "disabled stand_in : lead_ok off",
+  "note": "checkbox off expressed as has-not-taken-place"
+ },
+ {
+  "id": "hard-b-94",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "۱- گروه خونی برابر AB یا O باشد ← داروهای فعلی نمایش داده شود.\n۲- اولویت برابر «کم» نباشد ← علائم الزامی شود.\n۳- حساسیت پوستی در علائم باشد ← سیگاری غیرفعال گردد.",
+  "want": "show meds : blood in ab/o ; required symptoms : urgency!=lo ; disabled smoker : symptoms has rash",
+  "note": "numbered with dashes; Latin option letters; two-word checklist option"
+ },
+ {
+  "id": "hard-b-31",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "چنانچه Device برابر Laptop باشد، فیلد «مدل دستگاه» الزامی شود.",
+  "want": "?",
+  "note": "no model field on this form"
+ },
+ {
+  "id": "hard-b-12",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "فیلد Replacement colleague فقط زمانی نمایش داده شود که نه Half day only انتخاب شده باشد و نه Number of days کمتر از دو باشد.",
+  "want": "show stand_in : !(half_day on) & !(days_off<2)",
+  "note": "neither-nor; equivalent to half_day off & days_off>=2"
+ },
+ {
+  "id": "hard-b-51",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "در صورتی که نوع مرخصی «استعلاجی» باشد و تعداد روز از سه روز بیشتر شود، درج شماره گواهی پزشک الزامی گردد؛ در غیر این صورت اختیاری باشد.",
+  "want": "required doc_ref : leave_kind=sick & days_off>3",
+  "note": "otherwise-optional is redundant; number word"
+ },
+ {
+  "id": "hard-b-10",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "اگر نوع مرخصی Sick leave باشد و تعداد روز بیش از دو باشد یا Half day only تیک نخورده باشد Doctor's note number اجباری شود",
+  "want": "?",
+  "note": "and/or mixed without any grouping"
+ },
+ {
+  "id": "hard-b-59",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "در راه تماس، اگر نه ایمیل انتخاب شده باشد و نه پیام‌رسان، تلفن محل کار الزامی شود.",
+  "want": "required work_phone : !(reach_by has mail) & !(reach_by has chat)",
+  "note": "neither-nor on checklist; phone field named fully"
+ },
+ {
+  "id": "hard-b-15",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "برای مرخصی والدین (Parental) که بیش از ۶۰ روز به طول انجامد، یا مرخصی بدون حقوق با هر مدت، هم Emergency phone و هم Work phone الزامی شوند.",
+  "want": "required emg_phone : (leave_kind=parental & days_off>60) | leave_kind=unpaid ; required work_phone : (leave_kind=parental & days_off>60) | leave_kind=unpaid",
+  "note": "relative clause binds the and, comma separates the or; two targets"
+ },
+ {
+  "id": "hard-b-75",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "اگر دسته‌بندی سخت‌افزار باشد: نشانی تحویل الزامی. اگر دسته‌بندی نرم‌افزار باشد: نشانی تحویل پنهان و بسته‌بندی هدیه غیرفعال. اگر دسته‌بندی لوازم اداری باشد و تعداد حداکثر ده باشد: دلیل خرید اختیاری.",
+  "want": "required ship_to : category=hw ; hide ship_to : category=sw ; disabled gift : category=sw ; optional justify : category=office & qty<=10",
+  "note": "three sentences by full stops, four rules, colon style, at-most with number word"
+ },
+ {
+  "id": "hard-b-99",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "گروه خونی الزامی گردد، به شرط آنکه علت مراجعه آسیب‌دیدگی و میزان درد بیش از پنج باشد، یا اینکه بارداری «بله» اعلام شده باشد.",
+  "want": "required blood : (visit_reason=inj & pain>5) | expecting=y",
+  "note": "effect first; shared verb binds the and, comma plus ya-inke is the outer or"
+ },
+ {
+  "id": "hard-b-76",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "چنانچه مبلغ کل بیش از ۵ میلیون باشد و روش پرداخت کارت باشد یا فوری انتخاب شده باشد، دلیل خرید الزامی است",
+  "want": "?",
+  "note": "and then or, no grouping"
+ },
+ {
+  "id": "hard-b-13",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "دسترسی به فیلد Manager approved تنها در صورتی فعال باشد که هم Replacement colleague پر شده باشد و هم Reason خالی نباشد.",
+  "want": "enable lead_ok : stand_in filled & why filled",
+  "note": "enable; not-empty means filled; hem...hem"
+ },
+ {
+  "id": "hard-b-68",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "در صورتی که روش پرداخت اقساطی باشد و مبلغ کل کمتر از ۱٬۰۰۰٬۰۰۰ نباشد، نظر تأییدکننده الزامی شود.",
+  "want": "required approver_remark : pay=inst & !(amount<1000000)",
+  "note": "negated less-than (same as >=), thousands separators"
+ },
+ {
+  "id": "hard-b-63",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "شماره گواهی پزشک تنها در صورتی قابل نمایش است که نوع مرخصی استعلاجی بوده و نیم‌روز انتخاب نشده باشد.",
+  "want": "show doc_ref : leave_kind=sick & half_day off",
+  "note": "participle chain (bude va ... nashode bashad)"
+ },
+ {
+  "id": "hard-b-98",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "در صورتی که هیچ‌یک از علائم تب، سرفه و سردرد انتخاب نشده باشد و علت مراجعه نیز یکی از معاینه یا واکسن باشد، میزان درد اختیاری گردد.",
+  "want": "optional pain : !(symptoms has fever) & !(symptoms has cough) & !(symptoms has head) & visit_reason in check/vax",
+  "note": "none-of three checklist options plus one-of on a select"
+ },
+ {
+  "id": "hard-b-24",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در صورت فوری بودن درخواست، فیلد یادداشت الزامی شود.",
+  "want": "?",
+  "note": "note fits cust_note and tech_note"
+ },
+ {
+  "id": "hard-b-11",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "در صورتی که Type of leave برابر «مرخصی بدون حقوق» باشد و «تأیید مدیر» هنوز انجام نشده باشد، Reason الزامی شود.",
+  "want": "required why : leave_kind=unpaid & lead_ok off",
+  "note": "Persian translations of an English option and an English label"
+ },
+ {
+  "id": "hard-b-41",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "Invoice address غیرقابل ویرایش باشد مادامی که Budget holder تعیین نشده است.",
+  "want": "readonly bill_to : budget_owner empty",
+  "note": "effect first, condition last; not-set means empty"
+ },
+ {
+  "id": "hard-b-83",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "در خریدهای نقدی که مبلغ کل آن‌ها زیر دویست هزار است، نه نظر تأییدکننده لازم است و نه دلیل خرید؛ هر دو فیلد اختیاری شوند.",
+  "want": "optional approver_remark : pay=cash & amount<200000 ; optional justify : pay=cash & amount<200000",
+  "note": "relative clause condition, neither-nor applies to targets not to the condition"
+ },
+ {
+  "id": "hard-b-46",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "در صورت خالی‌بودن Justification، مشروط بر اینکه Total amount از 2500 بیشتر یا Quantity از 20 بیشتر باشد، Approval level غیرفعال شود.",
+  "want": "disabled level : justify empty & (amount>2500 | qty>20)",
+  "note": "the or sits inside the provided-that clause set off by commas"
+ },
+ {
+  "id": "hard-b-43",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "۱. مبلغ کل کمتر از ۵۰۰ باشد: Justification اختیاری.\n۲. مبلغ کل از ۵۰۰ تا ۵۰۰۰ باشد: Approval level الزامی.\n۳. مبلغ کل بالای ۵۰۰۰ باشد: Approver comment نمایش داده شود.",
+  "want": "optional justify : amount<500 ; required level : amount>=500 & amount<=5000 ; show approver_remark : amount>5000",
+  "note": "three bands, verbless rules, Persian label for Total amount"
+ },
+ {
+  "id": "hard-b-6",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "مشروط بر اینکه Travelling abroad برابر «No» باشد و هیچ‌یک از گزینه‌های Email و Messenger در How to reach you انتخاب نشده باشد، Work phone الزامی شود.",
+  "want": "required work_phone : travel_abroad=n & !(reach_by has mail) & !(reach_by has chat)",
+  "note": "none-of on checklist"
+ },
+ {
+  "id": "hard-b-66",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "چنانچه تلفن اضطراری و تلفن محل کار هر دو خالی باشند، انتخاب راه تماس الزامی گردد.",
+  "want": "required reach_by : emg_phone empty & work_phone empty",
+  "note": "both-empty in the condition, checklist as target"
+ },
+ {
+  "id": "hard-b-95",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "برای افراد زیر دو سال یا بالای هشتاد سال، مشروط بر آنکه علت مراجعه معاینه نباشد، اولویت الزامی شود.",
+  "want": "required urgency : (age<2 | age>80) & visit_reason!=check",
+  "note": "commas group the or; number words; negated equality"
+ },
+ {
+  "id": "hard-b-45",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "چنانچه Category برابر Hardware باشد و Quantity بیش از ۱۰ باشد یا This is urgent تیک خورده باشد، Budget holder الزامی گردد",
+  "want": "?",
+  "note": "and then or, no grouping"
+ },
+ {
+  "id": "hard-b-0",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "در صورتی که Type of leave برابر Sick leave باشد، فیلد Doctor's note number نمایش داده شود و در غیر این صورت پنهان گردد.",
+  "want": "show doc_ref : leave_kind=sick",
+  "note": "formal passive, otherwise-hide folds into one show"
+ },
+ {
+  "id": "hard-b-90",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "در صورتی که علت مراجعه «پیگیری» باشد، تاریخ آخرین مراجعه الزامی شود؛ و چنانچه علت مراجعه «واکسن» باشد، فیلدهای علائم و میزان درد هر دو پنهان گردند.",
+  "want": "required last_seen : visit_reason=fu ; hide symptoms : visit_reason=vax ; hide pain : visit_reason=vax",
+  "note": "two sentences, second has two targets"
+ },
+ {
+  "id": "hard-b-23",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در صورتی که نوع دستگاه یکی از دو مورد لپ‌تاپ یا گوشی باشد و در قطعات آسیب‌دیده «باتری» درج شده باشد، Serial number الزامی شود.",
+  "want": "required serial_no : device_type in lap/ph & fault_area has bat",
+  "note": "all labels and options translated to Persian; or is inside a one-of list"
+ },
+ {
+  "id": "hard-b-97",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "نام بیمه غیرفعال باشد هرگاه بیمه دارم تیک نخورده است، و نام سرپرست غیرفعال باشد هرگاه سن ۱۸ یا بیشتر است.",
+  "want": "disabled insurer : insured off ; disabled guardian : age>=18",
+  "note": "two rules joined by va; 18-or-more is >="
+ },
+ {
+  "id": "hard-b-44",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "در صورتی که Needed by از امروز گذشته باشد و This is urgent انتخاب نشده باشد، Justification الزامی شود.",
+  "want": "required justify : needed_by past & rush off",
+  "note": "date past phrased as passed-today"
+ },
+ {
+  "id": "hard-b-64",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "برای مرخصی‌های کمتر از دو روز، به جز مرخصی استعلاجی، فیلد جانشین پنهان گردد.",
+  "want": "hide stand_in : days_off<2 & leave_kind!=sick",
+  "note": "except clause in the middle becomes !="
+ },
+ {
+  "id": "hard-b-78",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "در صورتی که روش پرداخت «چک» باشد، نظر تأییدکننده الزامی گردد.",
+  "want": "?",
+  "note": "cheque is not an option of pay"
+ },
+ {
+  "id": "hard-b-77",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "نشانی صورت‌حساب غیرقابل ویرایش گردد، هرگاه نشانی تحویل پر شده و روش پرداخت برابر نقدی نباشد.",
+  "want": "readonly bill_to : ship_to filled & pay!=cash",
+  "note": "effect first; both address fields named fully; not-equal"
+ },
+ {
+  "id": "hard-b-17",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "در صورتی که Device برابر «Something else» انتخاب شده باشد، فیلد Other device name هم نمایش داده شود و هم الزامی گردد؛ در غیر این صورت پنهان بماند.",
+  "want": "show other_device : device_type=other ; required other_device : device_type=other",
+  "note": "two effects on one target, otherwise-hide is redundant"
+ },
+ {
+  "id": "hard-b-70",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "هرگاه تعداد از ۵۰ عدد بیشتر باشد یا اینکه گزینهٔ فوری علامت خورده باشد، دلیل خرید الزامی گردد.",
+  "want": "required justify : qty>50 | rush on",
+  "note": "field label tedad next to the counter word adad"
+ },
+ {
+  "id": "hard-b-38",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "مشروط بر اینکه Approval level یکی از سطوح Department head یا Director باشد، Approver comment الزامی گردد.",
+  "want": "required approver_remark : level in l2/l3",
+  "note": "one-of with multi-word option labels"
+ },
+ {
+  "id": "hard-b-14",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "در صورت خالی بودن Doctor's note number و در عین حال انتخاب Sick leave به‌عنوان Type of leave، فیلد Manager approved قفل (فقط‌خواندنی) گردد.",
+  "want": "readonly lead_ok : doc_ref empty & leave_kind=sick",
+  "note": "nominalised conditions, no agar"
+ },
+ {
+  "id": "hard-b-74",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "kharid",
+  "text": "در صورتی که تاریخ نیاز سپری شده باشد (از امروز گذشته باشد) و فوری تیک نخورده باشد، نظر تأییدکننده نمایش داده شود.",
+  "want": "show approver_remark : needed_by past & rush off",
+  "note": "date past said two ways"
+ },
+ {
+  "id": "hard-b-35",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "چنانچه Category برابر Travel باشد، Delivery address پنهان گردد؛ در غیر این صورت نمایش داده شود.",
+  "want": "hide ship_to : category=trv",
+  "note": "hide with redundant otherwise-show"
+ },
+ {
+  "id": "hard-b-8",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "فیلد «Doctor's note number» را غیرفعال کنید مگر آنکه مرخصی از نوع استعلاجی باشد و مدت آن بین ۲ تا ۳۰ روز باشد.",
+  "want": "enable doc_ref : leave_kind=sick & days_off>=2 & days_off<=30",
+  "note": "disabled-unless becomes enable; Persian translation of Sick leave; range"
+ },
+ {
+  "id": "hard-b-42",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "برای خریدهای نرم‌افزاری (Category = Software) که به‌صورت دوره‌ای تکرار می‌شوند (Recurring purchase = Yes)، Quantity غیرفعال گردد.",
+  "want": "disabled qty : category=sw & recurring=y",
+  "note": "conditions given as bracketed equations inside a noun phrase"
+ },
+ {
+  "id": "hard-b-5",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "leave",
+  "text": "در صورتی که کارمند عازم سفر خارجی باشد، وارد کردن شماره تلفن الزامی شود.",
+  "want": "?",
+  "note": "phone fits emg_phone and work_phone"
+ },
+ {
+  "id": "hard-b-25",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "repair",
+  "text": "به جز حالتی که Device برابر Printer است، در تمام حالات دیگر فیلد Affected parts نمایش داده شود.",
+  "want": "show fault_area : device_type!=prn",
+  "note": "except-when becomes !="
+ },
+ {
+  "id": "hard-b-88",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "darmangah",
+  "text": "چنانچه اولویت زیاد باشد، شماره تلفن بیمار الزامی شود.",
+  "want": "?",
+  "note": "phone fits home_phone and mobile_phone"
+ },
+ {
+  "id": "hard-b-39",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "چنانچه در Cost centres هم Marketing و هم Research انتخاب شده باشند، یا اینکه Quantity از صد عدد بیشتر باشد، Budget holder الزامی شود.",
+  "want": "required budget_owner : (centres has mk & centres has rd) | qty>100",
+  "note": "hem-hem groups the and, ya-inke is the outer or; number word"
+ },
+ {
+  "id": "hard-b-58",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "چنانچه نیم‌روز فعال باشد، تاریخ پایان غیرقابل ویرایش شود؛ چنانچه نیم‌روز فعال نباشد و تعداد روز بین ۵ تا ۱۰ باشد، جانشین الزامی گردد.",
+  "want": "readonly end_on : half_day on ; required stand_in : half_day off & days_off>=5 & days_off<=10",
+  "note": "two rules by semicolon, range inclusive"
+ },
+ {
+  "id": "hard-b-47",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "Supplier already known نمایش داده نشود، مگر آنکه Category یکی از Hardware یا Furniture باشد و Total amount دست‌کم ۲۰۰۰ باشد.",
+  "want": "show known_vendor : category in hw/furn & amount>=2000",
+  "note": "not-shown-unless, at-least"
+ },
+ {
+  "id": "hard-b-61",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "morakhasi",
+  "text": "اگر نوع مرخصی استحقاقی باشد یا بدون حقوق باشد و تعداد روز بیش از ۲۰ باشد جانشین الزامی شود",
+  "want": "?",
+  "note": "or then and with repeated verb, no grouping"
+ },
+ {
+  "id": "hard-b-49",
+  "set": "hard-heldout",
+  "cat": "hard-b",
+  "form": "buy",
+  "text": "نه خریدهای سفر و نه خریدهای نرم‌افزاری نیازی به نشانی تحویل ندارند؛ بنابراین Delivery address فقط زمانی الزامی شود که Category هیچ‌یک از این دو نباشد.",
+  "want": "required ship_to : !(category in trv/sw)",
+  "note": "options named in Persian in a preamble, referred back with these-two"
+ },
+ {
+  "id": "strange-a-84",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "\"بیمه دارم\" اگه تیک خورد \"نام بیمه\" show بشه",
+  "want": "show insurer : insured on",
+  "note": "quoted labels separate the two بیمه fields, show keyword"
+ },
+ {
+  "id": "strange-a-15",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "هر وقت Number of days تیک خورده بود Replacement colleague اجباری",
+  "want": "?",
+  "note": "tick test on a number field"
+ },
+ {
+  "id": "strange-a-67",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "اگه تعداد روز هم کمتر از ۲ بود هم بیشتر از ۱۰، توضیحات اجباری",
+  "want": "?",
+  "note": "impossible number condition"
+ },
+ {
+  "id": "strange-a-70",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "ببخشید یه سؤال، نه یعنی یه درخواست: نشانی صورت‌حساب، اینو فقط وقتی نشون بده که روش پرداخت نقدی نباشه",
+  "want": "show bill_to : pay!=cash",
+  "note": "false start, topic first then pronoun, negated option"
+ },
+ {
+  "id": "strange-a-92",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "میزان درد باید بین ۰ تا ۱۰ باشه",
+  "want": "?",
+  "note": "validation, not possible"
+ },
+ {
+  "id": "strange-a-37",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "اگه This is urgent تیک داشت Needed by اجباری شه",
+  "want": "required needed_by : rush on",
+  "note": "no punctuation, colloquial"
+ },
+ {
+  "id": "strange-a-29",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "note رو قفل کن وقتی Customer accepted the quote تیک خورد",
+  "want": "?",
+  "note": "note fits Customer note and Technician note"
+ },
+ {
+  "id": "strange-a-33",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "Pickup time رو پیش‌فرض بذار فردا ساعت ۱۰",
+  "want": "?",
+  "note": "default value, not possible"
+ },
+ {
+  "id": "strange-a-5",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "سلام. Type of leave شد Unpaid، Reason اجباری. مرسی",
+  "want": "required why : leave_kind=unpaid",
+  "note": "telegraphic text-message style, no verb"
+ },
+ {
+  "id": "strange-a-11",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Type of leave روی Sick leave بود",
+  "want": "?",
+  "note": "condition with no effect"
+ },
+ {
+  "id": "strange-a-71",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "دسته‌بندی سفر بود؟ بسته‌بندی هدیه رو مخفی کن. همین.",
+  "want": "hide gift : category=trv",
+  "note": "choppy fragments, condition as question"
+ },
+ {
+  "id": "strange-a-50",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "خرید میز آبی دیروز اگر شاید نه",
+  "want": "?",
+  "note": "nonsense"
+ },
+ {
+  "id": "strange-a-94",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه سن بالای ۶۰ بود یا سیگاری بود و بیمه نداشت اولویت رو قفل کن",
+  "want": "?",
+  "note": "یا/و mixed, no grouping"
+ },
+ {
+  "id": "strange-a-83",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه سن زیر ۱۸ بود نام سرپرست اجباری بشه لطفاً لطفاً",
+  "want": "required guardian : age<18",
+  "note": "repeated please"
+ },
+ {
+  "id": "strange-a-45",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "وقتی Total amount بالای ۵۰۰۰ شد یه ایمیل به مدیر مالی بفرست",
+  "want": "?",
+  "note": "sending email, not possible"
+ },
+ {
+  "id": "strange-a-2",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "سلام خسته نباشید ببخشید مزاحم میشم، من مسئول منابع انسانی‌ام و چند وقته همکارا فرم رو ناقص پر می‌کنن و کلی دردسر درست شده، خواستم بگم هر وقت Half day only تیک خورده بود Last day رو hide کن",
+  "want": "hide end_on : half_day on",
+  "note": "very long preamble, hide keyword"
+ },
+ {
+  "id": "strange-a-59",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "age noe morakhasi estelaji bood shomare govahi pezeshk ejbari beshe",
+  "want": "?",
+  "note": "Finglish"
+ },
+ {
+  "id": "strange-a-42",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "Total amount = Quantity ضربدر قیمت واحد",
+  "want": "?",
+  "note": "calculation, also no unit price field"
+ },
+ {
+  "id": "strange-a-97",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "بیمه رو اجباری کن اگه علت مراجعه آسیب‌دیدگی بود",
+  "want": "?",
+  "note": "بیمه fits بیمه دارم and نام بیمه"
+ },
+ {
+  "id": "strange-a-46",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "هر وقت Supplier already known روی No بود اون‌وقت باید",
+  "want": "?",
+  "note": "sentence cut off before the effect"
+ },
+ {
+  "id": "strange-a-16",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "age noe morakhasi sick bood shomare govahi doctor ro neshun bede",
+  "want": "?",
+  "note": "Finglish, Latin-letter Persian"
+ },
+ {
+  "id": "strange-a-25",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "🔧🔧📱❓",
+  "want": "?",
+  "note": "only emoji"
+ },
+ {
+  "id": "strange-a-53",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "نیم‌روز که تیک خورد تاریخ پایان مخفی شه",
+  "want": "hide end_on : half_day on",
+  "note": "no punctuation, که-clause as condition"
+ },
+ {
+  "id": "strange-a-63",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "اگه تاریخ شروع بعد از تاریخ پایان بود پیام خطا بده",
+  "want": "?",
+  "note": "error message / validation, not possible"
+ },
+ {
+  "id": "strange-a-48",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "اگه This is urgent هم تیک خورده بود هم تیک نخورده بود Needed by اجباری",
+  "want": "?",
+  "note": "impossible condition"
+ },
+ {
+  "id": "strange-a-39",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "Quantity بیشتر از ۱۰ تا شد دیگه Budget holder اجباری باشه لطفاااا",
+  "want": "required budget_owner : qty>10",
+  "note": "stretched letters, Persian digits, strictly more than"
+ },
+ {
+  "id": "strange-a-68",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "مبلغ کل >= ۵۰۰۰۰۰۰ شد دلیل خرید required بشه",
+  "want": "required justify : amount>=5000000",
+  "note": "symbol plus Persian digits, English keyword"
+ },
+ {
+  "id": "strange-a-49",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "buy",
+  "text": "Recurring purchase بله یا Category Software و Total amount بیشتر از ۱۰۰۰، Justification اجباری",
+  "want": "?",
+  "note": "or/and mixed, two readings"
+ },
+ {
+  "id": "strange-a-20",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "اگه checked بود Still under warranty، اون Estimated cost رو hide کن",
+  "want": "hide est_cost : in_warranty on",
+  "note": "English keywords checked and hide, odd word order"
+ },
+ {
+  "id": "strange-a-88",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "تلفن رو اجباری کن اگه سن بالای ۷۰ بود",
+  "want": "?",
+  "note": "تلفن fits تلفن منزل and تلفن همراه"
+ },
+ {
+  "id": "strange-a-14",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "اگه Half day only بیشتر از ۲ بود Last day رو مخفی کن",
+  "want": "?",
+  "note": "number test on a checkbox"
+ },
+ {
+  "id": "strange-a-76",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "اگه دسته‌بندی نقدی بود کد تخفیف رو نشون بده",
+  "want": "?",
+  "note": "نقدی is an option of روش پرداخت, not دسته‌بندی"
+ },
+ {
+  "id": "strange-a-96",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "bimeh daram age tik khord esme bimeh ro neshun bede",
+  "want": "?",
+  "note": "Finglish"
+ },
+ {
+  "id": "strange-a-93",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "سلام من سرم درد می‌کنه چی کار کنم؟",
+  "want": "?",
+  "note": "off-topic medical question"
+ },
+ {
+  "id": "strange-a-72",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "اگه تو واحدها هم فروش تیک خورده بود هم پشتیبانی، نظر تأییدکننده اجباری",
+  "want": "required approver_remark : centres has sales & centres has sup",
+  "note": "هم ... هم on a checklist is fine (many can be ticked)"
+ },
+ {
+  "id": "strange-a-86",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "علت مراجعه واکسن یا معاینه بود علائم رو hide کن",
+  "want": "hide symptoms : visit_reason in vax/check",
+  "note": "no punctuation, two options of one select"
+ },
+ {
+  "id": "strange-a-23",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "لطفاً لطف کنید Technician note رو readonly کنید هر موقع که تیک Customer accepted the quote خورده",
+  "want": "readonly tech_note : quote_ok on",
+  "note": "formal politeness, readonly keyword, note field named exactly"
+ },
+ {
+  "id": "strange-a-95",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اولویت رو اگه میزان درد بالای ۷ بود بذار روی زیاد",
+  "want": "?",
+  "note": "setting a value, not possible"
+ },
+ {
+  "id": "strange-a-82",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "فوری",
+  "want": "?",
+  "note": "one word"
+ },
+ {
+  "id": "strange-a-75",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "نشانی رو مخفی کن وقتی دسته‌بندی نرم‌افزار بود",
+  "want": "?",
+  "note": "نشانی fits نشانی تحویل and نشانی صورت‌حساب"
+ },
+ {
+  "id": "strange-a-26",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "فرم رو هوشمندتر کن",
+  "want": "?",
+  "note": "very vague wish"
+ },
+ {
+  "id": "strange-a-32",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "repair",
+  "text": "اگه Device لپ‌تاپ بود یا Urgency روی Urgent بود و Still under warranty تیک داشت Serial number اجباری",
+  "want": "?",
+  "note": "or/and mixed with no grouping"
+ },
+ {
+  "id": "strange-a-64",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی استعلاجی بود یا تعداد روز بیشتر از ۳ بود و نیم‌روز تیک نداشت شماره گواهی پزشک اجباری",
+  "want": "?",
+  "note": "یا/و mixed, no grouping"
+ },
+ {
+  "id": "strange-a-80",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "دکمه ارسال رو غیرفعال کن اگه مبلغ کل صفر بود",
+  "want": "?",
+  "note": "submit button is not a field"
+ },
+ {
+  "id": "strange-a-0",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "leave",
+  "text": "بی‌زحمت اگه میشه لطفاً وقتی Type of leave روی Sick leave بود، Doctor's note number رو نشون بده، دستت درد نکنه",
+  "want": "show doc_ref : leave_kind=sick",
+  "note": "heavy politeness filler around a clear rule"
+ },
+ {
+  "id": "strange-a-78",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "kharid",
+  "text": "kode takhfif ro ghayem kon vaghti pardakht aghsati bood",
+  "want": "?",
+  "note": "Finglish"
+ },
+ {
+  "id": "strange-a-98",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "darmangah",
+  "text": "اگه تاریخ آخرین مراجعه خیلی قدیمی بود داروهای فعلی رو نشون بده",
+  "want": "?",
+  "note": "vague threshold, no way to say how old"
+ },
+ {
+  "id": "strange-a-57",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "تعداد روز بین ۳ و ۱۰ بود جانشین اجباری",
+  "want": "required stand_in : days_off>=3 & days_off<=10",
+  "note": "telegraphic, inclusive range"
+ },
+ {
+  "id": "strange-a-66",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "چرا تاریخ پایان بعضی وقتا نیست؟",
+  "want": "?",
+  "note": "question about behaviour"
+ },
+ {
+  "id": "strange-a-62",
+  "set": "strange-heldout",
+  "cat": "strange-a",
+  "form": "morakhasi",
+  "text": "اگه تأیید مدیر استعلاجی بود جانشین رو نشون بده",
+  "want": "?",
+  "note": "select option used on a checkbox"
+ },
+ {
+  "id": "strange-b-60",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه راه تماس نه تلفن بود نه پیام‌رسان، تلفن محل کار رو مخفی کن",
+  "want": "hide work_phone : !(reach_by has tel) & !(reach_by has chat)",
+  "note": "neither/nor on checklist; telefon also in target label"
+ },
+ {
+  "id": "strange-b-83",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه کم بود کد تخفیف رو نشون بده",
+  "want": "?",
+  "note": "what is low? no field named"
+ },
+ {
+  "id": "strange-b-59",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تاریخ شروع دیروز بود توضیحات لازم باشه",
+  "want": "?",
+  "note": "'yesterday' not expressible"
+ },
+ {
+  "id": "strange-b-57",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "تأیید مدیر اگه فعال بود تاریخ شروع و تاریخ پایان قابل ویرایش نباشن",
+  "want": "readonly start_on : lead_ok on ; readonly end_on : lead_ok on",
+  "note": "checkbox as fa'al; two targets; negative wording of readonly"
+ },
+ {
+  "id": "strange-b-53",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تعداد روز ۳ روز یا بیشتر بود جانشین اجباری بشه",
+  "want": "required stand_in : days_off>=3",
+  "note": "'rooz' is in the label and is also the unit"
+ },
+ {
+  "id": "strange-b-39",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "وقتی Category همزمان Hardware و Software باشه Quantity رو اجباری کن",
+  "want": "?",
+  "note": "select cannot be two options at once"
+ },
+ {
+  "id": "strange-b-48",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه توی Cost centres هیچ‌کدوم انتخاب نشده بود Budget holder رو غیرفعال کن",
+  "want": "disabled budget_owner : centres empty",
+  "note": "'none selected' on a checklist = empty"
+ },
+ {
+  "id": "strange-b-30",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Device روی Tablet بود Serial number رو نشون بده",
+  "want": "?",
+  "note": "option Tablet does not exist"
+ },
+ {
+  "id": "strange-b-49",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "No preference رو که زد Delivery address مخفی بشه",
+  "want": "?",
+  "note": "no such option anywhere"
+ },
+ {
+  "id": "strange-b-15",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Travelling abroad روی No نبود Emergency phone رو نشون بده",
+  "want": "show emg_phone : travel_abroad!=n",
+  "note": "option No plus a negated verb"
+ },
+ {
+  "id": "strange-b-96",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "چرا نام بیمه نشون داده نمی‌شه؟",
+  "want": "?",
+  "note": "a question, contains show wording"
+ },
+ {
+  "id": "strange-b-24",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Date of purchase مال بیشتر از دو سال پیش بود Still under warranty رو غیرفعال کن",
+  "want": "?",
+  "note": "date arithmetic not available"
+ },
+ {
+  "id": "strange-b-75",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه واحدها فروش یا پژوهش رو داشت بسته‌بندی هدیه رو مخفی کن",
+  "want": "hide gift : centres has sales | centres has rd",
+  "note": "ya on checklist options is OR of has"
+ },
+ {
+  "id": "strange-b-3",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "۵ روز به بالا Manager approved رو نشون بده",
+  "want": "show lead_ok : days_off>=5",
+  "note": "no 'if', unit word after number, 'be bala' is >="
+ },
+ {
+  "id": "strange-b-79",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه کد تخفیف پر بود همین فیلد قفل بشه",
+  "want": "?",
+  "note": "'this same field' = self-dependent"
+ },
+ {
+  "id": "strange-b-86",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه میزان درد کم بود اولویت رو قفل کن",
+  "want": "?",
+  "note": "'kam' is an option of the target, not a value of the number field"
+ },
+ {
+  "id": "strange-b-74",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه روش پرداخت اقساطی بود یا مبلغ کل بالای ۱۰ میلیون بود و فوری هم تیک داشت، نظر تأییدکننده رو نشون بده",
+  "want": "?",
+  "note": "or/and mixed"
+ },
+ {
+  "id": "strange-b-50",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Needed by گذشته بود This is urgent رو غیرفعال کن",
+  "want": "disabled rush : needed_by past",
+  "note": "target label is a sentence with 'urgent'; gozashte = past"
+ },
+ {
+  "id": "strange-b-42",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "address رو اگه Category، Software بود مخفی کن",
+  "want": "?",
+  "note": "Delivery or Invoice address"
+ },
+ {
+  "id": "strange-b-36",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Supplier already known روی No بود Justification لازمه",
+  "want": "required justify : known_vendor=n",
+  "note": "option No; 'known' in label"
+ },
+ {
+  "id": "strange-b-67",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تلفن اضطراری و تلفن محل کار یکی بودن توضیحات رو نشون بده",
+  "want": "?",
+  "note": "comparing two text fields is not possible"
+ },
+ {
+  "id": "strange-b-68",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "فوری رو فوری مخفی کن",
+  "want": "?",
+  "note": "label word used as adverb, no condition"
+ },
+ {
+  "id": "strange-b-80",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه تاریخ نیاز هفته بعد بود فوری رو تیک بزن",
+  "want": "?",
+  "note": "setting a value, and 'next week'"
+ },
+ {
+  "id": "strange-b-97",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه میزان درد بالای ۵ بود سن بالای ۶۰ رو اجباری کن",
+  "want": "?",
+  "note": "a comparison where the target should be"
+ },
+ {
+  "id": "strange-b-47",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Approval level از Team lead بالاتر بود Approver comment اجباری بشه",
+  "want": "?",
+  "note": "ordering of radio options is not defined"
+ },
+ {
+  "id": "strange-b-0",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه Reason خالی نبود Doctor's note number رو مخفی نکن",
+  "want": "?",
+  "note": "double negation: says nothing about the empty case, show-vs-no-rule unclear"
+ },
+ {
+  "id": "strange-b-52",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "توضیحات همیشه باید پر بشه",
+  "want": "?",
+  "note": "no condition"
+ },
+ {
+  "id": "strange-b-71",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه مبلغ کل ۲ میلیون تومان به بالا بود نظر تأییدکننده اجباری باشه",
+  "want": "required approver_remark : amount>=2000000",
+  "note": "million + currency word + be bala"
+ },
+ {
+  "id": "strange-b-38",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Approval level، Director بود Approver comment اجباری بشه و در همین حالت Budget holder هم قفل بشه",
+  "want": "required approver_remark : level=l3 ; readonly budget_owner : level=l3",
+  "note": "'dar hamin halat' reuses the condition"
+ },
+ {
+  "id": "strange-b-91",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه تاریخ آخرین مراجعه مال گذشته بود علت مراجعه رو روی پیگیری بذار",
+  "want": "?",
+  "note": "setting a value"
+ },
+ {
+  "id": "strange-b-33",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Estimated cost از Total amount بیشتر بود Customer note اجباری بشه",
+  "want": "?",
+  "note": "Total amount is not on this form; field-to-field compare"
+ },
+ {
+  "id": "strange-b-62",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه تعداد روز ۱۰ روز به پایین بود تأیید مدیر اجباری نباشه",
+  "want": "optional lead_ok : days_off<=10",
+  "note": "'be payin' is <=; negative effect"
+ },
+ {
+  "id": "strange-b-31",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "repair",
+  "text": "اگه Affected parts فقط Keyboard بود Estimated cost رو مخفی کن",
+  "want": "?",
+  "note": "'only Keyboard' on a taglist: exclusive or just contains?"
+ },
+ {
+  "id": "strange-b-89",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه بارداری روی «مطمئن نیستم» بود یا بله، داروهای فعلی اجباری بشه",
+  "want": "required meds : expecting in u/y",
+  "note": "option contains a negation word"
+ },
+ {
+  "id": "strange-b-44",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "Invoice address رو برابر Delivery address بذار اگه خالی بود",
+  "want": "?",
+  "note": "copying a value is not a rule"
+ },
+ {
+  "id": "strange-b-4",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "اگه توی How to reach you گزینه Phone بود Emergency phone رو اجباری کن",
+  "want": "required emg_phone : reach_by has tel",
+  "note": "option Phone also inside two field labels"
+ },
+ {
+  "id": "strange-b-76",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "نشانی رو اگه دسته‌بندی نرم‌افزار بود مخفی کن",
+  "want": "?",
+  "note": "two address fields"
+ },
+ {
+  "id": "strange-b-88",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه علت مراجعه واکسن بود علائم رو مخفی کن مگر اینکه سن کمتر از ۲ باشه",
+  "want": "hide symptoms : visit_reason=vax & !(age<2)",
+  "note": "magar inke after an if: exception, not reversal of all"
+ },
+ {
+  "id": "strange-b-56",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه نیم‌روز بله بود تعداد روز رو غیرفعال کن",
+  "want": "disabled days_off : half_day on",
+  "note": "checkbox described as bale"
+ },
+ {
+  "id": "strange-b-98",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه بارداری خیر نبود و مطمئن نیستم هم نبود یا سن زیر ۱۲ بود نام سرپرست رو نشون بده",
+  "want": "?",
+  "note": "and/or mixed, no grouping"
+ },
+ {
+  "id": "strange-b-5",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "leave",
+  "text": "وقتی Phone انتخاب شد Phone رو نشون بده",
+  "want": "?",
+  "note": "target Phone fits Emergency phone and Work phone"
+ },
+ {
+  "id": "strange-b-93",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "darmangah",
+  "text": "اگه گروه خونی A یا B بود (نه AB) داروهای فعلی رو نشون بده",
+  "want": "show meds : blood in a/b",
+  "note": "AB contains A and B; bracket only clarifies"
+ },
+ {
+  "id": "strange-b-65",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "تاریخ پایان باید بعد از تاریخ شروع باشه",
+  "want": "?",
+  "note": "validation, not a rule"
+ },
+ {
+  "id": "strange-b-34",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "Justification رو اجباری کن اگه Total amount از ۲ میلیون بیشتر بود یا Quantity بالای ۵۰ بود",
+  "want": "required justify : amount>2000000 | qty>50",
+  "note": "million word; ya between two conditions"
+ },
+ {
+  "id": "strange-b-63",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "جانشین رو نشون بده اگه استحقاقی یا بدون حقوق بود، ولی نه وقتی نیم‌روز تیک داره",
+  "want": "show stand_in : leave_kind in vac/unpaid & half_day off",
+  "note": "ya between options, then an exception clause; option contains 'bedoon'"
+ },
+ {
+  "id": "strange-b-81",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "kharid",
+  "text": "اگه دلیل خرید خالی بود و فوری روشن، دلیل خرید رو اجباری کن",
+  "want": "?",
+  "note": "target is inside its own condition"
+ },
+ {
+  "id": "strange-b-46",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "هم Category روی Furniture باشه، هم یکی از این دو: Quantity بیشتر از ۳ یا This is urgent تیک‌خورده؛ اون‌وقت Approver comment رو نشون بده",
+  "want": "show approver_remark : category=furn & (qty>3 | rush on)",
+  "note": "grouping settled by wording; label 'This is urgent'"
+ },
+ {
+  "id": "strange-b-58",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی ساعتی بود تعداد روز رو مخفی کن، وگرنه اجباری باشه",
+  "want": "hide days_off : leave_kind=hourly ; required days_off : leave_kind!=hourly",
+  "note": "vagarna with a second different effect"
+ },
+ {
+  "id": "strange-b-41",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "buy",
+  "text": "اگه Total amount منفی بود خطا بده",
+  "want": "?",
+  "note": "validation/message"
+ },
+ {
+  "id": "strange-b-61",
+  "set": "strange-heldout",
+  "cat": "strange-b",
+  "form": "morakhasi",
+  "text": "اگه نوع مرخصی تشویقی بود تأیید مدیر رو نشون بده",
+  "want": "?",
+  "note": "option does not exist"
+ },
+ {
+  "id": "strange-c-18",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه دستگاه لپ تاپ یا پرینتر بود serial number اجباری",
+  "want": "required serial_no : device_type in lap/prn",
+  "note": "Persian spellings of English options, no verb"
+ },
+ {
+  "id": "strange-c-21",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه گارانتی داشت estimated cost رو نشون نده",
+  "want": "hide est_cost : in_warranty on",
+  "note": "checkbox described in Persian, negative show"
+ },
+ {
+  "id": "strange-c-39",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه قیمت کل بیشتر از بودجه بود ارور بده",
+  "want": "?",
+  "note": "no budget field, messages not possible"
+ },
+ {
+  "id": "strange-c-62",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه تعداد روز کمتر از یک بود بنویس حداقل یک روز",
+  "want": "?",
+  "note": "validation message not possible"
+ },
+ {
+  "id": "strange-c-27",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "date of purchase اگه مال آینده بود technician note رو اجباری کن",
+  "want": "required tech_note : bought_on future",
+  "note": "future date, colloquial"
+ },
+ {
+  "id": "strange-c-79",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "وقتی مبلغ کل تا صد هزار بود نظر تأییدکننده مخفی بشه",
+  "want": "hide approver_remark : amount<=100000",
+  "note": "'ta' = <="
+ },
+ {
+  "id": "strange-c-41",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه quantity حداکثر ده تا بود approval level رو مخفی کن",
+  "want": "hide level : qty<=10",
+  "note": "at most = <="
+ },
+ {
+  "id": "strange-c-98",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "علّت مراجعه معاینه بود و سن بالای شصت بود گروه خونی اجباری",
+  "want": "required blood : visit_reason=check & age>60",
+  "note": "tashdid, no 'if', and"
+ },
+ {
+  "id": "strange-c-83",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "سن زیر هجده بود نام سرپرست اجباری بشه",
+  "want": "required guardian : age<18",
+  "note": "no 'if', number word"
+ },
+ {
+  "id": "strange-c-30",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه device تبلت بود other device name رو نشون بده",
+  "want": "?",
+  "note": "tablet is not an option"
+ },
+ {
+  "id": "strange-c-52",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "وقتی نیم روز رو تیک زدم تاریخ پایان غیر فعال بشه",
+  "want": "disabled end_on : half_day on",
+  "note": "first person, no half-space"
+ },
+ {
+  "id": "strange-c-29",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "وقتی طرف گارانتی نداشت و هزینه حداقل هزار بود customer accepted the quote اجباری بشه",
+  "want": "required quote_ok : in_warranty off & est_cost>=1000",
+  "note": "negated checkbox, at least = >=, number word"
+ },
+ {
+  "id": "strange-c-19",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه water damage داشت technician note اجباری بشه",
+  "want": "required tech_note : fault_area has liquid",
+  "note": "taglist option named without its field"
+ },
+ {
+  "id": "strange-c-32",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه urgent بود",
+  "want": "?",
+  "note": "condition only, no effect or target"
+ },
+ {
+  "id": "strange-c-70",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه مشتری کارت انتخاب کرده باشه نشانی صورت حساب اجباری بشه",
+  "want": "required bill_to : pay=card",
+  "note": "describes customer, split word"
+ },
+ {
+  "id": "strange-c-94",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه درد زیاد بود اولویت رو زیاد کن",
+  "want": "?",
+  "note": "setting a value, vague threshold"
+ },
+ {
+  "id": "strange-c-10",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "حقوق این ماه رو نشون بده اگه unpaid بود",
+  "want": "?",
+  "note": "salary field does not exist"
+ },
+ {
+  "id": "strange-c-63",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "شماره گواهی رو مخفی کن اگه استحقاقی یا بدون حقوق یا ساعتی بود",
+  "want": "hide doc_ref : leave_kind in vac/unpaid/hourly",
+  "note": "three options, shortened field name"
+ },
+ {
+  "id": "strange-c-33",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه category روی travel بود delivery address رو مخفی کن",
+  "want": "hide ship_to : category=trv",
+  "note": "plain, value is trv"
+ },
+ {
+  "id": "strange-c-73",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "کد تخفیف که وارد شد روش پرداخت قفل بشه",
+  "want": "readonly pay : discount_code filled",
+  "note": "'entered' = filled"
+ },
+ {
+  "id": "strange-c-37",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه supplier already known نه بود justification رو نشون بده",
+  "want": "show justify : known_vendor=n",
+  "note": "No said in Persian"
+ },
+ {
+  "id": "strange-c-0",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "سلام وقتی type of leave روی sick leave بود doctors note number رو نشون بده مرسی",
+  "want": "show doc_ref : leave_kind=sick",
+  "note": "greeting+thanks, lower-case labels, missing apostrophe"
+ },
+ {
+  "id": "strange-c-78",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "بسته بندی هدیه رو فقط وقتی نشون بده که نقدی نباشه",
+  "want": "show gift : pay!=cash",
+  "note": "only-when with negation"
+ },
+ {
+  "id": "strange-c-15",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه sick leave بود و number of days از سه به بالا بود doctors note number اجباری بشه",
+  "want": "required doc_ref : leave_kind=sick & days_off>=3",
+  "note": "and, 'from three up' is >="
+ },
+ {
+  "id": "strange-c-74",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه پرداخت با چک بود نشانی صورتحساب رو نشون بده",
+  "want": "?",
+  "note": "cheque is not an option"
+ },
+ {
+  "id": "strange-c-65",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه روش پرداخت اقساطی بود کد تخفیف رو غیرفعال کن",
+  "want": "disabled discount_code : pay=inst",
+  "note": "plain disabled"
+ },
+ {
+  "id": "strange-c-85",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "تلفن رو اجباری کن اگه اولویت زیاد بود",
+  "want": "?",
+  "note": "home or mobile phone"
+ },
+ {
+  "id": "strange-c-93",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "بارداری رو مخفی کن اگه سن کمتر از دوازده یا بیشتر از پنجاه و پنج بود",
+  "want": "hide expecting : age<12 | age>55",
+  "note": "compound number word, or of two ranges"
+ },
+ {
+  "id": "strange-c-64",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه ایمیل رو تیک نزده بود و پیام رسان رو هم نزده بود تلفن محل کار اجباری بشه",
+  "want": "required work_phone : !(reach_by has mail) & !(reach_by has chat)",
+  "note": "two negated checklist options"
+ },
+ {
+  "id": "strange-c-50",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه طرف ساعتی انتخاب کرده باشه تعداد روز دیگه نشون داده نشه",
+  "want": "hide days_off : leave_kind=hourly",
+  "note": "describes user, option without field"
+ },
+ {
+  "id": "strange-c-1",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "leave",
+  "text": "اگه طرف داره میره خارج emergency phone اجباری بشه",
+  "want": "required emg_phone : travel_abroad=y",
+  "note": "describes the user instead of the field"
+ },
+ {
+  "id": "strange-c-28",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه phone بود keyboard رو مخفی کن",
+  "want": "?",
+  "note": "keyboard is an option, not a field"
+ },
+ {
+  "id": "strange-c-69",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه دسته بندی نرم افزار بود نشانی تحویل رو مخفی کن همینطور بسته بندی هدیه رو",
+  "want": "hide ship_to : category=sw ; hide gift : category=sw",
+  "note": "second target after hamintor, no half-spaces"
+ },
+ {
+  "id": "strange-c-54",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه سفر خارج از کشور بله بود تلفن اضطراری اجباری بشه بعدش توضیحات هم اجباری بشه",
+  "want": "required emg_phone : abroad=y ; required why : abroad=y",
+  "note": "two rules, key is abroad on this form"
+ },
+ {
+  "id": "strange-c-72",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه واحدها پژوهش داشت دلیل خرید اجباریه",
+  "want": "required justify : centres has rd",
+  "note": "checklist has, copula ending"
+ },
+ {
+  "id": "strange-c-76",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه دسته بندی سفر بود یا فوری بود و مبلغ زیر یه میلیون بود دلیل خرید اختیاری",
+  "want": "?",
+  "note": "or/and mixed"
+ },
+ {
+  "id": "strange-c-77",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "اگه دسته بندی یکی از لوازم اداری یا سخت افزار بود تاریخ نیاز اجباری",
+  "want": "required needed_by : category in office/hw",
+  "note": "one-of, office value on this form"
+ },
+ {
+  "id": "strange-c-92",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه تلفن همراه خالی بود تلفن منزل اجباری بشه",
+  "want": "required home_phone : mobile_phone empty",
+  "note": "both phones named explicitly"
+ },
+ {
+  "id": "strange-c-49",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "سلام اگه نوع مرخصی استئلاجی بود شماره گواهی پزشک باید پر بشه",
+  "want": "required doc_ref : leave_kind=sick",
+  "note": "spelling slip in option, greeting"
+ },
+ {
+  "id": "strange-c-91",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه فشار خون بالا بود داروها رو اجباری کن",
+  "want": "?",
+  "note": "no blood pressure field"
+ },
+ {
+  "id": "strange-c-66",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "مبلغ کل بالای پنج میلیون شد دلیل خرید اجباری بشه",
+  "want": "required justify : amount>5000000",
+  "note": "no 'if', number words"
+ },
+ {
+  "id": "strange-c-82",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه طرف بیمه داشت نام بیمه رو نشون بده و اجباری کن",
+  "want": "show insurer : insured on ; required insurer : insured on",
+  "note": "describes user, two effects"
+ },
+ {
+  "id": "strange-c-16",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "اگه device روی something else بود other device name رو نشون بده و اجباریش کن",
+  "want": "show other_device : device_type=other ; required other_device : device_type=other",
+  "note": "two effects on one target, clitic -sh"
+ },
+ {
+  "id": "strange-c-25",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "رنگ serial number رو قرمز کن اگه خالی بود",
+  "want": "?",
+  "note": "colours are not possible"
+ },
+ {
+  "id": "strange-c-75",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "kharid",
+  "text": "ده درصد تخفیف بده اگه تعداد بیشتر از بیست بود",
+  "want": "?",
+  "note": "calculation not possible"
+ },
+ {
+  "id": "strange-c-22",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "repair",
+  "text": "urgency که urgent شد pickup time اجباری بشه بعدش customer note هم نشون داده بشه",
+  "want": "required pickup_at : urgency=urg ; show cust_note : urgency=urg",
+  "note": "two rules with badesh, shared condition"
+ },
+ {
+  "id": "strange-c-58",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "اگه تاریخ پایان قبل از تاریخ شروع افتاد توضیحات رو اجباری کن",
+  "want": "required why : end_on before start_on",
+  "note": "date vs date"
+ },
+ {
+  "id": "strange-c-45",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "buy",
+  "text": "اگه director بود approver comment اجباری همینطور justification",
+  "want": "required approver_remark : level=l3 ; required justify : level=l3",
+  "note": "option without field name, two targets"
+ },
+ {
+  "id": "strange-c-53",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "morakhasi",
+  "text": "تلفن رو نشون بده اگه سفر خارج بله بود",
+  "want": "?",
+  "note": "two phone fields"
+ },
+ {
+  "id": "strange-c-88",
+  "set": "strange-heldout",
+  "cat": "strange-c",
+  "form": "darmangah",
+  "text": "اگه تب داشت یا سرفه داشت داروهای فعلی اجباری بشه",
+  "want": "required meds : symptoms has fever | symptoms has cough",
+  "note": "or over checklist options, no field name"
+ }
+]
