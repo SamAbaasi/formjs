@@ -2,11 +2,11 @@
  * "My form" in Ask: open a .form file, say a rule, see it work and change a word of it, add it, take the file back.
  * The form stays in this tab: nothing is stored and nothing is sent.
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type DragEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { saveHandoff, SAMPLES } from '../samples';
 import {
-  OR_EMPTY, applyChange, describe, downloadName, draftToChange, effectOf, examplesFor, nameOf, fieldAt, formText, mark, needsValue, openForm, plainOp,
-  opsOf, otherDates, review, rowsFor, rulesIn, setRule, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
+  OR_EMPTY, applyChange, describe, downloadName, draftToChange, effectOf, examplesFor, nameOf, fieldAt, formText, mark, needsValue, plainOp,
+  opsOf, otherDates, review, rowsFor, saveFile, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
 } from './formFile';
 import { fieldsAround } from './formPreview';
 import { readSentences, withChoice, wordsOf, type Sentences } from './formSentence';
@@ -14,9 +14,11 @@ import { SayRule } from './SayRule';
 import { isPersian } from './persian';
 import { FieldPicker } from './FieldPicker';
 import { Marked, Pick, PickMany, Word } from './Words';
-import { keep, keptWork, type Work } from './work';
+import { keep as save, useWork } from './work';
+import { OpenFile } from './OpenFile';
 import type { AnswerRule } from './roundTrip';
-import { CopyFeel, useCopy } from '../feel/CopyFeel';
+import { bothSides } from '../feel/bothSides';
+import { CopyFeel } from '../feel/CopyFeel';
 
 const LiveForm = lazy(() => import('./LiveForm'));
 const OwnAssistant = lazy(() => import('./OwnAssistant'));
@@ -39,9 +41,9 @@ function useEngine(): Engine | null {
   return engine;
 }
 
-export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; /** a question for the reader's own assistant */ own?: string; onSentenceUsed?: () => void; onOpened?: () => void }) {
+export default function FormRules({ go, sentence, own, onCheck, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; /** a question for the reader's own assistant */ own?: string; onCheck: () => void; onSentenceUsed?: () => void; onOpened?: () => void }) {
   const [ownOpen, setOwnOpen] = useState(!!own);
-  const [work, setWork] = useState<Work | null>(keptWork);
+  const work = useWork();
   const [draft, setDraft] = useState<Draft>(blank);
   const [said, setSaid] = useState('');
   /** a sentence that comes from the other tab */
@@ -52,7 +54,6 @@ export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened 
   /** the reader wants to choose the words, without a sentence first */
   const [hand, setHand] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const save = (w: Work | null) => { keep(w); setWork(w); };
   const form = work ? work.steps[work.steps.length - 1]?.form || work.first : null;
   const again = () => { setDraft(blank()); setMore([]); setHand(false); };
   const start = (f: OpenForm) => { save({ first: f, steps: [] }); again(); setSaid(''); onOpened?.(); };
@@ -76,21 +77,18 @@ export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened 
     if (making || matchMedia('(pointer: fine)').matches) top.current.querySelector<HTMLElement>(making ? '.fr-sentence' : '.fr-say textarea')?.focus({ preventScroll: true });
   }, [making, added]);
 
-  if (!work || !form) return <OpenFile onOpen={start} />;
+  if (!work || !form) return (
+    <OpenFile onOpen={start} here example={{ label: 'Try it with an example form', name: 'service-request.form', schema: SAMPLES[0].schema }}>
+      <p>Open your form and say what should happen: which field, and when. You see the result before anything changes, and get the form back with the rules in it.</p>
+    </OpenFile>
+  );
   const step = (next: OpenForm, did: string, marked?: string) => { save({ ...work, steps: [...work.steps, { form: next, did, marked }] }); setSaid(`Added: ${did}`); };
   const undo = () => { const last = work.steps[work.steps.length - 1]; save({ ...work, steps: work.steps.slice(0, -1) }); setSaid(`Taken back: ${last.did}`); };
-  const download = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([formText(form)], { type: 'application/json' }));
-    a.download = downloadName(form.name);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
 
   return (
     <div className="fr" ref={top} data-testid="form-rules">
       <div className="fr-file">
-        <div><b data-testid="form-name">{form.name}</b> <span className="small">{form.fields.length} fields, stays in this tab</span></div>
+        <div><b data-testid="form-name">{form.name}</b> <span className="small">{form.fields.length} fields, stays in this tab.</span></div>
         {making ? <button type="button" className="linkish" onClick={again} data-testid="form-again">Start again</button>
           : <button type="button" className="linkish" onClick={() => save(null)} data-testid="form-close">Open another form</button>}
       </div>
@@ -106,7 +104,7 @@ export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened 
       <Builder key={added} next={added > 0} making={making} byHand={() => setHand(true)} asked={asked} onAsked={() => setAsked('')} more={more} setMore={setMore} go={go} form={form} draft={draft} setDraft={setDraft}
         onAdd={(next, did, marked) => { step(next, did, marked); setHand(false); setDraft(more[0] || blank()); setMore(more.slice(1)); }} />
       <div className="fr-rest" hidden={making}>
-        <Existing form={form} onFix={step} />
+        <p className="fr-tocheck"><button type="button" className="linkish" onClick={onCheck} data-testid="form-check-open">Check this form for mistakes</button></p>
         <details className="fr-own" open={ownOpen} onToggle={(e) => setOwnOpen(e.currentTarget.open)} data-testid="form-own">
           <summary>Ask your own ChatGPT or Claude, and check its answer here</summary>
           {ownOpen && <Suspense fallback={<p className="small" role="status">Loading…</p>}><OwnAssistant form={form} ask={own} onAdd={step} live={(next, r) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />} /></Suspense>}
@@ -114,7 +112,7 @@ export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened 
       </div>
       {added > 0 && !making && (
         <div className="fr-bar">
-          <button type="button" className="btn primary" onClick={download} data-testid="form-download">Download the form</button>
+          <button type="button" className="btn primary" onClick={() => saveFile(downloadName(form.name), formText(form))} data-testid="form-download">Download the form</button>
           <button type="button" className="btn" onClick={() => { saveHandoff({ title: form.name, schema: form.schema }); go('/studio?sample=handoff&mode=extended'); }} data-testid="form-studio">Open it in the Studio</button>
           <span className="small">{added === 1 ? '1 rule added' : `${added} rules added`}</span>
         </div>
@@ -126,78 +124,8 @@ export default function FormRules({ go, sentence, own, onSentenceUsed, onOpened 
 /** What to watch in the running form while a rule of an assistant is tried. */
 const watching = (r: AnswerRule) => { const effect = KEY_EFFECT[r.key]; return effect && { at: r.target, effect }; };
 
-// ---------- open a file ----------
-
-function OpenFile({ onOpen }: { onOpen: (f: OpenForm) => void }) {
-  const [why, setWhy] = useState('');
-  const [over, setOver] = useState(false);
-  const [pasted, setPasted] = useState('');
-  const file = useRef<HTMLInputElement>(null);
-  const take = (text: string, name: string) => { const r = openForm(text, name); if (r.ok) onOpen(r.form); else setWhy(r.why); };
-  const read = async (f?: File | null) => {
-    if (!f) return;
-    setWhy('');
-    try { take(await f.text(), f.name); } catch { setWhy('The browser could not read this file.'); }
-  };
-  const here = () => { try { return (window as any).__fgLab?.getSchema?.() ?? null; } catch { return null; } };
-  const onPage = here();
-  const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files[0]); };
-  return (
-    <div className="fr" data-testid="form-open">
-      <p>Open your form and say what should happen: which field, and when. You see the result before anything changes, and get the form back with the rules in it.</p>
-      <div className={`fr-drop ${over ? 'over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-        <button type="button" className="btn primary" onClick={() => file.current?.click()}>Open a form file</button>
-        <span className="small">.form or .json, or drop it here</span>
-        <input ref={file} type="file" accept=".form,.json,application/json" hidden onChange={(e) => { read(e.target.files?.[0]); e.target.value = ''; }} data-testid="form-file" />
-      </div>
-      {why && <p className="ask-note" role="alert" data-testid="form-why">{why}</p>}
-      <p className="small">The file is read in this tab. It is not stored and not sent anywhere.</p>
-      {onPage && <button type="button" className="ask-chip" onClick={() => take(JSON.stringify(onPage, null, 2), 'form-on-this-page.form')} data-testid="form-here">Use the form on this page</button>}
-      <button type="button" className="ask-chip" onClick={() => take(JSON.stringify(SAMPLES[0].schema, null, 2), 'service-request.form')} data-testid="form-sample">Try it with an example form</button>
-      <details className="fr-paste">
-        <summary>Paste the form's JSON instead</summary>
-        <textarea rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} aria-label="The JSON of your form" spellCheck={false} data-testid="form-paste" />
-        <button type="button" className="btn" disabled={!pasted.trim()} onClick={() => take(pasted, 'pasted.form')} data-testid="form-paste-open">Open</button>
-      </details>
-    </div>
-  );
-}
-
-// ---------- the rules that are in it ----------
-
-const KEY_NAMES: Record<string, string> = { 'conditional.hide': 'Hide', readonly: 'Read only', readonlyExpression: 'Read only', disabledExpression: 'Disabled', requiredExpression: 'Required', valuesExpression: 'Options', expression: 'Value', feelExpression: 'Value', persistentExpression: 'Persistent', showLatestValueExpression: 'Show latest value' };
-
+/** The schema key of a rule, as what it does. */
 const KEY_EFFECT: Record<string, Effect> = { 'conditional.hide': 'hide', readonly: 'lock', readonlyExpression: 'lock', disabledExpression: 'disable', requiredExpression: 'require' };
-
-function Existing({ form, onFix }: { form: OpenForm; onFix: (f: OpenForm, did: string) => void }) {
-  const rules = useMemo(() => rulesIn(form), [form]);
-  const [text, setText] = useState('');
-  const [running, setRunning] = useState('');
-  const { copy, label } = useCopy();
-  const outside = useMemo(() => [...new Set(rules.flatMap((r) => r.outside))], [rules]);
-  const bad = rules.filter((r) => r.problems.length);
-  if (!rules.length) return null;
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = [...bad, ...rules.filter((r) => !r.problems.length)].filter((r) => words.every((w) => `${r.field.label} ${r.field.key} ${KEY_NAMES[r.key]} ${r.expression}`.toLowerCase().includes(w)));
-  return (
-    <details className="fr-existing" open={bad.some((r) => r.problems.some((p) => p.level === 'error' || r.fixed)) || undefined} data-testid="form-existing">
-      <summary>{rules.length === 1 ? '1 rule in this form' : `${rules.length} rules in this form`}{bad.length ? `, ${bad.length} to look at` : ', no known problem'}</summary>
-      {rules.length > 6 && <input className="fr-pick fr-filter" value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a rule by field or value" aria-label="Find a rule by field or value" data-testid="form-filter" />}
-      {outside.length > 0 && <p className="small">Read from outside the form: {outside.slice(0, 8).map((n, i) => <span key={n}>{i ? ', ' : ''}<code>{n}</code></span>)}{outside.length > 8 ? ` and ${outside.length - 8} more` : ''}. Fine if your process sets them, otherwise they are always empty.</p>}
-      <ul tabIndex={0} aria-label="Rules in this form">
-        {list.map((r) => (
-          <li key={r.field.at + r.key}>
-            <span><b>{KEY_NAMES[r.key]}</b> on {nameOf(form, r.field)}{KEY_EFFECT[r.key] && <button type="button" className="linkish" aria-expanded={running === r.field.at + r.key} onClick={() => setRunning(running === r.field.at + r.key ? '' : r.field.at + r.key)}>{running === r.field.at + r.key ? 'Close' : 'Try it'}</button>}<button type="button" className="linkish" aria-label={`Copy ${KEY_NAMES[r.key]} of ${r.field.label}`} onClick={() => copy(r.field.at + r.key, r.expression.replace(/^=\s*/, ''))}>{label(r.field.at + r.key, 'Copy')}</button></span>
-            <code>{r.expression}</code>
-            {r.problems.map((p, i) => <p key={i} className={`fr-problem ${p.level}`}>{p.message}</p>)}
-            {r.fixed && <p className="fr-fix"><code>{r.fixed}</code><button type="button" className="btn" onClick={() => onFix(setRule(form, r.field.at, r.key, r.fixed!), `Repair ${KEY_NAMES[r.key]} on ${r.field.label}`)}>Use this instead</button></p>}
-            {running === r.field.at + r.key && <Live form={form} only={fieldsAround(form, r.field, r.expression)} watch={{ at: r.field.at, effect: KEY_EFFECT[r.key] }} />}
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
 
 // ---------- the sentence ----------
 
@@ -243,7 +171,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
   const rows = useMemo(() => (change && check && !check.stop && engine ? rowsFor(form, change, engine) : []), [form, draft, engine]);
   const next = useMemo(() => (change && check && !check.stop ? applyChange(form, change, { existing: both ? 'both' : 'replace', upstream }) : null), [form, draft, both, upstream]);
   const around = useMemo(() => (change && check ? fieldsAround(form, target!, `${check.body} ${both && check.existing ? check.existing.slice(1) : ''}`) : undefined), [form, draft, both]);
-  const cases = change && !target!.scope.length ? rows.slice(0, 6) : [];
+  const cases = change && !target!.scope.length ? bothSides(rows, (r) => r.on, 6) : [];
   /** the case to try: the one the reader picked, before that the first one in which the rule does what it says */
   const tryData = (picked?.of === draft ? picked.data : (cases.find((r) => r.on !== (draft.effect === 'show')) || cases[0])?.data) || null;
 

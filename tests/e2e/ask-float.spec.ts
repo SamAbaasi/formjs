@@ -147,7 +147,7 @@ test('speaking a language that is not on the device: says where the voice goes, 
   await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
   expect((await log(page))[0]).toEqual(['start', 'fa-IR', false]);
   // there is no language to choose
-  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveCount(0);
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Turn voice off']);
 });
 
 test('the speech pack writes nothing: the reader is told, and the service starts only after a yes', async ({ page }) => {
@@ -215,7 +215,7 @@ test('speaking English: Persian letters for English words change nothing, and th
   await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
   await page.waitForTimeout(400);
   await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
-  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveCount(0);
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Turn voice off']);
 });
 
 test('speaking an English sentence and then a Persian one: both stay', async ({ page }) => {

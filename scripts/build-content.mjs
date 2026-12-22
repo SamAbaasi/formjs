@@ -135,7 +135,7 @@ for (const d of docs) for (const r of d.meta.related || []) if (!ids.has(r)) err
 
 // links inside the site must lead to a page that exists
 const slugsIn = (file, re) => [...readFileSync(join(root, file), 'utf8').matchAll(re)].map((m) => m[1]);
-const pages = new Set(['', 'learn', 'book', 'articles', 'docs', 'reference', 'agents', 'components', 'issues', 'studio', 'logic', 'feel', 'llms.txt', 'llms-full.txt', 'docs/index.json', 'docs/search.json', 'sitemap.xml',
+const pages = new Set(['', 'learn', 'book', 'articles', 'docs', 'reference', 'agents', 'components', 'issues', 'check', 'studio', 'logic', 'feel', 'llms.txt', 'llms-full.txt', 'docs/index.json', 'docs/search.json', 'sitemap.xml',
   ...slugsIn('src/components/catalog.ts', /^    slug: '([a-z0-9-]+)'/gm).map((x) => `components/${x}`), ...slugsIn('src/book/tracks.ts', /\bid: '([a-z-]+)'/g).map((x) => `learn/${x}`)]);
 for (const id of ids) {
   pages.add(`docs/${id}`).add(`docs/${id}.md`);

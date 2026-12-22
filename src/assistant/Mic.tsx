@@ -79,6 +79,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const [mute, setMute] = useState(false);
   /** The browser has a speech pack for the language: the voice can stay on the device, in that one language. */
   const [pack, setPack] = useState(false);
+  /** the sound stays on the device now */
+  const [here, setHere] = useState(false);
   const rec = useRef<any>(null);
   const wanted = useRef(false);
   const now = useRef(text);
@@ -101,6 +103,7 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   };
   const listenBoth = async (first: Lang) => {
     off();
+    setHere(false);
     setNote('');
     setMute(false);
     wanted.current = true;
@@ -195,6 +198,7 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   };
   const listen = (l: Lang, local: boolean) => {
     off();
+    setHere(local);
     setNote('');
     wanted.current = true;
     written.current = null;
@@ -277,7 +281,7 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       {(note || state !== 'off') && (
         <span className="ask-mic-note" role="status" data-testid="ask-mic-note">
           {state === 'ask' && <>{mute && 'The speech pack of your browser wrote nothing. '}Your browser uses its own speech service for this: your voice is sent there (in Chrome, to Google). This page gets only the text. <button type="button" className="linkish" onClick={agree}>Turn on voice</button>{pack && <> or <button type="button" className="linkish" onClick={() => { save({ device: true }); listen(lang, true); }}>only {lang === 'fa' ? 'Persian' : 'English'}, on this device</button></>}</>}
-          {on && (mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : <>Listening. Press the button again to stop.</>)}
+          {on && (mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : <>Listening {here ? 'on this device' : 'through the speech service of your browser'}. Press the button again to stop. {!here && <button type="button" className="linkish" onClick={() => { off(); save({ service: false, device: false }); setState('off'); setNote('Voice is off. The button asks you again next time.'); }} data-testid="ask-voice-off">Turn voice off</button>}</>)}
           {state === 'off' && note}
         </span>
       )}

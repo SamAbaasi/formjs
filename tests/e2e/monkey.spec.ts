@@ -12,6 +12,7 @@ const TARGETS = [
   { path: '/', name: 'home' },
   { path: '/studio?sample=starter-service-request&mode=extended', name: 'studio-extended', studio: true },
   { path: '/studio?sample=incident-work-step&mode=standard', name: 'studio-standard', studio: true },
+  { path: '/check', name: 'check', sample: true },
   { path: '/logic', name: 'logic' },
   { path: '/feel?example=E05', name: 'feel' },
   { path: '/docs', name: 'docs' },
@@ -33,7 +34,7 @@ const TARGETS = [
   { path: '/book/34-disabled-vs-read-only?track=fx', name: 'real-lesson-34' },
   { path: '/book/35-hide-native-vs-custom-rule?track=fx', name: 'real-lesson-35' },
   { path: '/logic', name: 'ask-my-form', ask: true }
-] as { path: string; name: string; studio?: boolean; fixtures?: boolean; ask?: boolean }[];
+] as { path: string; name: string; studio?: boolean; fixtures?: boolean; ask?: boolean; sample?: boolean }[];
 
 const WORDS = ['critical', 'low', 'closed', '42', '', '=priority = "critical"', '{"a":1}', 'ünïcødé', 'x'.repeat(80), '-1', '2026-12-21'];
 
@@ -88,6 +89,8 @@ for (const t of TARGETS) {
         if (!(await page.getByTestId('ask-tab-form').getAttribute('aria-selected').then((a) => a === 'true'))) await page.getByTestId('ask-tab-form').click();
         if (await page.getByTestId('form-sample').isVisible().catch(() => false)) await page.getByTestId('form-sample').click();
       }
+      // the Check page is about an open form
+      if (t.sample && await page.getByTestId('form-sample').isVisible().catch(() => false)) await page.getByTestId('form-sample').click().catch(() => {});
       const inside = t.ask ? '.ask button:visible, .ask input:visible:not([type=file]), .ask select:visible, .ask summary:visible, .ask .fr-list li:visible, .ask .fjs-element:visible' : '';
       const handles = await page.locator(inside || 'main button:visible, main a[href^="/"]:not([href$=".md"]):not([href$=".txt"]):not([href$=".json"]):visible, main [role=tab]:visible, main input:visible:not([type=file]), main select:visible, main textarea:visible, main [contenteditable=true]:visible, main .fjs-element:visible, main .fjs-palette-field:visible, main .bio-properties-panel-group-header:visible').all();
       if (!handles.length) { await page.goto(t.path, { timeout: 15_000 }); log.push('no controls: back to start'); continue; }

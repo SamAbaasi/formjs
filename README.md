@@ -3,6 +3,7 @@
 Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) with the real editor in front of you: custom components, fx (toggle-or-FEEL) properties, FEEL at runtime, runtime evaluators and FieldLock.
 
 - **Studio** (`/studio`): the real FormEditor, Properties Panel and a live Form preview. Bottom tabs show Schema, Diff, Input, Output, Context, Runtime state, Events and Code. *Standard* loads only official Form.js modules; *Extended* adds Form Logics.
+- **Check** (`/check`): open a form, see its mistakes and repair them, and click a field to learn why it is hidden, locked or refused.
 - **Logic lab** (`/logic`): "Why is this field locked?"
 - **Docs** (`/docs`): Markdown docs: 71 lessons, common issues, 23 articles with corrections from the source, reference pages with source line refs, decisions and samples.
 

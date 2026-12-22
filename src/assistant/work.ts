@@ -1,14 +1,28 @@
-/** The form the reader opened in Ask, with the rules added so far. Kept while the site is open; nothing is stored. */
+/**
+ * The form the reader opened, with the changes so far. Ask and the Check page work on the same one.
+ * Kept while the site is open; nothing is stored.
+ */
+import { useSyncExternalStore } from 'react';
 import { applyChange, describe, draftToChange, nameOf, readerFields, review, fieldAt, mark, sourcesFor, type OpenForm } from './formFile';
 import { ruleToDraft } from './formSentence';
 import { provideOpened } from './bridge';
 import type { ReadRule } from './ruleReader';
+import type { CheckStart } from './askCheck';
 
 export interface Step { form: OpenForm; did: string; /** the same words with the names of the fields marked, see `mark` */ marked?: string }
 export interface Work { first: OpenForm; steps: Step[] }
 let kept: Work | null = null;
-export const keptWork = () => kept;
-export const keep = (w: Work | null) => { kept = w; };
+const listeners = new Set<() => void>();
+export const onWork = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
+const keptWork = () => kept;
+export const keep = (w: Work | null) => { kept = w; listeners.forEach((l) => l()); };
+export const useWork = () => useSyncExternalStore(onWork, keptWork, keptWork);
+
+/** What Ask wants to show on the Check page, which may be open already. */
+let start: CheckStart | null = null;
+export const showInCheck = (s: CheckStart) => { start = s; listeners.forEach((l) => l()); };
+export const takeCheckStart = () => { const s = start; start = null; return s; };
+
 export const openedForm = () => (kept ? kept.steps[kept.steps.length - 1]?.form || kept.first : null);
 
 provideOpened(() => { const f = openedForm(); return f && { label: f.name, fields: readerFields(f).filter((x) => sourcesFor(f).some((s) => s.name === x.key)) }; });
@@ -33,18 +47,19 @@ export function addRules(rules: ReadRule[], existing?: 'both' | 'replace'): Adde
     form = applyChange(form, c.change, { existing: existing || 'both', upstream: true });
     steps.push({ form, did, marked });
   }
-  kept = { ...kept, steps: [...kept.steps, ...steps] };
-  return { ok: true, did: steps.map((s) => s.did), form: form.name, steps: kept.steps.length };
+  const next = { ...kept, steps: [...kept.steps, ...steps] };
+  keep(next);
+  return { ok: true, did: steps.map((s) => s.did), form: form.name, steps: next.steps.length };
 }
 /** One more step: a form that was made and checked elsewhere. */
 export function addStep(form: OpenForm, did: string): number {
   if (!kept) return 0;
-  kept = { ...kept, steps: [...kept.steps, { form, did }] };
-  return kept.steps.length;
+  keep({ ...kept, steps: [...kept.steps, { form, did }] });
+  return keptWork()!.steps.length;
 }
 export function undoLast(): string | null {
   const last = kept?.steps.at(-1);
   if (!kept || !last) return null;
-  kept = { ...kept, steps: kept.steps.slice(0, -1) };
+  keep({ ...kept, steps: kept.steps.slice(0, -1) });
   return last.did;
 }

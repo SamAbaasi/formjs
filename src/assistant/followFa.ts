@@ -259,6 +259,16 @@ function fieldIn(phrase: string, form: OpenForm): FormField | null {
   const r = readRequestFa(`اگر ${name(SOURCE)} تیک خورده بود، ${p} را مخفی کن`, [...fields, SOURCE]);
   return r.rules.length === 1 && !r.problems.length ? form.fields.find((f) => f.at === at.get(r.rules[0].target)) || null : null;
 }
+const whyAskedFa = (t: string) => {
+  return t.match(/^(?:کی|چه وقت|چه وقتی|چه موقع|چه زمانی|چرا|در چه صورتی|در چه شرایطی|در چه حالتی) (.+?) (مخفی|پنهان|دیده|نشون داده|نشان داده|نمایش داده|ظاهر|اجباری|الزامی|اختیاری|قفل|فقط خواندنی|فقط خوندنی|غیرفعال|غیر فعال|فعال)ه?(?: (?:می ?شه|می ?شود|نمی ?شه|نمی ?شود|هست|است|ه|نیست|شده))?$/)
+    || t.match(/^(?:چی|چه چیزی) (?:روی )?(.+?) (?:رو |را )?()(?:تعیین می ?کنه|تعیین می ?کند|عوض می ?کنه|تغییر می ?دهد|اثر داره|اثر دارد|مخفی می ?کنه|قفل می ?کنه)$/);
+};
+/** The field of the opened form that "why is it hidden" is about. */
+export function askedFieldFa(text: string, form: OpenForm): string | undefined {
+  const asked = whyAskedFa(tidy(text).replace(/[?]+$/, '').trim());
+  return asked ? fieldIn(asked[1].replace(/^(?:فیلد) /, ''), form)?.at : undefined;
+}
+
 const LIMIT = 12;
 /** An answer in Persian about the opened form, or null when the question is about something else. */
 export function aboutFormFa(text: string, form: OpenForm | null): string | null {
@@ -279,10 +289,9 @@ export function aboutFormFa(text: string, form: OpenForm | null): string | null 
     const about = on ? fieldIn(on[1].replace(/^(?:فیلد) /, ''), form) : null;
     const some = about ? rules.filter((r) => r.field.at === about.at || r.reads.includes(about)) : rules;
     if (!some.length) return about ? `هیچ قانونی ${label(about)} را عوض نمی‌کند و هیچ قانونی هم آن را نمی‌خواند.` : `${title} هنوز قانونی ندارد. اولین قانون را بگویید.`;
-    return `${about ? `${some.length} قانون به ${label(about)} مربوط است` : `${title} فعلاً ${some.length} قانون دارد`}:\n\n${some.slice(0, LIMIT).map((r) => `- ${words(r)}`).join('\n')}${some.length > LIMIT ? `\n- و ${some.length - LIMIT} قاعده‌ی دیگر، در فهرست «قاعده‌های فرم من»` : ''}`;
+    return `${about ? `${some.length} قانون به ${label(about)} مربوط است` : `${title} فعلاً ${some.length} قانون دارد`}:\n\n${some.slice(0, LIMIT).map((r) => `- ${words(r)}`).join('\n')}${some.length > LIMIT ? `\n- و ${some.length - LIMIT} قاعده‌ی دیگر، در صفحهٔ Check` : ''}`;
   }
-  const asked = t.match(/^(?:کی|چه وقت|چه وقتی|چه موقع|چه زمانی|چرا|در چه صورتی|در چه شرایطی|در چه حالتی) (.+?) (مخفی|پنهان|دیده|نشون داده|نشان داده|نمایش داده|ظاهر|اجباری|الزامی|اختیاری|قفل|فقط خواندنی|فقط خوندنی|غیرفعال|غیر فعال|فعال)ه?(?: (?:می ?شه|می ?شود|نمی ?شه|نمی ?شود|هست|است|ه|نیست|شده))?$/)
-    || t.match(/^(?:چی|چه چیزی) (?:روی )?(.+?) (?:رو |را )?()(?:تعیین می ?کنه|تعیین می ?کند|عوض می ?کنه|تغییر می ?دهد|اثر داره|اثر دارد|مخفی می ?کنه|قفل می ?کنه)$/);
+  const asked = whyAskedFa(t);
   if (!asked) return null;
   const f = fieldIn(asked[1].replace(/^(?:فیلد) /, ''), form);
   if (!f) return null;

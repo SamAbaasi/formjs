@@ -5,6 +5,15 @@ import { marked } from 'marked';
 import YAML from 'yaml';
 import { AREAS, TOPICS } from '../../src/docs/contribute.mjs';
 
+/** The one link that may start a program: the button that adds this guide's own MCP server to VS Code, and nothing else in it. */
+export function startsOwnServer(href) {
+  if (!href.startsWith('vscode:mcp/install?')) return false;
+  try {
+    const { name, command, args, ...more } = JSON.parse(decodeURIComponent(href.slice('vscode:mcp/install?'.length)));
+    return name === 'formjs' && command === 'npx' && !Object.keys(more).length && args.length === 2 && args[0] === '-y' && /^https:\/\/samabaasi\.github\.io\/formjs\/mcp\/formjs-field-guide\.tgz#\d+\.\d+\.\d+$/.test(args[1]);
+  } catch { return false; }
+}
+
 export const KINDS = ['guide', 'lesson', 'article', 'reference', 'sample', 'decision', 'meta', 'issue'];
 export const STATUSES = ['verified-against-source', 'article-differs-source-wins', 'planned', 'decision', 'original-article', 'community-reported'];
 export const SOURCE_TYPES = ['source', 'article', 'sample', 'decision', 'upstream', 'test', 'review', 'community', 'history'];
@@ -116,7 +125,7 @@ export function checkPage(file, input) {
   // the page is shown as HTML: nothing in it may run code
   marked.walkTokens(marked.lexer(body), (t) => {
     if (t.type === 'html') for (const tag of t.raw.match(/<[^>]*>?/g) || []) if (!HTML.test(tag)) say(`the HTML ${show(tag)} is not allowed on a page. Use Markdown, or put it in \`code\` marks to show it`);
-    if ((t.type === 'link' || t.type === 'image') && !/^(https?:\/\/|\/(?!\/)|#)/i.test(t.href)) say(`the link ${show(t.href)} is not allowed. Expected: https://…, a page of this site such as /issues/… or #a-heading`);
+    if ((t.type === 'link' || t.type === 'image') && !/^(https?:\/\/|\/(?!\/)|#)/i.test(t.href) && !startsOwnServer(t.href)) say(`the link ${show(t.href)} is not allowed. Expected: https://…, a page of this site such as /issues/… or #a-heading`);
   });
 
   const todos = [...raw.replace(/^```[\s\S]*?^```/gm, (c) => c.replace(/[^\n]/g, '')).split('\n').entries()]

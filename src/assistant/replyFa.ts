@@ -3,7 +3,8 @@ import type { FormContext } from './bridge';
 import { fromDocs, readerField, showRules, type Answer, type Said, type ShownRule } from './ask';
 import type { OpenForm } from './formFile';
 import { withChoice, wordsOf } from './formSentence';
-import { aboutFormFa, followFa, smallTalkFa } from './followFa';
+import { aboutFormFa, askedFieldFa, followFa, smallTalkFa } from './followFa';
+import { answerCheck, askToOpen, checkTopic, wantsCheck } from './askCheck';
 import { leavesOf, type ReaderField, type ReadRule } from './ruleReader';
 import { describeRuleFa, readRequestFa } from './ruleReaderFa';
 import type { Talk } from './talk';
@@ -42,7 +43,9 @@ export async function replyFa(q: string, form: FormContext | null, talk: Talk, o
   // an English word in a Persian conversation that answers nothing: read it as English
   if (!persian) return null;
   const about = aboutFormFa(q, opened);
-  if (about) return say(about);
+  if (about) { const at = askedFieldFa(q, opened!); return { a: { kind: 'say', md: about, ...(at !== undefined ? { check: { tab: 'why' as const, at } } : {}) }, talk, fa: true }; }
+  const topic = opened ? checkTopic(q, true) : wantsCheck(q, true);
+  if (topic) return { a: { kind: 'say', ...(opened ? await answerCheck(topic, opened, true) : askToOpen(topic, true)) }, talk, fa: true };
   const topics = [...(q.match(/[a-z][a-z0-9.()-]+/gi) || []), ...TOPICS.filter(([re]) => re.test(q)).map(([, w]) => w)].join(' ');
   const asks = /[?؟]\s*$|^(چطور|چجوری|چگونه|چرا|چیست|چیه|آیا|کجا|کدام)/.test(q.trim());
   if (form && fields.length) {
@@ -51,7 +54,7 @@ export async function replyFa(q: string, form: FormContext | null, talk: Talk, o
     const asked = r.problems.find((p) => (p.choices?.length || 0) > 1 && withChoice(q, p.text, p.choices![0]));
     if (asked) return { a: { kind: 'choose', message: asked.message, picks: asked.choices!.map((c) => ({ label: c, say: withChoice(q, asked.text, c)! })) }, talk: { rules: talk.rules, open: { sentence: q, text: asked.text, choices: asked.choices! } }, fa: true };
     if (!asks || !topics) return { a: { kind: 'unknown', why: r.problems.map((p) => p.message).join(' '), more: [] }, talk, fa: true };
-  } else if (!asks) return say('اول فرمتان را باز کنید («Rules for my form» همین بالا)، بعد بگویید کدام فیلد چه بشود و چه وقت. مثلاً: «توضیح را نشان بده وقتی وضعیت بسته باشد».');
+  } else if (!asks) return say('اول فرمتان را باز کنید («Add a rule» همین بالا)، بعد بگویید کدام فیلد چه بشود و چه وقت. مثلاً: «توضیح را نشان بده وقتی وضعیت بسته باشد».');
   if (!topics) return say('جواب این را ندارم. من فقط Form.js، زبان FEEL و همین راهنما را می‌شناسم.');
   const a = await fromDocs(topics, null);
   const none: Answer = { kind: 'unknown', why: 'صفحه‌ای دربارهٔ این پیدا نکردم. متن‌های راهنما به انگلیسی است؛ با کلمه‌های انگلیسی هم امتحان کنید.', more: 'more' in a ? a.more : [] };

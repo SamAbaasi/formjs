@@ -28,30 +28,45 @@ Every page of this site is also published as plain Markdown, so an agent can rea
 
 ## Connect your own assistant
 
-The guide also comes as a small [MCP](https://modelcontextprotocol.io) server for assistants that can start a program on your computer: Claude Code, Claude Desktop, Cursor, VS Code, Gemini CLI. It runs on your machine and needs only Node 20 or newer. The forms you give it stay there; it reads the docs from this site.
+The guide also comes as a small [MCP](https://modelcontextprotocol.io) server: with it, your assistant can check a `.form` file, say why a field is hidden, and look things up here. It runs on your computer, next to the assistant. The forms you give it are not sent to this site; only the docs are read from here. What your assistant sends to its own model is up to that assistant.
+
+| Assistant | How to connect |
+|---|---|
+| **Claude Desktop** | Download the extension [formjs-field-guide.mcpb](https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mcpb). In the settings, open **Extensions**, then **Advanced settings**, choose **Install Extension…** and pick the file. Nothing else to install. |
+| **VS Code** | [Add it to VS Code](vscode:mcp/install?%7B%22name%22%3A%22formjs%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22https%3A%2F%2Fsamabaasi.github.io%2Fformjs%2Fmcp%2Fformjs-field-guide.tgz%230.2.0%22%5D%7D). VS Code shows what it will start and asks first. |
+| **Claude Code** | Run the command below. |
+| **Cursor, Gemini CLI and others** | Put the entry below into their MCP settings. |
+
+All but Claude Desktop need [Node](https://nodejs.org) 20 or newer.
 
 ```bash
-curl -O https://samabaasi.github.io/formjs/mcp/formjs-field-guide.mjs
-claude mcp add formjs -- node "$PWD/formjs-field-guide.mjs"
+claude mcp add formjs -- npx -y https://samabaasi.github.io/formjs/mcp/formjs-field-guide.tgz#0.2.0
 ```
-
-For Claude Desktop and Cursor, put the full path of the file into the MCP settings:
 
 ```json
-{ "mcpServers": { "formjs": { "command": "node", "args": ["/full/path/formjs-field-guide.mjs"] } } }
+{ "mcpServers": { "formjs": { "command": "npx", "args": ["-y", "https://samabaasi.github.io/formjs/mcp/formjs-field-guide.tgz#0.2.0"] } } }
 ```
 
-VS Code reads the same entry from `.vscode/mcp.json`, under `servers` instead of `mcpServers`.
+On Windows, start `npx` through `cmd`: the command is `cmd`, and `/c`, `npx` come before `-y`. The number after `#` is the version: `npx` keeps a copy for each address, so change the number to get a newer one. This page always names the newest.
+
+Then ask in your own words, with the file at hand: "Check this form", "Why is the phone hidden when the priority is low?", "Why can this form not be sent?", "Write test cases for its rules".
 
 | Tool | What it does |
 |---|---|
-| `search_docs`, `read_doc` | Find and read the pages of this guide. |
+| `lint_form` | The mistakes in a form: what makes Form.js refuse the file, broken rules with a repair, wrong limits, patterns, defaults and options. |
+| `explain_form` | Why a field is hidden, read-only, disabled, required or refused with the values you give, and what would change it. Without a field: why the form cannot be sent. |
+| `find_conflicts` | Rules that work against each other: fields nobody can ever see, required and locked at once, Hide rules that wait for each other. |
+| `make_tests` | Test cases for the rules, as a list or as a Vitest file that opens the real form. |
+| `check_compatibility` | What in a form needs the Form Logics extension, what plain Form.js does with it, and what to use instead. |
 | `list_fields` | The fields, option values and rules of a `.form` file. |
 | `check_expression` | Checks a FEEL expression, alone or as a rule on one field, and runs it for a few cases. |
 | `truth_table` | Runs an expression for the cases you give. |
 | `add_rule` | Returns the form with a checked rule in it. A rule with an error is refused, with the reason. |
+| `search_docs`, `read_doc` | Find and read the pages of this guide. |
 
-No program at hand, or only a chat in the browser? Use **Ask → Rules for my form → Ask your own ChatGPT or Claude**: it writes a prompt to copy and checks the answer you paste back. The source of the server is in the folder `mcp` of the repository.
+An assistant in the browser, such as claude.ai or ChatGPT, cannot start a program on your computer, so it cannot use this server. There, use **Ask → Add a rule → Ask your own ChatGPT or Claude**: it writes a prompt to copy and checks the answer you paste back. **Check this form** in the same place runs the same checks without any assistant.
+
+The source of the server is in the folder `mcp` of the repository.
 
 ## Where every claim comes from
 

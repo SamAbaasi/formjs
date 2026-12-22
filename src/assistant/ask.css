@@ -69,10 +69,7 @@
 .fr-paste{margin-top:14px;font-size:13px}
 .fr summary{cursor:pointer;width:fit-content;border-radius:5px}
 .fr-paste textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px 10px;border:1px solid #D9D4C8;border-radius:9px;background:#fff;color:var(--ink);font:12px/1.5 var(--mono);resize:vertical}
-.fr-existing{margin:0 0 16px;font-size:13px}
-.fr-existing ul{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto}
-.fr-existing li{padding:8px 0;border-top:1px solid var(--line)}
-.fr-existing code,.fr-choice code{display:block;margin-top:3px;font:12px/1.5 var(--mono);overflow-wrap:anywhere;background:none;padding:0}
+.fr-choice code{display:block;margin-top:3px;font:12px/1.5 var(--mono);overflow-wrap:anywhere;background:none;padding:0}
 .fr-choice code{display:inline}
 .fr p.fr-problem{margin:6px 0 0;padding:6px 9px;border-radius:7px;font-size:13px;background:#FFF4E0;color:#6B3E00}
 .fr p.fr-problem.error{background:#FDECEA;color:#8C1D18}
@@ -99,8 +96,6 @@ label.fr-choice{display:block;margin-bottom:10px}
 .fr-live{position:relative}
 .fr-scroll{max-height:440px;overflow:auto;margin-top:8px;padding:10px;border-radius:9px;background:#fff}
 .fr-whole{margin-top:10px}
-.fr-filter{width:100%;margin-top:8px}
-.fr-existing li .linkish{margin-left:10px;font-size:12.5px}
 .fr-feel{margin:14px 0 12px;font-size:13px}
 .fr .fr-feel > p{margin:0 0 6px}
 .fr p.fr-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -214,3 +209,6 @@ label.fr-choice{display:block;margin-bottom:10px}
 .fr-bar .small{display:none}
 }
 @media (prefers-reduced-motion:reduce){.fr-say,.fr-w-box{transition:none}}
+
+.fr .fr-tocheck{margin:0 0 12px}
+.fr-tocheck .linkish{font-size:14px}

@@ -20,6 +20,7 @@ import {
   playgroundContext, runPlayground, showValue, useForProperty,
   type FeelExample, type PlaygroundField, type PlaygroundRun, type RuleCondition, type RuleOp, type UseId
 } from './playground';
+import { bothSides } from './bothSides';
 import { provideForm, takeFromAssistant } from '../assistant/bridge';
 import { answerRule } from '../assistant/ask';
 import './feel.css';
@@ -564,9 +565,9 @@ function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: U
 function TruthTable(props: { body: string; fields: PlaygroundField[]; values: Record<string, unknown>; host: Record<string, unknown>; example?: FeelExample; practice?: boolean }) {
   const { body, fields } = props;
   const read = namesIn(body).filter((n) => fields.some((f) => f.key === n));
-  const cases = props.example?.cases.length ? props.example.cases : autoCases(body, fields, props.values);
+  const cases = props.example?.cases.length ? props.example.cases : autoCases(body, fields, props.values, 120);
   if (!body.trim() || !read.length || !cases.length) return null;
-  const rows = cases.map((c) => {
+  const all = cases.map((c) => {
     // a real-form case is complete on its own (a missing key is null); generated cases vary only the fields the rule reads
     const data = props.example ? { ...Object.fromEntries(read.map((k) => [k, null])), ...c.data } : { ...props.values, ...c.data };
     const r = runPlayground('=' + body, playgroundContext(data, fields, props.host), fields);
@@ -574,9 +575,10 @@ function TruthTable(props: { body: string; fields: PlaygroundField[]; values: Re
     const pass = expected === undefined ? undefined : expected === 'error-or-null' ? !r.ok || r.value === null : r.ok && JSON.stringify(normalise(r.value)) === JSON.stringify(normalise(expected));
     return { data, r, expected, pass };
   });
+  const rows = props.example ? all : bothSides(all, (x) => (x.r.ok ? x.r.text : 'error'), 24);
   return (
     <details className="feel-truth" open>
-      <summary>Truth table <span className="small">({props.practice ? 'the cases of this task' : props.example ? 'cases from the real form' : 'every option, empty and null'})</span></summary>
+      <summary>Truth table <span className="small">({props.practice ? 'the cases of this task' : props.example ? 'cases from the real form' : all.length > rows.length ? `${rows.length} of ${all.length} cases, with every result` : 'every option, empty and null'})</span></summary>
       <div className="feel-truth-scroll">
         <table data-testid="feel-truth">
           <thead><tr>{read.map((k) => <th key={k}><code>{k}</code></th>)}<th>Result</th>{props.example && <th>Expected</th>}</tr></thead>

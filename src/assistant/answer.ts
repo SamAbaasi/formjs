@@ -27,7 +27,7 @@ const queryTokens = (q: string) => {
   for (const w of raw) {
     if (STOP.has(w)) continue;
     out.set(stem(w), 1);
-    for (const s of (SAME[w] || '').split(' ').filter(Boolean)) if (!out.has(stem(s))) out.set(stem(s), 0.7);
+    for (const s of (Object.hasOwn(SAME, w) ? SAME[w] : '').split(' ').filter(Boolean)) if (!out.has(stem(s))) out.set(stem(s), 0.7);
   }
   return out;
 };

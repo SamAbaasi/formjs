@@ -9,6 +9,7 @@
  *  - `requiredExpression` and `disabledExpression` are read by the extension only.
  */
 import { conditionToFeel, type PlaygroundField, type RuleCondition, type RuleOp } from '../feel/playground';
+import { bothSides } from '../feel/bothSides';
 import { stripEquals } from '../formjs/feel/engine';
 import { fxPatch, FX_PROPERTIES } from '../formjs/editor/fxProperties';
 import { validateFeel } from '../formjs/tools';
@@ -61,7 +62,14 @@ export function openForm(text: string, name: string): { ok: true; form: OpenForm
 
 /** The file to download: same formatting as the one that was opened. */
 export const formText = (f: OpenForm) => JSON.stringify(f.schema, null, f.indent) + (f.newline ? '\n' : '');
-export const downloadName = (name: string) => name.replace(/(\.form|\.json)?$/i, (ext) => `-with-rules${ext || '.form'}`);
+export const downloadName = (name: string, what = 'with-rules') => name.replace(/(\.form|\.json)?$/i, (ext) => `-${what}${ext || '.form'}`);
+export function saveFile(name: string, text: string, type = 'application/json') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 const withFields = (f: OpenForm): OpenForm => ({ ...f, fields: listFields(f.schema) });
 
@@ -261,7 +269,7 @@ export interface FoundRule {
   field: FormField;
   key: string;
   expression: string;
-  problems: { level: 'error' | 'warning'; message: string }[];
+  problems: { level: 'error' | 'warning'; message: string; /** the rule with each option in the place of a value that is none */ choose?: { label: string; expression: string }[] }[];
   fixed: string | null;
   /** names that are no field of the form: set by the process, or always empty */
   outside: string[];
@@ -278,6 +286,15 @@ function inRow(form: OpenForm, on: FormField, body: string): { names: string[]; 
     if (next !== body) { names.push(f.name); body = next; }
   }
   return { names, body };
+}
+
+/** "urgent" is no option of priority: the same rule with each option that is one. */
+function optionsInstead(form: OpenForm, rule: string, x: { message: string; from?: number; to?: number }) {
+  const key = x.message.match(/is not an option of (\S+) \(/)?.[1];
+  const options = form.fields.find((f) => f.key && (f.key === key || f.name === key))?.options || [];
+  const body = stripEquals(rule);
+  if (x.from === undefined || x.to === undefined || options.length > 8) return [];
+  return options.filter((o) => typeof o.value === 'string').map((o) => ({ label: o.label, expression: `=${body.slice(0, x.from)}${JSON.stringify(o.value)}${body.slice(x.to)}` }));
 }
 
 /** Every rule in the form, checked: syntax, names, options and the known traps. */
@@ -298,7 +315,7 @@ export function rulesIn(form: OpenForm): FoundRule[] {
       ...c.errors.slice(0, 1).map((x) => ({ level: 'error' as const, message: x.message })),
       ...unknown.filter(typo).map((n) => ({ level: 'warning' as const, message: `"${n}" is not a field of this form. Did you mean ${typo(n)}?` })),
       ...bareNames.map((n) => ({ level: 'warning' as const, message: `"${n}" is in the same list row. Write this.${n}, otherwise it is always empty.` })),
-      ...c.warnings.filter((x) => x.code !== 'unknown-name').map((x) => ({ level: 'warning' as const, message: x.message }))
+      ...c.warnings.filter((x) => x.code !== 'unknown-name').map((x) => ({ level: 'warning' as const, message: x.message, ...(x.code === 'option-unknown' ? { choose: optionsInstead(form, e, x) } : {}) }))
     ];
   };
   return form.fields.flatMap((field) => RULE_KEYS.flatMap((key) => {
@@ -314,6 +331,20 @@ export function rulesIn(form: OpenForm): FoundRule[] {
 export function setRule(form: OpenForm, at: string, key: string, expression: string): OpenForm {
   const schema = structuredClone(form.schema);
   write(componentAt(schema, at), key, expression);
+  return withFields({ ...form, schema });
+}
+
+/** Writes schema keys of one component (`validate.min`); undefined takes a key away, and the object it was alone in. */
+export function setKeys(form: OpenForm, at: string, keys: Record<string, unknown>): OpenForm {
+  const schema = structuredClone(form.schema);
+  const c = componentAt(schema, at);
+  for (const [key, value] of Object.entries(keys)) {
+    const [a, b] = key.split('.');
+    if (!b) { if (value === undefined) delete c[a]; else c[a] = structuredClone(value); continue; }
+    const inside = { ...(c[a] || {}) };
+    if (value === undefined) delete inside[b]; else inside[b] = structuredClone(value);
+    if (Object.keys(inside).length) c[a] = inside; else delete c[a];
+  }
   return withFields({ ...form, schema });
 }
 
@@ -484,7 +515,7 @@ export function rowsFor(form: OpenForm, c: Change, engine: Engine, max = 12): Ro
     const values = (valued.length ? valued : mine.slice(0, 1)).flatMap((p) => tries(form, target, p)).filter((t, i, a) => a.findIndex((x) => x.say === t.say) === i);
     rows = rows.flatMap((r) => values.map((v) => ({ say: [...r.say, v.say], set: [...r.set, ...v.set] })));
   }
-  return rows.slice(0, max).map((r) => {
+  return bothSides(rows.slice(0, 200).map((r) => {
     const data: Record<string, unknown> = {};
     r.set.forEach(([k, v]) => put(data, k, v));
     if (c.effect === 'offer') {
@@ -493,7 +524,7 @@ export function rowsFor(form: OpenForm, c: Change, engine: Engine, max = 12): Ro
     }
     const on = engine.test(body, data);
     return { given: r.say.join(', '), result: on ? e.on : e.off, on, data };
-  });
+  }), (r) => r.on, max);
 }
 
 // ---------- the sentence the reader fills in ----------

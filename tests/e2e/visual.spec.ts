@@ -13,6 +13,7 @@ const SHOTS = [
   { name: 'component-dropdown', path: '/components/dropdown', wait: '[data-testid=panel] .bio-properties-panel-header' },
   { name: 'agents', path: '/agents' },
   { name: 'studio', path: '/studio?sample=starter-service-request&mode=extended', wait: '[data-testid=canvas] .fjs-form-field' },
+  { name: 'check', path: '/check' },
   { name: 'logic', path: '/logic' },
   { name: 'feel', path: '/feel?example=E05', wait: '[data-testid=feel-truth]' },
   { name: 'learn', path: '/learn', fixtures: true, wait: '[data-testid=track-fx]' },

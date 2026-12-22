@@ -13,7 +13,7 @@ const ROUTES: { id: string; art: string; who: string; stops: Stop[] }[] = [
     { to: '/studio', title: 'Build in the Studio', text: 'The real editor, with everything you just learned.' }] },
   { id: 'form', art: 'form', who: 'I have a form', stops: [
     { ask: 'form', title: 'Open it in Ask', text: 'Say which field should change, and when. The file stays in your browser.' },
-    { to: '/logic', title: 'See who decides', text: 'The form, a switch or a rule: what locks a field.' },
+    { to: '/check', title: 'Have it checked', text: 'Its mistakes, and why a field is hidden or locked.' },
     { to: '/studio', title: 'Finish it in the Studio', text: 'Change fields and rules, then export the form.' }] },
   { id: 'component', art: 'components', who: 'I want my own component', stops: [
     { to: '/components', title: 'See nine, live', text: 'Each one with its panel, its data and its source.' },

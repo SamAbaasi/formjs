@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import fs from 'node:fs';
 import { test, expect, layoutInvariants } from './helpers';
 
-// "Rules for my form" in Ask: a file goes in, a checked rule is added, the file comes out.
+// "Add a rule" in Ask: a file goes in, a checked rule is added, the file comes out.
 const FORM = {
   type: 'default', id: 'Trip', schemaVersion: 19, components: [
     { type: 'select', id: 'a', key: 'travel_kind', label: 'Kind of trip', values: [{ label: 'By train', value: 'T' }, { label: 'By plane', value: 'P' }, { label: 'Other', value: 'O' }] },
@@ -26,16 +26,13 @@ const picture = async (page: Page) => {
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
 };
 
-test('open a form, repair a rule, add one by hand, take the file back; nothing is sent @mobile', async ({ page }) => {
+test('open a form, add a rule by hand, take the file back; nothing is sent @mobile', async ({ page }) => {
   const sent: string[] = [];
   page.on('request', (r) => { if (r.method() !== 'GET' || (!r.url().startsWith('http://127.0.0.1') && !r.url().startsWith('http://localhost') && !/^(data|blob):/.test(r.url()))) sent.push(r.url()); });
   await openTab(page);
   await picture(page);
   await upload(page, 'trip.form', JSON.stringify(FORM, null, 2));
   await expect(page.getByTestId('form-name')).toHaveText('trip.form');
-  await expect(page.getByTestId('form-existing')).toContainText('1 rule in this form, 1 to look at');
-  await page.getByRole('button', { name: 'Use this instead' }).click();
-  await expect(page.getByTestId('form-existing')).toContainText('1 rule in this form, no known problem');
 
   await page.getByTestId('form-by-hand').click();
   await choose(page, 'fr-target', 'why');
@@ -69,11 +66,11 @@ test('open a form, repair a rule, add one by hand, take the file back; nothing i
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('form-download').click()]);
   expect(file.suggestedFilename()).toBe('trip-with-rules.form');
   const out = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
-  expect(out.components[1].conditional.hide).toBe('=travel_kind = "T"');
+  expect(out.components[1].conditional.hide).toBe('=travel_kind == "T"');
   expect(out.components[3].conditional.hide).toBe('=not(travel_kind = "P" or visa = true)');
   expect({ ...out, components: out.components.map(({ conditional, ...c }: any) => c) }).toEqual({ ...FORM, components: FORM.components.map(({ conditional, ...c }: any) => c) });
   await page.getByTestId('form-undo').click();
-  await expect(page.getByTestId('form-done')).not.toContainText('Show Reason');
+  await expect(page.getByTestId('form-done')).toHaveCount(0);
   expect(sent).toEqual([]);
 });
 
@@ -122,7 +119,12 @@ test('files that are not a form, circles and existing rules are explained', asyn
   await page.getByTestId('fr-effect').selectOption('hide');
   await expect(page.getByTestId('form-has-rule')).toContainText('already has a rule');
   await page.getByTestId('form-add').click();
-  await expect(page.getByTestId('form-existing')).toContainText('=(travel_kind = "T") or (visa != true)');
+  // the Check page has the same form open, with all its rules
+  await page.getByTestId('form-check-open').click();
+  await page.getByTestId('check-rules').click();
+  await expect(page.getByTestId('check-rules-list')).toContainText('=(travel_kind = "T") or (visa != true)');
+  await page.getByTestId('ask-open').click();
+  await page.getByTestId('ask-tab-form').click();
   await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-effect').selectOption('require');
   await choose(page, 'fr-target', 'why');
@@ -134,7 +136,7 @@ test('files that are not a form, circles and existing rules are explained', asyn
   await expect(page.getByTestId('form-now')).toHaveText('Reason is optional now');
 });
 
-test('a large form: fields are found by typing, rules by filter, and the panel changes its size', async ({ page }) => {
+test('a large form: fields are found by typing, and the panel changes its size', async ({ page }) => {
   const big = { type: 'default', id: 'Big', components: Array.from({ length: 12 }, (_, g) => ({ type: 'group', id: `g${g}`, label: `Part ${g + 1}`, components: Array.from({ length: 10 }, (_, i) => ({ type: i % 3 ? 'textfield' : 'select', id: `f${g}_${i}`, key: `part${g + 1}_item${i}`, label: i === 5 ? 'Remark' : `Item ${g + 1}.${i}`, ...(i % 3 ? { conditional: { hide: `=part${g + 1}_item0 != "a"` } } : { values: [{ label: 'Alpha', value: 'a' }, { label: 'Beta', value: 'b' }] }) })) })) };
   await openTab(page);
   const width = async () => (await page.getByTestId('ask').boundingBox())!.width;
@@ -144,12 +146,6 @@ test('a large form: fields are found by typing, rules by filter, and the panel c
   await page.getByTestId('ask-size').click();
   await expect.poll(width).toBeLessThan(570);
   await page.getByTestId('ask-size').click();
-  await page.getByTestId('form-existing').locator('summary').click();
-  await page.getByTestId('form-filter').fill('item 7.4');
-  await expect(page.getByTestId('form-existing').locator('li')).toHaveCount(1);
-  await page.getByTestId('form-existing').getByRole('button', { name: 'Try it' }).click();
-  await expect(page.getByTestId('form-now')).toHaveText('Item 7.4 is hidden now');
-  await page.getByTestId('form-existing').locator('summary').click();
   // twelve fields are called "Remark": the list says which is which
   await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-target').fill('remark part 9');

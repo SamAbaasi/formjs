@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, layoutInvariants, expectOnlyChanged, useLessonFixtures } from './helpers';
 
-const PAGES = ['/', '/docs', '/agents', '/logic', '/feel', '/learn', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components'];
+const PAGES = ['/', '/docs', '/agents', '/check', '/logic', '/feel', '/learn', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components'];
 
 for (const path of PAGES) {
   test(`page ${path} renders with footer and no layout problems @mobile`, async ({ page }) => {
@@ -25,12 +25,17 @@ test('the star link sits between Ask and For agents and keeps the top bar on one
     expect(link!.x + link!.width, `${width}: the star is left of For agents`).toBeLessThanOrEqual(agents!.x);
     expect(Math.abs(brand!.y + brand!.height / 2 - (link!.y + link!.height / 2)), `${width}: same row as the name`).toBeLessThan(8);
   }
+  // on a computer the menu is on that row, too
+  for (const width of [1440, 1356, 1355, 1271, 1270, 1191, 1190, 1081, 1080, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    expect((await page.locator('.topbar').boundingBox())!.height, `${width}: one row`).toBeLessThan(62);
+  }
 });
 
 test('main navigation moves between pages without reloading the app', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => ((window as any).__spaMarker = 1));
-  for (const [name, testid] of [['Reference', 'docs-index'], ['Articles', 'articles-index'], ['Learn', 'learn'], ['Logic', 'logic'], ['Studio', 'studio']]) {
+  for (const [name, testid] of [['Reference', 'docs-index'], ['Articles', 'articles-index'], ['Learn', 'learn'], ['Check', 'check-page'], ['Logic', 'logic'], ['Studio', 'studio']]) {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
     await expect(page.getByTestId(testid)).toBeVisible();
   }

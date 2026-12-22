@@ -231,23 +231,47 @@ export function namesIn(expression: string): string[] {
   return [...names];
 }
 
-function sampleValues(f: PlaygroundField): unknown[] {
-  const opts = (f.options || []).slice(0, 4);
-  if (f.type === 'taglist' || f.type === 'checklist') return [null, [], ...opts.slice(0, 2).map((o) => [o]), ...(opts.length > 1 ? [opts.slice(0, 2)] : [])];
-  if (f.type === 'number') return [null, 0, 1, 5];
+/** The texts and numbers a rule compares with. */
+function literalsIn(expression: string): (string | number)[] {
+  const body = stripEquals(expression);
+  const out = new Set<string | number>();
+  try {
+    parseFeel(body).iterate({
+      enter: (n: any) => {
+        const text = body.slice(n.from, n.to);
+        if (n.name === 'NumericLiteral') out.add(Number(text));
+        if (n.name === 'StringLiteral') { try { out.add(JSON.parse(text)); } catch { out.add(text.slice(1, -1)); } }
+      }
+    });
+  } catch { /* none */ }
+  return [...out];
+}
+
+/** Values worth trying for a field: always those the rule names, so the case in which it is true is among them. */
+function sampleValues(f: PlaygroundField, used: (string | number)[]): unknown[] {
+  const all = f.options || [];
+  const named = all.filter((o) => used.includes(o as string)).slice(0, 6);
+  const opts = all.filter((o) => named.includes(o) || (!named.includes(o) && all.filter((x) => !named.includes(x)).indexOf(o) < Math.max(1, 4 - named.length)));
+  if (f.type === 'taglist' || f.type === 'checklist') {
+    const first = [...named, ...opts.filter((o) => !named.includes(o))].slice(0, Math.max(2, Math.min(named.length, 3)));
+    return [null, [], ...first.map((o) => [o]), ...(first.length > 1 ? [first.slice(0, 2)] : [])];
+  }
+  const numbers = used.filter((x): x is number => typeof x === 'number');
+  if (f.type === 'number') return numbers.length ? [null, ...[...new Set(numbers.slice(0, 2).flatMap((n) => [n - 1, n, n + 1]))].sort((a, b) => a - b)] : [null, 0, 1, 5];
   if (f.type === 'checkbox') return [true, false];
   if (f.type === 'datetime') return [null, '2026-01-01T08:00', '2026-06-01T08:00'];
   if (opts.length) return [...opts, '', null];
-  return ['', 'text', null];
+  return ['', ...used.filter((x) => typeof x === 'string' && x).slice(0, 3), 'text', null];
 }
 
 /** Cases for a truth table: every combination of sample values of the fields the rule reads (at most `max`). */
 export function autoCases(expression: string, fields: PlaygroundField[], base: Record<string, unknown> = {}, max = 24) {
   const read = namesIn(expression).map((n) => fields.find((f) => f.key === n)).filter(Boolean) as PlaygroundField[];
+  const used = literalsIn(expression);
   let rows: Record<string, unknown>[] = [{ ...base }];
   for (const f of read.slice(0, 3)) {
     const next: Record<string, unknown>[] = [];
-    for (const r of rows) for (const v of sampleValues(f)) next.push({ ...r, [f.key]: v });
+    for (const r of rows) for (const v of sampleValues(f, used)) next.push({ ...r, [f.key]: v });
     rows = next;
     if (rows.length > max) break;
   }

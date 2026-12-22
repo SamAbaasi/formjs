@@ -1,8 +1,8 @@
 {
   "name": "formjs-field-guide-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "MCP server for the Form.js Field Guide: search and read the docs, check FEEL rules on a form.",
+  "description": "MCP server for the Form.js Field Guide: check Form.js forms and FEEL rules, explain why a field is hidden or locked, search and read the docs.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=20" },

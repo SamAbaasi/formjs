@@ -32,7 +32,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-hei
 .star-link:hover{color:var(--ink);border-color:#C9C2B2}
 .star-icon{color:var(--primary);margin-right:6px}
 @media (max-width:1400px){.star-more{display:none}}
-@media (max-width:1300px){.topbar{gap:12px}.star-text{display:none}.star-icon{margin-right:0}}
+@media (max-width:1355px){.topbar{gap:12px}.star-text{display:none}.star-icon{margin-right:0}}
+/* one row down to the phone layout */
+@media (min-width:1021px) and (max-width:1270px){.nav{gap:2px}.nav a{padding:6px 7px}}
+@media (min-width:1021px) and (max-width:1190px){.topbar{gap:10px;padding:10px 16px}.topbar .agent-link{font-size:0;padding:5px 9px}.topbar .agent-link::before{margin-right:0;font-size:12px;line-height:18px}.topbar .search-btn kbd{display:none}}
+@media (min-width:1021px) and (max-width:1080px){.topbar{gap:8px;padding:10px 12px}.nav{gap:0}.nav a{padding:6px}.topbar .brand{font-size:16px}.topbar .ask-btn{padding-left:9px;padding-right:9px}}
 
 main.page{flex:1;width:100%}
 .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 60px}

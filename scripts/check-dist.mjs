@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const at = (process.argv[2] || 'http://127.0.0.1:4391/formjs').replace(/\/$/, '');
 const all = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/[^/]+\/[^/]+\/([^<]*)<\/loc>/g)].map((m) => m[1]);
-const sample = [...new Set(['', 'issues/', 'learn/', 'feel/', 'studio/', 'components/', ...all.filter((_, i) => i % 12 === 0)])];
+const sample = [...new Set(['', 'issues/', 'learn/', 'feel/', 'studio/', 'check/', 'components/', ...all.filter((_, i) => i % 12 === 0)])];
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome' });
 const problems = [];
 const titles = new Map();

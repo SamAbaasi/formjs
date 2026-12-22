@@ -24,6 +24,7 @@ describe('answers from the docs', () => {
       expect(top3 / n, miss.join('\n')).toBeGreaterThanOrEqual(0.9);
     });
   }
+  it('a word that every object knows is only a word', () => { for (const q of ['constructor toString', 'valueOf hasOwnProperty __proto__']) expect(() => { index.find(q, 3); index.knows(q); }).not.toThrow(); });
   it('tells off-topic questions apart', () => {
     for (const q of questions.offtopic) expect(index.knows(q), q).toBeLessThan(0.6);
     for (const [q] of [...questions.dev, ...questions.holdout] as [string, string[]][]) expect(index.knows(q), q).toBeGreaterThanOrEqual(0.6);

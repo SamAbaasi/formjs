@@ -120,7 +120,7 @@ test('lesson text: site links open inside the app with the base path', async ({ 
   await page.goto('/book/90-fixture-studio');
   await page.evaluate(() => { (window as any).__stay = 1; });
   await page.getByTestId('lesson-body').getByRole('link', { name: 'FEEL playground' }).click();
-  await expect(page).toHaveURL(/\/feel$/);
+  await expect(page).toHaveURL(/\/feel(\?|$)/);
   expect(await page.evaluate(() => (window as any).__stay)).toBe(1);
 });
 

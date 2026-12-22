@@ -42,7 +42,7 @@ for (const p of PLACES) test(`a rule copied on the FEEL page works where the pag
   }).toContain('=' + RULE);
 });
 
-test('Ask: a click on the rule copies it, in English, in Persian and in "Rules for my form" @mobile', async ({ page }) => {
+test('Ask: a click on the rule copies it, in English, in Persian and in "Add a rule" @mobile', async ({ page }) => {
   const look = async () => {
     await layoutInvariants(page);
     const axe = await new AxeBuilder({ page }).include('[data-testid=ask]').withTags(['wcag2a', 'wcag2aa']).analyze();
@@ -58,10 +58,6 @@ test('Ask: a click on the rule copies it, in English, in Persian and in "Rules f
       { type: 'textfield', id: 'e', key: 'note', label: 'Note' }
     ]
   })) });
-  await page.getByTestId('form-existing').locator('summary').click();
-  await page.getByRole('button', { name: 'Copy Hide of Reason' }).click();
-  await expect.poll(() => copied(page)).toBe('visa != true');
-
   await page.getByTestId('form-by-hand').click();
   await page.getByTestId('fr-target').fill('note');
   await page.keyboard.press('Enter');

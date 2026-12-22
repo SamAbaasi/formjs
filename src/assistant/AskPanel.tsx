@@ -8,7 +8,8 @@ import { renderMarkdown, routeLinks } from '../markdown';
 import { USES, buildPrompt } from '../feel/playground';
 import { reply, type Answer, type Link as PageLink, type Said } from './ask';
 import { plain } from './about';
-import { addRules, openedForm, undoLast } from './work';
+import type { CheckStart } from './askCheck';
+import { addRules, openedForm, showInCheck, undoLast } from './work';
 import { rulesIn, type OpenForm } from './formFile';
 import type { AnswerRule } from './roundTrip';
 import type { Talk } from './talk';
@@ -40,6 +41,8 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   const [sentence, setSentence] = useState<string>();
   const [own, setOwn] = useState<string>();
   const show = (t: 'ask' | 'form') => { lastTab = t; setTab(t); };
+  /** The Check page shows it; the panel would lie over it. */
+  const toCheck = (c: CheckStart) => { showInCheck(c); go('/check'); onClose(); };
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState(formAtHand);
@@ -86,9 +89,9 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
       </div>
       <div className="ask-tabs" role="tablist" aria-label="What to do" onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { show(tab === 'ask' ? 'form' : 'ask'); (e.currentTarget.querySelector('[aria-selected=false]') as HTMLElement)?.focus(); } }}>
         <button type="button" role="tab" id="ask-tab-ask" aria-selected={tab === 'ask'} aria-controls="ask-body" tabIndex={tab === 'ask' ? 0 : -1} onClick={() => show('ask')} data-testid="ask-tab-ask">Ask a question</button>
-        <button type="button" role="tab" id="ask-tab-form" aria-selected={tab === 'form'} aria-controls="ask-body" tabIndex={tab === 'form' ? 0 : -1} onClick={() => { setOwn(undefined); show('form'); }} data-testid="ask-tab-form">Rules for my form</button>
+        <button type="button" role="tab" id="ask-tab-form" aria-selected={tab === 'form'} aria-controls="ask-body" tabIndex={tab === 'form' ? 0 : -1} onClick={() => { setOwn(undefined); show('form'); }} data-testid="ask-tab-form">Add a rule</button>
       </div>
-      {tab === 'form' && <div className="ask-log" id="ask-body" role="tabpanel" aria-labelledby="ask-tab-form" tabIndex={0}><FormRules go={go} sentence={sentence} own={own} onSentenceUsed={() => setSentence(undefined)} onOpened={() => grow(true)} /></div>}
+      {tab === 'form' && <div className="ask-log" id="ask-body" role="tabpanel" aria-labelledby="ask-tab-form" tabIndex={0}><FormRules go={go} sentence={sentence} own={own} onCheck={() => toCheck({ tab: 'mistakes' })} onSentenceUsed={() => setSentence(undefined)} onOpened={() => grow(true)} /></div>}
       {tab === 'ask' && <><div className="ask-log" id="ask-body" ref={log} role="tabpanel" aria-labelledby="ask-tab-ask" tabIndex={0} aria-live="polite" data-testid="ask-log">
         {turns.length === 0 && (
           <div className="ask-start">
@@ -101,7 +104,7 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
         {turns.map((t, i) => (
           <div className="ask-turn" key={i}>
             <p className="ask-q" dir="auto">{t.q}</p>
-            {t.a ? <AnswerView a={t.a} fa={t.fa} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
+            {t.a ? <AnswerView a={t.a} fa={t.fa} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} seeCheck={toCheck} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
           </div>
         ))}
       </div>
@@ -145,11 +148,11 @@ const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleC
 /** Is this rule in the form now? It may have been added, or taken back, since the answer was given. */
 const inForm = (form: OpenForm, r: AnswerRule) => rulesIn(form).some((x) => x.field.at === r.target && x.key === r.key && x.expression === r.expression);
 
-interface ViewProps { a: Answer; fa?: true; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; /** with a question: to be asked of the reader's own assistant */ seeForm: (question?: string) => void; last?: boolean }
-function AnswerView({ a, fa, q, go, again, toForm, seeForm, last }: ViewProps) {
+interface ViewProps { a: Answer; fa?: true; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; /** with a question: to be asked of the reader's own assistant */ seeForm: (question?: string) => void; seeCheck?: (c: CheckStart) => void; last?: boolean }
+function AnswerView({ a, fa, q, go, again, toForm, seeForm, seeCheck, last }: ViewProps) {
   const T = TEXT[fa ? 'fa' : 'en'];
   const own = fa ? { dir: 'rtl' as const, lang: 'fa' } : {};
-  if (a.kind === 'say') return <div className="ask-a" {...own} data-testid="ask-say"><div className="ask-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} /></div>;
+  if (a.kind === 'say') return <div className="ask-a" {...own} data-testid="ask-say"><div className="ask-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} />{a.check && seeCheck && <div className="ask-actions"><button type="button" className="btn primary" onClick={() => seeCheck(a.check!)} data-testid="ask-see-check">{openedForm() && !a.check.clean ? T.check[a.check.tab] : T.toCheck}</button></div>}</div>;
   if (a.kind === 'card') {
     const form = openedForm();
     return <div className="ask-a" data-testid="ask-card"><p>I read: <b>{a.say}</b></p>{form && <Suspense fallback={null}><RuleCard form={form} rule={a.card.existing !== a.card.expression && inForm(form, a.card) ? { ...a.card, existing: a.card.expression } : a.card} onAdd={() => again('add it')} /></Suspense>}</div>;

@@ -43,11 +43,11 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 
 **In Persian.** A message in Persian is read by a parser of its own (`src/assistant/ruleReaderFa.ts`) that builds the same rules, and the answer comes back in Persian, from right to left. The names of the fields may be in either language. The docs themselves are in English. Values and calculations are read in English only.
 
-**Rules for my form.** The reader opens a `.form` or `.json` file, or uses the form on the page.
+**Add a rule.** The reader opens a `.form` or `.json` file, or uses the form on the page.
 
 | Step | What happens |
 |---|---|
-| Open | The file is parsed in the tab. It is not stored and not sent. The rules that are already in it are checked, with a repair where one is known. |
+| Open | The file is parsed in the tab. It is not stored and not sent. The [Check page](/check) looks for mistakes in the whole of it. |
 | Say it | One box: type the rule or speak it in your own words, or start from an example made of the form's own fields. While you type, the page offers what can come next: the fields of that form, the tests that fit them, their options. |
 | Read back | The page turns it into one sentence, such as "Show Screen size only when Kind of equipment is Monitor", before anything is added. Every word with a line under it can be clicked and changed: what the rule does, the field, the test ("is" too) and the value. One message may hold several rules. If a word fits two fields, or a field is not in the form, it asks and does not guess. |
 | Try | The real Form.js form runs beside the sentence: only the fields of the rule, or the whole form. The "Try" buttons put the values of each case into it. |
@@ -58,13 +58,17 @@ Hide, Read only and the options of a select are written to keys that Form.js 2.3
 
 **How it reads a sentence.** No model is involved. A small parser (`src/assistant/ruleReader.ts`) looks for the effect, the field and the condition, and matches the words with the labels, keys and options of the form. It knows "and", "or", "not", "unless", "either … or", comparisons, dates and empty fields, and it forgives small typing errors. What it cannot place, it reports.
 
-**Speaking** uses the browser's own speech recognition, in English or Persian. The words appear in the text box while you speak; you can change them before you send. The browser sends the sound to its own speech service, so the page says that first and starts only when the reader agrees. If the browser already has a speech pack on the device (`SpeechRecognition` with `processLocally`), the reader can choose that instead: one language, and the sound stays there. The page never downloads a pack.
+**The Check page.** [Check](/check) opens the same file: a form that is open in Ask is open there too. The form runs at one side, with its hidden fields in their places; the other side lists what cannot work and rules that work against each other, most of them with a repair of one click. A click on a field says why it is hidden, locked, required or refused with the values that are in the form now, and which values would change that. The page also has all rules in one list, test cases to run or to download as a Vitest file, and what plain Form.js does not know. Ask answers questions such as "check my form" or "why is the phone hidden?" in short and leads there.
+
+The page calculates what Form.js does with the values that are in the form: which fields are hidden, read-only, disabled, required or refused, and by which rule (`src/assistant/formState.ts`). A test in this repository compares that calculation with the running form on hundreds of random forms, with and without the extension. For rules that conflict it tries the options of the fields and the values the rules name. "In all cases tried" is therefore not a proof for free text, and the page says how many cases it tried.
+
+**Speaking** uses the browser's own speech recognition, in English or Persian. The words appear in the text box while you speak; you can change them before you send. The browser sends the sound to its own speech service, so the page says that first and starts only when the reader agrees. If the browser already has a speech pack on the device (`SpeechRecognition` with `processLocally`), the reader can choose that instead: one language, and the sound stays there. The page never downloads a pack. While it listens, the note under the text box says where the sound goes, and turns voice off again.
 
 A speech recognizer must be told its language before it listens. Chrome accepts one microphone in two recognizers at once, so there is no language to choose: an English and a Persian one both listen, and the page shows the text of the one that understood. For English speech the Persian one wrote nothing in nearly every test; for Persian speech it writes common Persian words, and those decide. After an English sentence the next one may be Persian; after Persian words it stays Persian until the button is pressed again. In other browsers it is English, or Persian when the text in the box is already Persian.
 
 ## 2 · "Copy prompt for your AI" and llms.txt
 
-Under "Rules for my form", **Ask your own ChatGPT or Claude** does the round trip without a server or a key:
+Under "Add a rule", **Ask your own ChatGPT or Claude** does the round trip without a server or a key:
 
 1. The reader writes a sentence and copies a prompt. It holds the keys, types and option values of the fields, the rules that are in the form now, how to write FEEL for Form.js, and links to the relevant docs. "What is in it" shows every word.
 2. The reader pastes it into the assistant they already use. The site sends nothing.

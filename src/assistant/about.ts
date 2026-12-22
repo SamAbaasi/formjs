@@ -12,6 +12,7 @@ const SMALL: [RegExp, string][] = [
   [/^(?:hi|hello|hey|hey there|hi there|good (?:morning|afternoon|evening)|salam|salaam)$/i, 'Hello! Tell me what a field should do and when, for example: "require the phone when priority is high". You can also ask me about Form.js.'],
   [/^(?:thanks|thank you|thx|great,? thanks|thanks a lot|thank you (?:so|very) much|perfect,? thanks?)$/i, 'You are welcome. Tell me the next rule when you are ready.'],
   [/^(?:are you (?:an? )?(?:ai|bot|robot|chat ?gpt|human|language model|llm)|who are you|what are you|is this (?:an? )?ai)\??$/i, 'I am a small program inside this page, not a language model. I know the fields of your form, FEEL and this guide. What you type is not sent anywhere.'],
+  [/\b(?:voice|microphone|mic|speech|sound|recording)\b.*\b(?:sent|send|stored?|saved?|recorded|private|privacy|google|go|goes)\b|\b(?:send|store|record|save)\b.*\b(?:voice|speech)\b/i, 'Your voice is handled apart from what you type. Your browser turns speech into text, and most browsers send the sound to a speech service for that: Chrome to Google. This page never gets the sound, only the text. It starts only when you press the microphone. What you type is not sent anywhere.'],
   [/^(?:help|what can (?:you|i) (?:do|say|ask)(?: here)?|how does this work|how do i use (?:this|you)|what now)\??$/i, 'Say a rule: "show the reason when status is closed". Go on from there: "also when …", "the same for the comment", "make it required instead", "undo". Ask about your form: "what rules are there?", "when is the reason hidden?". Or paste a FEEL expression and I check it.']
 ];
 /** Labels come from a file of the reader: they are shown as text, never as Markdown or HTML. */
@@ -44,6 +45,17 @@ function rulesInWords(form: OpenForm) {
   });
 }
 
+/** "why is the phone hidden": the name of the field, and what is asked about it. */
+const whyAsked = (t: string) => {
+  return t.match(/^(?:when|why|under what condition|in which case)s? (?:is|are|does|do|will|would|can|can't|isn't|don't|doesn't)(?:n't)? (?:i (?:not )?(?:see|edit|change) )?(.+?)(?: (?:be |get |become |not )*(hidden|visible|shown|show|appear|disappear|there|required|mandatory|optional|locked|read ?only|disabled|enabled|editable|greyed out|grayed out))?$/i)
+    || t.match(/^what (?:decides|controls|changes|affects|happens to|hides|locks|shows|is wrong with) (.+?)()$/i);
+};
+/** The field of the opened form that such a question is about. */
+export function askedField(text: string, form: OpenForm): string | undefined {
+  const asked = whyAsked(clean(text).replace(/\?+$/, '').trim());
+  return asked ? fieldIn(asked[1], form)?.at : undefined;
+}
+
 const LIMIT = 12;
 /** An answer about the opened form, or null when the question is about something else. */
 export function aboutForm(text: string, form: OpenForm | null): string | null {
@@ -62,10 +74,9 @@ export function aboutForm(text: string, form: OpenForm | null): string | null {
     const about = fieldIn(t.replace(/^.*?\b(?:for|on|about|of)\b/i, ''), form);
     const some = about ? rules.filter((r) => r.field.at === about.at || r.reads.includes(about)) : rules;
     if (!some.length) return about ? `No rule changes ${label(about)}, and no rule reads it.` : `${name} has no rules yet. Tell me the first one.`;
-    return `${about ? `${some.length} ${some.length === 1 ? 'rule has' : 'rules have'} to do with ${label(about)}` : `${name} has ${some.length} ${some.length === 1 ? 'rule' : 'rules'}`}:\n\n${some.slice(0, LIMIT).map(line).join('\n')}${some.length > LIMIT ? `\n- and ${some.length - LIMIT} more, in the list under "Rules for my form"` : ''}`;
+    return `${about ? `${some.length} ${some.length === 1 ? 'rule has' : 'rules have'} to do with ${label(about)}` : `${name} has ${some.length} ${some.length === 1 ? 'rule' : 'rules'}`}:\n\n${some.slice(0, LIMIT).map(line).join('\n')}${some.length > LIMIT ? `\n- and ${some.length - LIMIT} more; the Check page lists all of them` : ''}`;
   }
-  const asked = t.match(/^(?:when|why|under what condition|in which case)s? (?:is|are|does|do|will|would|can|can't|isn't|don't|doesn't)(?:n't)? (?:i (?:not )?(?:see|edit|change) )?(.+?)(?: (?:be |get |become |not )*(hidden|visible|shown|show|appear|disappear|there|required|mandatory|optional|locked|read ?only|disabled|enabled|editable|greyed out|grayed out))?$/i)
-    || t.match(/^what (?:decides|controls|changes|affects|happens to|hides|locks|shows|is wrong with) (.+?)()$/i);
+  const asked = whyAsked(t);
   if (asked) {
     const f = fieldIn(asked[1], form);
     if (!f) return null;

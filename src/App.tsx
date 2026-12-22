@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Link, useRouter } from './router';
 import Home from './pages/Home';
 import Docs from './pages/Docs';
@@ -11,6 +11,7 @@ import { dropStatic, staticText } from './static';
 // Pages are split out and loaded on demand (the Studio and the labs bring Form.js with them).
 // Pointing at a menu entry already starts its download, so the click feels immediate.
 const PAGES = {
+  '/check': () => import('./pages/Check'),
   '/studio': () => import('./pages/Studio'),
   '/logic': () => import('./pages/Logic'),
   '/feel': () => import('./pages/Feel'),
@@ -21,6 +22,7 @@ const PAGES = {
   '/issues': () => import('./pages/Issues')
 };
 const warm = (to: string) => { PAGES[to as keyof typeof PAGES]?.().catch(() => { /* offline: the click shows it */ }); };
+const Check = lazy(PAGES['/check']);
 const Studio = lazy(PAGES['/studio']);
 const Logic = lazy(PAGES['/logic']);
 const Feel = lazy(PAGES['/feel']);
@@ -37,6 +39,7 @@ const NAV = [
   { to: '/docs', label: 'Reference', also: ['/reference', '/agents'] },
   { to: '/components', label: 'Components', also: [] },
   { to: '/issues', label: 'Issues', also: [] },
+  { to: '/check', label: 'Check', also: [] },
   { to: '/studio', label: 'Studio', also: [] },
   { to: '/logic', label: 'Logic', also: [] },
   { to: '/feel', label: 'FEEL', also: [] }
@@ -66,8 +69,17 @@ const isOn = (path: string, n: (typeof NAV)[number]) => {
 export default function App() {
   const { path } = useRouter();
   usePageTitle(path);
+  // on a phone the menu is one row that scrolls: the page you are on is in view
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const on = nav.current?.querySelector('.on');
+    if (!on) return;
+    const [box, link] = [nav.current!.getBoundingClientRect(), on.getBoundingClientRect()];
+    if (link.left < box.left || link.right > box.right) nav.current!.scrollLeft += link.left - box.left - (box.width - link.width) / 2;
+  }, [path]);
   let page;
   if (path === '/' || path === '') page = <Home />;
+  else if (path.startsWith('/check')) page = <Check />;
   else if (path.startsWith('/studio')) page = <Studio />;
   else if (path.startsWith('/logic')) page = <Logic />;
   else if (path.startsWith('/components')) page = <Components path={path} />;
@@ -83,7 +95,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand"><span className="mark" aria-hidden="true" />Form.js Field Guide</Link>
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label="Main" ref={nav}>
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className={isOn(path, n) ? 'on' : undefined} aria-current={isOn(path, n) ? 'page' : undefined} onPointerEnter={() => warm(n.to)} onFocus={() => warm(n.to)}>{n.label}</Link>
           ))}

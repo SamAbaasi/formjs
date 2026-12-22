@@ -6,13 +6,15 @@
  * It is not a language model: it does not make up text, and it says when it does not know.
  */
 import { BASE } from '../router';
+import { bothSides } from '../feel/bothSides';
 import { autoCases, effectSentence, namesIn, playgroundContext, runPlayground, showValue, type PlaygroundField } from '../feel/playground';
 import { validateFeel } from '../formjs/tools';
 import { loadSearchData } from '../search/searchData';
 import type { SearchDoc } from '../search/searchIndex';
 import { buildIndex, excerpt, type AnswerIndex } from './answer';
 import type { FormContext } from './bridge';
-import { aboutForm, plain, smallTalk } from './about';
+import { aboutForm, askedField, plain, smallTalk } from './about';
+import { answerCheck, askToOpen, checkTopic, wantsCheck, type CheckStart } from './askCheck';
 import type { OpenForm } from './formFile';
 import { sayProblem, withChoice, wordsOf } from './formSentence';
 import { condToFeel, describeRule, leavesOf, readRequest, type ReadRule, type ReaderField } from './ruleReader';
@@ -29,7 +31,7 @@ export type Answer =
   | { kind: 'check'; expression: string; problems: { level: 'error' | 'warning'; message: string }[]; fixed: string | null }
   | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[]; /** a page from a reader that nobody has checked yet */ unchecked?: boolean }
   | { kind: 'choose'; message: string; picks: Pick[] }
-  | { kind: 'say'; md: string }
+  | { kind: 'say'; md: string; /** the check of the opened form shows more */ check?: CheckStart }
   /** a rule that gives a value or options, checked on the opened form */
   | { kind: 'card'; card: AnswerRule; say: string }
   | { kind: 'added'; did: string[]; form: string; steps: number }
@@ -116,10 +118,10 @@ function guessRule(sentence: string, fields: PlaygroundField[]): Answer {
 function showRule(rule: RuleAnswer, form: FormContext | null): ShownRule {
   const read = namesIn(rule.body).filter((n) => rule.fields.some((f) => f.key === n));
   const seen = new Set<string>();
-  const rows = autoCases(rule.body, rule.fields).map(({ data }) => {
+  const rows = bothSides(autoCases(rule.body, rule.fields, {}, 200).map(({ data }) => {
     const out = runPlayground('=' + rule.body, playgroundContext(data, rule.fields), rule.fields);
     return { given: read.map((k) => `${k}: ${showValue(data[k] ?? null)}`).join(', '), result: effectSentence(rule.use, out).replace(/^Used as [^:]+: the field /, '').replace(/^The field gets the value /, '').replace(/ \(.*?\)/, '').replace(/\.$/, '') };
-  }).filter((x) => !seen.has(x.given) && !!seen.add(x.given)).slice(0, 6);
+  }).filter((x) => !seen.has(x.given) && !!seen.add(x.given)), (x) => x.result, 6);
   return { kind: 'rule', rule, form: form?.label || null, rows };
 }
 
@@ -155,7 +157,9 @@ export async function reply(question: string, form: FormContext | null, talk: Ta
     if (f?.kind === 'say' && !asks) return { a: { kind: 'say', md: plain(f.text) }, talk };
   }
   const about = aboutForm(q, opened);
-  if (about) return { a: { kind: 'say', md: about }, talk };
+  if (about) { const at = askedField(q, opened!); return { a: { kind: 'say', md: about, ...(at !== undefined ? { check: { tab: 'why' as const, at } } : {}) }, talk }; }
+  const topic = opened ? checkTopic(q) : wantsCheck(q);
+  if (topic) return { a: { kind: 'say', ...(opened ? await answerCheck(topic, opened) : askToOpen(topic)) }, talk };
   let ruleFailed: Said | null = null;
   if (form?.fields.length && !asks) {
     const value = await replyValue(q, form, opened);

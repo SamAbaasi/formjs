@@ -6,7 +6,7 @@ import type { Talk } from './talk';
 import { addRules, openedForm, undoLast } from './work';
 import { plain } from './about';
 
-const OPEN_FIRST = 'اول فرمتان را باز کنید («Rules for my form» همین بالا). بعد قانون را در آن می‌گذارم و می‌توانید فرم را بگیرید.';
+const OPEN_FIRST = 'اول فرمتان را باز کنید («Add a rule» همین بالا). بعد قانون را در آن می‌گذارم و می‌توانید فرم را بگیرید.';
 
 export async function actFa({ a, talk }: Said, before: Talk): Promise<{ a: Answer; talk?: Talk; fa: true }> {
   const say = (md: string, t: Talk | undefined = talk) => ({ a: { kind: 'say' as const, md }, talk: t, fa: true as const });
