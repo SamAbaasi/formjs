@@ -139,6 +139,7 @@ for m in json.load(sys.stdin):
     for k in m.get('kids',[]): w.add_outline_item(k['title'],at[k['id']],parent=parent)
 w.add_metadata({'/Title':'Form.js Field Guide','/Author':'${AUTHOR}','/Subject':'Extending bpmn-io Form.js: custom components, fx properties, FEEL and evaluators','/Keywords':'form-js, bpmn-io, Camunda, FEEL, properties panel, custom components','/Creator':'${SITE}'})
 w.write(sys.argv[1])`, file], { input: JSON.stringify(marks) });
+execFileSync('python3', [new URL('pack.py', import.meta.url).pathname, file]);
 const wanted = ['about', ...lessons.map((l) => `l${l.order}`), 'issues', ...issues.map((i) => `i-${i.slug}`), 'more'];
 const wrong = wanted.filter((id) => !second.at.get(id) || second.at.get(id) !== first.at.get(id));
 await browser.close();
