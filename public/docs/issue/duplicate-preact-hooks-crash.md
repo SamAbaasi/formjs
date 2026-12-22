@@ -104,3 +104,15 @@ Drop the custom field, select it, and change a value in the panel: the console s
 ## In this site
 
 `vite.config.ts` has this rule for the dev server, the build and Vitest, plus an esbuild plugin for pre-bundling. The [Studio](/studio) editor uses entries from the panel package on top of it.
+
+## Asked in the community
+
+- [can't reuse entryFields from @bpmn-io/properties-panel](https://github.com/bpmn-io/form-js-examples/issues/8) (open)
+- [Is there an module dependencies conflicts?](https://github.com/bpmn-io/form-js-examples/issues/13) (closed)
+- [Issue with Integrating Custom Component into FormEditor in a Vue.js + TS + Vite Environment](https://github.com/bpmn-io/form-js/issues/1104) (open)
+- [Custom Components - CustomPropertiesProvider Errors in Next.js project](https://github.com/bpmn-io/form-js/issues/1312) (open)
+- [Run bpmn-js and form-js in same Angular project](https://github.com/bpmn-io/form-js/issues/309) (closed)
+- [Error when using custom component in FormEditor](https://github.com/bpmn-io/form-js-examples/issues/12) (open)
+- [Custom components not working with native federation](https://github.com/bpmn-io/form-js-examples/issues/15) (open)
+- [setState is not working in a property provider component](https://forum.bpmn.io/t/setstate-is-not-working-in-property-provider-component/9284) (forum thread, state not checked)
+- [Properties panel, Angular and Preact build issue](https://forum.bpmn.io/t/properties-panel-angular-preact-build-issue/8668) (forum thread, state not checked)

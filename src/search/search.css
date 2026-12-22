@@ -41,3 +41,12 @@
   .search-overlay{padding-top:10px}
 }
 .search-body:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+/* the "Ask" button beside it (its panel's styles load with the panel: src/assistant/ask.css) */
+.ask-btn{padding-right:11px}
+.ask-btn[aria-expanded="true"]{border-color:var(--primary);color:var(--primary)}
+@media (max-width:1020px){.topbar .search-btn + .ask-btn,.topbar .ask-btn + .agent-link{margin-left:0}}
+@media (max-width:560px){
+  .topbar .ask-btn{padding:6px 8px}
+  .topbar .agent-link{font-size:0;padding:5px 9px}
+  .topbar .agent-link::before{margin-right:0;font-size:12px;line-height:18px}
+}

@@ -90,3 +90,10 @@ Select a field with a bridged `FeelEntry`, switch it to FEEL and click the popup
 ## In this site
 
 `PanelBridge` in `src/formjs/editor/entries.ts` wraps every Form Logics entry. Open a field's Form Logics group in the [Studio](/studio) and try the popup.
+
+## Asked in the community
+
+- [FormModeler Properties Panel Provider - useContext error when using an entry component](https://github.com/bpmn-io/form-js/issues/1369) (open)
+- [Formmodeler properties panel provider usecontext error when using an entry component](https://forum.bpmn.io/t/formmodeler-properties-panel-provider-usecontext-error-when-using-an-entry-component/14461) (forum thread, state not checked)
+- [Cannot use custom components for bpmn-io form-js cause propertiespanel undefined error in new react app](https://forum.bpmn.io/t/cannot-use-custom-components-for-bpmn-io-form-js-cause-propertiespanel-undefined-error-in-new-react-app/11033) (forum thread, state not checked)
+- [make reusable default entries component of propertiesPanel](https://github.com/bpmn-io/form-js/issues/952) (open)

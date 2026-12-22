@@ -82,3 +82,9 @@ Delete `node_modules` and run `npm ci` on two machines. `npm ls @bpmn-io/form-js
 ## In this site
 
 The Field Guide pins `@bpmn-io/form-js-editor` and `@bpmn-io/form-js-viewer` to `1.21.2` and commits its `package-lock.json`. Its build sends the panel's own Preact imports to the root copy; see [Hooks crash when a custom field is dropped or selected](/issues/duplicate-preact-hooks-crash).
+
+## Asked in the community
+
+- [The current drag and drop implementation (draggle) is incompatible with preact v10.16.0 and above](https://github.com/bpmn-io/form-js/issues/760) (closed)
+- [Element disappears while dragging](https://github.com/bpmn-io/form-js/issues/1216) (closed)
+- [Form components disappear after moving them around in a row following preact 10.16.x update](https://github.com/bpmn-io/form-js/issues/1057) (closed)

@@ -63,6 +63,7 @@ class MyRules {
     validator.validateFieldInstance = (instance, value) => {
       const errors = original(instance, value) || [];
       const field = formFieldRegistry.get(instance.id);
+      if (!field) return errors;                   // the form is being imported again
       const message = checkMyRule(field, value);   // computed now, never cached
       return message && !errors.includes(message) ? [...errors, message] : errors;
     };
@@ -83,3 +84,9 @@ Enter a value that breaks the rule: the message shows under that field. Fix the 
 ## In this site
 
 The date and time rules decorate `validator.validateFieldInstance` in this way; see [Custom validation](/docs/reference/validation) for the source it replaces.
+
+## Asked in the community
+
+- [How to inject custom validation in custom components](https://github.com/bpmn-io/form-js-examples/issues/14) (open)
+- [Support programming validator](https://github.com/bpmn-io/form-js/issues/499) (open)
+- [Implement custom validation](https://github.com/bpmn-io/form-js/issues/1162) (open)

@@ -44,7 +44,8 @@ export default defineConfig({
       }]
     }
   },
-  server: { port: 5173, strictPort: true },
+  // files that tests and builds write must not reload the page a test is reading
+  server: { port: 5173, strictPort: true, watch: { ignored: ['**/test-results*/**', '**/dist*/**', '**/scripts/**'] }, warmup: { clientFiles: ['./src/main.tsx', './src/pages/*.tsx', './src/lab/*.tsx', './src/feel/*.tsx'] } },
   build: { chunkSizeWarningLimit: 1500 },
   test: {
     include: ['tests/unit/**/*.test.{ts,tsx}'],

@@ -1,0 +1,318 @@
+{
+ "dev": [
+  [
+   "how do i write a custom component",
+   [
+    "lesson/08-write-a-preact-renderer",
+    "lesson/07-anatomy-of-a-field-config",
+    "lesson/09-register-it-see-it-in-the-palette",
+    "lesson/71-use-it-in-your-own-project"
+   ]
+  ],
+  [
+   "how do I add an fx property to a field",
+   [
+    "lesson/32-fx-toggle-static-or-expression",
+    "reference/fx-toggle-pattern",
+    "lesson/33-required-static-to-fx"
+   ]
+  ],
+  [
+   "my field is not disabled",
+   [
+    "issue/disabled-readonly-no-effect",
+    "lesson/34-disabled-vs-read-only"
+   ]
+  ],
+  [
+   "difference between disabled and readonly",
+   [
+    "lesson/34-disabled-vs-read-only"
+   ]
+  ],
+  [
+   "No provider for form",
+   [
+    "issue/no-provider-in-editor"
+   ]
+  ],
+  [
+   "Cannot read properties of null (reading 'context')",
+   [
+    "issue/duplicate-preact-hooks-crash",
+    "issue/panel-entries-lose-event-bus"
+   ]
+  ],
+  [
+   "how can I use a React component in form-js",
+   [
+    "lesson/14-react-inside-preact-one-root-per-field",
+    "issue/react-inside-preact"
+   ]
+  ],
+  [
+   "what is FieldLock",
+   [
+    "reference/field-lock",
+    "lesson/40-fieldlock-form-static-and-rule-locks"
+   ]
+  ],
+  [
+   "how do I hide a field with a condition",
+   [
+    "lesson/35-hide-native-vs-custom-rule",
+    "reference/evaluator-hide"
+   ]
+  ],
+  [
+   "how to calculate a value from other fields",
+   [
+    "lesson/36-binding-computed-values",
+    "reference/evaluator-binding"
+   ]
+  ],
+  [
+   "my value is undefined after submit",
+   [
+    "issue/values-missing-at-submit",
+    "lesson/54-what-actually-gets-submitted"
+   ]
+  ],
+  [
+   "the browser freezes when I change a field",
+   [
+    "issue/changed-setstate-loop",
+    "lesson/45-scheduling-guards-and-loops"
+   ]
+  ],
+  [
+   "how do I test my extension",
+   [
+    "lesson/67-testing-extensions-with-vitest"
+   ]
+  ],
+  [
+   "how do i load dropdown options from an api",
+   [
+    "lesson/58-dropdown-five-data-sources",
+    "lesson/22-cascading-config-with-async-data",
+    "lesson/53-data-adapters-and-a-mock-api"
+   ]
+  ],
+  [
+   "works in dev but breaks in production build",
+   [
+    "issue/missing-inject-after-minify"
+   ]
+  ],
+  [
+   "my properties group does not show up",
+   [
+    "issue/provider-order-and-blank-panel",
+    "lesson/15-the-provider-contract"
+   ]
+  ],
+  [
+   "how to compare dates in feel",
+   [
+    "lesson/51-date-and-time-rules-in-feel",
+    "lesson/28-types-numbers-ids-null-dates",
+    "reference/feel-traps"
+   ]
+  ],
+  [
+   "which events does the event bus fire",
+   [
+    "reference/events",
+    "lesson/06-lifecycle-events"
+   ]
+  ],
+  [
+   "how do I build an evaluator",
+   [
+    "lesson/48-build-an-evaluator-from-scratch",
+    "lesson/38-anatomy-of-an-evaluator"
+   ]
+  ],
+  [
+   "file upload in form js",
+   [
+    "lesson/57-files-from-selection-to-upload"
+   ]
+  ],
+  [
+   "what is latest binding",
+   [
+    "lesson/42-latest-binding-values-from-history",
+    "reference/evaluator-latest-binding"
+   ]
+  ],
+  [
+   "rules do not work inside a group",
+   [
+    "issue/rules-skip-nested-fields",
+    "lesson/47-groups-dynamic-lists-and-scope"
+   ]
+  ],
+  [
+   "how do i register a module",
+   [
+    "lesson/04-modules-and-dependency-injection",
+    "reference/modules-and-di",
+    "lesson/09-register-it-see-it-in-the-palette"
+   ]
+  ],
+  [
+   "make a field required with an expression",
+   [
+    "lesson/33-required-static-to-fx",
+    "reference/evaluator-required",
+    "lesson/41-required-at-runtime-and-validation"
+   ]
+  ]
+ ],
+ "holdout": [
+  [
+   "can I limit the number of rows in a dynamic list",
+   [
+    "lesson/61-dynamic-list-with-limits"
+   ]
+  ],
+  [
+   "form field of type not supported",
+   [
+    "issue/field-type-not-registered"
+   ]
+  ],
+  [
+   "how do I show my own validation error under a field",
+   [
+    "issue/custom-validation-errors-not-shown",
+    "lesson/50-the-merge-errors-pattern",
+    "lesson/49-how-formjs-validates",
+    "reference/validation"
+   ]
+  ],
+  [
+   "select shows empty although data has a value",
+   [
+    "issue/value-shape-mismatch",
+    "lesson/10-values-onchange-and-value-shape"
+   ]
+  ],
+  [
+   "how to fill fields automatically from a record",
+   [
+    "lesson/55-record-autofill-watch-map-fill",
+    "reference/autofill",
+    "reference/evaluator-record-autofill"
+   ]
+  ],
+  [
+   "what happens to hidden fields at submit",
+   [
+    "lesson/54-what-actually-gets-submitted",
+    "lesson/35-hide-native-vs-custom-rule",
+    "lesson/43-persistent-and-show-latest-value",
+    "reference/evaluator-persistent",
+    "reference/evaluator-hide"
+   ]
+  ],
+  [
+   "how do I replace the built in datetime",
+   [
+    "lesson/13-replace-a-built-in-type-date-and-time"
+   ]
+  ],
+  [
+   "listener is never called",
+   [
+    "issue/listener-never-runs"
+   ]
+  ],
+  [
+   "custom property expression is shown as text",
+   [
+    "issue/feel-in-custom-property"
+   ]
+  ],
+  [
+   "what does priority mean when registering a provider",
+   [
+    "lesson/16-priority-and-ordering-corrected",
+    "issue/provider-order-and-blank-panel",
+    "lesson/15-the-provider-contract"
+   ]
+  ],
+  [
+   "remove a default entry from the properties panel",
+   [
+    "lesson/18-replace-or-remove-a-default-entry"
+   ]
+  ],
+  [
+   "import options from excel",
+   [
+    "lesson/25-excel-import-and-export-of-options"
+   ]
+  ],
+  [
+   "feel vs juel",
+   [
+    "lesson/70-feel-in-forms-vs-juel-in-gateways"
+   ]
+  ],
+  [
+   "icon missing in palette",
+   [
+    "issue/palette-entry-problems",
+    "lesson/09-register-it-see-it-in-the-palette"
+   ]
+  ],
+  [
+   "why is my form slow with many fields",
+   [
+    "lesson/46-scoped-re-evaluation-for-big-forms"
+   ]
+  ],
+  [
+   "npm install broke my builder",
+   [
+    "issue/floating-versions-no-lockfile"
+   ]
+  ],
+  [
+   "variables available in a feel expression",
+   [
+    "reference/feel-context",
+    "lesson/27-building-the-context",
+    "lesson/37-variable-hints-in-fx-fields"
+   ]
+  ],
+  [
+   "can I use javascript instead of feel",
+   [
+    "lesson/31-feel-only-the-javascript-fallback-story",
+    "reference/feel-engine-and-fallbacks"
+   ]
+  ],
+  [
+   "use form js with camunda user tasks",
+   [
+    "lesson/65-forms-in-a-workflow-tasks-and-variables"
+   ]
+  ],
+  [
+   "old response overwrites the new one",
+   [
+    "lesson/56-cache-cancel-and-stale-responses"
+   ]
+  ]
+ ],
+ "offtopic": [
+  "what is the weather today",
+  "write me a poem about cats",
+  "who won the world cup",
+  "how do I cook rice"
+ ]
+}

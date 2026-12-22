@@ -87,3 +87,11 @@ Set `readonly: true` on one field of each type and `disabled: true` on another. 
 ## In this site
 
 FieldLock wraps every registered field and merges three sources: the form's read-only state, the field's own flags and the rules. A read-only form wins. It also guards checkbox, radio and file inputs; see [FieldLock](/docs/reference/field-lock) and [Disabled vs read-only](/book/34-disabled-vs-read-only).
+
+## Asked in the community
+
+- [Editing field with readonly property, v1.0.0](https://github.com/bpmn-io/form-js/issues/740) (closed)
+- [Validations can be added to a read-only field](https://github.com/bpmn-io/form-js/issues/1390) (closed)
+- [Create custom form element in form-js](https://forum.bpmn.io/t/create-custom-form-element-in-form-js/10261) (forum thread, state not checked)
+- [Improve clarity on how the read-only and disabled input fields can be used](https://github.com/bpmn-io/form-js/issues/1401) (closed)
+- [Disabled and read-only in forms](https://forum.camunda.io/t/disabled-and-read-only-in-forms/45856) (forum thread, state not checked)

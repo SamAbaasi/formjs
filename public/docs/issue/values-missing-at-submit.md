@@ -90,3 +90,11 @@ Import `{}` and call `form.submit()`: every keyed custom field is in `data` with
 ## In this site
 
 Dropdown+ sets `keyed`, `emptyValue` and a `sanitizeValue` that accepts arrays, JSON text and comma lists ([/components/dropdown](/components/dropdown)). [Disabled vs read-only](/book/34-disabled-vs-read-only) and [Hide: native condition vs custom rule](/book/35-hide-native-vs-custom-rule) show the submit data side by side.
+
+## Asked in the community
+
+- [Possibility to not submit a form component variable](https://github.com/bpmn-io/form-js/issues/1217) (open)
+- [If a field is hidden, it should NOT be validated](https://github.com/bpmn-io/form-js/issues/825) (closed)
+- [Dynamic lists truncate when they aren't expanded](https://github.com/bpmn-io/form-js/issues/1230) (closed)
+- [Specify data to submit when a component is hidden](https://github.com/bpmn-io/form-js/issues/449) (open)
+- [Required validation on hidden inputs](https://forum.camunda.io/t/required-validation-on-hidden-inputs/47782) (forum thread, state not checked)

@@ -12,6 +12,7 @@
     "test:unit": "vitest run --reporter=dot",
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e",
+    "book": "node scripts/book/build-book.mjs",
     "privacy": "node scripts/privacy-check.mjs"
   },
   "dependencies": {

@@ -102,3 +102,10 @@ Log inside the listener and open the form with data. The first log appears at im
 ## In this site
 
 `useFormData` in `src/formjs/fields/core.ts` reads the bus from `FormContext` and removes its listener on unmount. Every event the extension uses is listed in [Events](/docs/reference/events).
+
+## Asked in the community
+
+- [Add events to form fields](https://forum.bpmn.io/t/add-events-to-form-fields/9969) (forum thread, state not checked)
+- [Allow custom events to be thrown](https://github.com/bpmn-io/form-js/issues/8) (open)
+- [Support a button action that emits an event instead of submitting or resetting](https://github.com/bpmn-io/form-js/issues/1552) (closed)
+- [Typings for `Form#on` and `FormEditor#on` are incorrect](https://github.com/bpmn-io/form-js/issues/159) (closed)

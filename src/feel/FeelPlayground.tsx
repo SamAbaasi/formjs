@@ -3,19 +3,24 @@
  * build it, or ask your own AI), and the result with its effect on a field on the right.
  * Used by /feel and, compact, by the FEEL lessons.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from '../router';
 import { SAMPLES, sampleById, saveHandoff } from '../samples';
 import { getFormFields } from '../formjs/tools';
 import { applyExpression } from '../formjs/tools';
 import { stripEquals } from '../formjs/feel/engine';
 import { RECORD_KEYS } from '../formjs/feel/context';
-import { FeelEditorBox } from './FeelEditorBox';
+import { FeelEditorBox, FeelSnippets, type FeelEditorApi } from './FeelEditorBox';
+import { PracticePanel } from './PracticePanel';
+import { FieldEffect } from './FieldEffect';
+import { CHALLENGES, asExample, challengeById, solvedIds, type Challenge } from './practice';
 import {
   FEEL_EXAMPLES, USES, autoCases, buildPrompt, buildRule, contextRows, effectSentence, exampleById, namesIn, opsFor,
   playgroundContext, runPlayground, showValue, useForProperty,
   type FeelExample, type PlaygroundField, type PlaygroundRun, type RuleCondition, type RuleOp, type UseId
 } from './playground';
+import { provideForm, takeFromAssistant } from '../assistant/bridge';
+import { answerRule } from '../assistant/ask';
 import './feel.css';
 
 const FEEL_VERSION = '4.6.0';
@@ -32,6 +37,8 @@ export interface PlaygroundProps {
   context?: Record<string, unknown> | null;
   sample?: string | null;
   compact?: boolean;
+  /** start with a practice task (?practice=P01) */
+  practice?: string | null;
   /** keep ?example= / ?expr= in the address bar (the /feel page) */
   syncUrl?: boolean;
   onState?: (state: PlaygroundState) => void;
@@ -68,7 +75,11 @@ export function FeelPlayground(props: PlaygroundProps) {
   const [host, setHost] = useState<Record<string, unknown>>({});
   const [body, setBody] = useState(init.body);
   const [use, setUse] = useState<UseId>(useForProperty(init.ex?.property));
-  const [tab, setTab] = useState<'write' | 'build' | 'ai'>('write');
+  const [tab, setTab] = useState<'write' | 'practice' | 'build' | 'ai'>('write');
+  const [practice, setPractice] = useState<Challenge | null>(null);
+  const editorApi = useRef<FeelEditorApi | null>(null);
+  // while typing in Practice the reader's text is kept per task, so tasks can be left and resumed
+  const drafts = useRef<Record<string, string>>({});
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonText, setJsonText] = useState('');
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -86,17 +97,64 @@ export function FeelPlayground(props: PlaygroundProps) {
     if (!props.syncUrl) return;
     const url = new URL(window.location.href);
     url.search = '';
-    if (example && stripEquals(example.expression || '') === body) url.searchParams.set('example', example.id);
+    if (practice) url.searchParams.set('practice', practice.id);
+    else if (example && stripEquals(example.expression || '') === body) url.searchParams.set('example', example.id);
     else {
       if (source !== 'example') url.searchParams.set('sample', source);
       if (body) url.searchParams.set('expr', body);
     }
     window.history.replaceState({}, '', url);
-  }, [example, body, source, props.syncUrl]);
+  }, [example, body, source, practice, props.syncUrl]);
+
+  const startTask = (c: Challenge) => {
+    if (practice) drafts.current[practice.id] = body;
+    setPractice(c);
+    setSource('example');
+    setExample(asExample(c));
+    setFields(c.fields);
+    setValues({ ...c.cases[0] });
+    setBody(drafts.current[c.id] ?? c.start ?? '');
+    setUse(c.use);
+    setJsonMode(false);
+    setTab('practice');
+  };
+  const openTab = (t: typeof tab) => {
+    if (t !== 'practice' || practice) return setTab(t);
+    const solved = solvedIds();
+    startTask(CHALLENGES.find((c) => !solved.includes(c.id)) || CHALLENGES[0]);
+  };
+  useEffect(() => { const c = challengeById(props.practice); if (c) startTask(c); }, []);
+
+  // the assistant reads the fields of this page and can put its rule here
+  const live = useRef(fields);
+  live.current = fields;
+  useEffect(() => {
+    if (!props.syncUrl) return;
+    const stop = provideForm(() => ({ label: 'the fields on this page', fields: live.current }));
+    const take = () => {
+      const h = takeFromAssistant();
+      if (!h) return;
+      const same = h.fields.length > 0 && h.fields.every((f) => live.current.some((x) => x.key === f.key));
+      if (!same && h.fields.length) {
+        setPractice(null);
+        setSource('example');
+        setFields(h.fields);
+        setValues(Object.fromEntries(h.fields.map((f) => [f.key, null])));
+        setExample(undefined);
+      }
+      setBody(h.body);
+      setUse(h.use);
+      setTab('write');
+    };
+    take();
+    window.addEventListener('fg-feel-handoff', take);
+    return () => { stop(); window.removeEventListener('fg-feel-handoff', take); };
+  }, [props.syncUrl]);
 
   const loadExample = (id: string) => {
     const ex = exampleById(id);
     if (!ex) return;
+    setPractice(null);
     setSource('example');
     setExample(ex);
     setFields(ex.fields);
@@ -107,8 +165,10 @@ export function FeelPlayground(props: PlaygroundProps) {
   };
 
   const loadSource = (next: Source) => {
-    if (next === 'example') return loadExample(example?.id || FEEL_EXAMPLES[0].id);
+    if (next === 'example') return loadExample((!practice && example?.id) || FEEL_EXAMPLES[0].id);
     const f = fieldsOfSample(next);
+    setPractice(null);
+    if (tab === 'practice') setTab('write');
     setSource(next);
     setExample(undefined);
     setFields(f);
@@ -145,7 +205,7 @@ export function FeelPlayground(props: PlaygroundProps) {
           <h2>Context</h2>
           <label className="sr-only" htmlFor="feel-source">Fields from</label>
           <select id="feel-source" className="btn" value={source} onChange={(e) => loadSource(e.target.value)} data-testid="feel-source">
-            <option value="example">Fields of the example</option>
+            <option value="example">{practice ? 'Fields of the task' : 'Fields of the example'}</option>
             {SAMPLES.map((s) => <option key={s.id} value={s.id}>Form: {s.title}</option>)}
           </select>
         </div>
@@ -163,7 +223,7 @@ export function FeelPlayground(props: PlaygroundProps) {
             <div className="feel-group-title">Form values <button type="button" className="linkish" onClick={openJson} data-testid="feel-json-open">edit as JSON</button></div>
             {fields.filter((f) => !f.host).length === 0 && <div className="fg-empty">No fields.</div>}
             {fields.filter((f) => !f.host).map((f) => (
-              <ValueRow key={f.key} field={f} value={values[f.key]} feelValue={context[f.key]} onChange={(v) => setValue(f.key, v)} />
+              <ValueRow key={f.key} field={f} value={values[f.key]} feelValue={context[f.key]} onChange={(v) => setValue(f.key, v)} onInsert={(k) => editorApi.current?.insert(k)} />
             ))}
             <details className="feel-host" open={fields.some((f) => f.host)}>
               <summary>Record data (from the host app)</summary>
@@ -185,18 +245,23 @@ export function FeelPlayground(props: PlaygroundProps) {
 
       <section className="feel-col feel-expr" aria-label="Expression" data-region="feel-expression">
         <div className="feel-tabs" role="tablist" aria-label="Expression">
-          {(['write', 'build', 'ai'] as const).map((t) => (
-            <button key={t} type="button" role="tab" id={`feel-tab-${t}`} aria-selected={tab === t} aria-controls={`feel-panel-${t}`} className={tab === t ? 'on' : ''} onClick={() => setTab(t)} data-testid={`feel-tab-${t}`}>
-              {t === 'write' ? 'Write' : t === 'build' ? 'Build a rule' : 'Ask your AI'}
+          {(['write', 'practice', 'build', 'ai'] as const).filter((t) => t !== 'practice' || !props.compact).map((t) => (
+            <button key={t} type="button" role="tab" id={`feel-tab-${t}`} aria-selected={tab === t} aria-controls={`feel-panel-${t}`} className={tab === t ? 'on' : ''} onClick={() => openTab(t)} data-testid={`feel-tab-${t}`}>
+              {t === 'write' ? 'Write' : t === 'practice' ? 'Practice' : t === 'build' ? 'Build a rule' : 'Describe it'}
             </button>
           ))}
         </div>
+        {tab === 'practice' && practice && (
+          <div role="tabpanel" id="feel-panel-practice" aria-labelledby="feel-tab-practice">
+            <PracticePanel key={practice.id} challenge={practice} body={body} setBody={setBody} variables={variables} pick={startTask} loadCase={(d) => setValues({ ...d })} api={editorApi} />
+          </div>
+        )}
         {tab === 'write' && (
           <div role="tabpanel" id="feel-panel-write" aria-labelledby="feel-tab-write">
             <div className="feel-head">
               <label htmlFor="feel-example" className="small">Real examples</label>
-              <select id="feel-example" className="btn" value={source === 'example' && example ? example.id : ''} onChange={(e) => loadExample(e.target.value)} data-testid="feel-example">
-                {(source !== 'example' || !example) && <option value="">(choose an example)</option>}
+              <select id="feel-example" className="btn" value={source === 'example' && example && !practice ? example.id : ''} onChange={(e) => loadExample(e.target.value)} data-testid="feel-example">
+                {(source !== 'example' || !example || practice) && <option value="">(choose an example)</option>}
                 {USES.map((u) => (
                   <optgroup key={u.id} label={u.label}>
                     {FEEL_EXAMPLES.filter((e) => useForProperty(e.property) === u.id).map((e) => (
@@ -208,8 +273,9 @@ export function FeelPlayground(props: PlaygroundProps) {
             </div>
             <div className="feel-editor-wrap">
               <span className="feel-eq" aria-hidden="true">=</span>
-              <FeelEditorBox value={body} onChange={setBody} variables={variables} label="FEEL expression" />
+              <FeelEditorBox value={body} onChange={setBody} variables={variables} label="FEEL expression" api={editorApi} />
             </div>
+            <FeelSnippets api={editorApi} />
             {issues.length > 0 && (
               <ul className="feel-issues" data-testid="feel-issues">
                 {issues.map((i, n) => (
@@ -219,7 +285,8 @@ export function FeelPlayground(props: PlaygroundProps) {
                 ))}
               </ul>
             )}
-            {example && (
+            {practice && <p className="feel-note">You are on the task <b>{practice.title}</b>. <button type="button" className="linkish" onClick={() => setTab('practice')}>Back to the task</button></p>}
+            {example && !practice && (
               <div className="feel-source" data-testid="feel-example-note">
                 <p><b>Where it comes from.</b> {example.property} on <code>{example.on || 'a field'}</code> in a real form (names changed). {example.plain}</p>
                 {example.lesson && <p><b>Lesson.</b> {example.lesson}</p>}
@@ -241,12 +308,12 @@ export function FeelPlayground(props: PlaygroundProps) {
         )}
         {tab === 'build' && (
           <div role="tabpanel" id="feel-panel-build" aria-labelledby="feel-tab-build">
-            <RuleBuilder fields={fields} use={use} setUse={setUse} onUse={(expr) => { setBody(stripEquals(expr)); setTab('write'); }} />
+            <RuleBuilder fields={fields} use={use} setUse={setUse} onUse={(expr) => { setBody(stripEquals(expr)); setTab(practice ? 'practice' : 'write'); }} />
           </div>
         )}
         {tab === 'ai' && (
           <div role="tabpanel" id="feel-panel-ai" aria-labelledby="feel-tab-ai">
-            <AskYourAi fields={fields} use={use} setUse={setUse} expression={'=' + body} defaultTarget={example?.on} />
+            <AskYourAi fields={fields} use={use} setUse={setUse} expression={'=' + body} defaultTarget={example?.on} onUse={(b, u) => { setBody(b); setUse(u); setTab(practice ? 'practice' : 'write'); }} />
           </div>
         )}
       </section>
@@ -272,8 +339,9 @@ export function FeelPlayground(props: PlaygroundProps) {
           </select>
           <p data-testid="feel-effect">{effectSentence(use, run)}</p>
         </div>
-        <TruthTable body={body} fields={fields} values={values} host={host} example={isExampleText ? example : undefined} />
-        <ApplyToStudio fields={fields} source={source} example={example} body={body} use={use} values={values} go={go} />
+        <FieldEffect use={use} run={run} target={example?.on} />
+        <TruthTable body={body} fields={fields} values={values} host={host} example={practice || isExampleText ? example : undefined} practice={!!practice} />
+        <ApplyToStudio key={example?.id || source} fields={fields} source={source} example={example} body={body} use={use} values={values} go={go} />
       </section>
     </div>
   );
@@ -286,7 +354,7 @@ const FEEL_TYPE_OF: Record<string, string> = { number: 'number', checkbox: 'bool
 const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v) && !(v as any).isLuxonDateTime;
 const guessType = (v: unknown) => (typeof v === 'number' ? 'number' : typeof v === 'boolean' ? 'checkbox' : Array.isArray(v) ? 'taglist' : 'textfield');
 
-function ValueRow(props: { field: PlaygroundField; value: unknown; feelValue: unknown; onChange: (v: unknown) => void }) {
+function ValueRow(props: { field: PlaygroundField; value: unknown; feelValue: unknown; onChange: (v: unknown) => void; onInsert?: (key: string) => void }) {
   const { field: f, value, onChange } = props;
   if (isPlainObject(value)) {
     // a context (e.g. `record`): one row per key, edited in place
@@ -342,7 +410,7 @@ function ValueRow(props: { field: PlaygroundField; value: unknown; feelValue: un
   const actual = props.feelValue === undefined ? 'null' : feelTypeLabel(props.feelValue);
   return (
     <div className="feel-row" data-testid={`feel-row-${f.key}`}>
-      <label htmlFor={id}><code>{f.key}</code></label>
+      <span className="feel-key"><label htmlFor={id}><code>{f.key}</code></label>{props.onInsert && <button type="button" className="feel-ins" onClick={() => props.onInsert!(f.key)} aria-label={`Insert ${f.key} into the expression`} title="Insert into the expression">+</button>}</span>
       <span className={`type${actual !== 'null' && actual !== expected ? ' warn' : ''}`} title={`Field type: ${f.type}`}>{actual}</span>
       <div className="feel-edit">
         {editor}
@@ -441,10 +509,11 @@ function RuleBuilder(props: { fields: PlaygroundField[]; use: UseId; setUse: (u:
 
 // ---------- ask your AI ----------
 
-function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: UseId) => void; expression: string; defaultTarget?: string }) {
+function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: UseId) => void; expression: string; defaultTarget?: string; onUse: (body: string, use: UseId) => void }) {
   const [sentence, setSentence] = useState('');
   const [target, setTarget] = useState(props.defaultTarget || '');
   const [copied, setCopied] = useState(false);
+  const here = useMemo(() => (sentence.trim().split(/\s+/).length >= 4 ? answerRule(sentence, { label: '', fields: props.fields }) : null), [sentence, props.fields]);
   const prompt = buildPrompt({ fields: props.fields, use: props.use, target: target || undefined, sentence, expression: props.expression, docsBase: window.location.origin + (import.meta.env.BASE_URL || '/').replace(/\/$/, '') });
   const copy = async () => {
     try {
@@ -457,9 +526,21 @@ function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: U
   };
   return (
     <div className="feel-ai" data-testid="feel-ai">
-      <p className="feel-note">Nothing is sent from this page. Copy the prompt into any chat assistant you already use, then paste its answer into <b>Write</b> and test it here.</p>
       <label className="small" htmlFor="feel-ai-sentence">Describe the rule in your own words</label>
       <textarea id="feel-ai-sentence" rows={3} value={sentence} onChange={(e) => setSentence(e.target.value)} placeholder="Show the comment field only when the visit is declined for another reason." data-testid="feel-ai-sentence" />
+      <div className="feel-heard" role="status" data-testid="feel-heard">
+        {!here ? <p className="feel-note">Say what happens to the field and when: “require the comment when priority is high”. The rule appears here, from your words and the fields on the left. Nothing is sent.</p>
+          : here.kind === 'rule' ? (
+            <>
+              <pre className="feel-built" data-testid="feel-heard-rule">={here.rule.body}</pre>
+              <p className="feel-note">Read as: {here.rule.read.join(' ')}. For the property <b>{USES.find((u) => u.id === here.rule.use)!.label}</b>.</p>
+              {here.rule.notes.map((n) => <p key={n} className="feel-note warn">{n}</p>)}
+              <button type="button" className="btn primary" onClick={() => props.onUse(here.rule.body, here.rule.use)} data-testid="feel-heard-use">Use this rule</button>
+            </>
+          ) : here.kind === 'unknown' ? <p className="feel-note">{here.why} Say it more simply, or use the prompt below with your own AI.</p> : null}
+      </div>
+      <h3 className="feel-own-ai">With your own AI</h3>
+      <p className="feel-note">Copy the prompt into any chat assistant you already use, then paste its answer into <b>Write</b> and test it here.</p>
       <div className="feel-builder-line">
         <label className="small" htmlFor="feel-ai-use">Property</label>
         <select id="feel-ai-use" className="btn" value={props.use} onChange={(e) => props.setUse(e.target.value as UseId)}>
@@ -476,7 +557,7 @@ function AskYourAi(props: { fields: PlaygroundField[]; use: UseId; setUse: (u: U
 
 // ---------- truth table ----------
 
-function TruthTable(props: { body: string; fields: PlaygroundField[]; values: Record<string, unknown>; host: Record<string, unknown>; example?: FeelExample }) {
+function TruthTable(props: { body: string; fields: PlaygroundField[]; values: Record<string, unknown>; host: Record<string, unknown>; example?: FeelExample; practice?: boolean }) {
   const { body, fields } = props;
   const read = namesIn(body).filter((n) => fields.some((f) => f.key === n));
   const cases = props.example?.cases.length ? props.example.cases : autoCases(body, fields, props.values);
@@ -491,7 +572,7 @@ function TruthTable(props: { body: string; fields: PlaygroundField[]; values: Re
   });
   return (
     <details className="feel-truth" open>
-      <summary>Truth table <span className="small">({props.example ? 'cases from the real form' : 'every option, empty and null'})</span></summary>
+      <summary>Truth table <span className="small">({props.practice ? 'the cases of this task' : props.example ? 'cases from the real form' : 'every option, empty and null'})</span></summary>
       <div className="feel-truth-scroll">
         <table data-testid="feel-truth">
           <thead><tr>{read.map((k) => <th key={k}><code>{k}</code></th>)}<th>Result</th>{props.example && <th>Expected</th>}</tr></thead>

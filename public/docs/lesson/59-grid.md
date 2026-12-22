@@ -146,4 +146,4 @@ The source exported xlsx with a spreadsheet library and wrote cells as they were
 
 ## Next
 
-[60 · Table](/book/60-table): rows you select instead of rows you type. More grid variants (CSV, read-only) are on [/components/grid](/components/grid). If a custom rule runs but no error shows, read [the validation issue](/issues/06-custom-validation-errors-not-shown).
+[60 · Table](/book/60-table): rows you select instead of rows you type. More grid variants (CSV, read-only) are on [/components/grid](/components/grid). If a custom rule runs but no error shows, read [the validation issue](/issues/custom-validation-errors-not-shown).

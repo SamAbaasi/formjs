@@ -1,10 +1,11 @@
 import { Link } from '../router';
+import { BOOK_PDF } from '../book/pdf';
 
 const PATHS = [
   { to: '/learn/fx', title: 'Add an fx property', text: 'Switch a property between a fixed value and a FEEL expression and watch the schema and the form change.' },
   { to: '/learn/feel', title: 'FEEL at runtime', text: 'See the FEEL context a field sees, test a rule on real values, and learn the traps before they ship.' },
   { to: '/learn/component', title: 'Build a component', text: 'Renderer, palette entry, Properties Panel group and registration: step by step, then wrap or replace a built-in.' },
-  { to: '/components', title: 'Six components, live', text: 'Dropdown+, date & time, radio and checklist rules, dynamic list limits, HTML from data, attachments: each with its panel, its data and its source.' },
+  { to: '/components', title: 'Nine components, live', text: 'Dropdown+, Table+, Grid, image annotation, date & time, list limits, attachments and more: each with its panel, its data and its source.' },
   { to: '/issues', title: 'Common issues', text: 'The problems that come back when you extend Form.js: what you see, why it happens and the fix.' },
   { to: '/learn#book', title: 'Build an evaluator', text: 'Write a module that reads a schema key, evaluates FEEL and changes the running form.' }
 ];
@@ -20,6 +21,7 @@ export default function Home() {
         <Link to="/learn" className="btn">Start a lesson</Link>
         <Link to="/articles" className="btn">Read the articles</Link>
         <Link to="/docs" className="btn">Reference</Link>
+        <a href={BOOK_PDF} rel="noreferrer" className="btn" data-testid="home-pdf">Free PDF book</a>
       </p>
       <div className="grid g2">
         {PATHS.map((p) => (

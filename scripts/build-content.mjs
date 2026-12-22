@@ -156,6 +156,22 @@ for (const d of docs) {
 }
 for (const d of docs) for (const r of d.meta.related || []) if (!ids.has(r)) errors.push(`${d.file}: related "${r}" does not exist`);
 
+// links inside the site must lead to a page that exists
+const slugsIn = (file, re) => [...readFileSync(join(root, file), 'utf8').matchAll(re)].map((m) => m[1]);
+const pages = new Set(['', 'learn', 'book', 'articles', 'docs', 'reference', 'agents', 'components', 'issues', 'studio', 'logic', 'feel', 'llms.txt', 'llms-full.txt', 'docs/index.json', 'docs/search.json', 'sitemap.xml',
+  ...slugsIn('src/components/catalog.ts', /^    slug: '([a-z0-9-]+)'/gm).map((x) => `components/${x}`), ...slugsIn('src/book/tracks.ts', /\bid: '([a-z-]+)'/g).map((x) => `learn/${x}`)]);
+for (const id of ids) {
+  pages.add(`docs/${id}`).add(`docs/${id}.md`);
+  const [kind, slug] = id.split('/');
+  if (kind === 'lesson') pages.add(`book/${slug}`);
+  if (kind === 'issue') pages.add(`issues/${slug}`);
+  if (kind === 'article') pages.add(`articles/${slug}`);
+}
+for (const d of docs) for (const [, to] of d.raw.replace(/```[\s\S]*?```/g, '').matchAll(/\]\(\/([^)\s]*)\)/g)) {
+  const page = to.replace(/[?#].*$/, '').replace(/\/$/, '');
+  if (!pages.has(page)) errors.push(`${d.file}: link to "/${to}", which is not a page`);
+}
+
 if (errors.length) {
   console.error('content: ' + errors.length + ' error(s)\n  ' + errors.slice(0, 20).join('\n  '));
   process.exit(1);
@@ -170,7 +186,8 @@ mkdirSync(docsOut, { recursive: true });
 const index = [];
 const chunks = [];
 for (const d of docs) {
-  const { id, title, kind, status, summary, sources, related = [], keywords = [] } = d.meta;
+  const { id, title, kind, status, summary, sources, related = [] } = d.meta;
+  const keywords = (d.meta.keywords || []).map(String); // YAML reads a bare null or true as a value, readers search it as a word
   const mdPath = `/docs/${id}.md`;
   mkdirSync(dirname(join(outDir, mdPath)), { recursive: true });
   writeFileSync(join(outDir, mdPath), d.raw.endsWith('\n') ? d.raw : d.raw + '\n');

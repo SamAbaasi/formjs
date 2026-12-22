@@ -150,3 +150,55 @@ test('Validation rules: + adds a rule, delete removes it, each is one undo step'
   await page.getByTestId('undo').click();
   await expect.poll(rules).toBe(1);
 });
+
+// ---------- the interactive /logic page ----------
+
+const outcome = (page: any, row: string) => page.getByTestId(`fl-lab-row-${row}`).getByTestId('fl-effective');
+
+test('logic page: every situation changes the form and the table together', async ({ page }) => {
+  await page.goto('/logic');
+  await page.getByTestId('fl-try-calm').click();
+  await expect(outcome(page, 'resolution-required')).toHaveText('optional');
+  await page.getByTestId('fl-try-critical').click();
+  await expect(outcome(page, 'resolution-required')).toHaveText('required');
+  await expect(page.getByTestId('fl-look')).toContainText('Resolution details');
+  await page.getByTestId('fl-try-closed').click();
+  await expect(outcome(page, 'approver_note-readonly')).toHaveText('read-only');
+  await expect(page.getByTestId('fl-lab-form').getByLabel('Approver note')).toHaveJSProperty('readOnly', true);
+  await page.getByTestId('fl-try-readonly').click();
+  await expect(outcome(page, 'priority-readonly')).toHaveText('read-only (form)');
+  await page.getByTestId('fl-lab-reset').click();
+  await expect(outcome(page, 'approver_note-readonly')).toHaveText('editable');
+  await expect(page.getByTestId('fl-lab-row-priority-readonly')).toHaveCount(0);
+});
+
+test('logic page: the switch and the rule are edited in the table and combine as "or"', async ({ page }) => {
+  await page.goto('/logic');
+  const row = page.getByTestId('fl-lab-row-approver_note-readonly');
+  const note = page.getByTestId('fl-lab-form').getByLabel('Approver note');
+  await row.getByTestId('fl-static').click();
+  await expect(outcome(page, 'approver_note-readonly')).toHaveText('read-only');
+  await expect(row.getByTestId('fl-rule')).toHaveValue('=status = "closed"'); // the rule stays
+  await row.getByTestId('fl-static').click();
+  await expect(note).toHaveJSProperty('readOnly', false);
+  await row.getByTestId('fl-rule').fill('priority = "critical"');
+  await row.getByTestId('fl-rule').press('Enter');
+  await expect(outcome(page, 'approver_note-readonly')).toHaveText('read-only');
+  await expect(note).toHaveJSProperty('readOnly', true);
+  // a broken rule is explained and not applied
+  await row.getByTestId('fl-rule').fill('=priority = (');
+  await row.getByTestId('fl-rule').press('Enter');
+  await expect(row.getByRole('alert')).toBeVisible();
+  await expect(outcome(page, 'approver_note-readonly')).toHaveText('read-only');
+});
+
+test('logic page: add a rule to another field', async ({ page }) => {
+  await page.goto('/logic');
+  await page.getByTestId('fl-add-field').selectOption('minutes_spent');
+  await page.getByTestId('fl-add').click();
+  await expect(outcome(page, 'minutes_spent-disabled')).toHaveText('disabled');
+  await expect(page.getByTestId('fl-lab-form').getByLabel('Minutes spent')).toBeDisabled();
+  await page.getByTestId('fl-lab-row-minutes_spent-disabled').getByTestId('fl-rule').fill('');
+  await page.getByTestId('fl-lab-row-minutes_spent-disabled').getByTestId('fl-rule').press('Enter');
+  await expect(outcome(page, 'minutes_spent-disabled')).toHaveText('editable');
+});

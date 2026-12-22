@@ -101,3 +101,9 @@ Put two instances of the field on one form, type into one, hide and show it: eac
 ## In this site
 
 Every Field Guide renderer is a Preact component written with `htm`. Dropdown+ replaced five React islands with one Preact control: [/components/dropdown](/components/dropdown).
+
+## Asked in the community
+
+- [Issue with Integrating Custom Component into FormEditor in a Vue.js + TS + Vite Environment](https://github.com/bpmn-io/form-js/issues/1104) (open)
+- [Cannot use custom components for bpmn-io form-js cause propertiespanel undefined error in new react app](https://forum.bpmn.io/t/cannot-use-custom-components-for-bpmn-io-form-js-cause-propertiespanel-undefined-error-in-new-react-app/11033) (forum thread, state not checked)
+- [can't reuse entryFields from @bpmn-io/properties-panel](https://github.com/bpmn-io/form-js-examples/issues/8) (open)

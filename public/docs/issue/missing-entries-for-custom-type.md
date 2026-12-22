@@ -83,3 +83,8 @@ Select the new type in the editor. Key, Label and every entry you listed are the
 ## In this site
 
 Dropdown+ lists `key`, `label`, `description`, `disabled` and `readonly` in its config. Every Form Logics entry reads `INPUT_TYPES` from `src/formjs/runtime/schema.ts`. See [/components/dropdown](/components/dropdown).
+
+## Asked in the community
+
+- [How to inject custom validation in custom components](https://github.com/bpmn-io/form-js-examples/issues/14) (open)
+- [make reusable default entries component of propertiesPanel](https://github.com/bpmn-io/form-js/issues/952) (open)

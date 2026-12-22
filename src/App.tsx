@@ -1,18 +1,34 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, useRouter } from './router';
 import Home from './pages/Home';
 import Docs from './pages/Docs';
 import { SiteSearch } from './search/SiteSearch';
+import { AskButton } from './assistant/AskButton';
+import { PageLoading, shapeFor } from './components/Loading';
+import { loadDocsIndex } from './docsIndex';
+import { dropStatic, staticText } from './static';
 
-// The Studio and the Logic lab load Form.js, so they are split out and loaded on demand.
-const Studio = lazy(() => import('./pages/Studio'));
-const Logic = lazy(() => import('./pages/Logic'));
-const Feel = lazy(() => import('./pages/Feel'));
-const Book = lazy(() => import('./pages/Book'));
-const Learn = lazy(() => import('./pages/Learn'));
-const Articles = lazy(() => import('./pages/Articles'));
-const Components = lazy(() => import('./pages/Components'));
-const Issues = lazy(() => import('./pages/Issues'));
+// Pages are split out and loaded on demand (the Studio and the labs bring Form.js with them).
+// Pointing at a menu entry already starts its download, so the click feels immediate.
+const PAGES = {
+  '/studio': () => import('./pages/Studio'),
+  '/logic': () => import('./pages/Logic'),
+  '/feel': () => import('./pages/Feel'),
+  '/book': () => import('./pages/Book'),
+  '/learn': () => import('./pages/Learn'),
+  '/articles': () => import('./pages/Articles'),
+  '/components': () => import('./pages/Components'),
+  '/issues': () => import('./pages/Issues')
+};
+const warm = (to: string) => { PAGES[to as keyof typeof PAGES]?.().catch(() => { /* offline: the click shows it */ }); };
+const Studio = lazy(PAGES['/studio']);
+const Logic = lazy(PAGES['/logic']);
+const Feel = lazy(PAGES['/feel']);
+const Book = lazy(PAGES['/book']);
+const Learn = lazy(PAGES['/learn']);
+const Articles = lazy(PAGES['/articles']);
+const Components = lazy(PAGES['/components']);
+const Issues = lazy(PAGES['/issues']);
 
 // Read and practise first, then the tools.
 const NAV = [
@@ -25,6 +41,23 @@ const NAV = [
   { to: '/logic', label: 'Logic', also: [] },
   { to: '/feel', label: 'FEEL', also: [] }
 ];
+const NAME = 'Form.js Field Guide';
+/** The tab title follows the page (each published page also has its own in the HTML). */
+function usePageTitle(path: string) {
+  useEffect(() => {
+    if (staticText(path) !== null) return; // opened directly: the HTML already has the full title
+    dropStatic();
+    const section = NAV.find((n) => path === n.to)?.label;
+    document.title = section ? `${section} | ${NAME}` : NAME;
+    if (!/^\/(issues|book|articles|docs)\/./.test(path)) return;
+    let live = true;
+    loadDocsIndex().then((docs) => {
+      const d = docs.find((x) => x.url === path || `/docs/${x.id}` === path);
+      if (live && d) document.title = `${d.title.replace(/`/g, '')} | ${NAME}`;
+    }).catch(() => { /* the section title stays */ });
+    return () => { live = false; };
+  }, [path]);
+}
 const isOn = (path: string, n: (typeof NAV)[number]) => {
   if (n.to === '/docs' && path.startsWith('/docs/article/')) return false;
   return path.startsWith(n.to) || n.also.some((p) => path.startsWith(p));
@@ -32,6 +65,7 @@ const isOn = (path: string, n: (typeof NAV)[number]) => {
 
 export default function App() {
   const { path } = useRouter();
+  usePageTitle(path);
   let page;
   if (path === '/' || path === '') page = <Home />;
   else if (path.startsWith('/studio')) page = <Studio />;
@@ -51,15 +85,16 @@ export default function App() {
         <Link to="/" className="brand"><span className="mark" aria-hidden="true" />Form.js Field Guide</Link>
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className={isOn(path, n) ? 'on' : undefined} aria-current={isOn(path, n) ? 'page' : undefined}>{n.label}</Link>
+            <Link key={n.to} to={n.to} className={isOn(path, n) ? 'on' : undefined} aria-current={isOn(path, n) ? 'page' : undefined} onPointerEnter={() => warm(n.to)} onFocus={() => warm(n.to)}>{n.label}</Link>
           ))}
         </nav>
         <span className="spacer" />
         <SiteSearch />
+        <AskButton />
         <Link to="/agents" className={'agent-link' + (path === '/agents' ? ' on' : '')} title="Docs for AI agents: llms.txt, Markdown, JSON index" data-testid="agent-link">For agents</Link>
       </header>
       <main className="page" data-region="page">
-        <Suspense fallback={<div className="wrap fg-empty">Loading…</div>}>{page}</Suspense>
+        <Suspense fallback={<PageLoading shape={shapeFor(path)} />}>{page}</Suspense>
       </main>
       <Footer />
     </div>

@@ -3,6 +3,7 @@
  * /issues/<slug>   one issue: what you see, why it happens, the fix, how to check, sources
  * Each issue is a Markdown file in content/issue (kind: issue), checked against the code.
  */
+import { PageLoading, DocLoading } from '../components/Loading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { issueSlug, issuesOf, loadDocsIndex, type Entry, type IssueEntry } from '../docsIndex';
@@ -20,7 +21,7 @@ export default function Issues({ path }: { path: string }) {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { loadDocsIndex().then(setIndex).catch((e) => setErr(String(e.message || e))); }, []);
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the issues: {err}</div>;
-  if (!index) return <div className="wrap fg-empty">Loading…</div>;
+  if (!index) return <PageLoading shape="cards" />;
   const issues = issuesOf(index);
   if (!slug) return <IssuesHome issues={issues} />;
   const entry = issues.find((d) => issueSlug(d) === slug);
@@ -95,7 +96,7 @@ function IssuePage({ entry, issues, docs }: { entry: IssueEntry; issues: IssueEn
           <Toc headings={headings} active={active} testid="issue-toc-inline" />
         </details>
         {error && <p role="alert" className="fg-empty">Could not load this page: {error}</p>}
-        {loading && <p className="fg-empty">Loading…</p>}
+        {loading && <DocLoading />}
         <div ref={body} className="prose" dangerouslySetInnerHTML={{ __html: html }} onClick={routeLinks(go)} />
         {related.length > 0 && (
           <section className="reader-section">

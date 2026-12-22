@@ -71,3 +71,49 @@
 @media (max-width:760px){.feel-pg{grid-template-columns:minmax(0,1fr)}}
 .feel-object > .feel-nested{grid-column:1 / -1;border-left:2px solid #EEEAE0;padding-left:10px;margin-left:2px}
 .feel-object .feel-row:first-child{border-top:0}
+/* insert into the expression: context names and snippets */
+.feel-key{display:flex;align-items:center;gap:6px;min-width:0}
+.feel-ins{border:1px solid transparent;background:none;color:var(--muted);border-radius:5px;width:22px;height:22px;font:600 14px/1 var(--mono);cursor:pointer;flex:none}
+.feel-row:hover .feel-ins,.feel-ins:hover,.feel-ins:focus-visible{border-color:#D9D4C8;color:var(--primary);background:#fff}
+.feel-snips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.feel-snips button{border:1px solid var(--line);background:#FBFAF7;border-radius:6px;padding:4px 8px;font:12px var(--mono);color:var(--ink);cursor:pointer}
+.feel-snips button:hover{border-color:#B9B2A2;background:#fff}
+.feel-snips button:focus-visible,.feel-ins:focus-visible,.feel-dots button:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:1px}
+/* the field that reacts */
+.feel-fx{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;background:#FBFAF7;transition:opacity .2s,border-color .2s}
+.feel-fx-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.feel-fx-label{font:500 13px var(--sans)}
+.feel-fx-label .req{color:var(--err);margin-left:2px}
+.feel-fx-tag{font:600 11px var(--sans);padding:2px 8px;border-radius:10px;background:#EAF3EE;color:var(--ok);white-space:nowrap}
+.feel-fx-box{min-height:34px;border:1px solid #CFC9BC;border-radius:6px;background:#fff;padding:6px 9px;font-size:13px;overflow-wrap:anywhere;transition:background .2s,border-color .2s}
+.feel-fx p{margin:6px 0 0}
+.feel-fx-msg{font-size:12px;color:var(--err)}
+.fx-hide,.fx-error{border-style:dashed;background:none}
+.fx-hide .feel-fx-label,.fx-hide .feel-fx-box{opacity:.35}
+.fx-hide .feel-fx-box{border-style:dashed}
+.fx-required .feel-fx-box{border-color:var(--err)}
+.fx-readonly .feel-fx-box{background:transparent;border-color:transparent;border-bottom-color:#CFC9BC;border-radius:0}
+.fx-disabled .feel-fx-box{background:repeating-linear-gradient(135deg,#F1EEE6 0 6px,#F8F6F0 6px 12px)}
+.fx-hide .feel-fx-tag,.fx-required .feel-fx-tag,.fx-readonly .feel-fx-tag,.fx-disabled .feel-fx-tag{background:#FFF4E0;color:#7A520A}
+.fx-error .feel-fx-tag{background:#FDECEA;color:#8C1D18}
+/* practice */
+.feel-practice h3{font:600 17px var(--sans);margin:12px 0 4px;letter-spacing:0}
+.feel-level{font:500 12px var(--sans);color:var(--muted);margin-left:6px}
+.feel-task{font-size:15px;margin:0 0 12px}
+.feel-dots{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.feel-dots button{width:28px;height:28px;border-radius:50%;border:1px solid #D9D4C8;background:#fff;font:600 12px var(--sans);color:var(--muted);cursor:pointer}
+.feel-dots button.solved{background:#EAF3EE;border-color:#BBD6C6;color:var(--ok)}
+.feel-dots button.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft);color:var(--primary)}
+.feel-dots .small{margin-left:4px}
+.feel-grade{margin-top:12px;padding:10px 12px;border-radius:9px;background:#FBFAF7;border:1px solid var(--line);font-size:13.5px}
+.feel-grade.done{background:#EAF3EE;border-color:#BBD6C6}
+.feel-meter{display:flex;gap:4px;margin-bottom:8px}
+.feel-meter i{height:6px;flex:1;border-radius:3px;background:#E1DCCF;transition:background .2s}
+.feel-meter i.ok{background:var(--ok)}
+.feel-hints{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:#6B3E00}
+.feel-tabs{overflow-x:auto;scrollbar-width:none}
+.feel-tabs button{white-space:nowrap}
+.feel-heard{margin:2px 0 16px}
+.feel-heard .feel-note:first-child{margin-top:0}
+.feel-note.warn{color:#6B3E00;background:#FFF4E0;border-radius:7px;padding:6px 10px}
+.feel-own-ai{font:600 14px var(--sans);margin:0 0 4px;padding-top:14px;border-top:1px solid var(--line)}

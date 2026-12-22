@@ -99,3 +99,46 @@ test('"Open in Studio" puts the rule on the field in the real editor', async ({ 
   expect(target.conditional.hide).toContain('not(service_line in');
   await expect(page.getByTestId('sample-select')).toHaveValue('handoff');
 });
+
+test('practice: a wrong rule is explained, the right one is solved and remembered', async ({ page }) => {
+  await page.goto('/feel');
+  await page.getByTestId('feel-tab-practice').click();
+  await page.getByTestId('feel-task-P02').click();
+  await expect(page.getByTestId('feel-grade')).toContainText('checked while you type');
+  await typeExpression(page, 'needs_access = "No"');
+  await expect(page.getByTestId('feel-grade')).toContainText('2 of 3 cases pass');
+  await expect(page.getByTestId('feel-grade')).toContainText('When needs_access is null, the field must be hidden');
+  await page.getByTestId('feel-load-case').click();
+  await expect(page.getByTestId('feel-field')).toHaveAttribute('data-state', 'plain');
+  await typeExpression(page, 'needs_access != "Yes"');
+  await expect(page.getByTestId('feel-grade')).toContainText('Solved.');
+  await expect(page.getByTestId('feel-field')).toHaveAttribute('data-state', 'hide');
+  await expect(page).toHaveURL(/practice=P02/);
+  await page.getByTestId('feel-next').click();
+  await expect(page.getByTestId('feel-task')).toContainText('A manager is required');
+  await page.reload();
+  await expect(page.getByTestId('feel-solved')).toContainText('1 of 12 solved');
+  await layoutInvariants(page);
+});
+
+test('practice: a task keeps its draft while another one is open; hints and solution', async ({ page }) => {
+  await page.goto('/feel?practice=P01');
+  await typeExpression(page, 'priority = "high"');
+  await page.getByTestId('feel-task-P08').click();
+  await expect(page.getByTestId('feel-input')).toContainText('not in');
+  await expect(page.getByTestId('feel-grade')).not.toContainText('Solved.');
+  await page.getByTestId('feel-hint').click();
+  await expect(page.getByTestId('feel-hints')).toContainText('names may contain spaces');
+  await page.getByTestId('feel-solution').click();
+  await expect(page.getByTestId('feel-grade')).toContainText('Solved.');
+  await page.getByTestId('feel-task-P01').click();
+  await expect(page.getByTestId('feel-input')).toContainText('priority = "high"');
+});
+
+test('context names and snippets are inserted at the cursor', async ({ page }) => {
+  await page.goto('/feel?practice=P01');
+  await page.getByRole('button', { name: 'Insert priority into the expression' }).click();
+  await page.getByRole('group', { name: 'Insert at the cursor' }).getByRole('button', { name: '=', exact: true }).click();
+  await page.keyboard.type('"critical"');
+  await expect(page.getByTestId('feel-grade')).toContainText('Solved.');
+});

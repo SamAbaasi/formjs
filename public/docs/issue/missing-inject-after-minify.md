@@ -94,3 +94,9 @@ Build with minification and open the built app. The form imports and submits wit
 ## In this site
 
 The class that registers the Field Guide components declares `static $inject = ['formFields']`, and so does every service in the runtime and editor modules; see [Modules and dependency injection](/docs/reference/modules-and-di).
+
+## Asked in the community
+
+- [Formjs Viewer: Error in production build - onSubmit and onChange](https://github.com/bpmn-io/form-js/issues/240) (closed)
+- [Can't build custom components in production mode](https://github.com/bpmn-io/form-js-examples/issues/11) (closed)
+- [Form-js properties panel cannot be extended](https://forum.bpmn.io/t/formjs-properties-panel-cannot-be-extended/10917) (forum thread, state not checked)

@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
  "site": "https://samabaasi.github.io/formjs",
- "count": 157,
+ "count": 175,
  "docs": [
   {
    "id": "agents",
@@ -3106,7 +3106,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "lockfile",
@@ -3197,7 +3198,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "__H",
@@ -3307,7 +3309,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "FeelEntry",
@@ -3398,7 +3401,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "changed",
@@ -3486,7 +3490,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "submit",
@@ -3572,7 +3577,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "validation",
@@ -3739,7 +3745,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "No provider for",
@@ -3835,7 +3842,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "eventBus",
@@ -3939,8 +3947,8 @@
    "keywords": [
     "FEEL",
     "feelin",
-    null,
-    false,
+    "null",
+    "false",
     "date and time",
     "today()",
     "now()",
@@ -4008,7 +4016,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "React",
@@ -4187,7 +4196,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "propertiesPanelEntries",
@@ -4279,7 +4289,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "No provider for \"e\"!",
@@ -4367,7 +4378,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "form field of type <undefined> not supported",
@@ -4542,7 +4554,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "disabled",
@@ -4712,7 +4725,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "properties panel",
@@ -4867,7 +4881,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "FEEL",
@@ -4951,7 +4966,8 @@
     "Why it happens",
     "The fix",
     "How to check",
-    "In this site"
+    "In this site",
+    "Asked in the community"
    ],
    "keywords": [
     "palette",
@@ -5032,6 +5048,1298 @@
    "symptom": "A custom field shows in the palette as \"Number\" or \"Text field\", its icon is empty, or the palette throws Cannot read properties of undefined (reading 'entries').",
    "seen": "2 GitHub issues, 2022 to 2024 · the official example shows the wrong name",
    "order": 22
+  },
+  {
+   "id": "issue/select-options-from-api",
+   "title": "Load select options from an API after the form is rendered",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Select options that arrive late do not need a second importSchema: bind them with valuesExpression and write the list into the form state instead.",
+   "url": "/issues/select-options-from-api",
+   "md": "/docs/issue/select-options-from-api.md",
+   "headings": [
+    "Load select options from an API after the form is rendered",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "valuesExpression",
+    "valuesKey",
+    "dynamic options",
+    "select",
+    "radio",
+    "taglist",
+    "checklist",
+    "API",
+    "fetch",
+    "importSchema",
+    "initialData",
+    "_setState",
+    "reset typed data",
+    "inject options"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Injecting form field options dynamically (bpmn-io/form-js#1345, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1345"
+    },
+    {
+     "type": "community",
+     "ref": "Select with dynamic options from an external source (bpmn-io/form-js#752, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/752"
+    },
+    {
+     "type": "community",
+     "ref": "Dynamic forms filled from form field data (bpmn-io/form-js#200, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/200"
+    },
+    {
+     "type": "community",
+     "ref": "Change form data after the first render (bpmn-io/form-js#39, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/39"
+    },
+    {
+     "type": "community",
+     "ref": "Dynamic options in a select (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/dynamic-options-in-select-with-camunda-8/40492",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "Load options from process variables (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/using-dynamic-options-in-forms-to-load-data-from-proccess-variables/43651",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "Fill a select element again (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/repopulate-the-select-element-of-a-form/49499",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L950-L985 (useOptionsAsync: valuesKey reads initialData, valuesExpression reads initialData and data)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9640 (importSchema clears the form and builds new data)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (_setState merges state and fires changed)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1315-L1350 (useFlushDebounce)"
+    }
+   ],
+   "related": [
+    "issue/saved-select-value-disappears",
+    "issue/typed-text-disappears",
+    "lesson/58-dropdown-five-data-sources",
+    "lesson/56-cache-cancel-and-stale-responses"
+   ],
+   "area": "Validation & data",
+   "symptom": "You fetch the options of a select after importSchema, and calling importSchema again resets what the user has typed.",
+   "seen": "4 GitHub issues and 3 forum threads, 2021 to 2025",
+   "order": 23
+  },
+  {
+   "id": "issue/saved-select-value-disappears",
+   "title": "A saved select, radio or taglist value disappears when the form opens",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js drops a saved select value that is not in the option list at first render, so import the options together with the value, never after it.",
+   "url": "/issues/saved-select-value-disappears",
+   "md": "/docs/issue/saved-select-value-disappears.md",
+   "headings": [
+    "A saved select, radio or taglist value disappears when the form opens",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "valuesExpression",
+    "optionsExpression",
+    "valuesKey",
+    "initial value",
+    "saved value",
+    "null",
+    "radio",
+    "select",
+    "taglist",
+    "checklist",
+    "expression component",
+    "not checked",
+    "default value not shown"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Options that come from an expression field lose the initial value (bpmn-io/form-js#1466, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1466"
+    },
+    {
+     "type": "community",
+     "ref": "Radio group with dynamic values does not show the initial value (bpmn-io/form-js#1067, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1067"
+    },
+    {
+     "type": "community",
+     "ref": "Dynamic options are not reliable (bpmn-io/form-js#960, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/960"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1677-L1700 (useCleanupSingleSelectValue sets null)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1702-L1726 (useCleanupMultiSelectValue filters the list)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5119-L5163 (an expression field writes its value in an effect, after the first render)"
+    }
+   ],
+   "related": [
+    "issue/select-options-from-api",
+    "issue/value-shape-mismatch",
+    "lesson/58-dropdown-five-data-sources"
+   ],
+   "area": "Validation & data",
+   "symptom": "You import saved data for a select, radio, checklist or taglist with dynamic options, and the field is empty: the value became null or [].",
+   "seen": "3 GitHub issues, 2023 to 2026",
+   "order": 24
+  },
+  {
+   "id": "issue/dynamic-list-this-prefix",
+   "title": "{{field}} is empty inside a dynamic list, but {{this.field}} works",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Inside a dynamic list, a plain name reads the root of the form data. Write this.field for the same row, and parent.field for one level up.",
+   "url": "/issues/dynamic-list-this-prefix",
+   "md": "/docs/issue/dynamic-list-this-prefix.md",
+   "headings": [
+    "{{field}} is empty inside a dynamic list, but {{this.field}} works",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "dynamic list",
+    "dynamiclist",
+    "this",
+    "parent",
+    "i",
+    "row index",
+    "{{this.field}}",
+    "template",
+    "FEEL",
+    "same row",
+    "same index",
+    "group path",
+    "nested"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Text template in a dynamic list needs the this. prefix (bpmn-io/form-js#1496, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1496"
+    },
+    {
+     "type": "community",
+     "ref": "FEEL expressions in dynamic lists and groups (bpmn-io/form-js-examples#16, closed)",
+     "url": "https://github.com/bpmn-io/form-js-examples/issues/16"
+    },
+    {
+     "type": "community",
+     "ref": "Reference elements of the same row in a FEEL expression (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/dynamic-list-how-to-reference-elements-of-the-same-index-in-a-feel-expression/59261",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L861-L870 (buildExpressionContext adds this, parent and i to the form data)"
+    }
+   ],
+   "related": [
+    "lesson/47-groups-dynamic-lists-and-scope",
+    "issue/rules-skip-nested-fields",
+    "issue/feel-in-custom-property"
+   ],
+   "area": "FEEL",
+   "symptom": "In a dynamic list, a text like {{title}} or an expression like =qty * 2 shows nothing, although the row has that field.",
+   "seen": "2 GitHub issues and 1 forum thread, 2025 to 2026",
+   "order": 25
+  },
+  {
+   "id": "issue/validate-returns-empty-object",
+   "title": "validate() returns {} on a new form, or how to disable submit until the form is valid",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "validate() only checks fields that are already rendered: await importSchema first. To disable submit silently, run the validator on each field.",
+   "url": "/issues/validate-returns-empty-object",
+   "md": "/docs/issue/validate-returns-empty-object.md",
+   "headings": [
+    "validate() returns {} on a new form, or how to disable submit until the form is valid",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "validate()",
+    "always valid",
+    "returns {}",
+    "empty errors",
+    "await importSchema",
+    "disable submit button",
+    "isValid",
+    "form is valid",
+    "formFieldInstanceRegistry",
+    "validateFieldInstance"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Disable the submit button when the form has validation errors (bpmn-io/form-js#1451, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1451"
+    },
+    {
+     "type": "community",
+     "ref": "validate() is always true on the first call (bpmn-io/form-js#1167, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1167"
+    },
+    {
+     "type": "community",
+     "ref": "Check if the form is valid (bpmn-io/form-js#750, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/750"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9672-L9700 (validate walks formFieldInstanceRegistry and writes the errors to the state)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9239-L9318 (FormFieldInstanceRegistry: filled while fields render)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8377-L8441 (Validator)"
+    }
+   ],
+   "related": [
+    "reference/validation",
+    "issue/custom-validation-errors-not-shown",
+    "issue/values-missing-at-submit",
+    "lesson/49-how-formjs-validates"
+   ],
+   "area": "Validation & data",
+   "symptom": "form.validate() returns {} right after importSchema although a required field is empty, and there is no option to disable the submit button.",
+   "seen": "3 GitHub issues, 2023 to 2026",
+   "order": 26
+  },
+  {
+   "id": "issue/typed-text-disappears",
+   "title": "Typed text disappears, or validation comes late",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Text, textarea and number fields wait 300 ms before saving input. A re-render in that time deletes it: pass debounce: false to the form to stop this.",
+   "url": "/issues/typed-text-disappears",
+   "md": "/docs/issue/typed-text-disappears.md",
+   "headings": [
+    "Typed text disappears, or validation comes late",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "debounce",
+    "300 ms",
+    "validation delay",
+    "typed text lost",
+    "cannot type",
+    "input resets",
+    "changed event late",
+    "textfield",
+    "setProperty",
+    "_setState",
+    "form options"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Remove the validation delay (bpmn-io/form-js#1127, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1127"
+    },
+    {
+     "type": "community",
+     "ref": "Document the form options, such as debouncing (bpmn-io/form-js#1130, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1130"
+    },
+    {
+     "type": "community",
+     "ref": "Debounce the input fields of the viewer (bpmn-io/form-js#958, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/958"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1315-L1350 (useFlushDebounce: 300 ms by default, config.debounce)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5168-L5215 (Textfield reads target.value when the timer ends; blur and Enter flush)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9838-L9844 (_setState)"
+    }
+   ],
+   "related": [
+    "issue/changed-setstate-loop",
+    "issue/select-options-from-api",
+    "lesson/45-scheduling-guards-and-loops",
+    "issue/read-only-form-still-changes"
+   ],
+   "area": "Validation & data",
+   "symptom": "Characters vanish from a text field while typing, or the error message and the changed event come about 300 ms late.",
+   "seen": "3 GitHub issues, 2023 to 2024",
+   "order": 27
+  },
+  {
+   "id": "issue/datetime-value-empty-or-shifted",
+   "title": "A date field is empty, or the time moves by some hours",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "A date field takes only YYYY-MM-DD and a date-time field needs a T. Set timeSerializingFormat, or the submitted time loses its time zone.",
+   "url": "/issues/datetime-value-empty-or-shifted",
+   "md": "/docs/issue/datetime-value-empty-or-shifted.md",
+   "headings": [
+    "A date field is empty, or the time moves by some hours",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "datetime",
+    "date",
+    "time zone",
+    "timezone",
+    "UTC",
+    "timeSerializingFormat",
+    "utc_offset",
+    "utc_normalized",
+    "no_timezone",
+    "YYYY-MM-DD",
+    "ISO",
+    "date field empty",
+    "null",
+    "hours off",
+    "timestamp"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Format the time zone of a timestamp field on a form (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/help-formatting-timezone-for-a-timestamp-field-on-a-camunda-form/38363",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "Support other date formats (bpmn-io/form-js#733, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/733"
+    },
+    {
+     "type": "community",
+     "ref": "Date field counts down when the form has initial data (bpmn-io/form-js#1223, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1223"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1503-L1516 (which strings count as a date or a date-time)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1564-L1577 (sanitizeDateTimePickerValue returns null for the others)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1438-L1500 (serializeTime and parseIsoTime)"
+    }
+   ],
+   "related": [
+    "issue/value-shape-mismatch",
+    "lesson/51-date-and-time-rules-in-feel",
+    "lesson/13-replace-a-built-in-type-date-and-time",
+    "issue/feel-context-types"
+   ],
+   "area": "Validation & data",
+   "symptom": "You import a date like 2024-07-24T10:00:00Z or 24.07.2024 and the field stays empty, or the submitted time has lost its time zone.",
+   "seen": "1 forum thread and 2 GitHub issues about dates, 2022 to 2024",
+   "order": 28
+  },
+  {
+   "id": "issue/taglist-values-map-is-not-a-function",
+   "title": "\"values.map is not a function\": a taglist crashes and the form stays blank",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "\"values.map is not a function\" means a taglist or checklist got a string as its value or default. Give it an array, for example [\"b\"], not \"b\".",
+   "url": "/issues/taglist-values-map-is-not-a-function",
+   "md": "/docs/issue/taglist-values-map-is-not-a-function.md",
+   "headings": [
+    "\"values.map is not a function\": a taglist crashes and the form stays blank",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "values.map is not a function",
+    "memoizedValues.some is not a function",
+    "taglist",
+    "checklist",
+    "defaultValue",
+    "default value",
+    "array",
+    "blank form",
+    "form does not render",
+    "tag list"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Error while loading the tag list component (bpmn-io/form-js#1168, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1168"
+    },
+    {
+     "type": "community",
+     "ref": "Let taglist and checklist have default values (bpmn-io/form-js#265, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/265"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4633 (Taglist maps over its values)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1607 (sanitizeMultiSelectValue is skipped when options come from an expression)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9888 (_getInitializedFieldData uses defaultValue without cleaning it)"
+    },
+    {
+     "type": "upstream",
+     "ref": "preact@10.15.1 src/component.js#L190-L235 (process: the render queue)"
+    }
+   ],
+   "related": [
+    "issue/value-shape-mismatch",
+    "issue/saved-select-value-disappears",
+    "lesson/10-values-onchange-and-value-shape"
+   ],
+   "area": "Rendering",
+   "symptom": "values.map is not a function (or memoizedValues.some is not a function), the form is empty, and the next form on the page stays empty too.",
+   "seen": "2 GitHub issues, 2022 to 2024",
+   "order": 29
+  },
+  {
+   "id": "issue/hide-built-in-fields-from-palette",
+   "title": "Hide built-in fields from the form editor palette",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The form-js editor has no option to restrict the palette, but a small module can hide field types from it while saved forms still render them.",
+   "url": "/issues/hide-built-in-fields-from-palette",
+   "md": "/docs/issue/hide-built-in-fields-from-palette.md",
+   "headings": [
+    "Hide built-in fields from the form editor palette",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "restrict palette",
+    "hide component",
+    "remove component from palette",
+    "available form elements",
+    "list component types",
+    "type names",
+    "formFields",
+    "palette",
+    "documentPreview",
+    "dynamiclist"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Decide which field types the editor offers (bpmn-io/form-js#237, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/237"
+    },
+    {
+     "type": "community",
+     "ref": "Restrict the available form elements (bpmn-io/form-js#1195, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1195"
+    },
+    {
+     "type": "community",
+     "ref": "Restrict the available form elements (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/ability-to-restrict-available-form-elements-in-form-js/11140",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "List all component type names (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/how-to-list-all-formjs-component-type-names/14551",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1694-L1709 (collectPaletteEntries reads Object.entries(formFields._formFields))"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553 (FormFields: register and get)"
+    }
+   ],
+   "related": [
+    "issue/palette-entry-problems",
+    "issue/field-type-not-registered",
+    "lesson/09-register-it-see-it-in-the-palette"
+   ],
+   "area": "Registration & DI",
+   "symptom": "You want the form editor to offer only some components, but there is no option to restrict the palette or to list the type names.",
+   "seen": "2 GitHub issues and 2 forum threads, 2022 to 2026",
+   "order": 30
+  },
+  {
+   "id": "issue/translate-form-js",
+   "title": "Translate \"Field is required.\" and other form-js texts",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js 1.21.2 has fixed English texts. From 1.26.0, pass a translate module; before that, translate the messages by wrapping the validator.",
+   "url": "/issues/translate-form-js",
+   "md": "/docs/issue/translate-form-js.md",
+   "headings": [
+    "Translate \"Field is required.\" and other form-js texts",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "translate",
+    "i18n",
+    "localization",
+    "language",
+    "Field is required.",
+    "Field must be a valid email.",
+    "Select",
+    "validation message",
+    "custom error message",
+    "form-js-i18n"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Support i18n (bpmn-io/form-js#77, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/77"
+    },
+    {
+     "type": "community",
+     "ref": "i18n for validation in the viewer (bpmn-io/form-js#443, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/443"
+    },
+    {
+     "type": "community",
+     "ref": "Support an i18n feature (bpmn-io/form-js#1209, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1209"
+    },
+    {
+     "type": "community",
+     "ref": "How to translate form-js (bpmn-io/form-js#1169, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1169"
+    },
+    {
+     "type": "community",
+     "ref": "Internationalization support (bpmn-io/form-js#1055, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1055"
+    },
+    {
+     "type": "community",
+     "ref": "Three texts of the viewer are not translated (bpmn-io/form-js#1569, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1569"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L8444-L8512 (the messages are plain English strings)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4317 (SimpleSelect: the text 'Select')"
+    },
+    {
+     "type": "upstream",
+     "ref": "bpmn-io/form-js CHANGELOG.md 1.26.0 (translations for viewer and editor) and 2.1.1 (missing labels)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-i18n README at v2.3.0 (a translate module for additionalModules)"
+    }
+   ],
+   "related": [
+    "reference/validation",
+    "issue/custom-validation-errors-not-shown",
+    "lesson/50-the-merge-errors-pattern"
+   ],
+   "area": "Validation & data",
+   "symptom": "The labels are in your language, but messages like \"Field is required.\" and texts like \"Select\" stay English.",
+   "seen": "6 GitHub issues, 2021 to 2026",
+   "order": 31
+  },
+  {
+   "id": "issue/which-button-was-clicked",
+   "title": "Cancel, Save draft, Approve: find out which button was clicked",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The form-js submit event has no button name. Read event.submitter from the browser event, or use signal buttons in form-js 2.3.0 and newer.",
+   "url": "/issues/which-button-was-clicked",
+   "md": "/docs/issue/which-button-was-clicked.md",
+   "headings": [
+    "Cancel, Save draft, Approve: find out which button was clicked",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "button",
+    "cancel button",
+    "save draft",
+    "approve",
+    "reject",
+    "custom action",
+    "submit event",
+    "which button",
+    "submitter",
+    "signal",
+    "call API on click",
+    "action"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Submit which button was clicked (bpmn-io/form-js#223, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/223"
+    },
+    {
+     "type": "community",
+     "ref": "Support a close or cancel button (bpmn-io/form-js#201, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/201"
+    },
+    {
+     "type": "community",
+     "ref": "Let a form throw custom events (bpmn-io/form-js#8, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/8"
+    },
+    {
+     "type": "community",
+     "ref": "A button action that emits an event (bpmn-io/form-js#1552, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1552"
+    },
+    {
+     "type": "community",
+     "ref": "Connect a form button to an API (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/form-button-to-some-api/10104",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1729-L1765 (Button writes action into the HTML type attribute)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9670 (submit returns data, errors and files)"
+    },
+    {
+     "type": "upstream",
+     "ref": "bpmn-io/form-js CHANGELOG.md 2.3.0 (signal buttons) and packages/form-js-viewer/src/Form.js at v2.3.0 (_signal)"
+    }
+   ],
+   "related": [
+    "issue/listener-never-runs",
+    "issue/values-missing-at-submit",
+    "lesson/06-lifecycle-events"
+   ],
+   "area": "Event bus",
+   "symptom": "A form has several buttons, but the submit event does not say which one was clicked, and the action can only be submit or reset.",
+   "seen": "4 GitHub issues and 1 forum thread, 2021 to 2026",
+   "order": 32
+  },
+  {
+   "id": "issue/file-picker-returns-files-key",
+   "title": "The file picker returns \"files::...\" instead of the file",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "The file picker stores only a key such as files::abc in the data. The File objects are in the files Map of the submit result: upload them from there.",
+   "url": "/issues/file-picker-returns-files-key",
+   "md": "/docs/issue/file-picker-returns-files-key.md",
+   "headings": [
+    "The file picker returns \"files::...\" instead of the file",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "filepicker",
+    "file picker",
+    "files::",
+    "upload",
+    "File",
+    "FormData",
+    "submit files",
+    "fileRegistry",
+    "No files selected",
+    "attachment",
+    "multiple files",
+    "Map",
+    "array"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Tell the user that the file picker always returns a list (bpmn-io/form-js#1391, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1391"
+    },
+    {
+     "type": "community",
+     "ref": "Return one object when only one file is allowed (bpmn-io/form-js#1386, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1386"
+    },
+    {
+     "type": "community",
+     "ref": "Upload file picker documents to an external store (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/how-to-configure-camunda-forms-filepicker-to-upload-documents-to-external-repository-like-filenet/64910",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "A workaround for the file picker (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/incorrect-workaround-for-29526/64742",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L5789-L5937 (FilePicker: the key prefix, and a key without files becomes null)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9403-L9482 (FileRegistry: a Map from key to File[])"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9642-L9670 (submit returns files)"
+    }
+   ],
+   "related": [
+    "lesson/57-files-from-selection-to-upload",
+    "lesson/63-image-capture-and-annotation",
+    "issue/value-shape-mismatch"
+   ],
+   "area": "Validation & data",
+   "symptom": "After submit, the value of a file picker is a string like files::7xwuht87i0v, JSON.stringify(files) is {}, and a saved form shows No files selected.",
+   "seen": "2 GitHub issues and 2 forum threads, 2025 to 2026",
+   "order": 33
+  },
+  {
+   "id": "issue/form-renders-twice-in-react",
+   "title": "The form shows twice in React, or resets on every render",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "React StrictMode runs effects twice, so a form without cleanup shows twice. Create it in useEffect and call form.destroy() in the cleanup.",
+   "url": "/issues/form-renders-twice-in-react",
+   "md": "/docs/issue/form-renders-twice-in-react.md",
+   "headings": [
+    "The form shows twice in React, or resets on every render",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "React",
+    "useEffect",
+    "StrictMode",
+    "renders twice",
+    "two forms",
+    "duplicate form",
+    "useRef",
+    "destroy",
+    "cleanup",
+    "elements disappear",
+    "integrate form editor",
+    "Next.js"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Integrate the form editor in React with TypeScript (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/integrate-form-editor-in-react-js-typescript/10993",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "community",
+     "ref": "bpmn-js in a functional React component (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/bpmnjs-in-functional-react-component/8635",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9589-L9604 (destroy)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L9606-L9640 (importSchema)"
+    }
+   ],
+   "related": [
+    "issue/keyboardevent-is-not-defined-ssr",
+    "issue/react-inside-preact",
+    "issue/typed-text-disappears",
+    "lesson/02-embed-a-form-import-data-submit"
+   ],
+   "area": "Rendering",
+   "symptom": "In a React app the form or the editor appears two times in development, or its content disappears when the parent component renders.",
+   "seen": "2 forum threads about form-js and bpmn-js in React",
+   "order": 34
+  },
+  {
+   "id": "issue/keyboardevent-is-not-defined-ssr",
+   "title": "\"KeyboardEvent is not defined\" or \"document is not defined\" with server rendering",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "\"KeyboardEvent is not defined\" comes from importing form-js on a server. Import it inside useEffect, or use viewer 2.2.1, which imports without a DOM.",
+   "url": "/issues/keyboardevent-is-not-defined-ssr",
+   "md": "/docs/issue/keyboardevent-is-not-defined-ssr.md",
+   "headings": [
+    "\"KeyboardEvent is not defined\" or \"document is not defined\" with server rendering",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "KeyboardEvent is not defined",
+    "document is not defined",
+    "window is not defined",
+    "SSR",
+    "server side rendering",
+    "Next.js",
+    "Nuxt",
+    "Node",
+    "Cannot use import statement outside a module",
+    "dynamic import",
+    "jsdom",
+    "lodash/isEqual"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Unable to import modules (bpmn-io/form-js#805, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/805"
+    },
+    {
+     "type": "community",
+     "ref": "ESM and CommonJS compatibility (bpmn-io/form-js#628, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/628"
+    },
+    {
+     "type": "community",
+     "ref": "Cannot use import statement outside a module (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/cant-import-bpmn-io-form-js/9827",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1389-L1395 (new KeyboardEvent at import time)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L4882 (document.createElement at import time)"
+    },
+    {
+     "type": "upstream",
+     "ref": "bpmn-io/form-js CHANGELOG.md 2.2.1 (importing the viewer is free of DOM side effects)"
+    }
+   ],
+   "related": [
+    "issue/form-renders-twice-in-react",
+    "issue/duplicate-preact-hooks-crash",
+    "lesson/67-testing-extensions-with-vitest"
+   ],
+   "area": "Build & packages",
+   "symptom": "ReferenceError: KeyboardEvent is not defined (or document is not defined) when form-js is imported in Next.js, another server-rendered app, or Node.",
+   "seen": "2 GitHub issues and 1 forum thread about importing form-js outside a bundler",
+   "order": 35
+  },
+  {
+   "id": "issue/typescript-eventbus-is-not-generic",
+   "title": "TypeScript: \"Type 'EventBus' is not generic\" in form-js",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "\"Type 'EventBus' is not generic\" comes from the diagram-js types that form-js uses. Set skipLibCheck: true: your own code is still checked.",
+   "url": "/issues/typescript-eventbus-is-not-generic",
+   "md": "/docs/issue/typescript-eventbus-is-not-generic.md",
+   "headings": [
+    "TypeScript: \"Type 'EventBus' is not generic\" in form-js",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "Type 'EventBus' is not generic",
+    "TS2315",
+    "TS2307",
+    "Cannot find module 'diagram-js/lib/core/EventBus'",
+    "diagram-js",
+    "skipLibCheck",
+    "Angular",
+    "TypeScript",
+    "type declarations",
+    "implicitly has an any type",
+    "FormLayouter"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Type EventBus is not generic, with Angular (bpmn-io/form-js#1153, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1153"
+    },
+    {
+     "type": "community",
+     "ref": "Strict type check error with TypeScript and Angular (bpmn-io/form-js#1176, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1176"
+    },
+    {
+     "type": "community",
+     "ref": "Cannot find module diagram-js/lib/core/EventBus (bpmn-io/form-js#739, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/739"
+    },
+    {
+     "type": "community",
+     "ref": "Types do not work because of wrong packaging (bpmn-io/form-js#529, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/529"
+    },
+    {
+     "type": "community",
+     "ref": "No declaration file found (bpmn-io/form-js#1105, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1105"
+    },
+    {
+     "type": "community",
+     "ref": "Type EventBus is not generic, with Angular (forum.camunda.io)",
+     "url": "https://forum.camunda.io/t/error-type-eventbus-is-not-generic-when-using-form-js-editor-with-angular/51623",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/types/features/dragging/Dragging.d.ts#L28 (EventBus<null>)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/types/core/EventBus.d.ts#L1 (imports diagram-js) and package.json (diagram-js is not in dependencies)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/types/core/FormLayoutValidator.d.ts#L13 (a path that does not exist)"
+    },
+    {
+     "type": "upstream",
+     "ref": "bpmn-io/diagram-js lib/core/EventBus.js at v11.13.1 (no type parameter) and v12.0.0 (type parameter)"
+    }
+   ],
+   "related": [
+    "issue/floating-versions-no-lockfile",
+    "lesson/71-use-it-in-your-own-project"
+   ],
+   "area": "Build & packages",
+   "symptom": "TypeScript reports TS2315: Type 'EventBus' is not generic, or TS2307: Cannot find module 'diagram-js/lib/core/EventBus', in the form-js type files.",
+   "seen": "5 GitHub issues and 1 forum thread, 2023 to 2024",
+   "order": 36
+  },
+  {
+   "id": "issue/two-form-editors-drag-two-elements",
+   "title": "Two form editors on one page: dragging shows two elements and throws",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Every form editor reacts to a drag in any other editor on the page. Keep only the active one attached: call detach() on the rest, then attachTo().",
+   "url": "/issues/two-form-editors-drag-two-elements",
+   "md": "/docs/issue/two-form-editors-drag-two-elements.md",
+   "headings": [
+    "Two form editors on one page: dragging shows two elements and throws",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "two editors",
+    "multiple instances",
+    "more than one FormEditor",
+    "drag and drop",
+    "dragging two elements",
+    "Cannot read properties of undefined (reading 'components')",
+    "detach",
+    "attachTo",
+    "tabs",
+    "dragula",
+    "draggle"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Drag and drop with more than one instance (bpmn-io/form-js#1317, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1317"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L1968-L2100 (createDragulaInstance; isContainer at L1981 only looks at CSS classes)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/index.es.js#L2541-L2590 (detach destroys the drag instance, attach creates it again)"
+    }
+   ],
+   "related": [
+    "issue/floating-versions-no-lockfile",
+    "issue/palette-entry-problems"
+   ],
+   "area": "Rendering",
+   "symptom": "With two FormEditor instances on a page, one drag shows two moving elements, and the drop throws Cannot read properties of undefined (reading 'components').",
+   "seen": "1 GitHub issue, still open",
+   "order": 37
+  },
+  {
+   "id": "issue/properties-panel-inputs-too-tall",
+   "title": "Inputs in the properties panel are far too tall",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "If the Field label box in the properties panel is as tall as the window, the page has no doctype. Put <!DOCTYPE html> on the first line of the HTML.",
+   "url": "/issues/properties-panel-inputs-too-tall",
+   "md": "/docs/issue/properties-panel-inputs-too-tall.md",
+   "headings": [
+    "Inputs in the properties panel are far too tall",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "properties panel",
+    "input too tall",
+    "height",
+    "Field label",
+    "Field description",
+    "doctype",
+    "<!DOCTYPE html>",
+    "quirks mode",
+    "BackCompat",
+    "CSS",
+    "layout broken"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "The input boxes in the properties panel are too tall (bpmn-io/form-js-examples#17, open)",
+     "url": "https://github.com/bpmn-io/form-js-examples/issues/17"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-editor@1.21.2 dist/assets/properties-panel.css#L1136-L1140 (min-height: 100% on the FEEL editor boxes)"
+    }
+   ],
+   "related": [
+    "issue/provider-order-and-blank-panel",
+    "issue/no-provider-in-editor"
+   ],
+   "area": "Properties Panel",
+   "symptom": "The Field label and Field description boxes in the properties panel are as tall as the whole window.",
+   "seen": "1 GitHub issue in the examples project, open since 2025",
+   "order": 38
+  },
+  {
+   "id": "issue/get-schema-variables-wrong-result",
+   "title": "getSchemaVariables returns disabled fields or throws \"depthOffsets.reduce is not a function\"",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "getSchemaVariables also returns disabled fields, which submit() leaves out. Remove them from a copy of the schema first, and pass inputs: false.",
+   "url": "/issues/get-schema-variables-wrong-result",
+   "md": "/docs/issue/get-schema-variables-wrong-result.md",
+   "headings": [
+    "getSchemaVariables returns disabled fields or throws \"depthOffsets.reduce is not a function\"",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "getSchemaVariables",
+    "depthOffsets.reduce is not a function",
+    "inputs: false",
+    "outputs",
+    "variables",
+    "disabled field",
+    "form variables",
+    "schema keys",
+    "list of keys",
+    "constructor",
+    "valueOf"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Disabled fields are in the result of getSchemaVariables (bpmn-io/form-js#777, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/777"
+    },
+    {
+     "type": "community",
+     "ref": "getSchemaVariables throws on a template path like x.constructor (bpmn-io/form-js#1598, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1598"
+    },
+    {
+     "type": "community",
+     "ref": "Get the form variables of one type (forum.bpmn.io)",
+     "url": "https://forum.bpmn.io/t/formjs-how-to-get-a-special-type-form-variables/13794",
+     "note": "unverified: read from a search excerpt only; a secondary source, no claim on this page rests on it"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6592-L6665 (getSchemaVariables)"
+    }
+   ],
+   "related": [
+    "issue/values-missing-at-submit",
+    "lesson/54-what-actually-gets-submitted",
+    "issue/disabled-readonly-no-effect"
+   ],
+   "area": "FEEL",
+   "symptom": "getSchemaVariables(schema, { inputs: false }) lists disabled fields that are never submitted, or throws depthOffsets.reduce is not a function.",
+   "seen": "2 GitHub issues and 1 forum thread, 2023 to 2026",
+   "order": 39
+  },
+  {
+   "id": "issue/rtl-and-persian-calendar",
+   "title": "Right-to-left forms and a Persian (Jalali) calendar in form-js",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Put dir=\"rtl\" on the container and a form-js form turns right to left. For a Persian (Jalali) calendar, register your own field for the type datetime.",
+   "url": "/issues/rtl-and-persian-calendar",
+   "md": "/docs/issue/rtl-and-persian-calendar.md",
+   "headings": [
+    "Right-to-left forms and a Persian (Jalali) calendar in form-js",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "RTL",
+    "right to left",
+    "dir=\"rtl\"",
+    "Persian",
+    "Farsi",
+    "Arabic",
+    "Hebrew",
+    "Jalali",
+    "Shamsi",
+    "Iranian calendar",
+    "datetime",
+    "date picker",
+    "replace datepicker"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Set a form to read from right to left (bpmn-io/form-js#1205, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1205"
+    },
+    {
+     "type": "community",
+     "ref": "A direction property in the properties panel (bpmn-io/form-js#1185, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1185"
+    },
+    {
+     "type": "community",
+     "ref": "Jalali calendar for the date-time field (bpmn-io/form-js#1207, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1207"
+    },
+    {
+     "type": "community",
+     "ref": "Show an Iranian calendar in the date picker (bpmn-io/form-js#961, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/961"
+    },
+    {
+     "type": "community",
+     "ref": "Use another calendar package (bpmn-io/form-js#968, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/968"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L6540-L6553 (FormFields.register replaces a type)"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@1.21.2 dist/index.es.js#L1564-L1577 (the stored format of a date)"
+    }
+   ],
+   "related": [
+    "lesson/13-replace-a-built-in-type-date-and-time",
+    "article/17-replacing-datetime",
+    "issue/datetime-value-empty-or-shifted"
+   ],
+   "area": "Rendering",
+   "symptom": "A form in Persian, Arabic or Hebrew is drawn from left to right, and the date field only has a Gregorian calendar.",
+   "seen": "5 GitHub issues, all open, last activity 2024 to 2026",
+   "order": 40
   },
   {
    "id": "lesson/01-editor-viewer-and-why-we-extend-them",
@@ -9542,7 +10850,7 @@
     "@bpmn-io/feelin",
     "expression",
     "=",
-    null,
+    "null",
     "unknown name",
     "and",
     "or",
@@ -10308,7 +11616,7 @@
     "eval",
     "FeelEngine",
     "feelin",
-    null,
+    "null",
     "SyntaxError",
     "==",
     "===",
@@ -17159,7 +18467,7 @@
     "||",
     "not()",
     "empty",
-    null,
+    "null",
     "unknown variable",
     "Cannot resolve identifier",
     "execution.getVariable",

@@ -2,6 +2,7 @@
  * /book/<slug>: a lesson with its lab beside it (blueprint §6 S2). The steps are checked
  * against the running lab (src/book/checks.ts); progress stays in this browser.
  */
+import { PageLoading } from '../components/Loading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, Link, useRouter } from '../router';
 import { lessonSlug, lessonsOf, loadDocsIndex, type Entry, type LessonEntry } from '../docsIndex';
@@ -20,7 +21,7 @@ export default function Book({ path }: { path: string }) {
   useEffect(() => { loadDocsIndex().then(setDocs).catch((e) => setErr(String(e.message || e))); }, []);
   if (!slug) return <Learn path="/learn" />;
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the lessons: {err}</div>;
-  if (!docs) return <div className="wrap fg-empty">Loading…</div>;
+  if (!docs) return <PageLoading shape="lesson" />;
   const lessons = lessonsOf(docs);
   const entry = lessons.find((l) => lessonSlug(l) === slug);
   if (!entry) return <div className="wrap"><h1>Lesson not found</h1><p><Link to="/learn">All learning paths</Link></p></div>;

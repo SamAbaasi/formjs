@@ -1,0 +1,64 @@
+@page{size:A4;margin:22mm 20mm 20mm;@top-left{content:"Form.js Field Guide";font:8.5pt "Helvetica Neue",Arial,sans-serif;color:#7A766A}@bottom-right{content:counter(page);font:9pt "Helvetica Neue",Arial,sans-serif;color:#4A4D49}@bottom-left{content:"samabaasi.github.io/formjs";font:8.5pt "Helvetica Neue",Arial,sans-serif;color:#7A766A}}
+@page issues{@top-left{content:"Appendix: common issues"}}
+@page front{@top-left{content:"Form.js Field Guide"}}
+@page plain{@top-left{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+@page cover{margin:0;@top-left{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+:root{--sans:"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style",Palatino,Georgia,serif;--mono:Menlo,Consolas,monospace;--line:#DDD7CA;--ink:#1F2421;--muted:#66695F;--primary:#A23A26;--fjs-sel:#A23A26}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:10.4pt/1.5 var(--serif);-webkit-print-color-adjust:exact;hyphens:manual}
+section{break-before:page}
+section.issue{break-before:auto}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.22;break-after:avoid;break-inside:avoid;text-wrap:balance}
+h1{font-size:23pt;margin:0 0 5mm}
+h2{font-size:14.5pt;margin:8mm 0 2.5mm}
+h3{font-size:12pt;margin:6mm 0 2mm}
+h4{font-size:10.6pt;margin:4mm 0 1.5mm}
+p{margin:0 0 2.8mm;orphans:3;widows:3}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:0 0 1.2mm}
+a{color:#8A2F1E;text-decoration:none}
+.kicker{font:600 8.5pt var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--primary);margin:0 0 2mm}
+.summary{font-size:11.4pt;color:#474B45;border-left:2.5pt solid var(--primary);padding-left:4mm;margin:0 0 6mm}
+code{font:.84em var(--mono);background:#F3EFE6;border-radius:2pt;padding:.3pt 2.5pt;overflow-wrap:anywhere}
+figure.codeblock{margin:3mm 0 4.5mm;box-shadow:none;border-radius:4pt;overflow:visible;font-size:8pt;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.codebar{height:auto;padding:1.4mm 3mm;border-radius:4pt 4pt 0 0;break-after:avoid}
+.codebar .lang{text-align:left;font:600 7pt var(--sans)}
+figure.codeblock pre{padding:2.6mm 3mm;font:7.9pt/1.5 var(--mono);overflow:visible}
+figure.codeblock pre code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4.5mm;font-size:9pt;line-height:1.4}
+th{font:600 8.2pt var(--sans);text-align:left;color:var(--muted)}
+th,td{padding:1.5mm 2.4mm 1.5mm 0;border-bottom:.5pt solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr{break-inside:avoid}
+thead{display:table-header-group}
+blockquote,.callout{margin:3mm 0 4mm;padding:2.6mm 4mm;border-left:2.5pt solid #C9B98F;background:#FBF6EA;border-radius:0 3pt 3pt 0}
+.callout summary{list-style:none;font:600 9pt var(--sans)}
+.callout .count{display:none}
+.lab{margin-top:8mm;padding:4mm 5mm;border:.8pt solid var(--line);border-radius:5pt;background:#FAF7F0;font-size:9.6pt;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lab-title{font:600 11pt var(--sans);color:var(--primary);margin:0 0 1.5mm;break-after:avoid}
+.issue{border-top:.8pt solid var(--line);margin-top:9mm;padding-top:1mm}
+.issue .summary{font-size:10.4pt}
+.cover{page:cover;break-before:auto;height:297mm;padding:52mm 28mm 24mm;background:#1F2421;color:#F6F1E7;display:flex;flex-direction:column}
+.mark{width:17mm;height:17mm;border:2.2mm solid #E0705A;border-radius:4mm;position:relative}
+.mark::after{content:"";position:absolute;inset:2mm;background:#E0705A;border-radius:1mm}
+.cover-title{font:600 50pt/1.05 var(--serif);margin:14mm 0 9mm}
+.cover-sub{font:15pt/1.5 var(--serif);color:#D8D2C4}
+.cover-by{font:600 17pt var(--serif);margin-top:auto}
+.cover-foot{font:9.5pt var(--sans);color:#B9B4A6;margin:0}
+.colophon{height:250mm;display:flex;align-items:flex-end;font-size:9.6pt;color:#3F433E}
+.quote{font-size:14pt;margin-bottom:45mm}
+.quote span{font-size:10pt;color:var(--muted)}
+.toc ul{list-style:none;padding:0;margin:0}
+.toc h2.toc-part{font:600 10.5pt var(--sans);margin:5mm 0 1.2mm}
+.toc h2.toc-part a{color:var(--primary)}
+.toc li{margin:0;break-inside:avoid}
+.toc li a{display:flex;align-items:baseline;gap:2mm;color:var(--ink);line-height:1.5}
+.toc li.sub a{padding-left:5mm;font-size:9.4pt}
+.toc .t{flex:0 1 auto}
+.toc .dots{flex:1;border-bottom:.7pt dotted #B8B2A2;min-width:6mm}
+.toc .n{font:9.4pt var(--sans);min-width:7mm;text-align:right}
+.part{padding-top:62mm}
+.part-title{font:600 34pt/1.15 var(--serif);margin:0 0 9mm}
+.part ul{list-style:none;padding:0;font-size:11.5pt}
+.part li{margin-bottom:1.8mm}
+.part li a{color:#474B45}
+h1 a{color:inherit}

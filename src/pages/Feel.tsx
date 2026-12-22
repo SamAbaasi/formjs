@@ -7,9 +7,9 @@ export default function Feel() {
   return (
     <div className="wrap wide" data-testid="feel">
       <p className="eyebrow">FEEL playground</p>
-      <h1>Try a FEEL rule on real values</h1>
-      <p className="lead">The same engine and the same context the form rules use. Pick a real example from a production form (names changed), build a rule, or ask your own AI, then open it on a field in the Studio.</p>
-      <FeelPlayground example={q.get('example')} sample={q.get('sample')} expression={q.get('expr')} syncUrl />
+      <h1>Write a FEEL rule and watch the field react</h1>
+      <p className="lead">The same engine and the same context the form rules use. Take a real example (names changed), solve a practice task, or click a rule together, then open it on a field in the Studio.</p>
+      <FeelPlayground example={q.get('example')} sample={q.get('sample')} expression={q.get('expr')} practice={q.get('practice')} syncUrl />
     </div>
   );
 }

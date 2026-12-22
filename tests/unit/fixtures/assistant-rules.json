@@ -1,0 +1,199 @@
+{
+ "fields": [
+  {
+   "key": "priority",
+   "type": "select",
+   "label": "Priority",
+   "options": [
+    "low",
+    "high",
+    "critical"
+   ]
+  },
+  {
+   "key": "status",
+   "type": "select",
+   "label": "Status",
+   "options": [
+    "open",
+    "closed"
+   ]
+  },
+  {
+   "key": "visitor_count",
+   "type": "number",
+   "label": "Number of visitors"
+  },
+  {
+   "key": "reasons",
+   "type": "taglist",
+   "label": "Decline reasons",
+   "options": [
+    "Busy",
+    "Too far",
+    "Other"
+   ]
+  },
+  {
+   "key": "approved",
+   "type": "checkbox",
+   "label": "Approved"
+  },
+  {
+   "key": "phone",
+   "type": "textfield",
+   "label": "Phone"
+  },
+  {
+   "key": "due_date",
+   "type": "datetime",
+   "subtype": "date",
+   "label": "Due date"
+  },
+  {
+   "key": "comment",
+   "type": "textarea",
+   "label": "Comment"
+  },
+  {
+   "key": "quantity",
+   "type": "number",
+   "label": "Quantity"
+  },
+  {
+   "key": "price",
+   "type": "number",
+   "label": "Price"
+  }
+ ],
+ "dev": [
+  [
+   "show the comment only when priority is critical",
+   "hide",
+   "not(priority = \"critical\")"
+  ],
+  [
+   "hide comment when status is closed",
+   "hide",
+   "status = \"closed\""
+  ],
+  [
+   "make phone required if priority is high or critical",
+   "required",
+   "priority in (\"high\", \"critical\")"
+  ],
+  [
+   "the comment is read-only when the status is closed",
+   "readonly",
+   "status = \"closed\""
+  ],
+  [
+   "require a comment when Other is one of the decline reasons",
+   "required",
+   "reasons != null and list contains(reasons, \"Other\")"
+  ],
+  [
+   "disable price when approved is checked",
+   "disabled",
+   "approved = true"
+  ],
+  [
+   "phone is required when number of visitors is more than 10",
+   "required",
+   "visitor_count > 10"
+  ],
+  [
+   "show price unless status is closed",
+   "hide",
+   "status = \"closed\""
+  ],
+  [
+   "comment required when priority is critical and phone is empty",
+   "required",
+   "priority = \"critical\" and (phone = null or phone = \"\")"
+  ],
+  [
+   "when the due date is in the past, make the comment required",
+   "required",
+   "due_date != null and due_date < now()"
+  ],
+  [
+   "calculate total as quantity times price",
+   "binding",
+   "quantity * price"
+  ],
+  [
+   "hide phone if priority is not low",
+   "hide",
+   "priority != \"low\""
+  ]
+ ],
+ "holdout": [
+  [
+   "comment must be filled in if decline reasons includes Too far",
+   "required",
+   "reasons != null and list contains(reasons, \"Too far\")"
+  ],
+  [
+   "lock the price once approved is ticked",
+   "readonly",
+   "approved = true"
+  ],
+  [
+   "only show phone when priority is low or high",
+   "hide",
+   "not(priority in (\"low\", \"high\"))"
+  ],
+  [
+   "price is disabled if visitors is at least 5 and status is open",
+   "disabled",
+   "visitor_count >= 5 and status = \"open\""
+  ],
+  [
+   "require phone if comment is filled in",
+   "required",
+   "comment != null and comment != \"\""
+  ],
+  [
+   "hide the comment unless priority is critical",
+   "hide",
+   "not(priority = \"critical\")"
+  ],
+  [
+   "quantity can't be edited when status is closed",
+   "readonly",
+   "status = \"closed\""
+  ],
+  [
+   "show comment when reasons does not contain Busy",
+   "hide",
+   "reasons != null and list contains(reasons, \"Busy\")"
+  ],
+  [
+   "make due date mandatory when approved is not checked",
+   "required",
+   "approved != true"
+  ],
+  [
+   "set total to price multiplied by quantity",
+   "binding",
+   "price * quantity"
+  ],
+  [
+   "require comment when number of visitors is between 5 and 10",
+   "required",
+   "visitor_count >= 5 and visitor_count <= 10"
+  ],
+  [
+   "if priority is critical then phone is required",
+   "required",
+   "priority = \"critical\""
+  ]
+ ],
+ "refuse": [
+  "make it nice",
+  "show comment when the moon is full",
+  "require phone when",
+  "hide"
+ ]
+}

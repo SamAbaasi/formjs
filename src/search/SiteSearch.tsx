@@ -3,27 +3,10 @@
  * (docs index, search chunks, the component list) loads on the first open.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BASE, useRouter } from '../router';
-import { loadDocsIndex } from '../docsIndex';
-import { KIND_LABEL, marks, search, terms, type Chunk, type SearchDoc } from './searchIndex';
+import { useRouter } from '../router';
+import { loadSearchData, type SearchData } from './searchData';
+import { KIND_LABEL, marks, search, terms } from './searchIndex';
 import './search.css';
-
-type Data = { docs: SearchDoc[]; chunks: Chunk[] };
-let dataCache: Promise<Data> | null = null;
-const loadData = () => (dataCache ??= Promise.all([
-  loadDocsIndex(),
-  fetch(BASE + '/docs/search.json').then((r) => (r.ok ? r.json() : { chunks: [] })).catch(() => ({ chunks: [] })),
-  import('../components/catalog').then((m) => m.COMPONENTS).catch(() => [])
-]).then(([docs, s, components]) => ({
-  docs: [
-    ...docs.filter((d) => d.kind !== 'meta' || d.id === 'meta/sources').map((d: any) => ({ id: d.id, title: d.title, kind: d.kind, url: d.url, summary: d.summary, keywords: d.keywords })),
-    ...components.map((c: any) => ({
-      id: `component/${c.slug}`, title: c.title, kind: 'component', url: `/components/${c.slug}`,
-      summary: c.summary, keywords: [c.type, ...c.adds, ...c.variants.map((v: any) => v.title)]
-    }))
-  ],
-  chunks: (s.chunks || []) as Chunk[]
-})));
 
 const SUGGEST = ['No provider', 'FieldLock', 'requiredExpression', 'dropdown', 'loop', 'Properties Panel'];
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -32,7 +15,7 @@ export function SiteSearch() {
   const { go } = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<SearchData | null>(null);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
@@ -54,7 +37,7 @@ export function SiteSearch() {
     if (!open) return;
     input.current?.focus();
     input.current?.select();
-    if (!data) loadData().then(setData, () => setFailed(true));
+    if (!data) loadSearchData().then(setData, () => setFailed(true));
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
@@ -101,7 +84,7 @@ export function SiteSearch() {
             </div>
             <div className="search-body" tabIndex={0} aria-label="Search results">
               {failed && <p className="search-note">The search data could not be loaded.</p>}
-              {!failed && !data && <p className="search-note">Loading…</p>}
+              {!failed && !data && <p className="search-note search-loading" role="status"><span className="loading-mark" aria-hidden="true" /> Loading the index…</p>}
               {data && !q.trim() && (
                 <div className="search-start">
                   <p className="search-note">{data.docs.length} pages. Try:</p>

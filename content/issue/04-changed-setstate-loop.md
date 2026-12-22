@@ -94,3 +94,9 @@ Count the runs: put a counter in the listener and type one character. It should 
 ## In this site
 
 `FormLogicsRuntime` runs every rule from one `changed` listener with this guard and fires `formLogics.evaluated` when a run is done. The binding evaluators return only the keys that differ. Try a binding in the [Logic lab](/logic).
+
+## Asked in the community
+
+- [Make it possible to change form data after first render](https://github.com/bpmn-io/form-js/issues/39) (open)
+- [Editing field with readonly property, v1.0.0](https://github.com/bpmn-io/form-js/issues/740) (closed)
+- [Injecting formfield options dynamically](https://github.com/bpmn-io/form-js/issues/1345) (open)

@@ -157,4 +157,4 @@ It shows three dropdown modes: manual, API options and predefined APIs. The sour
 
 ## Next
 
-[59 · Grid](/book/59-grid): a field whose value is a list of rows. The component page has more variants, a request log and "fail the next request": [/components/dropdown](/components/dropdown). If a select shows nothing after a change of source, read [the value shape issue](/issues/07-value-shape-mismatch).
+[59 · Grid](/book/59-grid): a field whose value is a list of rows. The component page has more variants, a request log and "fail the next request": [/components/dropdown](/components/dropdown). If a select shows nothing after a change of source, read [the value shape issue](/issues/value-shape-mismatch).

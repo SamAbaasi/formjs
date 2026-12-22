@@ -56,7 +56,7 @@ The palette builds one entry per registered type from its config. In form-js-edi
 - **Name.** The label is `config.name || config.label`. Built-in configs set `name` (`Numberfield.config.name` is `'Number'`). If you write `{ ...Numberfield.config, type: 'range', label: 'Range' }`, the spread keeps `name: 'Number'`, and `name` wins. The official custom-components example does exactly this, so its Range field is a second **Number** in the palette. `name` exists since form-js 1.11.0; before that, `label` was the palette name.
 - **Icon.** `iconUrl` goes through `sanitizeImageSource`, which only keeps values that start with `http:`, `https:` or `data:`. A relative path or a bundler asset path such as `/assets/range.svg` becomes `''`, so the image has an empty `src`. `config.icon` may instead be a Preact component.
 - **Group.** `groupEntries` looks up `config.group` among five fixed ids: `basic-input`, `selection`, `presentation`, `container` and `action`, and then pushes into it. An unknown or missing group gives `undefined`, and `.entries.push` throws. No palette entry is rendered at all.
-- **Hiding built-ins.** There is no public option. The request for one, form-js#237, has been open since 2022.
+- **Hiding built-ins.** There is no public option. The request for one, form-js#237, has been open since 2022. A small module can do it: see [Hide built-in fields from the palette](/issues/hide-built-in-fields-from-palette).
 
 ## The fix
 
@@ -82,3 +82,11 @@ Open the editor: your field shows under the chosen group with its own name and i
 ## In this site
 
 Every Field Guide component that adds a palette entry sets `name` or `label` without spreading a built-in config, builds its icon with `paletteIcon` (a small SVG turned into a `data:` URI), and uses one of the five groups: [Components](/components).
+
+## Asked in the community
+
+- [Soft deprecate the concept of label in config and split its responsabilties](https://github.com/bpmn-io/form-js/issues/1291) (closed)
+- [Provide API to the editor to decide which form field/component types are exposed in form creation](https://github.com/bpmn-io/form-js/issues/237) (open)
+- [Ability to restrict available form elements in form-js](https://forum.bpmn.io/t/ability-to-restrict-available-form-elements-in-form-js/11140) (forum thread, state not checked)
+- [Create custom form element in form-js](https://forum.bpmn.io/t/create-custom-form-element-in-form-js/10261) (forum thread, state not checked)
+- [Ability to Restrict Available Form Elements in Form-js](https://github.com/bpmn-io/form-js/issues/1195) (open)

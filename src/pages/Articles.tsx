@@ -3,6 +3,7 @@
  * /articles/<slug>   one article: reading view with "On this page", the corrections box,
  *                    the lessons built on it, previous / next and its sources
  */
+import { PageLoading, DocLoading } from '../components/Loading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { articleSlug, articlesOf, loadCurriculum, loadDocsIndex, type ArticleEntry, type Entry, type Part } from '../docsIndex';
@@ -21,7 +22,7 @@ export default function Articles({ path }: { path: string }) {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { loadDocsIndex().then(setDocs).catch((e) => setErr(String(e.message || e))); }, []);
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the articles: {err}</div>;
-  if (!docs) return <div className="wrap fg-empty">Loading…</div>;
+  if (!docs) return <PageLoading shape="cards" />;
   const articles = articlesOf(docs);
   if (!slug) return <SeriesIndex articles={articles} />;
   const article = articles.find((a) => articleSlug(a) === slug);
@@ -160,7 +161,7 @@ function ArticleReader({ article, articles, docs }: { article: ArticleEntry; art
             <Toc headings={headings} active={active} testid="article-toc-inline" />
           </details>
           {error && <p role="alert" className="fg-empty">Could not load this article: {error}</p>}
-          {loading && <p className="fg-empty">Loading…</p>}
+          {loading && <DocLoading />}
           <div ref={body} className="prose" dangerouslySetInnerHTML={{ __html: html }} onClick={routeLinks(go)} />
           <div ref={end} className="reader-end" data-testid="article-end">
             {finished ? <p className="done-note">✓ You have read this article.</p> : <p className="small">End of article {article.order}.</p>}

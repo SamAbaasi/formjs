@@ -88,3 +88,12 @@ Import a schema that uses your type into a fresh `Form` and a fresh `FormEditor`
 ## In this site
 
 One class registers the components; the viewer module registers all of them, and the editor module registers the editor's set plus the properties provider: [Components](/components).
+
+## Asked in the community
+
+- [vue3 Error: form field of type &lt;undefined> not supported](https://github.com/bpmn-io/form-js/issues/1224) (closed)
+- [Form-js form field of type undefined not supported](https://forum.bpmn.io/t/form-js-form-field-of-type-undefined-not-supported/6591) (forum thread, state not checked)
+- [Form-js properties panel cannot be extended](https://forum.bpmn.io/t/formjs-properties-panel-cannot-be-extended/10917) (forum thread, state not checked)
+- [Error when using custom component in FormEditor](https://github.com/bpmn-io/form-js-examples/issues/12) (open)
+- [Support for custom elements](https://github.com/bpmn-io/form-js/issues/123) (closed)
+- [Sample Form Viewer code is missing type attribute on form.](https://github.com/bpmn-io/form-js/issues/1175) (closed)

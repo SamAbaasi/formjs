@@ -4,7 +4,9 @@ Learn to extend [bpmn-io Form.js](https://bpmn.io/toolkit/form-js/) 1.21.2 with 
 
 - **Studio** (`/studio`): the real FormEditor, Properties Panel and a live Form preview. Bottom tabs show Schema, Diff, Input, Output, Context, Runtime state, Events and Code. *Standard* loads only official Form.js modules; *Extended* adds Form Logics.
 - **Logic lab** (`/logic`): "Why is this field locked?"
-- **Docs** (`/docs`): 63 Markdown docs — 23 articles with corrections from the source, reference pages with source line refs, decisions, samples and the curriculum.
+- **Docs** (`/docs`): Markdown docs: 71 lessons, common issues, 23 articles with corrections from the source, reference pages with source line refs, decisions and samples.
+
+- **The book**: all lessons and common issues as one free PDF, in [Releases](https://github.com/SamAbaasi/formjs/releases/latest). Build it with `npm run content && npm run book` (needs Chrome, python3 and pypdf).
 
 ## For AI agents
 

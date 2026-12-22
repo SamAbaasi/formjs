@@ -77,3 +77,9 @@ In Chrome, type into a custom entry of field A without leaving it, then click fi
 ## In this site
 
 Every Form Logics and component entry id ends with the field id, and list items add their index. Try it in the [Studio](/studio).
+
+## Asked in the community
+
+- [Properties panel values are leaking from one field to the other in some circumstances](https://github.com/bpmn-io/form-js/issues/1461) (closed)
+- [Custom properties values are copied from one field to another](https://github.com/bpmn-io/form-js/issues/1440) (closed)
+- [Custom Propertys - Input value is overwritten when switching focus between components](https://github.com/bpmn-io/form-js/issues/1463) (closed)

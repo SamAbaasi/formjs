@@ -155,3 +155,5 @@ footer.site .heart{color:var(--primary)}
 .doc{max-width:880px}
 .doc td code,.doc th code{overflow-wrap:anywhere;word-break:normal}
 .doc td{font-size:13.5px}
+.search-btn{color:var(--muted)}
+.search-loading{display:flex;align-items:center;gap:9px}

@@ -1,9 +1,11 @@
 /** /learn and /learn/<track>: the learning paths and their lessons, with this browser's progress. */
+import { PageLoading } from '../components/Loading';
 import { useEffect, useState } from 'react';
 import { Link } from '../router';
 import { lessonSlug, lessonsOf, loadCurriculum, loadDocsIndex, type LessonEntry, type Part } from '../docsIndex';
 import { lessonStatus, readProgress } from '../book/progress';
 import { TRACKS, trackById } from '../book/tracks';
+import { BOOK_PDF } from '../book/pdf';
 import '../book/book.css';
 
 const LAB_NAMES: Record<string, string> = { studio: 'Studio lab', feel: 'FEEL lab', inspector: 'Logic lab', compare: 'Compare lab' };
@@ -16,7 +18,7 @@ export default function Learn({ path }: { path: string }) {
   useEffect(() => { loadDocsIndex().then((d) => setLessons(lessonsOf(d))).catch((e) => setErr(String(e.message || e))); }, []);
   useEffect(() => { loadCurriculum().then(setParts).catch(() => setParts([])); }, []);
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the lessons: {err}</div>;
-  if (!lessons) return <div className="wrap fg-empty">Loading…</div>;
+  if (!lessons) return <PageLoading shape="cards" />;
   const progress = readProgress();
   const of = (trackId: string) => lessons.filter((l) => l.tracks.includes(trackId));
   const firstOpen = (list: LessonEntry[]) => list.find((l) => !lessonStatus(l, progress).complete) || list[0];
@@ -61,7 +63,7 @@ export default function Learn({ path }: { path: string }) {
         )}
 
         <h2 className="learn-h" id="book">The book</h2>
-        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab.</p>
+        <p className="small learn-sub">{parts.reduce((n, p) => n + p.lessons.length, 0) || 71} lessons in {parts.length || 10} parts. Every lesson opens with its live lab. To read offline, <a href={BOOK_PDF} rel="noreferrer" data-testid="book-pdf">download the whole book as a PDF</a>: free, no sign-up.</p>
         <div className="book-toc" data-testid="book-toc">
           {parts.map((p, _i, all) => {
             // open the part with the reader's next lesson (the first not finished); the rest stay folded

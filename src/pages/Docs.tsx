@@ -4,6 +4,7 @@
  * Renders the same Markdown files agents read (/docs/<id>.md), so people and agents see one
  * source. Articles live at /articles and lessons at /learn; this is the reference.
  */
+import { PageLoading, DocLoading } from '../components/Loading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { loadDocsIndex, type Entry } from '../docsIndex';
@@ -38,7 +39,7 @@ export default function Docs({ path }: { path: string }) {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { loadDocsIndex().then(setIndex).catch((e) => setErr(String(e.message || e))); }, []);
   if (err) return <div className="wrap fg-empty" role="alert">Could not load the docs: {err}</div>;
-  if (!index) return <div className="wrap fg-empty">Loading…</div>;
+  if (!index) return <PageLoading shape="doc" />;
   if (!id) return <ReferenceHome docs={index} />;
   const entry = index.find((d) => d.id === id);
   if (!entry) return <div className="wrap"><h1>Not found</h1><p><Link to="/docs">The reference</Link></p></div>;
@@ -157,7 +158,7 @@ function DocPage({ entry, docs }: { entry: Entry; docs: Entry[] }) {
           <Toc headings={headings} active={active} testid="doc-toc-inline" />
         </details>
         {error && <p role="alert" className="fg-empty">Could not load this page: {error}</p>}
-        {loading && <p className="fg-empty">Loading…</p>}
+        {loading && <DocLoading />}
         <div ref={body} className="prose" dangerouslySetInnerHTML={{ __html: html }} onClick={routeLinks(go)} />
         {related.length > 0 && (
           <section className="reader-section">

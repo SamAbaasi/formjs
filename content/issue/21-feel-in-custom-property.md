@@ -73,3 +73,8 @@ Set the custom property to `=1 + 1`: the renderer receives `2`. Put the field in
 ## In this site
 
 `useFeel` in `src/formjs/fields/core.ts` evaluates custom keys with the Form Logics context (host keys, `record`, `now()`, `today()`) when it is loaded. That context is built from the root data, not from the list row; [What Form.js does natively with FEEL](/book/30-what-formjs-does-natively-with-feel) shows the built-in side.
+
+## Asked in the community
+
+- [Feel Expressions in Camunda DynamicLists & Groups](https://github.com/bpmn-io/form-js-examples/issues/16) (closed)
+- [Visibility conditions evaluate in editor, hiding fields from the canvas](https://github.com/bpmn-io/form-js/issues/1489) (closed)

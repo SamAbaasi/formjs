@@ -88,3 +88,7 @@ Create a `FormEditor` with the same `additionalModules` as your `Form`. It start
 ## In this site
 
 `useService` in `src/formjs/fields/core.ts` always asks with strict mode off. `useInViewer()` next to it tests for `formEditor`, because the canvas answers `form` with the stub. The class that registers the fields injects only `formFields`, and every class that needs `form` sits in a viewer-only module; see [Modules and dependency injection](/docs/reference/modules-and-di).
+
+## Asked in the community
+
+- [FormEditor.saveSchema is not a function](https://github.com/bpmn-io/form-js/issues/930) (closed)
