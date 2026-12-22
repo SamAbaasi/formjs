@@ -1,0 +1,18 @@
+{
+  "about": "Settings of the weekly list of form-js problems (scripts/community/find-issues.mjs). CONTRIBUTING.md, part 'For maintainers', explains them.",
+  "sources": [
+    { "on": true, "type": "github", "repo": "bpmn-io/form-js" },
+    { "on": true, "type": "github", "repo": "bpmn-io/form-js-examples" },
+    { "on": true, "type": "github", "repo": "camunda/camunda-modeler", "labels": "Forms", "points": -2, "about": "Mostly about the desktop app, so its reports start two points lower." },
+    { "on": false, "type": "discourse", "url": "https://forum.bpmn.io", "search": "form-js", "about": "Written from the public Discourse search API, never tried on this forum. Do a dry run before you switch it on." },
+    { "on": false, "type": "discourse", "url": "https://forum.camunda.io", "search": "form-js", "about": "Same as above." }
+  ],
+  "days": 365,
+  "pagesPerSource": 5,
+  "items": 12,
+  "minScore": 4,
+  "dropLabels": ["invalid", "duplicate", "spam", "dependencies", "release", "infrastructure", "technical debt", "experiment", "refactoring", "developer productivity", "needs more information"],
+  "ignore": [
+    { "id": "bpmn-io/form-js 1617", "why": "It is about this guide." }
+  ]
+}

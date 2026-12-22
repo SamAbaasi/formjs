@@ -1,0 +1,47 @@
+# Once a week: looks for form-js problems in public issue lists that have no page in this guide, and
+# writes them into one issue of this repository (scripts/community/find-issues.mjs). It writes no page
+# and nothing in other repositories.
+#
+# - GitHub switches this off after 60 days without activity in the repository. To start it again:
+#   Actions > Find form-js problems > Enable workflow. To run it now: "Run workflow".
+# - It ends well even when it could not do its work, because a failed run would send a mail every week.
+#   The line "Last run" in the list shows if it is still alive.
+# - To stop it for good, close the issue with the list, or disable the workflow.
+name: Find form-js problems
+on:
+  schedule:
+    - cron: '23 5 * * 1' # Monday, not at the full hour: GitHub is busy then and skips runs
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print the list in the log, write nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read # for the checkout
+  issues: write # for the one issue with the list
+
+concurrency:
+  group: find-issues # two runs at the same time could open two lists
+
+jobs:
+  list:
+    # not in forks: their owners did not ask for it
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # No "npm ci": the script needs no packages, so no foreign code runs next to the token.
+      # Titles from other projects stay inside the script. They never become part of a command here.
+      - name: Update the list
+        run: node scripts/community/find-issues.mjs $DRY_RUN
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
