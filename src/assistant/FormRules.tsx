@@ -6,23 +6,14 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentPro
 import { saveHandoff, SAMPLES } from '../samples';
 import {
   EFFECTS, OR_EMPTY, applyChange, describe, downloadName, draftToChange, effectOf, examplesFor, nameOf, fieldAt, formText, needsValue, openForm, plainOp,
-  opsOf, otherDates, readerFields, review, rowsFor, rulesIn, setRule, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
+  opsOf, otherDates, review, rowsFor, rulesIn, setRule, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
 } from './formFile';
 import { fieldsAround } from './formPreview';
 import { readSentences, withChoice, type Sentences } from './formSentence';
 import { SayRule } from './SayRule';
 import { FieldPicker } from './FieldPicker';
-import { provideOpened } from './bridge';
+import { keep, keptWork, type Work } from './work';
 import { Copy } from './Copy';
-
-interface Step { form: OpenForm; did: string }
-interface Work { first: OpenForm; steps: Step[] }
-// kept while the site is open, like the conversation
-let kept: Work | null = null;
-/** The form the reader opened, with the rules added so far. */
-export const openedForm = () => (kept ? kept.steps[kept.steps.length - 1]?.form || kept.first : null);
-
-provideOpened(() => { const f = openedForm(); return f && { label: f.name, fields: readerFields(f).filter((x) => sourcesFor(f).some((s) => s.name === x.key)) }; });
 
 const LiveForm = lazy(() => import('./LiveForm'));
 const Live = (p: ComponentProps<typeof LiveForm>) => <Suspense fallback={<p className="small" role="status">Starting the form…</p>}><LiveForm {...p} /></Suspense>;
@@ -44,7 +35,7 @@ function useEngine(): Engine | null {
 }
 
 export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { go: (to: string) => void; sentence?: string; onSentenceUsed?: () => void; onOpened?: () => void }) {
-  const [work, setWork] = useState<Work | null>(kept);
+  const [work, setWork] = useState<Work | null>(keptWork);
   const [draft, setDraft] = useState<Draft>(blank);
   const [said, setSaid] = useState('');
   /** a sentence that comes from the other tab */
@@ -53,7 +44,7 @@ export default function FormRules({ go, sentence, onSentenceUsed, onOpened }: { 
   const [more, setMore] = useState<Draft[]>([]);
   const [whole, setWhole] = useState(false);
   const top = useRef<HTMLDivElement>(null);
-  const save = (w: Work | null) => { kept = w; setWork(w); };
+  const save = (w: Work | null) => { keep(w); setWork(w); };
   const form = work ? work.steps[work.steps.length - 1]?.form || work.first : null;
   const start = (f: OpenForm) => { save({ first: f, steps: [] }); setDraft(blank()); setMore([]); setSaid(''); onOpened?.(); };
 

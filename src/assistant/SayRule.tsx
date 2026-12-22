@@ -48,7 +48,7 @@ export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text:
           </div>
         )}
       </div>
-      <Mic onText={type} />
+      <Mic text={text} onText={type} />
       <button type="submit" className="btn" disabled={!text.trim()} data-testid="form-read">Fill in</button>
     </form>
   );

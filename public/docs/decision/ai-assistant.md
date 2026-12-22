@@ -37,6 +37,8 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 
 **Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule with the keys and option values of the form at hand, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page. It says so when it does not know.
 
+**It is a conversation.** The next message can go on from the last rule: "also when …", "but only if …", "the same for the comment", "make it required instead", "no, by train", "undo". With an opened form, "add it" puts the rule in, and Ask answers questions about that form: "what rules are there?", "when is the reason hidden?". Like the reader below, this is a list of known ways to go on (`src/assistant/talk.ts`), not a model.
+
 **Rules for my form.** The reader opens a `.form` or `.json` file, or uses the form on the page.
 
 | Step | What happens |
@@ -52,7 +54,7 @@ Hide, Read only and the options of a select are written to keys that Form.js 2.3
 
 **How it reads a sentence.** No model is involved. A small parser (`src/assistant/ruleReader.ts`) looks for the effect, the field and the condition, and matches the words with the labels, keys and options of the form. It knows "and", "or", "not", "unless", "either … or", comparisons, dates and empty fields, and it forgives small typing errors. What it cannot place, it reports.
 
-**Speaking** is offered only where the browser turns speech into text on the device (`SpeechRecognition` with `processLocally`), in English. Elsewhere there is no microphone button, because the browser could send the sound to a server.
+**Speaking** uses the browser's own speech recognition, in English or Persian. Where the browser can do it on the device (`SpeechRecognition` with `processLocally`), the sound stays there. Where it cannot, the browser would send the sound to its own speech service, so the page says that first and starts only when the reader agrees. The browser must be told the language: the page guesses it, and one click changes it.
 
 ## 2 · "Copy prompt for your AI" and llms.txt
 

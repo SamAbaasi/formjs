@@ -82,33 +82,68 @@ test('a first question is answered with the form it was written from, also when 
   await expect(answer.getByTestId('ask-unknown')).toHaveCount(0);
 });
 
-test('speaking: only with recognition on the device, asks before the download, fills in the text', async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as any;
-    w.__speech = [];
-    class Fake {
-      static available = async (o: any) => { w.__speech.push(['available', o.processLocally]); return 'downloadable'; };
-      static install = async (o: any) => { w.__speech.push(['install', o.processLocally]); return true; };
-      processLocally = false; onresult: any; onend: any; onerror: any;
-      start() { w.__speech.push(['start', this.processLocally]); setTimeout(() => { this.onresult({ results: [[{ transcript: 'hide the comment when status ' }], [{ transcript: 'is closed' }]] }); this.onend(); }, 50); }
-      stop() { this.onend(); }
-      abort() { /* nothing runs */ }
+/** A browser with speech recognition: `says` are the results of one session after the other. */
+const speaks = (page: any, onDevice: Record<string, string>, says: string[][]) => page.addInitScript(([onDevice, says]: any) => {
+  const w = window as any;
+  w.__speech = [];
+  let n = 0;
+  class Fake {
+    static available = async (o: any) => (o.processLocally ? onDevice[o.langs[0].slice(0, 2)] || 'unavailable' : 'available');
+    static install = async (o: any) => { w.__speech.push(['install', o.langs[0]]); return true; };
+    processLocally = false; lang = ''; ended = false; onresult: any; onend: any; onerror: any;
+    end() { if (!this.ended) { this.ended = true; this.onend(); } }
+    start() {
+      w.__speech.push(['start', this.lang, this.processLocally]);
+      const parts = says[n++];
+      if (!parts) return; // goes on listening
+      parts.forEach((_: string, i: number) => setTimeout(() => !this.ended && this.onresult({ resultIndex: i, results: parts.slice(0, i + 1).map((t) => [{ transcript: t }]) }), 40 * (i + 1)));
+      setTimeout(() => this.end(), 40 * parts.length + 40);
     }
-    Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
-    w.SpeechRecognition = Fake;
-  });
+    stop() { this.end(); }
+    abort() { this.ended = true; }
+  }
+  Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
+  w.SpeechRecognition = Fake;
+}, [onDevice, says]);
+const log = (page: any) => page.evaluate(() => (window as any).__speech);
+
+test('speaking on the device: asks before the download, adds to the text, goes on after a pause', async ({ page }) => {
+  await speaks(page, { en: 'downloadable' }, [['the comment when', 'status'], ['is closed']]);
   await page.goto('/feel');
   await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-input').fill('hide');
   await page.getByTestId('ask-mic').click();
   await expect(page.getByTestId('ask-mic-note')).toContainText('stays on this device');
-  expect(await page.evaluate(() => (window as any).__speech.map((x: any) => x[0]))).not.toContain('install');
+  expect(await log(page)).toEqual([]);
   await page.getByRole('button', { name: 'Turn on voice' }).click();
+  // what was typed stays, and a pause does not end it
   await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment when status is closed');
-  expect(await page.evaluate(() => (window as any).__speech.filter((x: any) => x[1] !== true))).toEqual([]);
+  await expect(page.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment when status is closed');
+  expect((await log(page)).filter((x: any) => x[0] === 'start').every((x: any) => x[2] === true)).toBe(true);
 });
 
-test('no button to speak where the browser would send the sound away', async ({ page }) => {
-  await page.addInitScript(() => { const w = window as any; w.SpeechRecognition = class { start() { throw new Error('must not start'); } }; w.webkitSpeechRecognition = w.SpeechRecognition; });
+test('speaking a language that is not on the device: says where the voice goes, and starts only after a yes', async ({ page }) => {
+  await speaks(page, { en: 'available' }, [['وقتی وضعیت بسته است'], []]);
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-input').fill('نظر را مخفی کن');
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic-note')).toContainText('your voice is sent there');
+  expect(await log(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Turn on voice' }).click();
+  await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
+  expect((await log(page))[0]).toEqual(['start', 'fa-IR', false]);
+  // one click changes the language, and the text stays
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect.poll(async () => (await log(page)).at(-1)).toEqual(['start', 'en-US', true]);
+  await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
+});
+
+test('no button to speak in a browser without speech recognition', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as any; delete w.SpeechRecognition; delete w.webkitSpeechRecognition; Object.defineProperty(w, 'webkitSpeechRecognition', { value: undefined }); Object.defineProperty(w, 'SpeechRecognition', { value: undefined }); });
   await page.goto('/feel');
   await page.getByTestId('ask-float').click();
   await expect(page.getByTestId('ask-input')).toBeVisible();

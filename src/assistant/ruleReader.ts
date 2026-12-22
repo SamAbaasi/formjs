@@ -17,7 +17,6 @@ export interface ReaderField {
   /** when it is hidden today, as a tree: lets "when X is visible" stand for that condition */ hiddenWhen?: Cond;
 }
 /** things on a form that hold no value: they can be shown or hidden, not tested */
-/** parts of a form without a value: they can be shown or hidden, but no condition reads them */
 export const NO_VALUE = new Set(['group', 'dynamiclist', 'text', 'html', 'image', 'spacer', 'separator', 'button', 'iframe', 'table', 'documentPreview']);
 export type LeafOp = 'eq' | 'in' | 'gt' | 'ge' | 'lt' | 'le' | 'empty' | 'filled' | 'on' | 'off' | 'has' | 'past' | 'future' | 'before' | 'after';
 export interface Leaf { field: string; op: LeafOp; value?: unknown }
@@ -35,7 +34,11 @@ export interface ReadRule {
 }
 export type ProblemKind = 'out-of-reach' | 'not-understood' | 'not-a-rule' | 'no-condition' | 'no-effect' | 'unknown-field' | 'ambiguous-field' | 'unknown-option' | 'ambiguous-option' | 'wrong-type' | 'ambiguous-logic' | 'never' | 'always';
 export interface Problem { kind: ProblemKind; /** the words it is about */ text: string; message: string; choices?: string[] }
-export interface Reading { rules: ReadRule[]; problems: Problem[] }
+export interface Reading {
+  rules: ReadRule[]; problems: Problem[];
+  /** when a part of the message was not understood, `rules` is empty and what was understood of the other sentences is here: it may be only half of what was meant */
+  partial?: ReadRule[];
+}
 
 const PROPERTY: Record<Effect, [Property, boolean]> = { show: ['hide', true], hide: ['hide', false], require: ['required', false], optional: ['required', true], lock: ['readonly', false], unlock: ['readonly', true], disable: ['disabled', false], enable: ['disabled', true] };
 const OPPOSITE: Record<Effect, Effect> = { show: 'hide', hide: 'show', require: 'optional', optional: 'require', lock: 'unlock', unlock: 'lock', disable: 'enable', enable: 'disable' };
@@ -45,7 +48,7 @@ interface Tok { t: string; w: string; n?: number; plus?: boolean; q?: Tok[] }
 
 const CONTRACTIONS: Record<string, string> = {
   "isn't": 'is not', isnt: 'is not', "aren't": 'are not', arent: 'are not', "wasn't": 'was not', wasnt: 'was not', "doesn't": 'does not', doesnt: 'does not', "don't": 'do not', dont: 'do not', "didn't": 'did not', didnt: 'did not',
-  "can't": 'cannot', cant: 'cannot', "hasn't": 'has not', hasnt: 'has not', "haven't": 'have not', "it's": 'it is', "there's": 'there is', theres: 'there is', "what's": 'what is', its: 'it is', "they're": 'they are', "that's": 'that is', "won't": 'will not', "shouldn't": 'should not', "mustn't": 'must not', "cannot": 'cannot'
+  "can't": 'cannot', cant: 'cannot', "hasn't": 'has not', hasnt: 'has not', "haven't": 'have not', "it's": 'it is', r: 'are', pls: 'please', plz: 'please', u: 'you', "there's": 'there is', theres: 'there is', "what's": 'what is', its: 'it is', "they're": 'they are', "that's": 'that is', "won't": 'will not', "shouldn't": 'should not', "mustn't": 'must not', "cannot": 'cannot'
 };
 // several words that act as one; longest first when matching
 const PHRASES: Record<string, string> = {
@@ -54,7 +57,7 @@ const PHRASES: Record<string, string> = {
   'more than': 'GT', 'greater than': 'GT', 'bigger than': 'GT', 'higher than': 'GT', 'larger than': 'GT', 'older than': 'GT', over: 'GT', above: 'GT', exceeds: 'GT', exceed: 'GT', '>': 'GT', 'goes above': 'GT', 'rises over': 'GT', 'rises above': 'GT', 'goes over': 'GT',
   'less than': 'LT', 'fewer than': 'LT', 'smaller than': 'LT', 'lower than': 'LT', 'younger than': 'LT', under: 'LT', below: 'LT', '<': 'LT', 'drops below': 'LT', 'falls under': 'LT', 'falls below': 'LT', 'drops under': 'LT',
   equals: 'EQ', 'equal to': 'EQ', equal: 'EQ', 'set to': 'EQ', 'changed to': 'EQ', 'changes to': 'EQ', 'switched to': 'EQ', exactly: 'EQ', '==': 'EQ', 'the same as': 'EQ',
-  '!=': 'NE', '<>': 'NE', 'different from': 'NE', 'anything but': 'NE', 'other than': 'NE', 'something other than': 'NE', 'anything other than': 'NE',
+  'anything except': 'NE', 'any option except': 'NE', 'everything except': 'NE', 'all but': 'NE', 'any option other than': 'NE', 'any option but': 'NE', 'everything but': 'NE', 'all except': 'NE', 'all options except': 'NE', 'any except': 'NE', 'all of': 'ALLOF', '!=': 'NE', '<>': 'NE', 'different from': 'NE', 'anything but': 'NE', 'other than': 'NE', 'something other than': 'NE', 'anything other than': 'NE',
   'left empty': 'EMPTY', 'left blank': 'EMPTY', 'no value': 'EMPTY', empty: 'EMPTY', blank: 'EMPTY', missing: 'EMPTY', cleared: 'EMPTY', unset: 'EMPTY', null: 'EMPTY',
   'filled in': 'FILLED', 'filled out': 'FILLED', written: 'FILLED', 'typed in': 'FILLED', typed: 'FILLED', named: 'FILLED', 'written in': 'FILLED', filled: 'FILLED', provided: 'FILLED', given: 'FILLED', entered: 'FILLED', answered: 'FILLED', present: 'FILLED', 'a value': 'FILLED', 'any value': 'FILLED', set: 'FILLED',
   checked: 'ON', ticked: 'ON', 'switched on': 'ON', unchecked: 'OFF', unticked: 'OFF', 'switched off': 'OFF', selected: 'SEL', chosen: 'SEL', picked: 'SEL',
@@ -98,14 +101,44 @@ const sameWord = (a: string, b: string) => a === b || (Math.min(a.length, b.leng
 /** approved / approval, urgent / urgency: the same first five letters or more, and at least 70% of the longer word */
 function sameRoot(a: string, b: string) { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= 5 && i >= 0.7 * Math.max(a.length, b.length); }
 
-const RAW = /"[^"]*"|'[^']*'(?![\p{L}\p{N}])|>=|<=|!=|<>|==|->|=>|→|[(),:;=<>+&]|\d+(?:\.\d+)?\+?|[\p{L}][\p{L}\p{N}'’_]*/gu;
+const RAW = /"[^"]*"|'[^']*'(?![\p{L}\p{N}])|>=|<=|!=|<>|==|->|=>|→|[(),:;=<>+&]|(?<![\p{L}\p{N}])-?\d+(?:\.\d+)?\+?|\d+(?:\.\d+)?\+?|[\p{L}][\p{L}\p{N}'’_]*|\S/gu;
+/** signs that carry no meaning in a request; any other sign the reader does not know stops the reading */
+const HARMLESS = /^[.!?'"`_•·…\-–—\\\p{Extended_Pictographic}\ufe0f\u200d\u{1f3fb}-\u{1f3ff}]$/u;
+const MONEY = new Set(['eur', 'euro', 'euros', 'usd', 'dollar', 'dollars', 'gbp', 'pound', 'pounds', 'percent', 'pct', 'chf']);
+const NUMBER_WORDS: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+/** "two hundred and fifty" -> 250; "one" on its own stays a word ("the other one", "at least one") */
+function numberWords(words: Tok[]): Tok[] {
+  const out: Tok[] = [];
+  for (let i = 0; i < words.length;) {
+    let j = i, total = 0, cur = 0, seen = false;
+    const w = (k: number) => (words[k] && !words[k].q && words[k].n === undefined ? words[k].w : '');
+    if ((w(j) === 'a' || w(j) === 'an') && (w(j + 1) === 'hundred' || w(j + 1) === 'thousand')) j++;
+    for (; j < words.length; j++) {
+      const x = w(j);
+      if (x in NUMBER_WORDS) { cur += NUMBER_WORDS[x]; seen = true; }
+      else if (x === 'hundred') { cur = (cur || 1) * 100; seen = true; }
+      else if (x === 'thousand') { total += (cur || 1) * 1000; cur = 0; seen = true; }
+      else if (x === 'and' && seen && ['hundred', 'thousand'].includes(w(j - 1)) && (w(j + 1) in NUMBER_WORDS)) continue;
+      else break;
+    }
+    if (!seen || (j === i + 1 && w(i) === 'one')) { out.push(words[i]); i++; continue; }
+    out.push({ t: '#', w: String(total + cur), n: total + cur });
+    i = j;
+  }
+  return out;
+}
 
 function tokens(text: string, formWords?: Set<string>): Tok[] {
-  const clean = text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/([\p{L}])-([\p{L}])/gu, '$1 $2').toLowerCase();
-  const words: Tok[] = [];
+  const clean = text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/([\p{L}])-([\p{L}])/gu, '$1 $2').toLowerCase()
+    .replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/≠/g, '!=')
+    .replace(/(\d{1,3})((?:,\d{3})+)(?!\d)/g, (_, a, b) => a + b.replace(/,/g, '')) // 1,000
+    .replace(/[€$£]\s?(?=\d)/g, '').replace(/(\d)\s?[€$£%]/g, '$1 ').replace(/(\d+(?:\.\d+)?)k\b/g, (_, n) => String(Number(n) * 1000));
+  let words: Tok[] = [];
   for (const m of clean.match(RAW) || []) {
+    if ([...m].length === 1 && !/[\p{L}\p{N}(),:;=<>+&→]/u.test(m)) { if (!HARMLESS.test(m)) words.push({ t: '?' + m, w: m }); continue; }
+    if (MONEY.has(m) && words[words.length - 1]?.n !== undefined) continue; // 1000 eur, 5 percent
     if ((m[0] === '"' || m[0] === "'") && m.length > 1) { const inner = tokens(m.slice(1, -1), formWords); if (inner.length) words.push({ t: 'Q', w: m.slice(1, -1), q: inner }); continue; }
-    if (/^\d/.test(m)) { words.push({ t: '#', w: m, n: Number(m.replace('+', '')), plus: m.endsWith('+') }); continue; }
+    if (/^-?\d/.test(m)) { words.push({ t: '#', w: m, n: Number(m.replace('+', '')), plus: m.endsWith('+') }); continue; }
     for (let w of (CONTRACTIONS[m] || m).split(' ')) {
       // a typo in a keyword ("wen", "requierd"): only when the word is neither a keyword nor a word of the form
       if (formWords && /^\p{L}+$/u.test(w) && !KEYSET.has(w) && !PHRASES[w] && !formWords.has(stem(w)) && w.length >= 3) {
@@ -117,6 +150,7 @@ function tokens(text: string, formWords?: Set<string>): Tok[] {
       words.push({ t: w, w });
     }
   }
+  words = numberWords(words);
   // phrases
   const out: Tok[] = [];
   for (let i = 0; i < words.length;) {
@@ -247,8 +281,8 @@ function optionTierSlow(ix: Index, f: ReaderField, span: Tok[]): { o: ReaderOpti
   const label = (ix.names.get(f.key) || [])[0]?.words || [];
   const out: { o: ReaderOption; tier: number }[] = [];
   for (const e of ix.options.get(f.key) || []) {
-    const ws = e.toks.map((x) => x.t);
-    const mine = ts.map((x) => x.t);
+    const ws = e.toks.map(wkey);
+    const mine = ts.map(wkey);
     if (String(e.o.value).toLowerCase() === raw || (mine.length === ws.length && mine.every((w, i) => w === ws[i]))) { out.push({ o: e.o, tier: 3 }); continue; }
     if (mine.length === ws.length && mine.every((w, i) => !isUpper(w) && sameWord(w, ws[i]))) { out.push({ o: e.o, tier: 2 }); continue; }
     const used = new Set<number>();
@@ -275,6 +309,9 @@ const WHO = new Set(['someone', 'somebody', 'anyone', 'they', 'user', 'people', 
 class CondParser {
   soft: Soft[] = [];
   logic: Problem | null = null;
+  /** a clash that makes the whole sentence unreadable */
+  fatal: Problem | null = null;
+  topic?: ReaderField;
   constructor(private ix: Index, private ts: Tok[]) {}
 
   private note(kind: ProblemKind, at: number, text: string, message: string, choices?: string[]) {
@@ -288,7 +325,8 @@ class CondParser {
   /** the whole of ts[from, to) as one condition, or null */
   parse(from = 0, to = this.ts.length): Cond | null {
     if (from >= to) return null;
-    return this.seq(from, to, [], []);
+    const c = this.seq(from, to, [], []);
+    return this.fatal ? null : c;
   }
 
   private seq(i: number, end: number, items: Cond[], conns: { type: 'and' | 'or' | null; comma: boolean }[], num?: string): Cond | null {
@@ -352,6 +390,7 @@ class CondParser {
     const pair = (from: number, word: string, make: (a: Cond, b: Cond) => Cond) => {
       for (const a of this.pred(from, end)) if (t(a.next) === word) for (const b of this.pred(a.next + 1, end, a.num)) out.push({ c: make(a.c, b.c), next: b.next });
     };
+    if (t(i) === 'NOT' && t(i + 1) === '(') return this.unit(i + 1, end, num).map((a) => ({ c: not(a.c), next: a.next })); // pasted text: not (A or B)
     if (t(i) === 'NOT' && t(i + 1) === 'both') pair(i + 2, 'AND', (a, b) => ({ not: { and: [a, b] } }));
     if (t(i) === 'both' || t(i) === 'either' || t(i) === 'neither') {
       out.push(...this.subject(i, end)); // "both A and B are empty"
@@ -373,6 +412,7 @@ class CondParser {
     const t = (j: number) => (j < end ? this.ts[j].t : '');
     const lead = ['both', 'either', 'neither'].includes(t(i)) ? t(i) : '';
     const from = lead ? i + 1 : i;
+    if (!lead && t(i) === 'it' && this.topic && COMP_START.has(t(i + 1))) return this.compare(i + 1, end, this.topic).map((c) => ({ ...c, num: this.topic!.type === 'number' ? this.topic!.key : undefined }));
     let unknown: Tok[] | null = null;
     for (let j = from + 1; j < Math.min(end, from + 12); j++) {
       if (!COMP_START.has(t(j))) continue;
@@ -483,7 +523,7 @@ class CondParser {
     if (isChoice(f) || isList(f)) {
       let mode = '';
       if (isList(f) && tk === 'HAS') { k++; if (t(k) === 'NOT') { neg = !neg; k++; } }
-      if (['ONEOF', 'NONEOF', 'either', 'neither', 'both', 'in'].includes(t(k))) { mode = t(k); k++; }
+      if (['ONEOF', 'NONEOF', 'ALLOF', 'either', 'neither', 'both', 'in'].includes(t(k))) { mode = t(k); k++; }
       if (!isList(f) && ['GT', 'GE', 'LT', 'LE', 'ON', 'OFF', 'BETWEEN', '#'].includes(t(k)) && !this.values(k, end, f).length) return wrong(this.ts[k].w);
       const lists = this.values(k, end, f);
       if (!lists.length && k < end) {
@@ -494,7 +534,7 @@ class CondParser {
         const none = mode === 'NONEOF' || mode === 'neither' || l.how === 'nor';
         if (isChoice(f)) { const c = l.vals.length === 1 ? leaf('eq', l.vals[0]) : leaf('in', l.vals); return { c: neg !== none ? not(c) : c, next: l.next }; }
         const has = l.vals.map((v) => leaf('has', v));
-        const c: Cond = has.length === 1 ? has[0] : none || neg ? { or: has } : l.how === 'or' || mode === 'ONEOF' || mode === 'either' ? { or: has } : { and: has };
+        const c: Cond = has.length === 1 ? has[0] : none || neg ? { or: has } : mode === 'ALLOF' || mode === 'both' ? { and: has } : l.how === 'or' || mode === 'ONEOF' || mode === 'either' ? { or: has } : { and: has };
         return { c: neg !== none ? not(c) : c, next: l.next };
       });
     }
@@ -568,6 +608,11 @@ class CondParser {
     // values … (is) (not) (both) selected (in F)
     let lead = '';
     if (['both', 'either', 'neither'].includes(t(k))) { lead = t(k); k++; }
+    else if (t(k) === 'GE' && this.ts[k + 1]?.n !== undefined && t(k + 2) === 'of') { lead = 'atleast' + this.ts[k + 1].n; k += 3; }
+    else if (this.ts[k]?.n !== undefined && t(k + 1) === 'OR' && t(k + 2) === 'more' && t(k + 3) === 'of') { lead = 'atleast' + this.ts[k].n; k += 4; }
+    else if (t(k) === 'ALLOF') { lead = 'both'; k++; }
+    else if (t(k) === 'ONEOF') { lead = 'either'; k++; }
+    else if (t(k) === 'NONEOF') { lead = 'neither'; k++; }
     for (let s = k + 1; s < Math.min(end, k + 14); s++) {
       if (!['SEL', 'ON', 'ONEOF'].includes(t(s))) continue;
       let v = s;
@@ -584,7 +629,10 @@ class CondParser {
         const f = findField(this.ix, this.ts.slice(start, stop), (x) => isChoice(x) || isList(x));
         if (f && 'one' in f) fields = [{ f: f.one, next: stop }];
         else if (f && 'many' in f) this.ambiguous(start, this.ts.slice(start, stop), f.many);
-      } else if (t(s) !== 'ONEOF') fields = this.ownersOf(k, v, end).map((f) => ({ f, next: s + 1 }));
+      } else if (t(s) !== 'ONEOF') {
+        fields = this.ownersOf(k, v, end).map((f) => ({ f, next: s + 1 }));
+        if (fields.length) this.clash(k, v);
+      }
       if (!prep && fields.length > 1) { this.note('ambiguous-option', k, say(this.ts.slice(k, v)), `"${say(this.ts.slice(k, v))}" is an option of more than one field: ${fields.map((x) => `"${show(x.f)}"`).join(', ')}. Name the field.`, fields.map((x) => show(x.f))); continue; }
       for (const { f, next } of fields) for (const l of this.values(k, v, f)) {
         if (l.next !== v) continue;
@@ -594,10 +642,25 @@ class CondParser {
     }
     return out;
   }
+  /** the same words name a checkbox and an option of another field: nobody can tell which is meant */
+  private clash(k: number, v: number) {
+    const span = this.ts.slice(k, v);
+    const box = this.quiet(() => findField(this.ix, span, (x) => x.type === 'checkbox'));
+    if (!box || !('one' in box) || this.fatal) return;
+    const owners = this.quiet(() => this.ownersOf(k, v, v)).filter((f) => f.key !== box.one.key);
+    if (owners.length) this.fatal = { kind: 'ambiguous-option', text: say(span), message: `"${say(span)}" is the checkbox "${show(box.one)}" and also an option of "${show(owners[0])}". Say "${show(box.one)} is checked" or "${show(owners[0])} is …".`, choices: [show(box.one), show(owners[0])] };
+  }
   private fromValues(f: ReaderField, l: { vals: unknown[]; how: 'and' | 'or' | 'nor' }, neg: boolean, lead = ''): Cond {
     const none = lead === 'neither' || l.how === 'nor';
     if (isChoice(f)) { const c: Cond = l.vals.length === 1 ? { field: f.key, op: 'eq', value: l.vals[0] } : { field: f.key, op: 'in', value: l.vals }; return neg !== none ? not(c) : c; }
     const has: Cond[] = l.vals.map((value) => ({ field: f.key, op: 'has', value }));
+    if (lead.startsWith('atleast')) { // "at least two of A, B, C": every pair
+      const n = Number(lead.slice(7));
+      const sets = (from: number, need: number): Cond[][] => (need === 0 ? [[]] : has.slice(from).flatMap((h, i) => sets(from + i + 1, need - 1).map((r) => [h, ...r])));
+      const groups = n >= 1 && n <= has.length && has.length <= 5 ? sets(0, n) : [];
+      const c: Cond = !groups.length ? { and: [has[0], { not: has[0] }] } : groups.length === 1 ? (groups[0].length === 1 ? groups[0][0] : { and: groups[0] }) : { or: groups.map((g) => (g.length === 1 ? g[0] : { and: g })) };
+      return neg ? not(c) : c;
+    }
     const c: Cond = has.length === 1 ? has[0] : none || neg || l.how === 'or' || lead === 'either' ? { or: has } : { and: has };
     return neg !== none ? not(c) : c;
   }
@@ -625,6 +688,7 @@ class CondParser {
     const first = Math.min(end, this.bound(k));
     if (first === k) return out;
     const owners = this.ownersOf(k, first, end);
+    if (owners.length) this.clash(k, first);
     if (owners.length > 1) { this.note('ambiguous-option', k, say(this.ts.slice(k, first)), `"${say(this.ts.slice(k, first))}" is an option of more than one field: ${owners.map((f) => `"${show(f)}"`).join(', ')}. Name the field.`, owners.map(show)); return out; }
     for (const f of owners) for (const l of this.values(k, end, f)) out.push({ c: this.fromValues(f, l, neg), next: l.next });
     return out;
@@ -721,6 +785,10 @@ const EFFECT_WORDS = [
 class Reader {
   ix: Index;
   soft: Soft[] = [];
+  fatal: Problem | null = null;
+  /** the field the message is about ("About X. When it is ticked, …") */
+  topic?: ReaderField;
+  topicOf(text: string): ReaderField | null { const f = findField(this.ix, tokens(text, this.ix.words)); return f && 'one' in f ? f.one : null; }
   constructor(public fields: ReaderField[]) { this.ix = index(fields); }
 
   private targets(text: string, it: ReaderField[] | undefined, pos: number): ReaderField[] | null {
@@ -754,7 +822,7 @@ class Reader {
         // "otherwise disabled", "hidden otherwise": the field was named before
         if (it?.length && new RegExp(`^(?:${e.state})$`).test(tx)) return { effect: e.effect, targets: it };
       }
-      // a note: "student card number - hide", "record type: only show it"
+      // a note: "comment - hide", "priority: only show it"
       for (const e of EFFECT_WORDS) { const m = tx.match(new RegExp(`^(.+?) (?:${e.verb})(?: it)?$`)); const f = m && this.targets(m[1], it, pos); if (f) return { effect: e.effect, targets: f }; }
     }
     const only = text.match(/^(.+) only$/);
@@ -782,7 +850,9 @@ class Reader {
 
   cond(ts: Tok[]): { c: Cond | null; logic: Problem | null } {
     const p = new CondParser(this.ix, ts);
+    p.topic = this.topic;
     const c = p.parse();
+    if (p.fatal) this.fatal = p.fatal;
     if (!c) this.soft.push(...p.soft);
     return { c, logic: c ? null : p.logic };
   }
@@ -790,8 +860,10 @@ class Reader {
 
 // ---------- a sentence ----------
 const LEAD = /^(?:(?:please|hi|hey|hello|ok|okay|so|basically|just|well|quick one|i want to|i would like to|i need to|we need to|we want to|can you|could you|you should|i want this|i want that|i want|i need this|i need the following|i need that|i need|make sure that|make sure|what i need is that|what i need is|it should work so that)\b[\s,:]*)+/i;
-const TRAIL = /(?:[\s,]*\b(?:please|thanks|thank you|for me|thx)\b[\s,!.]*)+$/i;
+const TRAIL = /(?:[\s,]*\b(?:please|pls|plz|thanks|thank you|for me|thx)\b[\s,!.]*)+$/i;
 
+/** a sentence made only of these words says nothing about the form */
+const CHATTER = /^(?:(?:hi|hello|hey|there|team|all|everyone|dear|good|morning|afternoon|evening|hope|you|are|is|well|doing|fine|thanks|thank|a|lot|very|much|many|in|advance|cheers|regards|kind|best|quick|question|about|the|form|this|that|for|my|our|your|small|change|changes|request|please|i|we|need|want|would|like|help|with|so|far|be|great|following|here|one|two|three|things|thing|first|second|also|ok|okay|and|of|it|to|have|some|again|sorry|bother|just|could|can|me|us|out|on|appreciated|really|lovely|day|weekend|nice|see|below|as|discussed)\s*)+$/i;
 interface Ctx { cond?: Cond; targets?: ReaderField[]; clauses?: Clause[] }
 /** without "then" or a comma, what should happen has to start with an order: "if C hide X" */
 const ORDER = /^(?:show|display|reveal|hide|require|make|mark|lock|unlock|freeze|disable|enable|grey|gray|do|ask|need|only|please|set|keep)$/;
@@ -807,6 +879,8 @@ function sentence(reader: Reader, text: string, ctx: Ctx): Reading {
   let ts = tokens(s, reader.ix.words);
   if (!ts.length) return { rules: [], problems: [] };
   reader.soft = [];
+  reader.fatal = null;
+  if (/\b(?:no wait|i mean|i meant|scratch that|actually no|make that|correction|on second thought|or rather)\b/i.test(s)) return fail('not-understood', 'It looks as if you corrected yourself in the middle. Write only the final version, so that nothing of the first try is taken by mistake.');
   let logic: Problem | null = null;
   const cond = (x: Tok[]) => { const r = reader.cond(x); if (r.logic) logic = r.logic; return r.c; };
 
@@ -832,7 +906,7 @@ function sentence(reader: Reader, text: string, ctx: Ctx): Reading {
       return { rules, problems };
     }
   }
-  if (ts[0].t === 'for' && ts.length > 2) ts = [{ t: 'WHEN', w: 'for' }, ...ts.slice(1)]; // "For vaccinations, disable …"
+  if (ts[0].t === 'for' && ts.length > 2) ts = [{ t: 'WHEN', w: 'for' }, ...ts.slice(1)]; // "For critical ones, disable …"
   type Hit = { clauses: Clause[]; c: Cond; then?: { clauses: Clause[]; c: Cond } };
   let hit: Hit | null = null;
   const MARK = new Set(['WHEN', 'UNLESS', 'UNTIL', 'AFTER']);
@@ -910,6 +984,7 @@ function sentence(reader: Reader, text: string, ctx: Ctx): Reading {
     else if (question) return notRule();
     else if (clauses) return fail('no-condition', `I understood "${clauses.map((c) => `${c.effect} ${c.targets.map(show).join(', ')}`).join('; ')}", but not when. Add the condition, for example "… when <field> is <value>".`);
   }
+  if (reader.fatal) return { rules: [], problems: [reader.fatal] };
   if (!hit) {
     if (question) return notRule();
     if (logic) return { rules: [], problems: [logic] };
@@ -956,13 +1031,19 @@ export function readRequest(text: string, fields: ReaderField[]): Reading {
   // a full stop between digits is a decimal point, not the end of a sentence
   const hide = (m: string) => m.replace(/[.!?;\n]/g, (c) => String.fromCharCode(0xe000 + c.charCodeAt(0)));
   const back = (p: string) => p.replace(/[\ue000-\ue0ff]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xe000));
-  const parts = text.replace(/[“”]/g, '"').replace(/"[^"]*"/g, hide).replace(/(\d)\.(\d)/g, '$1\u0001$2').split(/(?:[.!?;]+(?:\s+|$)|\n+)/).map((p) => back(p.replace(/\u0001/g, '.')).trim()).filter(Boolean);
+  const parts = text.replace(/[“”]/g, '"').replace(/"[^"]*"/g, hide).replace(/\?\s+(then|so)\b/gi, ', then').replace(/(\d)\.(\d)/g, '$1\u0001$2').split(/(?:[.!?;]+(?:\s+|$)|\n+)/).map((p) => back(p.replace(/\u0001/g, '.')).trim()).filter(Boolean);
   for (const p of parts) {
+    if (CHATTER.test(p.replace(/[,:!]/g, ' ').replace(/\s+/g, ' ').trim())) continue; // "Hi team, hope you are well", "Thanks a lot"
+    const about = p.match(/^(?:look at|about|regarding|concerning|on|for)\s+(.+)$/i);
+    const topic = about && reader.topicOf(about[1]);
+    if (topic) { reader.topic = topic; continue; }
     const r = sentence(reader, p.replace(/^(?:and|also)\b[\s,]*/i, (m) => (/also/i.test(m) ? 'also ' : '')), ctx);
     for (const x of r.rules) if (!out.rules.some((y) => y.target === x.target && y.property === x.property && condToFeel(y.when, fields) === condToFeel(x.when, fields))) out.rules.push(x);
     out.problems.push(...r.problems);
   }
   if (!parts.length) out.problems.push({ kind: 'not-understood', text: '', message: 'Write what should happen to which field, and when.' });
+  if (parts.length && !out.rules.length && !out.problems.length) out.problems.push({ kind: 'not-a-rule', text: text.trim(), message: 'There is no rule in this. A rule says what happens to a field and when, for example "show the comment when priority is critical".' });
+  if (out.problems.length && out.rules.length) { out.partial = out.rules; out.rules = []; }
   return out;
 }
 
@@ -1089,17 +1170,21 @@ export function toParts(c: Cond): FlatPart[] | null {
   return groups.flatMap((g, gi) => g.map((p, i) => ({ ...p, join: i ? 'and' as const : gi ? 'or' as const : null })));
 }
 
+/** a label that can stand without quotes: plain words that mean nothing to the reader */
+const PLAIN = /^(?!.*\b(?:and|or|not|no|is|are|if|when|then|only|by|in|on|at|of|for|to|has|have|under|over|above|below|before|after|between|than|set|given|filled|empty|selected|checked|one|both|either|neither|nor|else|otherwise|unless|until|i|this|that|it|me|my|you|need|show|hide|make|still|already|up|down|off|true|false|yes|a|an|the|none|other|sure|more|less|most|least|all|any|some|with|without|from|as|be)\b)[a-z][a-z0-9 ]*$/i;
 /** The reading in words, to show before anything is written into the form. */
 export function describeRule(r: ReadRule, fields: ReaderField[]): string {
   const f = (k: string) => { const x = fields.find((y) => y.key === k); return x?.label || k; };
   const o = (k: string, v: unknown) => fields.find((y) => y.key === k)?.options?.find((x) => x.value === v)?.label ?? String(v);
   const WORD: Record<LeafOp, string> = { eq: 'is', in: 'is one of', gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', empty: 'is empty', filled: 'is filled in', on: 'is checked', off: 'is not checked', has: 'includes', past: 'is in the past', future: 'is in the future', before: 'is before', after: 'is after' };
-  const go = (c: Cond, top: boolean): string => {
-    if ('and' in c) { const s = c.and.map((x) => go(x, false)).join(' and '); return top ? s : `(${s})`; }
-    if ('or' in c) { const s = c.or.map((x) => go(x, false)).join(' or '); return top ? s : `(${s})`; }
-    if ('not' in c) return `not (${go(c.not, true)})`;
-    const v = c.op === 'before' || c.op === 'after' ? f(String(c.value)) : Array.isArray(c.value) ? c.value.map((x) => o(c.field, x)).join(', ') : c.value === undefined ? '' : o(c.field, c.value);
-    return `${f(r.target === c.field ? c.field : c.field)} ${WORD[c.op]} ${v}`.trim();
+  const NOT_WORD: Record<LeafOp, string> = { eq: 'is not', in: 'is none of', gt: 'is not more than', ge: 'is not at least', lt: 'is not less than', le: 'is not at most', empty: 'is filled in', filled: 'is empty', on: 'is not checked', off: 'is checked', has: 'does not include', past: 'is not in the past', future: 'is not in the future', before: 'is not before', after: 'is not after' };
+  const q = (label: string) => (PLAIN.test(label) ? label : `"${label}"`);
+  // "not" goes to the single tests, the way people say it: "Kind is not New", "Kind is none of New, Old"
+  const go = (c: Cond, top: boolean, neg = false): string => {
+    if ('not' in c) return go(c.not, top, !neg);
+    if ('and' in c || 'or' in c) { const and = 'and' in c !== neg; const s = ('and' in c ? c.and : c.or).map((x) => go(x, false, neg)).join(and ? ' and ' : ' or '); return top ? s : `(${s})`; }
+    const v = c.op === 'before' || c.op === 'after' ? q(f(String(c.value))) : Array.isArray(c.value) ? c.value.map((x) => q(o(c.field, x))).join(', ') : c.value === undefined ? '' : typeof c.value === 'number' ? String(c.value) : fields.find((y) => y.key === c.field)?.options ? q(o(c.field, c.value)) : `"${c.value}"`;
+    return `${q(f(c.field))} ${(neg ? NOT_WORD : WORD)[c.op]} ${v}`.trim();
   };
   const verb: Record<Effect, string> = { show: 'Show', hide: 'Hide', require: 'Require', optional: 'Make optional:', lock: 'Lock', unlock: 'Unlock', disable: 'Disable', enable: 'Enable' };
   return `${verb[r.effect]} "${f(r.target)}" ${r.effect === 'show' || r.effect === 'enable' || r.effect === 'unlock' || r.effect === 'optional' ? 'only when' : 'when'} ${go(r.said, true)}`;

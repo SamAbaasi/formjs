@@ -213,3 +213,30 @@ test('typing a rule: suggestions from the form, a question back, two rules from 
   await page.getByTestId('form-add').click();
   await expect(page.getByTestId('form-done').locator('li')).toHaveCount(2);
 });
+
+test('a conversation: go on, add it, undo, ask about the form', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
+    { type: 'select', key: 'kind', label: 'Kind of trip', values: [{ label: 'By plane', value: 'air' }, { label: 'By train', value: 'rail' }] },
+    { type: 'textfield', key: 'reason', label: 'Reason' }, { type: 'textfield', key: 'hotel', label: 'Hotel' }] }));
+  await page.getByTestId('ask-tab-ask').click();
+  const say = async (t: string) => { await page.getByTestId('ask-input').fill(t); await page.getByTestId('ask-input').press('Enter'); await expect(page.getByTestId('ask-send')).toBeVisible(); await expect(page.locator('.ask-turn:last-child .loading-mark')).toHaveCount(0); };
+  const last = page.locator('.ask-turn:last-child');
+  await say('show the reason when kind of trip is by plane');
+  await expect(last.getByTestId('ask-expression')).toHaveText('=kind != "air"');
+  await say('the same for the hotel');
+  await expect(last.getByTestId('ask-lead')).toContainText('Show "Hotel" only when');
+  await say('yes, add it');
+  await expect(last.getByTestId('ask-added')).toContainText('Added to trip.form');
+  await say('what rules are there?');
+  await expect(last.getByTestId('ask-say')).toContainText('1 rule');
+  // the same field again: it asks what to do with the rule that is there
+  await say('hide the hotel when the reason is empty');
+  await say('add it');
+  await last.getByRole('button', { name: 'Replace the old rule' }).click();
+  await expect(last.getByTestId('ask-added')).toContainText('2 changes');
+  await last.getByRole('button', { name: 'Undo' }).click();
+  await expect(last.getByTestId('ask-say')).toContainText('Taken back');
+  await page.getByTestId('ask-tab-form').click();
+  await expect(page.getByTestId('form-done').locator('li')).toHaveCount(1);
+});
