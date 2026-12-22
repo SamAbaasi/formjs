@@ -74,26 +74,44 @@ Send every Preact import to one physical copy, the relative ones included. With 
 
 ```js
 // vite.config.js
+import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
-const ROOT = fileURLToPath(new URL('./index.html', import.meta.url));
-const PANEL_PREACT = /^\.\.\/preact(\/(?:hooks|jsx-runtime|compat))?$/;
 
-const panelUsesRootPreact = {
-  name: 'panel-uses-root-preact',
-  enforce: 'pre',
-  resolveId(source, importer) {
-    if (!PANEL_PREACT.test(source) || !importer?.includes('@bpmn-io/properties-panel')) return null;
-    return this.resolve(source.replace(/^\.\.\/preact/, 'preact'), ROOT, { skipSelf: true });
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const PANEL_PREACT = /^(\.\.|@bpmn-io\/properties-panel)\/preact(\/(hooks|jsx-runtime|compat))?$/;
+
+const isPanelPreact = (id, importer = '') =>
+  PANEL_PREACT.test(id) && (!id.startsWith('..') || /@bpmn-io[\\/]properties-panel/.test(importer));
+const toRootPreact = (id) => id.replace(/^.*?\/preact/, 'preact');
+
+export default defineConfig({
+  plugins: [{
+    name: 'one-preact',
+    enforce: 'pre',
+    resolveId(id, importer) {
+      if (isPanelPreact(id, importer)) {
+        return this.resolve(toRootPreact(id), ROOT + 'index.html', { skipSelf: true });
+      }
+    }
+  }],
+  // the dev server pre-bundles dependencies with esbuild, so it needs the same rule
+  optimizeDeps: {
+    esbuildOptions: {
+      plugins: [{
+        name: 'one-preact',
+        setup(build) {
+          build.onResolve({ filter: PANEL_PREACT }, ({ path, importer, kind }) =>
+            isPanelPreact(path, importer)
+              ? build.resolve(toRootPreact(path), { kind, resolveDir: ROOT })
+              : undefined);
+        }
+      }]
+    }
   }
-};
-
-export default {
-  plugins: [panelUsesRootPreact],
-  resolve: { dedupe: ['preact', 'preact/hooks', 'preact/compat'] }
-  // Vite pre-bundles dependencies with esbuild: add the same rule as an esbuild plugin
-  // in optimizeDeps.esbuildOptions.plugins.
-};
+});
 ```
+
+Both parts are needed: the plugin covers the build, and the esbuild rule covers the dev server, which pre-bundles dependencies. In a test with Vite 7 and form-js 1.21.2, the plugin alone still crashed in dev. The regex also covers `@bpmn-io/properties-panel/preact`, the path `bpmn-js-properties-panel` uses, so both panels end up on one copy.
 
 Other reported fixes: three `resolve.alias` entries (`preact`, `@bpmn-io/properties-panel/preact`, `../preact`) that point at one folder (form-js-examples#13), or building the extension as a separate library and consuming the output (form-js#1104).
 

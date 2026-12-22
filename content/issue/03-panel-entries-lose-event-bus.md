@@ -45,7 +45,7 @@ related: [reference/properties-panel-providers, article/05-properties-panel-cont
 You import `FeelEntry`, `TextFieldEntry` or `NumberFieldEntry` from `@bpmn-io/properties-panel` and return them from your provider's `getGroups`. Then one of two things happens:
 
 - The panel crashes on select with `Cannot read properties of null (reading 'context')`, and `useError` is in the stack (form-js#1369).
-- The entry renders, but a click on the FEEL popup button throws `Cannot read properties of null (reading 'fire')`, because the entry's `eventBus` is `null`. A test run on 1.21.2 reproduced this.
+- The entry renders, but a click on the FEEL popup button throws `Cannot read properties of null (reading 'fire')`, because the entry's `eventBus` is `null`. The same error comes when you only select another field, because `FeelEntry` closes its popup when it goes away. Test runs on 1.21.2 reproduced both.
 
 The built-in entries next to yours work fine.
 
