@@ -57,6 +57,6 @@ export async function replyFa(q: string, form: FormContext | null, talk: Talk, o
   } else if (!asks) return say('اول فرمتان را باز کنید («Add a rule» همین بالا)، بعد بگویید کدام فیلد چه بشود و چه وقت. مثلاً: «توضیح را نشان بده وقتی وضعیت بسته باشد».');
   if (!topics) return say('جواب این را ندارم. من فقط Form.js، زبان FEEL و همین راهنما را می‌شناسم.');
   const a = await fromDocs(topics, null);
-  const none: Answer = { kind: 'unknown', why: 'صفحه‌ای دربارهٔ این پیدا نکردم. متن‌های راهنما به انگلیسی است؛ با کلمه‌های انگلیسی هم امتحان کنید.', more: 'more' in a ? a.more : [] };
-  return { a: a.kind === 'doc' ? a : none, talk, fa: true };
+  const none: Answer = { kind: 'unknown', why: 'صفحه‌ای دربارهٔ این پیدا نکردم. متن‌های راهنما به انگلیسی است؛ با کلمه‌های انگلیسی هم امتحان کنید.', more: [], ...(a.kind === 'unknown' ? { reports: a.reports } : {}) };
+  return { a: a.kind === 'unknown' ? none : a, talk, fa: true };
 }

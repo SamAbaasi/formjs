@@ -6,9 +6,12 @@
  */
 import { slugify } from '../markdown';
 
-export type SearchDoc = { id: string; title: string; kind: string; url: string; summary?: string; keywords?: string[] };
+export type SearchDoc = { id: string; title: string; kind: string; url: string; summary?: string; keywords?: string[]; /** what the reader sees, on an issue page */ symptom?: string; /** who has checked the page */ status?: string; /** the form-js issues the page is about */ reports?: number[] };
 export type Chunk = { id: string; doc: string; heading: string; text: string };
 export type Hit = { doc: SearchDoc; url: string; heading: string | null; snippet: string; score: number };
+
+/** The form-js issues that a page of the guide names as its sources. */
+export const reportsOf = (d: { sources?: { url?: string }[] }) => (d.sources || []).flatMap((s) => { const n = s.url?.match(/github\.com\/bpmn-io\/form-js\/issues\/(\d+)/)?.[1]; return n ? [Number(n)] : []; });
 
 export const KIND_LABEL: Record<string, string> = {
   lesson: 'Lesson', article: 'Article', reference: 'Reference', issue: 'Issue', component: 'Component',

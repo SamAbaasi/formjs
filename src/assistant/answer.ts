@@ -33,7 +33,21 @@ const queryTokens = (q: string) => {
 };
 
 export interface Passage { doc: SearchDoc; heading: string | null; score: number }
-export interface AnswerIndex { find: (question: string, limit?: number) => Passage[]; knows: (question: string) => number }
+export interface AnswerIndex {
+  find: (question: string, limit?: number) => Passage[];
+  /** The share of the question's own words that the site uses at all: low for a question about something else. */
+  knows: (question: string) => number;
+  /** From 0 to 1: how likely the first of these passages is about the question. */
+  sure: (question: string, found: Passage[]) => number;
+}
+/** Below this, the first page is one of several candidates, not the answer. */
+export const SURE = 0.25;
+/** Below this, no page is about it. */
+export const MAYBE = 0.05;
+/** of the sum behind `sure`: a constant, then the three measures */
+const WEIGHTS = [-9.78, 2.25, 1.75, 3.03];
+/** Words of nearly every report; they say nothing about what it is about. */
+const COMMON = new Set('bpmn io try trying like also have has had'.split(' '));
 
 const KIND: Record<string, number> = { issue: 1.05, lesson: 1.05, component: 1.1, reference: 1, guide: 0.7, article: 0.6, decision: 0.5, sample: 0.5, meta: 0.4 };
 /** "how do I …" wants a lesson, "it does not …" wants an issue, "what is …" wants the reference */
@@ -110,7 +124,27 @@ export function buildIndex(docs: SearchDoc[], chunks: Chunk[]): AnswerIndex {
     const total = own.reduce((n, w) => n + idf(w), 0);
     return own.length ? own.filter(seenOften).reduce((n, w) => n + idf(w), 0) / total : 0;
   };
-  return { find, knows };
+  const heads = new Map(docs.map((d) => [d.id, new Set(tokens([d.title, ...(d.keywords || []), d.symptom || '', d.summary || ''].join(' ')))]));
+  const measure = (question: string, found: Passage[]) => {
+    const own = [...new Set((question.match(/\S+/g) || []).filter((w) => !STOP.has(w.toLowerCase()) && !COMMON.has(w.toLowerCase())).flatMap(tokens))].filter((w) => !STOP.has(w));
+    const total = own.reduce((n, w) => n + idf(w), 0);
+    const head = heads.get(found[0].doc.id)!;
+    return {
+      /** the share of the question that the title, keywords and summary of the page talk about; a rare word counts more */
+      cover: total ? own.filter((w) => head.has(w)).reduce((n, w) => n + idf(w), 0) / total : 0,
+      /** how far the first page is ahead of the second */
+      lead: found[1] ? found[0].score / found[1].score : 2,
+      /** a long question collects more points by chance */
+      score: found[0].score / Math.sqrt(own.length || 1)
+    };
+  };
+  // The weights come from questions of this guide and real form-js reports; tests/unit/assistant.pick.test.ts keeps the result.
+  const sure = (question: string, found: Passage[]) => {
+    if (!found.length) return 0;
+    const m = measure(question, found);
+    return 1 / (1 + Math.exp(-(WEIGHTS[0] + WEIGHTS[1] * m.cover + WEIGHTS[2] * Math.log(m.lead) + WEIGHTS[3] * Math.log(m.score))));
+  };
+  return { find, knows, sure };
 }
 
 /** The part of a document (Markdown) that answers: the section under `heading`, or the start; short enough for a chat bubble. */

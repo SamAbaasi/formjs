@@ -36,6 +36,12 @@
 .ask-md ul,.ask-md ol{padding-left:18px;margin:0 0 8px}
 .ask-more{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .ask-more .linkish{text-align:left;font-size:13px}
+.ask-more:first-child{margin:0 0 14px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
+.ask-report{font-size:13px}
+.ask-report .small{white-space:nowrap}
+.ask-maybe{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.ask-maybe .linkish{display:block;text-align:start;font-size:14px;font-weight:600}
+.ask-maybe .small{display:block;margin-top:2px}
 .ask-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
 .ask-form textarea{flex:1;min-width:0;resize:none;field-sizing:content;min-height:calc(2lh + 16px);max-height:38vh;font:14px/1.4 var(--sans);padding:7px 10px;border:1px solid #D9D4C8;border-radius:9px;background:#fff;color:var(--ink)}
 .ask-form textarea:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:0}

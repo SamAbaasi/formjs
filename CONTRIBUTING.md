@@ -118,6 +118,15 @@ Good to know:
 - **The links in the list go to redirect.github.com** on purpose. A normal link would leave a note in the other project each time.
 - **Stop it:** close the issue with the list. Open it again to go on.
 
+## The form-js issues that Ask knows
+
+When the guide has no page about a problem, Ask looks in the titles of the form-js issues and shows the ones that fit, with the version in which the problem was fixed. The list is `public/form-js-issues.json`: number, title, state and version, nothing else.
+
+- **It is new with every publish.** `.github/workflows/deploy.yml` runs `node scripts/community/form-js-issues.mjs` before the build, and publishes every Monday also without a change. The file in the repository is only the reserve for a day without an answer from GitHub; run the script now and then and commit the file.
+- **The version** comes from the form-js changelog. An issue that the changelog does not name is shown as "closed", because closed does not always mean fixed.
+- **A page is better than a title.** Name the issue as a source (`url`) of your page, and Ask goes to the page instead.
+- **It has stopped?** See the 60 days in the part above: **Actions > Deploy > Enable workflow**.
+
 ## Add another maintainer
 
 Only the owner of the repository can do this, and it should happen while the owner is still around.

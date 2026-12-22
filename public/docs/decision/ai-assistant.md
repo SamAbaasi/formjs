@@ -35,7 +35,13 @@ related: [decision/not-in-v1, decision/docs-for-agents, agents, reference/feel-e
 
 **Ask** is the round button at the bottom right of every page (and in the top bar). It has two parts, and both run in the reader's browser without a model.
 
-**Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule with the keys and option values of the form at hand, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page. It says so when it does not know.
+**Ask a question.** A sentence such as "require the phone when priority is high" becomes a FEEL rule with the keys and option values of the form at hand, a pasted expression is checked and repaired, and any other question is answered from these docs with a link to the page.
+
+**It says how sure it is.** Three measures decide: how much of the question the title, keywords and summary of the page talk about, how far that page is ahead of the next one, and how well its text fits. When they are high, Ask quotes the page. When they are not, it says "I am not sure" and lists up to three pages, each with one line. When no page fits, it says that.
+
+**It knows what was reported to form-js.** You can paste the text of a problem. Ask compares it with the titles of all issues in the [form-js project](https://github.com/bpmn-io/form-js/issues) and shows up to three that fit, with a link and "fixed in 2.2.2", "added in 2.3.0", "closed" or "still open". The version comes from the form-js changelog. The list is a file on this site, read again from GitHub at least every week, so your question still stays in the browser. If a page here is about the same report, Ask goes to the page.
+
+We asked it the first lines of 134 real reports, without their titles. These reports were not used to set the weights. Before this change Ask answered 78 of them with a page about something else; now it does that 9 times, and for 88 of the 134 it finds the right page or the report itself. For a problem nobody has reported yet, it mostly says that it has no page.
 
 **It is a conversation.** The next message can go on from the last rule: "also when …", "but only if …", "the same for the comment", "make it required instead", "no, by train", "undo". With an opened form, "add it" puts the rule in, and Ask answers questions about that form: "what rules are there?", "when is the reason hidden?". Like the reader below, this is a list of known ways to go on (`src/assistant/talk.ts`), not a model.
 

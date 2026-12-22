@@ -25,6 +25,7 @@ const openCheck = async (page: Page, form: object = FORM) => {
   await expect(page.getByTestId('check-live').getByLabel('Name')).toBeVisible();
 };
 const picture = async (page: Page) => {
+  await expect(page.getByTestId('check-page')).toBeVisible();
   await layoutInvariants(page);
   const axe = await new AxeBuilder({ page }).include('[data-testid=check-page]').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);

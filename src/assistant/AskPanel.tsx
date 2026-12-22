@@ -12,6 +12,7 @@ import type { CheckStart } from './askCheck';
 import { addRules, openedForm, showInCheck, undoLast } from './work';
 import { rulesIn, type OpenForm } from './formFile';
 import type { AnswerRule } from './roundTrip';
+import type { Report } from './reports';
 import type { Talk } from './talk';
 import { TEXT } from './persian';
 import { looksLikeRule } from './rules';
@@ -144,6 +145,16 @@ function Pages({ title, list, go }: { title: string; list: PageLink[]; go: (to: 
   return <div className="ask-more"><span className="small">{title}</span>{list.map((l) => <button key={l.url} type="button" className="linkish" onClick={() => go(l.url)}>{l.title}</button>)}</div>;
 }
 
+/** Issues of the form-js project. Their titles were written by other people: shown as text, never as Markdown. */
+function Reported({ list, T }: { list?: Report[]; T: (typeof TEXT)['en'] }) {
+  if (!list?.length) return null;
+  return (
+    <div className="ask-more" data-testid="ask-reports"><span className="small">{T.reported}</span>
+      {list.map((r) => <span key={r.number} className="ask-report"><a href={r.url} target="_blank" rel="noreferrer"><bdi>{r.title}</bdi></a> <span className="small">{r.version ? <>{r.feature ? T.since : T.fixed} <bdi>{r.version}</bdi></> : T[r.state]}</span></span>)}
+    </div>
+  );
+}
+
 const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleCard })));
 /** Is this rule in the form now? It may have been added, or taken back, since the answer was given. */
 const inForm = (form: OpenForm, r: AnswerRule) => rulesIn(form).some((x) => x.field.at === r.target && x.key === r.key && x.expression === r.expression);
@@ -209,18 +220,31 @@ function AnswerView({ a, fa, q, go, again, toForm, seeForm, seeCheck, last }: Vi
         <div className="ask-md" onClick={routeLinks(go)} dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} />
         {a.unchecked && <p className="ask-note">{T.unchecked}</p>}
         <Pages title={T.also} list={a.more} go={go} />
+        <Reported list={a.reports} T={T} />
+      </div>
+    );
+  }
+  const prompt = `${q}\n\nAnswer for bpmn-io Form.js 2.3. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
+  if (a.kind === 'maybe') {
+    return (
+      <div className="ask-a" {...own} data-testid="ask-maybe">
+        {a.reports[0]?.close && <Reported list={a.reports} T={T} />}
+        <p>{T.maybe}</p>
+        <ul className="ask-maybe">{a.pages.map((l) => <li key={l.url} dir="ltr" lang="en"><button type="button" className="linkish" onClick={() => go(l.url)}>{l.title}</button>{l.about && <span className="small">{l.about}</span>}</li>)}</ul>
+        {!a.reports[0]?.close && <Reported list={a.reports} T={T} />}
+        <div className="ask-actions"><Copy label={T.prompt} text={prompt} /></div>
       </div>
     );
   }
   const f = formAtHand();
   const example = startersFor('/feel', f)[0];
   const ruleTrouble = looksLikeRule(q);
-  const prompt = `${q}\n\nAnswer for bpmn-io Form.js 2.3. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
   return (
     <div className="ask-a" {...own} data-testid="ask-unknown">
       <p>{a.why}</p>
       {ruleTrouble && !fa && <p className="small">{T.attempt} <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
       <Pages title={T.closest} list={a.more} go={go} />
+      <Reported list={a.reports} T={T} />
       <div className="ask-actions">{(ruleTrouble || fa) && toForm && <button type="button" className="btn" onClick={() => seeForm(q)} data-testid="ask-own">{T.own}</button>}<Copy label={T.prompt} text={(ruleTrouble || fa) && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
     </div>
   );

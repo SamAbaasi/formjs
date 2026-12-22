@@ -2,7 +2,8 @@
  * One question in, one checked answer out. Three skills, tried in this order:
  *  1. a FEEL expression is linted and repaired;
  *  2. a sentence such as "show X when Y is Z" becomes a FEEL rule for the form at hand;
- *  3. anything else is looked up in this site's docs.
+ *  3. anything else is looked up in this site's docs, and in the titles of the form-js issues. When it is not
+ *     sure of one page it shows a few.
  * It is not a language model: it does not make up text, and it says when it does not know.
  */
 import { BASE } from '../router';
@@ -12,6 +13,8 @@ import { validateFeel } from '../formjs/tools';
 import { loadSearchData } from '../search/searchData';
 import type { SearchDoc } from '../search/searchIndex';
 import { buildIndex, excerpt, type AnswerIndex } from './answer';
+import { pick } from './pick';
+import { loadReports, type Report } from './reports';
 import type { FormContext } from './bridge';
 import { aboutForm, askedField, plain, smallTalk } from './about';
 import { answerCheck, askToOpen, checkTopic, wantsCheck, type CheckStart } from './askCheck';
@@ -23,19 +26,21 @@ import { clean, follow, orderOf, type Pick, type Talk } from './talk';
 import { isPersian } from './persian';
 import { bare, looksLikeRule, repairFeel, sentenceToRule, type RuleAnswer } from './rules';
 
-export interface Link { title: string; url: string; kind: string }
+export interface Link { title: string; url: string; kind: string; /** what the page is about, in a line */ about?: string }
 /** `next`: more rules from the same message; `lead`: how it follows from what was said before */
 export interface ShownRule { kind: 'rule'; rule: RuleAnswer; form: string | null; rows: { given: string; result: string }[]; next?: ShownRule[]; lead?: string; /** the rule in one full sentence */ say?: string }
 export type Answer =
   | ShownRule
   | { kind: 'check'; expression: string; problems: { level: 'error' | 'warning'; message: string }[]; fixed: string | null }
-  | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[]; /** a page from a reader that nobody has checked yet */ unchecked?: boolean }
+  | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[]; /** a page from a reader that nobody has checked yet */ unchecked?: boolean; /** the same problem in the form-js project */ reports: Report[] }
+  /** not sure which of these it is */
+  | { kind: 'maybe'; pages: Link[]; reports: Report[] }
   | { kind: 'choose'; message: string; picks: Pick[] }
   | { kind: 'say'; md: string; /** the check of the opened form shows more */ check?: CheckStart }
   /** a rule that gives a value or options, checked on the opened form */
   | { kind: 'card'; card: AnswerRule; say: string }
   | { kind: 'added'; did: string[]; form: string; steps: number }
-  | { kind: 'unknown'; why: string; more: Link[] };
+  | { kind: 'unknown'; why: string; more: Link[]; reports?: Report[] };
 /** What to do with the opened form; the panel does it. */
 export type Action = { kind: 'add'; existing?: 'both' | 'replace' } | { kind: 'undo' };
 /** An answer, and what the next message may refer to. */
@@ -128,6 +133,7 @@ function showRule(rule: RuleAnswer, form: FormContext | null): ShownRule {
 let index: Promise<AnswerIndex> | null = null;
 const loadIndex = () => (index ??= loadSearchData().then((d) => buildIndex(d.docs, d.chunks)).catch((e) => { index = null; throw e; }));
 const link = (d: SearchDoc): Link => ({ title: d.title, url: d.url, kind: d.kind });
+const firstSentence = (t: string) => { const text = t.replace(/`/g, ''); const s = text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text; return s.length > 140 ? s.slice(0, 140).replace(/\s+\S*$/, '') + '…' : s; };
 
 const QUESTION = /^(how|what|why|which|who|where|when|can|could|does|do|is|are|should)\b.*\?\s*$/i;
 
@@ -195,12 +201,12 @@ const VALUE_ORDER = /^(?:please |can you |could you )?(?:set|copy|fill|join|comb
 export const ask = async (question: string, form: FormContext | null): Promise<Answer> => (await reply(question, form)).a as Answer;
 
 export async function fromDocs(q: string, ruleFailed: Answer | null): Promise<Answer> {
-  const idx = await loadIndex();
-  const hits = idx.find(q, 4);
-  const more = hits.slice(0, 3).map((h) => link(h.doc));
-  if (ruleFailed && ruleFailed.kind === 'unknown') return { ...ruleFailed, more };
-  if (!hits.length || idx.knows(q) < KNOWN) return { kind: 'unknown', why: 'I have no page about that. I only know Form.js, FEEL and this guide.', more: [] };
-  const top = hits[0];
+  const [idx, known] = await Promise.all([loadIndex(), loadReports()]);
+  const { how, pages, reports } = pick(q, idx, known);
+  if (ruleFailed && ruleFailed.kind === 'unknown') return { ...ruleFailed, more: pages.map((p) => link(p.doc)) };
+  if (how === 'none') return { kind: 'unknown', why: reports.length ? 'I have no page about that.' : 'I have no page about that. I only know Form.js, FEEL and this guide.', more: [], reports };
+  if (how === 'maybe') return { kind: 'maybe', pages: pages.map((p) => ({ ...link(p.doc), about: firstSentence(p.doc.symptom || p.doc.summary || '') })), reports };
+  const top = pages[0];
   let part = { title: top.heading, md: top.doc.summary || '' };
   if (top.doc.kind !== 'component') {
     try {
@@ -208,6 +214,5 @@ export async function fromDocs(q: string, ruleFailed: Answer | null): Promise<An
       if (r.ok) part = excerpt(await r.text(), top.heading, top.doc.kind);
     } catch { /* the summary is still an answer */ }
   }
-  return { kind: 'doc', page: link(top.doc), heading: part.title, md: part.md || top.doc.summary || '', more: more.slice(1), ...((top.doc as { status?: string }).status === 'community-reported' ? { unchecked: true } : {}) };
+  return { kind: 'doc', page: link(top.doc), heading: part.title, md: part.md || top.doc.summary || '', more: pages.slice(1).map((p) => link(p.doc)), reports, ...(top.doc.status === 'community-reported' ? { unchecked: true } : {}) };
 }
-export const KNOWN = 0.6;

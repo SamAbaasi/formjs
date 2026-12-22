@@ -8,7 +8,7 @@ part: 2
 tracks: [component]
 minutes: 12
 summary: "A renderer is a Preact component: form-js passes it field, value, disabled, readonly, errors and domId, and it reports a new value with onChange({ value }). Label, Description and Errors come from the viewer. The FormField wrapper adds the field to the change and turns onChange into a no-op while the field is locked."
-keywords: [renderer, Preact, htm, props, field, value, disabled, readonly, errors, domId, onChange, onBlur, onFocus, Label, Description, Errors, FormField, emptyValue, React, rating, build lab]
+keywords: [write a custom component, custom component, renderer, Preact, htm, props, field, value, disabled, readonly, errors, domId, onChange, onBlur, onFocus, Label, Description, Errors, FormField, emptyValue, React, rating, build lab]
 sources:
   - type: article
     ref: "A2 Building your first custom field (four layers)"

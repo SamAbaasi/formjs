@@ -1,8 +1,11 @@
 # Publishes the site to GitHub Pages (https://samabaasi.github.io/formjs/) after the tests pass.
+# Every Monday it does the same without a change, so Ask knows the new issues of form-js.
 name: Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '41 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +30,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Before "npm ci", so no package of other people runs beside the token. It only reads public issues;
+      # without an answer the list in the repository is used.
+      - name: Titles of the form-js issues (for Ask)
+        run: node scripts/community/form-js-issues.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm ci
       - run: npm run build
         env:
