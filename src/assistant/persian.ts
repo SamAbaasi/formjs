@@ -1,0 +1,20 @@
+/** What the panel needs to know about Persian before the Persian reader is loaded. */
+const QUOTED = /"[^"\n]*"|«[^»\n]*»|“[^”\n]*”/g;
+/** Persian words outside quotes decide, so an English sentence about a Persian label stays English. */
+export const isPersian = (text: string) => /[\u0600-\u06ff]/.test(text.replace(QUOTED, ' '));
+
+/** The words around an answer. */
+export const TEXT = {
+  en: {
+    put: 'Put this on', of: 'of', read: 'I read:', negative: ' Hide is negative logic: the rule is true when the field must be hidden.',
+    when: 'When', field: 'The field', gets: 'The field gets', feel: 'Try it on the FEEL page', toForm: 'Put it in my form', added: 'Added to', see: 'Try it and download the form', undo: 'Undo', undoSay: 'undo',
+    changes: (n: number) => (n === 1 ? 'That is one change so far.' : `That is ${n} changes so far.`),
+    attempt: 'Try:', closest: 'Closest pages:', also: 'Also:', own: 'Ask your own ChatGPT or Claude, and check it here', copy: 'Copy', prompt: 'Copy as a prompt for your own AI', docs: ''
+  },
+  fa: {
+    put: 'این را بگذار روی', of: 'از', read: 'این‌طور فهمیدم:', negative: ' در Hide منطق برعکس است: وقتی نتیجه true باشد، فیلد مخفی می‌شود.',
+    when: 'وقتی', field: 'فیلد', gets: 'مقدار فیلد', feel: 'امتحان در صفحهٔ FEEL', toForm: 'بگذار در فرم من', added: 'اضافه شد به', see: 'امتحان کن و فرم را بگیر', undo: 'برگردان', undoSay: 'برگردان',
+    changes: (n: number) => `تا الان ${n.toLocaleString('fa-IR')} تغییر.`,
+    attempt: 'مثلاً:', closest: 'نزدیک‌ترین صفحه‌ها:', also: 'همچنین:', own: 'از ChatGPT یا Claude خودت بپرس و جواب را اینجا بسنج', copy: 'کپی', prompt: 'کپی به شکل متن آماده برای هوش مصنوعی خودت', docs: 'متن‌های راهنما به انگلیسی است. این بخش به سؤالت نزدیک‌تر است:'
+  }
+};

@@ -3,12 +3,11 @@
  * answer checked and tried on the opened form. This page sends nothing; the reader carries the text.
  */
 import { useMemo, useState, type ReactNode } from 'react';
-import { fieldAt, nameOf, type OpenForm } from './formFile';
-import { applyRule, makePrompt, readAnswer, type AnswerRule } from './roundTrip';
+import type { OpenForm } from './formFile';
+import { makePrompt, readAnswer, type AnswerRule } from './roundTrip';
+import { RuleCard } from './RuleCard';
 import { Copy } from './Copy';
 
-const NAMES: Record<string, string> = { hide: 'Hide', readonly: 'Read only', required: 'Required', disabled: 'Disabled', options: 'Options', value: 'Value' };
-const STATUS = { ok: 'Can be added', check: 'Look at the note first', stop: 'Cannot be added' };
 // kept while the site is open: the reader is away in another tab in between
 let kept = { question: '', answer: '' };
 
@@ -22,14 +21,11 @@ export default function OwnAssistant({ form, ask, onAdd, live }: {
 }) {
   const [question, setQuestion] = useState(ask || kept.question);
   const [answer, setAnswer] = useState(kept.answer);
-  const [trying, setTrying] = useState('');
   const type = (q: string) => { kept = { ...kept, question: q }; setQuestion(q); };
-  const paste = (a: string) => { kept = { ...kept, answer: a }; setAnswer(a); setTrying(''); };
+  const paste = (a: string) => { kept = { ...kept, answer: a }; setAnswer(a); };
   const prompt = useMemo(() => makePrompt(form, question), [form, question]);
   const result = useMemo(() => (answer.trim() ? readAnswer(answer, form) : null), [answer, form]);
   const idOf = (r: AnswerRule) => `${r.target}|${r.key}`;
-  const nameFor = (r: AnswerRule) => { const f = fieldAt(form, r.target); return f ? nameOf(form, f) : r.name; };
-  const isIn = (r: AnswerRule) => r.existing === r.expression;
 
   return (
     <div className="own" data-testid="own">
@@ -55,24 +51,7 @@ export default function OwnAssistant({ form, ask, onAdd, live }: {
         <div className="own-result" data-testid="own-result" aria-live="polite">
           {result.messages.map((m, i) => <p key={i} className="ask-note">{m}</p>)}
           {result.rules.map((r) => (
-            <section key={idOf(r)} className={`own-rule ${r.status}`} data-testid="own-rule" aria-label={`${NAMES[r.property]} on ${r.label || r.name}`}>
-              <p className="own-head"><b>{NAMES[r.property]}</b> on {nameFor(r)} <span className="own-status">{isIn(r) ? 'In your form' : STATUS[r.status]}</span></p>
-              <code>{r.expression}</code>
-              {r.why && <p className="small">The assistant says: {r.why}</p>}
-              {(isIn(r) ? [] : r.problems).map((p, i) => <p key={i} className={`fr-problem ${p.level}`}>{p.message}</p>)}
-              {r.existing && !isIn(r) && <p className="small">It replaces: <code className="own-old">{r.existing}</code></p>}
-              {r.rows.length > 0 && r.status !== 'stop' && !isIn(r) && (
-                <table className="ask-table"><thead><tr><th>When</th><th>The field</th></tr></thead>
-                  <tbody>{r.rows.slice(0, 8).map((row, i) => <tr key={i}><td>{row.given}</td><td>{row.result}</td></tr>)}</tbody></table>
-              )}
-              {r.status !== 'stop' && !isIn(r) && (
-                <div className="ask-actions">
-                  <button type="button" className="btn primary" onClick={() => onAdd(applyRule(form, r), `${NAMES[r.property]} on ${nameFor(r)}, from your assistant`)} data-testid="own-add">Add it</button>
-                  <button type="button" className="btn" aria-expanded={trying === idOf(r)} onClick={() => setTrying(trying === idOf(r) ? '' : idOf(r))} data-testid="own-try">{trying === idOf(r) ? 'Close the form' : 'Try it in the form'}</button>
-                </div>
-              )}
-              {trying === idOf(r) && r.status !== 'stop' && live(applyRule(form, r), r)}
-            </section>
+            <RuleCard key={idOf(r)} form={form} rule={r} onAdd={onAdd} live={live} by="from your assistant" />
           ))}
           {result.loose.map((e) => <pre key={e} className="ask-code"><code>{e}</code></pre>)}
           {result.repair && <div className="own-repair"><p>Something has to be corrected. Send this back to your assistant and paste its new answer above.</p><Copy label="Copy the correction" text={result.repair} /></div>}

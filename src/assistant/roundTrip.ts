@@ -19,7 +19,7 @@ import { evaluateFeel, feelString, hides, stripEquals, toBoolean } from '../form
 
 // ---------- the properties a rule can be written to ----------
 
-export type PropertyId = 'hide' | 'readonly' | 'required' | 'disabled' | 'options' | 'value';
+export type PropertyId = 'hide' | 'readonly' | 'required' | 'disabled' | 'options' | 'value' | 'keep' | 'latest';
 
 interface Property { id: PropertyId; key: string; effect: Effect | null; extension: boolean; says: string; on: string; off: string; doc: string }
 
@@ -29,7 +29,9 @@ export const PROPERTIES: Property[] = [
   { id: 'required', key: 'requiredExpression', effect: 'require', extension: true, says: 'true = the field must be filled in', on: 'required', off: 'optional', doc: 'reference/evaluator-required' },
   { id: 'disabled', key: 'disabledExpression', effect: 'disable', extension: true, says: 'true = the field is disabled and not submitted', on: 'disabled', off: 'enabled', doc: 'reference/evaluator-disabled' },
   { id: 'options', key: 'valuesExpression', effect: 'offer', extension: false, says: 'a list of {label: "…", value: "…"} for a select, radio, checklist or taglist', on: '', off: '', doc: 'reference/schema-keys' },
-  { id: 'value', key: 'feelExpression', effect: null, extension: true, says: 'the computed value of the field', on: '', off: '', doc: 'reference/evaluator-binding' }
+  { id: 'value', key: 'feelExpression', effect: null, extension: true, says: 'the computed value of the field', on: '', off: '', doc: 'reference/evaluator-binding' },
+  { id: 'keep', key: 'persistentExpression', effect: null, extension: true, says: 'true = the value is kept while the field is hidden', on: 'keeps its value', off: 'is emptied when hidden', doc: 'reference/evaluator-persistent' },
+  { id: 'latest', key: 'showLatestValueExpression', effect: null, extension: true, says: 'true = the field shows the newest value from the record', on: 'shows the latest value', off: 'shows its own value', doc: 'reference/evaluator-show-latest-value' }
 ];
 
 /** What assistants call the properties. "show" is not one: it is turned into hide. */
@@ -40,7 +42,8 @@ const PROPERTY_WORDS: Record<string, PropertyId | 'show'> = {
   required: 'required', requiredexpression: 'required', require: 'required', mandatory: 'required', validaterequired: 'required',
   disabled: 'disabled', disabledexpression: 'disabled', disable: 'disabled',
   options: 'options', valuesexpression: 'options', values: 'options', offer: 'options',
-  value: 'value', binding: 'value', feelexpression: 'value', computed: 'value', expression: 'value'
+  value: 'value', binding: 'value', feelexpression: 'value', computed: 'value', expression: 'value',
+  keep: 'keep', persistent: 'keep', persistentexpression: 'keep', latest: 'latest', showlatestvalue: 'latest', showlatestvalueexpression: 'latest'
 };
 
 const propertyOf = (id: PropertyId) => PROPERTIES.find((p) => p.id === id)!;
@@ -358,7 +361,7 @@ function looseFeel(text: string): string[] {
   return found;
 }
 
-const RULE_KEYS = ['conditional.hide', 'readonly', 'readonlyExpression', 'disabledExpression', 'requiredExpression', 'valuesExpression', 'feelExpression'];
+const RULE_KEYS = ['conditional.hide', 'readonly', 'readonlyExpression', 'disabledExpression', 'requiredExpression', 'valuesExpression', 'feelExpression', 'persistentExpression', 'showLatestValueExpression'];
 const readKey = (c: any, key: string) => { const v = key.split('.').reduce((o: any, k) => (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined), c); return typeof v === 'string' && v.trim().startsWith('=') ? v.trim() : null; };
 
 /** A whole form in the answer: only the rules that differ from the open form are taken, matched by key or id. */
@@ -400,6 +403,9 @@ function findTarget(form: OpenForm, said: string): { field: FormField } | { why:
   const close = form.fields.filter((f) => f.key && f.key.length > 3 && near(t.toLowerCase(), f.key.toLowerCase()));
   return { why: `"${show(t, 40)}" is not a field of this form.${close.length ? ` Did you mean ${close.slice(0, 2).map((f) => f.key).join(' or ')}?` : ''}` };
 }
+
+/** One rule for a field that is known already (its place in the form), checked like a rule of an answer. */
+export const checkRule = (form: OpenForm, at: string, property: PropertyId, expression: string) => makeRule(form, { target: null, at, property, expression, why: '', from: 'expression' });
 
 function makeRule(form: OpenForm, raw: Raw): AnswerRule | { skip: string } {
   // the field

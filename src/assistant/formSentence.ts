@@ -115,8 +115,8 @@ export function ruleToDraft(form: OpenForm, rule: ReadRule): Draft | { why: stri
   return 'missing' in done ? { why: done.missing } : draft;
 }
 
-export function readSentences(form: OpenForm, text: string): Sentences {
-  const r = readRequest(text, wordsOf(form).fields);
+export function readSentences(form: OpenForm, text: string, reader = readRequest): Sentences {
+  const r = reader(text, wordsOf(form).fields);
   const out: Sentences = { drafts: [], problems: r.problems.map((p: Problem) => ({ message: sayProblem(p.message), text: p.text, choices: p.choices || [] })) };
   for (const rule of r.rules) {
     const d = ruleToDraft(form, rule);

@@ -35,6 +35,12 @@ export function addRules(rules: ReadRule[], existing?: 'both' | 'replace'): Adde
   kept = { ...kept, steps: [...kept.steps, ...steps] };
   return { ok: true, did: steps.map((s) => s.did), form: form.name, steps: kept.steps.length };
 }
+/** One more step: a form that was made and checked elsewhere. */
+export function addStep(form: OpenForm, did: string): number {
+  if (!kept) return 0;
+  kept = { ...kept, steps: [...kept.steps, { form, did }] };
+  return kept.steps.length;
+}
 export function undoLast(): string | null {
   const last = kept?.steps.at(-1);
   if (!kept || !last) return null;

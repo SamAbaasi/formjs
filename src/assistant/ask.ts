@@ -16,7 +16,9 @@ import { aboutForm, plain, smallTalk } from './about';
 import type { OpenForm } from './formFile';
 import { sayProblem, withChoice, wordsOf } from './formSentence';
 import { condToFeel, describeRule, leavesOf, readRequest, type ReadRule, type ReaderField } from './ruleReader';
-import { follow, type Pick, type Talk } from './talk';
+import type { AnswerRule } from './roundTrip';
+import { clean, follow, orderOf, type Pick, type Talk } from './talk';
+import { isPersian } from './persian';
 import { bare, looksLikeRule, repairFeel, sentenceToRule, type RuleAnswer } from './rules';
 
 export interface Link { title: string; url: string; kind: string }
@@ -28,12 +30,14 @@ export type Answer =
   | { kind: 'doc'; page: Link; heading: string | null; md: string; more: Link[] }
   | { kind: 'choose'; message: string; picks: Pick[] }
   | { kind: 'say'; md: string }
+  /** a rule that gives a value or options, checked on the opened form */
+  | { kind: 'card'; card: AnswerRule; say: string }
   | { kind: 'added'; did: string[]; form: string; steps: number }
   | { kind: 'unknown'; why: string; more: Link[] };
 /** What to do with the opened form; the panel does it. */
 export type Action = { kind: 'add'; existing?: 'both' | 'replace' } | { kind: 'undo' };
 /** An answer, and what the next message may refer to. */
-export interface Said { a: Answer | Action; talk?: Talk }
+export interface Said { a: Answer | Action; talk?: Talk; /** in Persian */ fa?: true }
 
 const CODE = /^\s*=|==|&&|\|\||\bnot\s+in\s*\(|list contains\(|\bsatisfies\b|\.includes\(|^\s*if\b.+\bthen\b.+\belse\b/i;
 /** Is this text an expression to check (and not a sentence)? */
@@ -49,14 +53,14 @@ export function checkFeel(text: string, fields: PlaygroundField[]): Answer {
 }
 
 const MULTI = ['checklist', 'taglist'];
-const readerField = (f: PlaygroundField): ReaderField => ({
+export const readerField = (f: PlaygroundField): ReaderField => ({
   key: f.key, label: f.label, subtype: f.subtype,
   type: MULTI.includes(f.type) ? f.type : f.options?.length ? 'select' : f.type === 'datetime' && f.subtype === 'time' ? 'textfield' : f.type,
   options: f.options?.map((value, i) => ({ value, label: f.optionLabels?.[i] ?? String(value) }))
 });
 const USE = { hide: 'hide', required: 'required', readonly: 'readonly', disabled: 'disabled' } as const;
 
-const showRules = (rules: ReadRule[], fields: ReaderField[], form: FormContext, notes: string[] = [], lead?: string): ShownRule => {
+export const showRules = (rules: ReadRule[], fields: ReaderField[], form: FormContext, notes: string[] = [], lead?: string): ShownRule => {
   const [first, ...next] = rules.map((r) => ({
     ...showRule({ use: USE[r.property], target: r.target, body: condToFeel(r.when, fields, r.target).replace(/^not\((.*)\)$/s, (_, inner) => `not(${bare(inner)})`), read: [describeRule(r, fields)], notes, fields: form.fields, parts: [], negate: false }, form),
     say: describeRule(r, fields)
@@ -126,12 +130,20 @@ const link = (d: SearchDoc): Link => ({ title: d.title, url: d.url, kind: d.kind
 const QUESTION = /^(how|what|why|which|who|where|when|can|could|does|do|is|are|should)\b.*\?\s*$/i;
 
 /** One message of a conversation. `talk` is what the answer before it left behind. */
-export async function reply(question: string, form: FormContext | null, talk: Talk = { rules: [] }, opened: OpenForm | null = null): Promise<Said> {
+export async function reply(question: string, form: FormContext | null, talk: Talk = { rules: [] }, opened: OpenForm | null = null, wasPersian = false): Promise<Said> {
   const q = question.trim();
+  if (isPersian(q) || (wasPersian && !looksLikeFeel(q))) {
+    const said = await (await import('./replyFa')).replyFa(q, form, talk, opened);
+    if (said) return said;
+  }
   if (looksLikeFeel(q)) return { a: checkFeel(q, form?.fields || []), talk };
   const small = smallTalk(q);
   if (small) return { a: { kind: 'say', md: small }, talk };
   const asks = QUESTION.test(q);
+  if (talk.value) {
+    const order = orderOf(clean(q));
+    if (order) return { a: order, talk };
+  }
   if (form?.fields.length) {
     const fields = opened ? wordsOf(opened).fields : form.fields.map(readerField);
     // the form may have changed since: rules about fields that are gone are forgotten
@@ -145,6 +157,10 @@ export async function reply(question: string, form: FormContext | null, talk: Ta
   const about = aboutForm(q, opened);
   if (about) return { a: { kind: 'say', md: about }, talk };
   let ruleFailed: Said | null = null;
+  if (form?.fields.length && !asks) {
+    const value = await replyValue(q, form, opened);
+    if (value) return value;
+  }
   if (looksLikeRule(q) || (form?.fields.length && !asks && readRequest(q, opened ? wordsOf(opened).fields : form.fields.map(readerField)).rules.length)) {
     const r = readRule(q, form, opened, talk.rules);
     if (r.a.kind !== 'unknown') return r;
@@ -152,9 +168,29 @@ export async function reply(question: string, form: FormContext | null, talk: Ta
   }
   return { a: await fromDocs(q, ruleFailed?.a as Answer | null), talk };
 }
+
+/** "set the total to price times quantity", "offer only A and B in X when …" */
+async function replyValue(q: string, form: FormContext, opened: OpenForm | null): Promise<Said | null> {
+  const fields = opened ? wordsOf(opened).fields : form.fields.map(readerField);
+  if (readRequest(q, fields).rules.length) return null;
+  const { onForm, readValue } = await import('./valueRule');
+  const v = readValue(q, fields);
+  if (!v) return null;
+  if ('problem' in v) return VALUE_ORDER.test(q) ? { a: { kind: 'unknown', why: v.problem.message, more: [] }, talk: { rules: [] } } : null;
+  if (opened) {
+    const on = onForm(opened, v.rule);
+    if ('why' in on) return { a: { kind: 'unknown', why: on.why, more: [] }, talk: { rules: [] } };
+    return { a: { kind: 'card', card: on.card, say: on.say }, talk: { rules: [], value: { at: on.card.target, property: on.card.property, expression: on.card.expression, say: on.say } } };
+  }
+  const { rule } = v;
+  if (rule.key === 'feelExpression') return { a: { ...showRule({ use: 'binding', target: rule.target, body: rule.feel, read: [rule.said], notes: [], fields: form.fields, parts: [], negate: false }, form), say: rule.said }, talk: { rules: [] } };
+  return { a: { kind: 'say', md: `${plain(rule.said)}.\n\nPut this on \`${rule.key}\` of \`${rule.target}\`:\n\n\`\`\`\n=${rule.feel}\n\`\`\`` }, talk: { rules: [] } };
+}
+const VALUE_ORDER = /^(?:please |can you |could you )?(?:set|copy|fill|join|combine|calculate|compute|offer|limit|keep|show the latest)\b/i;
+
 export const ask = async (question: string, form: FormContext | null): Promise<Answer> => (await reply(question, form)).a as Answer;
 
-async function fromDocs(q: string, ruleFailed: Answer | null): Promise<Answer> {
+export async function fromDocs(q: string, ruleFailed: Answer | null): Promise<Answer> {
   const idx = await loadIndex();
   const hits = idx.find(q, 4);
   const more = hits.slice(0, 3).map((h) => link(h.doc));

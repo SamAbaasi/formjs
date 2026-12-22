@@ -3,10 +3,12 @@
  * It changes the rule that was read before; a request that stands on its own is left to the reader.
  * There is no model behind it: a short list of ways to go on, and the reader for everything inside them.
  */
+import type { PropertyId } from './roundTrip';
 import { NO_VALUE, describeRule, leavesOf, readRequest, type Cond, type Effect, type Leaf, type Problem, type Property, type ReadRule, type ReaderField, type Reading } from './ruleReader';
 
 export interface Open { sentence: string; text: string; choices: string[] }
-export interface Talk { /** the rules of the last answer */ rules: ReadRule[]; /** a question that is still open */ open?: Open }
+export interface Talk { /** the rules of the last answer */ rules: ReadRule[]; /** a question that is still open */ open?: Open;
+  /** a rule that gives a value or options, on a field of the opened form */ value?: { at: string; property: PropertyId; expression: string; say: string } }
 export interface Pick { label: string; /** the message this choice stands for */ say: string }
 export type Follow =
   | { kind: 'rules'; rules: ReadRule[]; note: string }
@@ -37,6 +39,15 @@ export const clean = (s: string) => s.replace(/[“”]/g, '"').replace(/[‘’
 const OPENING = /^(?:(?:ok|okay|well|hm+|oh|ah|so|now|then|please|great|good|nice|cool|thanks|thank you|right|alright)\b[ ,.!]*)+/i;
 const NO = /^(?:no|nope|nah|wait|sorry|oops|actually|hold on|not quite|wrong)\b[ ,.!-]*/i;
 
+/** "add it", "replace the old rule", "undo": what to do with the last rule. */
+export function orderOf(full: string, text = full.replace(OPENING, '').trim() || full): { kind: 'add'; existing?: 'both' | 'replace' } | { kind: 'undo' } | null {
+  if (/^(?:yes,? )?(?:add (?:it|them) and )?(?:keep both|keep the old (?:one|rule)|both(?: rules)?)$/i.test(full)) return { kind: 'add', existing: 'both' };
+  if (/^(?:yes,? )?(?:add (?:it|them) and )?replace (?:it|the old (?:one|rule))$/i.test(full)) return { kind: 'add', existing: 'replace' };
+  if (/^(?:yes|yep|yeah|ok|okay|sure|perfect|great)?[ ,]*(?:(?:please )?(?:do|add|use|apply|take|keep|save|insert) (?:it|that|this|them|both|the rule|the rules)|put (?:it|that|them) (?:in|on|into)\b.*|go ahead|looks (?:good|right|fine)|that'?s (?:it|right|correct|good))(?: (?:to|in|on) (?:my|the|this) form)?(?: please)?$/i.test(full) || /^(?:yes|yep|yeah|perfect|correct|exactly)(?:,? please)?$/i.test(full)) return { kind: 'add' };
+  if (/^(?:no[, ]+)?(?:undo|take (?:it|that) back|(?:remove|delete|drop|forget|cancel|discard|scrap) (?:it|that|this|them|the last (?:one|rule)|the rule)|never ?mind|cancel)$/i.test(text)) return { kind: 'undo' };
+  return null;
+}
+
 export function follow(message: string, talk: Talk, fields: ReaderField[]): Follow {
   const full = clean(message);
   if (!full) return null;
@@ -45,10 +56,8 @@ export function follow(message: string, talk: Talk, fields: ReaderField[]): Foll
   if (!talk.rules.length) return null;
   let text = full.replace(OPENING, '').trim() || full;
 
-  if (/^(?:yes,? )?(?:add (?:it|them) and )?(?:keep both|keep the old (?:one|rule)|both(?: rules)?)$/i.test(full)) return { kind: 'add', existing: 'both' };
-  if (/^(?:yes,? )?(?:add (?:it|them) and )?replace (?:it|the old (?:one|rule))$/i.test(full)) return { kind: 'add', existing: 'replace' };
-  if (/^(?:yes|yep|yeah|ok|okay|sure|perfect|great)?[ ,]*(?:(?:please )?(?:do|add|use|apply|take|keep|save|insert) (?:it|that|this|them|both|the rule|the rules)|put (?:it|that|them) (?:in|on|into)\b.*|go ahead|looks (?:good|right|fine)|that'?s (?:it|right|correct|good))(?: (?:to|in|on) (?:my|the|this) form)?(?: please)?$/i.test(full) || /^(?:yes|yep|yeah|perfect|correct|exactly)(?:,? please)?$/i.test(full)) return { kind: 'add' };
-  if (/^(?:no[, ]+)?(?:undo|take (?:it|that) back|(?:remove|delete|drop|forget|cancel|discard|scrap) (?:it|that|this|them|the last (?:one|rule)|the rule)|never ?mind|cancel)$/i.test(text)) return { kind: 'undo' };
+  const order = orderOf(full, text);
+  if (order) return order;
 
   // a whole request of its own is not a follow-up
   const alone = readRequest(text, fields);

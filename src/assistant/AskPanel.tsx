@@ -2,14 +2,17 @@
  * "Ask": a panel at the right edge that stays open while the reader works (it does not block
  * the page). Everything runs here; no question leaves the browser.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter } from '../router';
 import { renderMarkdown, routeLinks } from '../markdown';
 import { USES, buildPrompt } from '../feel/playground';
 import { reply, type Answer, type Link as PageLink, type Said } from './ask';
 import { plain } from './about';
-import { addRules, openedForm, undoLast } from './work';
+import { addRules, addStep, openedForm, undoLast } from './work';
+import { rulesIn, type OpenForm } from './formFile';
+import type { AnswerRule } from './roundTrip';
 import type { Talk } from './talk';
+import { TEXT } from './persian';
 import { looksLikeRule } from './rules';
 import { formAtHand, sendToPlayground } from './bridge';
 import { startersFor } from './hints';
@@ -18,7 +21,7 @@ import { Copy } from './Copy';
 import FormRules from './FormRules';
 import './ask.css';
 
-type Turn = { q: string; a: Answer | null; /** what the next message may refer to */ talk?: Talk };
+type Turn = { q: string; a: Answer | null; /** what the next message may refer to */ talk?: Talk; fa?: true };
 // kept while the site is open, so moving between pages does not lose the conversation
 let history: Turn[] = [];
 let lastTab: 'ask' | 'form' = 'ask';
@@ -62,8 +65,8 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
     setTurns((t) => [...t, { q: question, a: null }]);
     const before = turns.at(-1)?.talk || { rules: [] };
     let r: Said;
-    try { r = await reply(question, from, before, openedForm()); } catch { r = { a: { kind: 'unknown', why: 'The docs could not be loaded. Check the connection and ask again.', more: [] }, talk: before }; }
-    const next = act(r, before);
+    try { r = await reply(question, from, before, openedForm(), turns.at(-1)?.fa); } catch { r = { a: { kind: 'unknown', why: 'The docs could not be loaded. Check the connection and ask again.', more: [] }, talk: before }; }
+    const next = await act(r, before);
     setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, ...next } : x)));
     setBusy(false);
     input.current?.focus();
@@ -94,13 +97,13 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
         )}
         {turns.map((t, i) => (
           <div className="ask-turn" key={i}>
-            <p className="ask-q">{t.q}</p>
-            {t.a ? <AnswerView a={t.a} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
+            <p className="ask-q" dir="auto">{t.q}</p>
+            {t.a ? <AnswerView a={t.a} fa={t.fa} q={t.q} go={go} again={send} toForm={openedForm() ? (say) => { setSentence(say); show('form'); } : undefined} seeForm={(question) => { setOwn(question); show('form'); }} last={i === turns.length - 1} /> : <p className="ask-a small" role="status"><span className="loading-mark" aria-hidden="true" /> Looking…</p>}
           </div>
         ))}
       </div>
       <form className="ask-form" onSubmit={(e) => { e.preventDefault(); send(q); }}>
-        <textarea ref={input} rows={2} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Your question" placeholder="Require a phone when priority is high…" data-testid="ask-input"
+        <textarea ref={input} rows={2} dir="auto" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Your question" placeholder="Require a phone when priority is high…" data-testid="ask-input"
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(q); } }} />
         <Mic text={q} onText={setQ} />
         <button type="submit" className="btn primary" disabled={!q.trim() || busy} data-testid="ask-send">Ask</button>
@@ -109,14 +112,25 @@ export default function AskPanel({ onClose, start }: { onClose: () => void; star
   );
 }
 
+type Turned = { a: Answer; talk?: Talk; fa?: true };
 /** "Add it" and "undo" change the opened form; every other answer is shown as it is. */
-function act({ a, talk }: Said, before: Talk): { a: Answer; talk?: Talk } {
+async function act({ a, talk, fa }: Said, before: Talk): Promise<Turned> {
+  if (fa) return (await import('./actFa')).actFa({ a, talk }, before);
   if (a.kind === 'undo') {
     const did = undoLast();
     if (did) return { a: { kind: 'say', md: `Taken back: ${plain(did)}` }, talk };
     return { a: { kind: 'say', md: before.rules.length ? 'Forgotten. Tell me the next rule.' : 'There is nothing to take back.' }, talk: { rules: [] } };
   }
   if (a.kind !== 'add') return { a, talk };
+  if (before.value) {
+    const form = openedForm();
+    const v = before.value;
+    const { applyRule, checkRule } = await import('./roundTrip');
+    const card = form && checkRule(form, v.at, v.property, v.expression);
+    if (!form || !card || 'skip' in card || card.status === 'stop') return { a: { kind: 'say', md: form ? 'This rule does not fit the form any more. Say it again.' : 'Open your form first. Then I can put the rule in it, and you can download it.' }, talk };
+    if (card.existing === card.expression) return { a: { kind: 'say', md: 'This rule is in your form already.' }, talk };
+    return { a: { kind: 'added', did: [v.say], form: form.name, steps: addStep(applyRule(form, card), v.say) }, talk };
+  }
   const done = addRules(before.rules, a.existing);
   if (done.ok) return { a: { kind: 'added', did: done.did, form: done.form, steps: done.steps }, talk };
   if ('why' in done) return { a: { kind: 'say', md: plain(done.why) }, talk };
@@ -128,20 +142,30 @@ function Pages({ title, list, go }: { title: string; list: PageLink[]; go: (to: 
   return <div className="ask-more"><span className="small">{title}</span>{list.map((l) => <button key={l.url} type="button" className="linkish" onClick={() => go(l.url)}>{l.title}</button>)}</div>;
 }
 
-interface ViewProps { a: Answer; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; /** with a question: to be asked of the reader's own assistant */ seeForm: (question?: string) => void; last?: boolean }
-function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
-  if (a.kind === 'say') return <div className="ask-a" data-testid="ask-say"><div className="ask-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} /></div>;
+const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleCard })));
+/** Is this rule in the form now? It may have been added, or taken back, since the answer was given. */
+const inForm = (form: OpenForm, r: AnswerRule) => rulesIn(form).some((x) => x.field.at === r.target && x.key === r.key && x.expression === r.expression);
+
+interface ViewProps { a: Answer; fa?: true; q: string; go: (to: string) => void; again: (q: string) => void; toForm?: (sentence: string) => void; /** with a question: to be asked of the reader's own assistant */ seeForm: (question?: string) => void; last?: boolean }
+function AnswerView({ a, fa, q, go, again, toForm, seeForm, last }: ViewProps) {
+  const T = TEXT[fa ? 'fa' : 'en'];
+  const own = fa ? { dir: 'rtl' as const, lang: 'fa' } : {};
+  if (a.kind === 'say') return <div className="ask-a" {...own} data-testid="ask-say"><div className="ask-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} /></div>;
+  if (a.kind === 'card') {
+    const form = openedForm();
+    return <div className="ask-a" data-testid="ask-card"><p>I read: <b>{a.say}</b></p>{form && <Suspense fallback={null}><RuleCard form={form} rule={a.card.existing !== a.card.expression && inForm(form, a.card) ? { ...a.card, existing: a.card.expression } : a.card} onAdd={() => again('add it')} /></Suspense>}</div>;
+  }
   if (a.kind === 'choose') {
     return (
-      <div className="ask-a" data-testid="ask-choose"><p>{a.message}</p>
-        <div className="ask-actions">{a.picks.map((p) => <button key={p.say} type="button" className="btn" disabled={!last} onClick={() => again(p.say)}>{p.label}</button>)}</div>
+      <div className="ask-a" {...own} data-testid="ask-choose"><p>{a.message}</p>
+        <div className="ask-actions">{a.picks.map((p) => <button key={p.say} type="button" className="btn" disabled={!last} onClick={() => again(p.say)} dir="auto">{p.label}</button>)}</div>
       </div>
     );
   }
   if (a.kind === 'added') {
     return (
-      <div className="ask-a" data-testid="ask-added"><p><b>Added to {a.form}.</b> {a.did.join('. ')}. {a.steps === 1 ? 'That is one change so far.' : `That is ${a.steps} changes so far.`}</p>
-        <div className="ask-actions"><button type="button" className="btn primary" onClick={() => seeForm()} data-testid="ask-see-form">Try it and download the form</button><button type="button" className="btn" disabled={!last} onClick={() => again('undo')}>Undo</button></div>
+      <div className="ask-a" {...own} data-testid="ask-added"><p><b>{T.added} <bdi>{a.form}</bdi>.</b> {a.did.join('. ')}. {T.changes(a.steps)}</p>
+        <div className="ask-actions"><button type="button" className="btn primary" onClick={() => seeForm()} data-testid="ask-see-form">{T.see}</button><button type="button" className="btn" disabled={!last} onClick={() => again(T.undoSay)}>{T.undo}</button></div>
       </div>
     );
   }
@@ -150,15 +174,15 @@ function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
     const label = USES.find((u) => u.id === rule.use)!.label;
     const open = () => { sendToPlayground({ body: rule.body, use: rule.use, target: rule.target, fields: rule.fields }); go('/feel'); };
     return (
-      <div className="ask-a" data-testid="ask-rule">
+      <div className="ask-a" {...own} data-testid="ask-rule">
         {a.lead && <p data-testid="ask-lead">{a.lead} <b>{a.say}</b></p>}
-        <p>Put this on <b>{label}</b>{rule.target ? <> of <code>{rule.target}</code></> : null}:</p>
-        <pre className="ask-code"><code data-testid="ask-expression">={rule.body}</code></pre>
-        <p className="small">I read: {rule.read.join(' ')}.{rule.use === 'hide' && ' Hide is negative logic: the rule is true when the field must be hidden.'}</p>
-        <table className="ask-table"><thead><tr><th>When</th><th>The field {rule.use === 'binding' ? 'gets' : ''}</th></tr></thead><tbody>{a.rows.map((r) => <tr key={r.given}><td>{r.given}</td><td>{r.result}</td></tr>)}</tbody></table>
+        <p>{T.put} <b>{label}</b>{rule.target ? <> {T.of} <code dir="ltr">{rule.target}</code></> : null}:</p>
+        <pre className="ask-code" dir="ltr"><code data-testid="ask-expression">={rule.body}</code></pre>
+        <p className="small">{T.read} {rule.read.join(' ')}.{rule.use === 'hide' && T.negative}</p>
+        <table className="ask-table"><thead><tr><th>{T.when}</th><th>{rule.use === 'binding' ? T.gets : T.field}</th></tr></thead><tbody>{a.rows.map((r) => <tr key={r.given}><td><bdi>{r.given}</bdi></td><td>{r.result}</td></tr>)}</tbody></table>
         {rule.notes.map((n) => <p key={n} className="ask-note">{n}</p>)}
-        <div className="ask-actions"><Copy text={'=' + rule.body} /><button type="button" className="btn" onClick={open} data-testid="ask-open-feel">Try it on the FEEL page</button>{toForm && <button type="button" className="btn" onClick={() => toForm([a, ...(a.next || [])].map((r) => r.say || q).join('. '))} data-testid="ask-to-form">Put it in my form</button>}</div>
-        {a.next?.map((n, i) => <AnswerView key={i} a={n} q={q} go={go} again={again} seeForm={seeForm} />)}
+        <div className="ask-actions"><Copy label={T.copy} text={'=' + rule.body} /><button type="button" className="btn" onClick={open} data-testid="ask-open-feel">{T.feel}</button>{toForm && <button type="button" className="btn" onClick={() => toForm([a, ...(a.next || [])].map((r) => r.say || q).join('. '))} data-testid="ask-to-form">{T.toForm}</button>}</div>
+        {a.next?.map((n, i) => <AnswerView key={i} a={n} fa={fa} q={q} go={go} again={again} seeForm={seeForm} />)}
       </div>
     );
   }
@@ -179,9 +203,10 @@ function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
   if (a.kind === 'doc') {
     return (
       <div className="ask-a" data-testid="ask-doc">
+        {fa && <p {...own}>{T.docs}</p>}
         <p className="ask-from"><button type="button" className="linkish" onClick={() => go(a.page.url)} data-testid="ask-page">{a.page.title}</button>{a.heading ? <span className="small"> › {a.heading}</span> : null}</p>
         <div className="ask-md" onClick={routeLinks(go)} dangerouslySetInnerHTML={{ __html: renderMarkdown(a.md) }} />
-        <Pages title="Also:" list={a.more} go={go} />
+        <Pages title={T.also} list={a.more} go={go} />
       </div>
     );
   }
@@ -190,11 +215,11 @@ function AnswerView({ a, q, go, again, toForm, seeForm, last }: ViewProps) {
   const ruleTrouble = looksLikeRule(q);
   const prompt = `${q}\n\nAnswer for bpmn-io Form.js 2.3. Docs written for agents: https://samabaasi.github.io/formjs/llms.txt`;
   return (
-    <div className="ask-a" data-testid="ask-unknown">
+    <div className="ask-a" {...own} data-testid="ask-unknown">
       <p>{a.why}</p>
-      {ruleTrouble && <p className="small">Try: <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
-      <Pages title="Closest pages:" list={a.more} go={go} />
-      <div className="ask-actions">{ruleTrouble && toForm && <button type="button" className="btn" onClick={() => seeForm(q)} data-testid="ask-own">Ask your own ChatGPT or Claude, and check it here</button>}<Copy label="Copy as a prompt for your own AI" text={ruleTrouble && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
+      {ruleTrouble && !fa && <p className="small">{T.attempt} <button type="button" className="linkish" onClick={() => again(example)}>{example}</button></p>}
+      <Pages title={T.closest} list={a.more} go={go} />
+      <div className="ask-actions">{(ruleTrouble || fa) && toForm && <button type="button" className="btn" onClick={() => seeForm(q)} data-testid="ask-own">{T.own}</button>}<Copy label={T.prompt} text={(ruleTrouble || fa) && f ? buildPrompt({ fields: f.fields, use: 'hide', sentence: q }) : prompt} /></div>
     </div>
   );
 }

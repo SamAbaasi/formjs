@@ -45,3 +45,33 @@ describe('a conversation in Ask', () => {
     expect((await say('are you an AI?')).md).toContain('not a language model');
   });
 });
+
+describe('values and options', () => {
+  it('reads a value for the opened form, and adds nothing by itself', async () => {
+    const a = await say('set reason to "none" when needs a visa is checked');
+    expect([a.kind, a.card.property, a.card.key, a.card.expression, a.card.status]).toEqual(['card', 'value', 'feelExpression', '=if visa = true then "none" else null', 'ok']);
+    expect(await say('set reason to "none" when needs a visa is checked', 'yes, add it')).toEqual({ kind: 'add' });
+  });
+  it('offers only some options', async () => {
+    const a = await say('offer only By train in kind of trip when needs a visa is checked');
+    expect(a.card.property).toBe('options');
+    expect(a.card.expression).toBe('=if visa = true then [{label: "By train", value: "rail"}] else [{label: "By plane", value: "air"}, {label: "By train", value: "rail"}]');
+  });
+  it('says what is wrong instead of guessing', async () => {
+    const a = await say('set number of days to "many" when needs a visa is checked');
+    expect(a.kind).toBe('unknown');
+  });
+  it('a condition stays a condition', async () => {
+    expect((await say('lock the hotel name when needs a visa is checked')).kind).not.toBe('card');
+  });
+});
+
+describe('in Persian', () => {
+  it('answers in Persian, with the same rule', async () => {
+    const r = await reply('«Reason» را اجباری کن وقتی «Needs a visa» تیک خورده باشد', ctx, undefined, form);
+    const a = r.a as any;
+    expect(r.fa).toBe(true);
+    expect([a.kind, a.rule.use, a.rule.target, a.rule.body]).toEqual(['rule', 'required', 'reason', 'visa = true']);
+    expect(a.rows.map((x: any) => x.result)).toContain('اجباری است');
+  });
+});

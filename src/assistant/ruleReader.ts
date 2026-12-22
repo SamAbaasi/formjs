@@ -81,6 +81,8 @@ const MAX_PHRASE = 5;
 /** words a typo is corrected to (only words that are not part of the form itself) */
 const KEYWORDS = ['appear', 'disappear', 'there', 'each', 'among', 'written', 'typed', 'named', 'answered', 'must', 'without', 'when', 'whenever', 'unless', 'otherwise', 'show', 'hide', 'hidden', 'visible', 'display', 'required', 'require', 'mandatory', 'optional', 'disable', 'disabled', 'enable', 'enabled', 'locked', 'editable', 'checked', 'ticked', 'unchecked', 'selected', 'chosen', 'empty', 'blank', 'filled', 'between', 'includes', 'contains', 'either', 'neither', 'greater', 'equals', 'least', 'before', 'after', 'field', 'make', 'only', 'than', 'more', 'less', 'that', 'then', 'with', 'from', 'both', 'should', 'must', 'does', 'have', 'been', 'into', 'each', 'some', 'someone', 'user', 'please', 'thanks', 'want', 'need', 'also', 'case', 'soon', 'long', 'over', 'above', 'under', 'below', 'most', 'none', 'cannot', 'edited', 'changed', 'read', 'grey', 'gray', 'becomes', 'appears', 'disappears', 'value', 'past', 'future', 'today', 'still', 'come', 'earlier', 'later', 'higher', 'lower', 'smaller', 'bigger', 'exactly', 'different', 'anything', 'something', 'other', 'provided', 'given', 'missing', 'range', 'outside', 'picks', 'selects', 'chooses', 'ticks', 'changes', 'switched', 'reaches', 'drops', 'falls', 'rises', 'exceeds', 'cleared', 'entered', 'box', 'checkbox', 'not', 'the', 'and', 'for', 'are', 'was', 'has', 'any', 'one', 'out', 'too', 'well', 'just', 'can', 'you', 'could', 'would', 'like', 'this', 'what', 'sure', 'basically', 'hello', 'thank', 'following', 'gets', 'goes', 'comes', 'lies', 'equal', 'left', 'fills', 'enters', 'adds', 'somebody', 'checks', 'unchecks', 'empties', 'unticked', 'switch', 'made', 'needed', 'necessary', 'visible', 'shown', 'displayed', 'reveal', 'lock', 'freeze', 'unlock', 'greyed', 'grayed', 'up', 'down', 'off', 'yes', 'true', 'false', 'now', 'them', 'they', 'people', 'answer', 'in', 'is', 'if', 'it', 'to', 'of', 'on', 'or', 'as', 'at', 'be', 'by', 'do', 'no', 'so', 'we', 'i', 'a', 'an', 'me', 'my', 'ok', 'hi', 'set', 'nor', 'how'];
 const KEYSET = new Set(KEYWORDS);
+/** everyday words that are one letter away from a keyword */
+const COMMON = new Set(['same', 'form', 'word', 'work', 'done', 'time', 'date', 'name', 'home', 'more', 'most', 'make', 'take', 'like', 'line', 'list', 'last', 'late', 'here', 'there', 'where', 'were', 'want', 'went', 'what', 'whom', 'shop', 'ship', 'side', 'wide', 'ride', 'hire', 'hike', 'note', 'vote', 'none', 'nine', 'fine', 'file', 'fill', 'full', 'fall', 'call', 'cell', 'sell', 'tell', 'well', 'will', 'wall', 'mail', 'main', 'gain', 'paid', 'said', 'sale', 'safe', 'save', 'gave', 'give', 'live', 'love', 'move', 'over', 'even', 'ever', 'every', 'never', 'order', 'older', 'other', 'under', 'after', 'later', 'total', 'check', 'chose', 'those', 'these', 'three', 'their', 'check', 'cheque', 'filed', 'field', 'filed', 'fixed', 'mixed', 'limit', 'right', 'night', 'might', 'light', 'eight', 'sight', 'still', 'small', 'shall', 'shell', 'score', 'store', 'state', 'stage', 'start', 'smart', 'short', 'sheet', 'shown', 'whole', 'while', 'white', 'write', 'wrote']);
 
 const stem = (w: string): string => { if (KEYSET.has(w)) return w; const s = w.replace(/['’]s$/, '').replace(/['’]/g, ''); return s.length > 3 ? s.replace(/ies$/, 'y').replace(/sses$/, 'ss').replace(/([^s])s$/, '$1') : s; };
 
@@ -149,7 +151,8 @@ function tokens(text: string, formWords?: Set<string>): Tok[] {
         const near = [...KEYSET].filter((k) => k.length >= 4 && Math.abs(k.length - w.length) <= 1 && k[0] === w[0] && distance(k, w) === 1);
         const form = [...formWords].some((f) => sameWord(f, stem(w)) || (w.length >= 4 && (f.startsWith(w) || f.startsWith(stem(w)))));
         const pickOne = near.length > 1 && near.filter((k) => k.length === w.length).length === 1 ? near.filter((k) => k.length === w.length) : near;
-        if (pickOne.length === 1 && !form) w = pickOne[0];
+        // a short word is a real word more often than a slip: only the commonest slips are put right ("wen", "shwo", "hied")
+        if (pickOne.length === 1 && !form && (w.length >= 5 || ['when', 'show', 'hide'].includes(pickOne[0])) && !COMMON.has(w)) w = pickOne[0];
       }
       words.push({ t: w, w });
     }
@@ -1212,7 +1215,8 @@ export function toParts(c: Cond): FlatPart[] | null {
 /** a label that can stand without quotes: plain words that mean nothing to the reader */
 const PLAIN = /^(?!.*\b(?:and|or|not|no|is|are|if|when|then|only|by|in|on|at|of|for|to|has|have|under|over|above|below|before|after|between|than|set|given|filled|empty|selected|checked|one|both|either|neither|nor|else|otherwise|unless|until|i|this|that|it|me|my|you|need|show|hide|make|still|already|up|down|off|true|false|yes|a|an|the|none|other|sure|more|less|most|least|all|any|some|with|without|from|as|be)\b)[a-z][a-z0-9 ]*$/i;
 /** The reading in words, to show before anything is written into the form. */
-export function describeRule(r: ReadRule, fields: ReaderField[]): string {
+/** A condition in words that readRequest reads again as the same condition. */
+export function describeCond(cond: Cond, fields: ReaderField[]): string {
   const f = (k: string) => { const x = fields.find((y) => y.key === k); return x?.label || k; };
   const o = (k: string, v: unknown) => fields.find((y) => y.key === k)?.options?.find((x) => x.value === v)?.label ?? String(v);
   const WORD: Record<LeafOp, string> = { eq: 'is', in: 'is one of', gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', empty: 'is empty', filled: 'is filled in', on: 'is checked', off: 'is not checked', has: 'includes', past: 'is in the past', future: 'is in the future', before: 'is before', after: 'is after' };
@@ -1230,7 +1234,363 @@ export function describeRule(r: ReadRule, fields: ReaderField[]): string {
     }
     return `${q(f(c.field))} ${(neg ? NOT_WORD : WORD)[c.op]} ${v}`.trim();
   };
+  return go(cond, true);
+}
+export function describeRule(r: ReadRule, fields: ReaderField[]): string {
+  const f = (k: string) => { const x = fields.find((y) => y.key === k); return x?.label || k; };
+  const go = (c: Cond, _top: boolean) => describeCond(c, fields);
   const verb: Record<Effect, string> = { show: 'Show', hide: 'Hide', require: 'Require', optional: 'Make', lock: 'Lock', unlock: 'Unlock', disable: 'Disable', enable: 'Enable' };
   const only = r.effect === 'show' || r.effect === 'enable' || r.effect === 'unlock' || r.effect === 'optional';
   return `${verb[r.effect]} "${f(r.target)}"${r.effect === 'optional' ? ' optional' : ''} ${only ? 'only when' : 'when'} ${go(r.said, true)}`;
+}
+
+// ---------- values and options ----------
+
+/** the key of the form field the rule goes into (the names Form.js and the Form Logics extension read) */
+export type ValueKey = 'feelExpression' | 'valuesExpression' | 'persistentExpression' | 'showLatestValueExpression';
+export type ValueKind = 'copy' | 'fixed' | 'math' | 'today' | 'join' | 'cases' | 'keep' | 'latest' | 'offer';
+export interface ValueRule {
+  target: string;
+  key: ValueKey;
+  kind: ValueKind;
+  /** FEEL without the leading "=" */
+  feel: string;
+  /** the fields (keys) and data names the rule reads */
+  reads: string[];
+  /** the condition, when there is one ("cases" has several: they are in `feel` only) */
+  when?: Cond;
+  /** "offer": the option values that stay */
+  options?: unknown[];
+  /** the rule in words; readValueRule / readOptionRule read it again as the same rule */
+  said: string;
+}
+export interface ValueReading { rules: ValueRule[]; problems: Problem[] }
+
+const VALUE_MARK = new Set(['WHEN', 'UNLESS']);
+const quote = (label: string) => `"${label}"`;
+
+class ValueReader {
+  reader: Reader;
+  problems: Problem[] = [];
+  /** data the process hands in can be tested like a text field: "… when customer_type is \"B\"" */
+  constructor(public fields: ReaderField[], public data: string[]) { this.all = [...fields, ...data.filter((n) => !fields.some((f) => f.key === n)).map((n) => ({ key: n, label: n, type: 'textfield' }))]; this.reader = new Reader(this.all); }
+  all: ReaderField[];
+  get ix() { return this.reader.ix; }
+  fail(kind: ProblemKind, text: string, message: string, choices?: string[]): null { if (!this.problems.length) this.problems.push({ kind, text, message, ...(choices ? { choices } : {}) }); return null; }
+  toks(text: string) { return tokens(text, this.ix.words); }
+  name(key: string, target: ReaderField) { const f = this.fields.find((x) => x.key === key); return f?.list && f.list === target.list ? `this.${key}` : key; }
+  field(span: Tok[], what: string, only?: (f: ReaderField) => boolean): ReaderField | null {
+    const real = (x: ReaderField) => this.fields.includes(x) && (!only || only(x)); // data names are no fields: they are matched by their exact name only
+    const f = findField(this.ix, span, real);
+    if (f && 'one' in f) return f.one;
+    if (f && 'many' in f) return this.fail('ambiguous-field', say(span), `"${say(span)}" fits more than one field. Did you mean ${f.many.map((x) => `"${show(x)}"`).join(' or ')}?`, f.many.map(show));
+    return this.fail('unknown-field', say(span), `I do not know ${what} "${say(span)}" on this form.`);
+  }
+  /** "… when C": the part before, and the condition */
+  split(ts: Tok[]): { main: Tok[]; when?: Cond } | null {
+    for (let m = 1; m < ts.length - 1; m++) {
+      if (!VALUE_MARK.has(ts[m].t)) continue;
+      const r = this.reader.cond(ts.slice(m + 1).filter((x) => x.t !== 'only'));
+      if (r.c) return { main: ts.slice(0, ts[m - 1].t === 'only' ? m - 1 : m), when: ts[m].t === 'UNLESS' ? not(r.c) : r.c };
+      const best = r.logic || this.reader.fatal || [...this.reader.soft].sort((a, b) => b.weight - a.weight || b.at - a.at)[0];
+      return this.fail(best?.kind || 'not-understood', best?.text || say(ts.slice(m + 1)), best?.message || `I did not understand the condition "${say(ts.slice(m + 1))}".`, (best as Problem | undefined)?.choices);
+    }
+    return { main: ts };
+  }
+  /** what the field gets: a field, a text, a number, an option, today, a sum, two texts joined */
+  value(v0: Tok[], target: ReaderField): { feel: string; reads: string[]; kind: ValueKind; said: string } | null {
+    let v = v0;
+    const w = (i: number) => (v[i] ? v[i].w : '');
+    let mustBe: 'field' | 'text' | '' = '';
+    for (;;) { // "the value of X", "the text "abc"", "always X", "equal to X"
+      if (w(0) === 'the' && w(1) === 'value' && w(2) === 'of') { mustBe = 'field'; v = v.slice(3); }
+      else if ((w(0) === 'the' && w(1) === 'text') || (w(0) === 'the' && w(1) === 'word') || (w(0) === 'the' && w(1) === 'words')) { mustBe = 'text'; v = v.slice(2); }
+      else if (['always', 'just', 'simply', 'calculated', 'as', 'copied', 'from'].includes(w(0)) || v[0]?.t === 'EQ' || v[0]?.t === '=') v = v.slice(1);
+      else break;
+    }
+    if (!v.length) return this.fail('not-understood', say(v0), 'I did not understand what the field should get.');
+    const T = target.type;
+    const lit = (x: unknown) => (typeof x === 'number' || typeof x === 'boolean' ? String(x) : JSON.stringify(String(x)));
+    // today
+    const words = v.map((x) => x.w).join(' ');
+    if (!mustBe && /^(?:the )?(?:today|todays date|today s date|current date|date of today|now|current time|current date and time)$/.test(words.replace(/'/g, ''))) {
+      if (T !== 'datetime' && T !== 'textfield') return this.fail('wrong-type', show(target), `"${show(target)}" is ${describeType(target)}, so it cannot hold today's date.`);
+      if (target.subtype && target.subtype !== 'date') return this.fail('wrong-type', show(target), `"${show(target)}" holds a ${target.subtype === 'time' ? 'time' : 'date and a time'}; I can only write today's date into a date field.`);
+      return { feel: 'string(today())', reads: [], kind: 'today', said: 'today' };
+    }
+    // a sum: A plus B, A times B, the sum of A and B
+    const OPS: Record<string, string> = { plus: '+', '+': '+', minus: '-', times: '*', x: '*', '*': '*', '/': '/' };
+    const lead = words.match(/^(?:the )?(sum|total|product) of /);
+    const cuts: { at: number; len: number; op: string }[] = [];
+    v.forEach((x, i) => { if (x.q || x.n !== undefined) return; if (OPS[x.w] && i > 0) cuts.push({ at: i, len: 1, op: OPS[x.w] }); else if ((x.w === 'multiplied' || x.w === 'divided') && w(i + 1) === 'by') cuts.push({ at: i, len: 2, op: x.w === 'multiplied' ? '*' : '/' }); });
+    if (!mustBe && (cuts.length || lead)) {
+      let parts: Tok[][] = []; let ops: string[] = [];
+      if (lead) { const rest = v.slice(lead[0].trim().split(' ').length); let cur: Tok[] = []; for (const x of rest) { if (x.t === 'AND' || x.t === ',') { parts.push(cur); cur = []; } else cur.push(x); } parts.push(cur); ops = parts.slice(1).map(() => (lead[1] === 'product' ? '*' : '+')); }
+      else { let from = 0; for (const c of cuts) { parts.push(v.slice(from, c.at)); ops.push(c.op); from = c.at + c.len; } parts.push(v.slice(from)); }
+      if (parts.some((p) => !p.length) || parts.length < 2) return this.fail('not-understood', say(v0), `I did not understand the calculation "${say(v0)}".`);
+      if (ops.some((o) => o === '+' || o === '-') && ops.some((o) => o === '*' || o === '/')) return this.fail('ambiguous-logic', say(v0), 'This mixes plus / minus with times / divided by, and it can be read in two ways. Make it two steps, or write only one kind in one rule.');
+      if (T !== 'number' && T !== 'textfield') return this.fail('wrong-type', show(target), `"${show(target)}" is ${describeType(target)}, so it cannot hold the result of a calculation.`);
+      const names: string[] = []; const reads: string[] = []; const said: string[] = [];
+      for (const p of parts) {
+        if (p.length === 1 && p[0].n !== undefined) { names.push(String(p[0].n)); said.push(String(p[0].n)); continue; }
+        const d = this.dataName(p);
+        if (d) { names.push(d); reads.push(d); said.push(d); continue; }
+        const f = this.field(p, 'the number field', (x) => x.type === 'number');
+        if (!f) return null;
+        if (f.key === target.key) return this.fail('wrong-type', show(f), `"${show(f)}" cannot be calculated from itself.`);
+        names.push(this.name(f.key, target)); reads.push(f.key); said.push(quote(show(f)));
+      }
+      const guard = names.filter((n) => !/^-?[\d.]+$/.test(n));
+      const WORD: Record<string, string> = { '+': 'plus', '-': 'minus', '*': 'times', '/': 'divided by' };
+      const expr = names.map((n, i) => (i ? `${ops[i - 1]} ${n}` : n)).join(' ');
+      return { feel: guard.length ? `if ${guard.map((n) => `${n} = null`).join(' or ')} then null else ${expr}` : expr, reads, kind: 'math', said: said.map((x, i) => (i ? `${WORD[ops[i - 1]]} ${x}` : x)).join(' ') };
+    }
+    // two texts joined: "A and B joined", "A followed by B"
+    const joined = words.match(/ (?:joined|together|combined|joined together|in one)(?: (?:with|by) (?:a |one )?(space|comma|dash|hyphen))?$/);
+    const follow = v.findIndex((x, i) => x.w === 'followed' && w(i + 1) === 'by');
+    if (!mustBe && (joined || follow > 0)) {
+      const core = joined ? v.slice(0, v.length - joined[0].trim().split(' ').length) : v;
+      const parts: Tok[][] = [[]];
+      core.forEach((x, i) => { if (joined ? x.t === 'AND' || x.t === ',' : x.w === 'followed' && core[i + 1]?.w === 'by') parts.push([]); else if (!(x.w === 'by' && core[i - 1]?.w === 'followed')) parts[parts.length - 1].push(x); });
+      if (parts.length < 2 || parts.some((p) => !p.length)) return this.fail('not-understood', say(v0), `I did not understand which fields to join in "${say(v0)}".`);
+      if (T !== 'textfield' && T !== 'textarea') return this.fail('wrong-type', show(target), `"${show(target)}" is ${describeType(target)}, so it cannot hold joined text.`);
+      const fs: ReaderField[] = [];
+      for (const p of parts) { const f = this.field(p, 'the field', (x) => x.type === 'textfield' || x.type === 'textarea'); if (!f) return null; fs.push(f); }
+      const sep = ({ comma: ', ', dash: ' - ', hyphen: '-' } as Record<string, string>)[joined?.[1] || ''] || ' ';
+      const names = fs.map((f) => this.name(f.key, target));
+      return { feel: `if ${names.map((n) => `${n} = null`).join(' or ')} then null else ${names.join(` + ${JSON.stringify(sep)} + `)}`, reads: fs.map((f) => f.key), kind: 'join', said: `${fs.map((f) => quote(show(f))).join(' and ')} joined${joined?.[1] ? ` with a ${joined[1]}` : ''}` };
+    }
+    // a text in quotes, a number, true / false, an option of the field
+    if (mustBe !== 'field') {
+      if (v.length === 1 && v[0].q) {
+        const sameAsField = this.fields.filter((f) => (f.label || '').trim().toLowerCase() === v[0].w.trim());
+        // a name in quotes that is a field's label, letter for letter, is that field; "the text …" says otherwise
+        if (sameAsField.length && !mustBe) { const f = this.field(v, 'the field'); if (!f) return null; return this.value([{ t: 'the', w: 'the' }, { t: 'value', w: 'value' }, { t: 'of', w: 'of' }, ...v], target); }
+        if ((isChoice(target) || isList(target)) && target.options?.length) {
+          const hit = optionTier(this.ix, target, v);
+          if (hit.length !== 1) return this.fail('unknown-option', say(v), `"${v[0].w}" is not one of the options of "${show(target)}": ${target.options.map((o) => o.label).join(', ')}.`, target.options.map((o) => o.label));
+          return { feel: isList(target) ? `[${lit(hit[0].o.value)}]` : lit(hit[0].o.value), reads: [], kind: 'fixed', said: quote(hit[0].o.label) };
+        }
+        if (T !== 'textfield' && T !== 'textarea') return this.fail('wrong-type', show(target), `"${show(target)}" is ${describeType(target)}, so it cannot hold a text.`);
+        if (v[0].raw === undefined) return this.fail('not-understood', say(v), 'I could not take the text in quotes letter for letter. Write the rule without other numbers or signs in it.');
+        return { feel: JSON.stringify(v[0].raw), reads: [], kind: 'fixed', said: `the text ${quote(v[0].raw)}` };
+      }
+      if (mustBe === 'text') return this.fail('not-understood', say(v0), 'Put the text in quotes.');
+      if (v.length === 1 && v[0].n !== undefined) {
+        if (T !== 'number' && T !== 'textfield') return this.fail('wrong-type', show(target), `"${show(target)}" is ${describeType(target)}, so it cannot hold a number.`);
+        return { feel: T === 'number' ? String(v[0].n) : JSON.stringify(v[0].w), reads: [], kind: 'fixed', said: String(v[0].n) };
+      }
+      if (T === 'checkbox' && v.length === 1) {
+        if (['ON', 'true', 'yes', 'on'].includes(v[0].t)) return { feel: 'true', reads: [], kind: 'fixed', said: 'checked' };
+        if (['OFF', 'false', 'no', 'off'].includes(v[0].t)) return { feel: 'false', reads: [], kind: 'fixed', said: 'unchecked' };
+      }
+      if ((isChoice(target) || isList(target)) && target.options?.length) {
+        const hit = optionTier(this.ix, target, v);
+        const other = findField(this.ix, v);
+        if (hit.length === 1 && !(other && 'one' in other && other.one.key !== target.key)) return { feel: isList(target) ? `[${lit(hit[0].o.value)}]` : lit(hit[0].o.value), reads: [], kind: 'fixed', said: quote(hit[0].o.label) };
+        if (hit.length === 1) return this.fail('ambiguous-option', say(v), `"${say(v)}" is an option of "${show(target)}" and also the field "${show((other as { one: ReaderField }).one)}". Put the option in quotes, or say "the value of …" for the field.`, [hit[0].o.label, show((other as { one: ReaderField }).one)]);
+      }
+    }
+    // data the process hands in, by its exact name
+    const d = this.dataName(v);
+    if (d) return { feel: d, reads: [d], kind: 'copy', said: `the value of ${d}` };
+    // another field
+    const f = this.field(v, 'the field or value', (x) => !NO_VALUE.has(x.type));
+    if (!f) return null;
+    if (f.key === target.key) return this.fail('wrong-type', show(f), `"${show(f)}" cannot take its value from itself.`);
+    const kind = (x: ReaderField) => (x.type === 'number' ? 'n' : x.type === 'datetime' ? 'd' + (x.subtype || '') : x.type === 'checkbox' ? 'b' : isList(x) ? 'l' : 't');
+    if (kind(target) === 't' && (kind(f) === 'b' || kind(f) === 'l')) return this.fail('wrong-type', show(f), `"${show(f)}" is ${describeType(f)}: its value is not a text for "${show(target)}". For the word itself write it in quotes.`);
+    if (kind(target) !== 't' && kind(f) !== kind(target)) return this.fail('wrong-type', show(f), `"${show(f)}" is ${describeType(f)} and "${show(target)}" is ${describeType(target)}: the value of the one does not fit the other.`);
+    return { feel: this.name(f.key, target), reads: [f.key], kind: 'copy', said: `the value of ${quote(show(f))}` };
+  }
+  dataName(span: Tok[]): string | null {
+    const typed = span.map((x) => (x.q ? x.w : x.w)).join(' ').replace(/^the /, '').trim();
+    const flat = (x: string) => x.toLowerCase().replace(/[._\s]+/g, '');
+    const hit = this.data.filter((n) => flat(n) === flat(typed));
+    return hit.length === 1 ? hit[0] : null;
+  }
+}
+
+const VALUE_LEAD = /^(?:(?:please|hi|hey|hello|ok|okay|so|just|i want to|i would like to|i need to|we need to|can you|could you|i want|make sure that|make sure)\b[\s,:]*)+/i;
+
+/**
+ * A rule that gives a field its value, or says what happens to the value:
+ *   "set Total to Price times Quantity", "copy Phone from Contact phone", "set Status to Closed when Done is ticked",
+ *   "Due date is today", "Full name is First name and Last name joined", "set X to A when K is a, to B when K is b",
+ *   "keep the value of X when it is hidden", "show the latest value of X".
+ * `data`: names the process hands to the form that are no fields ("set X to customer_id").
+ * Nothing is guessed: a field, option or sum that is not clear comes back as a problem.
+ */
+export function readValueRule(text: string, fields: ReaderField[], data: string[] = []): ValueReading {
+  const R = new ValueReader(fields, data);
+  const out = (r: ValueRule | null): ValueReading => (r && !R.problems.length ? { rules: [r], problems: [] } : { rules: [], problems: R.problems.length ? R.problems : [{ kind: 'not-understood', text: text.trim(), message: 'I did not understand this as a rule for a value. Say for example "set Total to Price times Quantity" or "copy Phone from Contact phone".' }] });
+  let s = text.trim().replace(/[.!]+$/, '');
+  for (let i = 0; i < 3; i++) s = s.replace(VALUE_LEAD, '').replace(TRAIL, '');
+  if (/\b(?:no wait|i mean|i meant|scratch that|actually no|make that|on second thought|or rather)\b/i.test(s)) { R.fail('not-understood', s, 'It looks as if you corrected yourself in the middle. Write only the final version.'); return out(null); }
+  if (/[.!?;]\s+\S/.test(s.replace(/"[^"]*"/g, '""'))) { R.fail('not-understood', s, 'One rule for a value at a time, please: this is more than one sentence.'); return out(null); }
+  const ts = R.toks(s);
+  if (!ts.length) return out(null);
+  const w = (i: number) => (ts[i] ? ts[i].w : '');
+  const words = ts.map((x) => (x.q ? '\u0000' : x.w)).join(' ');
+  const cond = (c: Cond) => describeCond(c, R.all);
+  const feelOf = (c: Cond, target: ReaderField) => condToFeel(c, R.all, target.key);
+  const finish = (target: ReaderField, v: { feel: string; reads: string[]; kind: ValueKind; said: string }, when?: Cond): ValueRule => ({
+    target: target.key, key: 'feelExpression', kind: v.kind, reads: [...new Set([...v.reads, ...(when ? leavesOf(when).map((l) => l.field) : [])])], ...(when ? { when } : {}),
+    feel: when ? `if ${feelOf(when, target)} then ${/^if /.test(v.feel) ? `(${v.feel})` : v.feel} else null` : v.feel,
+    said: `Set ${quote(show(target))} to ${v.said}${when ? ` when ${cond(when)}` : ''}`
+  });
+  const settable = (f: ReaderField | null) => (f && NO_VALUE.has(f.type) ? R.fail('wrong-type', show(f), `"${show(f)}" is not a field that holds a value.`) : f);
+
+  // keep the value / show the latest value
+  const keep = words.match(/^(?:keep|remember|do not clear|do not delete|do not empty|do not lose) (?:the )?(?:value|answer|content|contents)? ?(?:of|in)? ?/);
+  const latest = words.match(/^(?:show|display|use) (?:the )?(?:latest|last|most recent|newest) (?:value|answer) (?:of|in|for) /);
+  if (keep || latest) {
+    const n = (keep || latest)![0].trim().split(' ').length;
+    let rest = ts.slice(n);
+    // "… when it is hidden" is what keeping means; a condition after that says when to keep
+    let c: Cond | undefined;
+    const hid = rest.findIndex((x, i) => VALUE_MARK.has(x.t) && /^(?:it is |it's |this is )?(?:hidden|not shown|not visible|invisible)\b/.test(rest.slice(i + 1).map((y) => y.w).join(' ')));
+    let tail: Tok[] = [];
+    if (keep && hid > 0) { const after = rest.slice(hid + 1); const k = after.findIndex((x) => ['hidden', 'shown', 'visible', 'invisible'].includes(x.w)); tail = after.slice(k + 1); rest = rest.slice(0, hid); }
+    const sp = R.split(tail.length ? [...rest, ...tail.filter((x, i) => !(i === 0 && (x.t === ',' || x.t === 'AND')))] : rest);
+    if (!sp) return out(null);
+    c = sp.when;
+    const target = settable(R.field(sp.main.filter((x) => !['even', 'also', 'too'].includes(x.w)), 'the field'));
+    if (!target) return out(null);
+    return out({ target: target.key, key: keep ? 'persistentExpression' : 'showLatestValueExpression', kind: keep ? 'keep' : 'latest', feel: c ? feelOf(c, target) : 'true', reads: c ? [...new Set(leavesOf(c).map((l) => l.field))] : [], ...(c ? { when: c } : {}),
+      said: keep ? `Keep the value of ${quote(show(target))} when it is hidden${c ? ` if ${cond(c)}` : ''}` : `Show the latest value of ${quote(show(target))}${c ? ` when ${cond(c)}` : ''}` });
+  }
+
+  // several cases: "set X to A when K is a, to B when K is b, otherwise to C"
+  const marks = ts.filter((x) => VALUE_MARK.has(x.t)).length;
+  const firstTo = ts.findIndex((x, i) => i > 1 && (x.w === 'to' || x.t === '=' || x.t === 'EQ'));
+  if ((marks >= 2 || (marks === 1 && ts.some((x) => x.t === 'OTHERWISE'))) && ['set', 'make', 'fill'].includes(w(0)) && firstTo > 1) {
+    const target = settable(R.field(ts.slice(1, firstTo), 'the field'));
+    if (!target) return out(null);
+    const segs: Tok[][] = [[]];
+    const body = ts.slice(firstTo + 1);
+    body.forEach((x, i) => { const next = body[i + 1]; if ((x.t === ',' || x.t === 'OTHERWISE' || (x.t === 'AND' && (next?.w === 'to' || next?.t === 'OTHERWISE'))) && segs[segs.length - 1].length) { segs.push(x.t === 'OTHERWISE' ? [x] : []); } else if (!(x.t === 'AND' && !segs[segs.length - 1].length) && !(x.t === ',' )) segs[segs.length - 1].push(x); });
+    const cases: { v: { feel: string; said: string; reads: string[] }; c?: Cond }[] = [];
+    for (const seg0 of segs.filter((x) => x.length)) {
+      const isElse = seg0[0].t === 'OTHERWISE';
+      let seg = isElse ? seg0.slice(1) : seg0;
+      while (seg.length && (seg[0].w === 'to' || seg[0].t === 'AND' || seg[0].w === 'it' || seg[0].t === 'COP')) seg = seg.slice(1);
+      const sp = isElse ? { main: seg } : R.split(seg);
+      if (!sp) return out(null);
+      if (!isElse && !sp.when) { R.fail('not-understood', say(seg), `I did not understand when "${say(seg)}" applies. Every case needs its "when", only the last may say "otherwise".`); return out(null); }
+      const v = R.value(sp.main, target);
+      if (!v) return out(null);
+      cases.push({ v, c: sp.when });
+    }
+    if (cases.length < 2 || cases.slice(0, -1).some((x) => !x.c)) { R.fail('not-understood', s, 'I did not understand the cases. Say "set X to A when …, to B when …, otherwise to C".'); return out(null); }
+    const last = cases[cases.length - 1];
+    const feel = cases.filter((x) => x.c).map((x) => `if ${feelOf(x.c!, target)} then ${/^if /.test(x.v.feel) ? `(${x.v.feel})` : x.v.feel}`).join(' else ') + ` else ${last.c ? 'null' : /^if /.test(last.v.feel) ? `(${last.v.feel})` : last.v.feel}`;
+    return out({ target: target.key, key: 'feelExpression', kind: 'cases', feel, reads: [...new Set(cases.flatMap((x) => [...x.v.reads, ...(x.c ? leavesOf(x.c).map((l) => l.field) : [])]))],
+      said: `Set ${quote(show(target))} to ${cases.map((x) => (x.c ? `${x.v.said} when ${cond(x.c)}` : `otherwise to ${x.v.said}`)).join(', to ').replace(/, to otherwise to /g, ', otherwise to ')}` });
+  }
+
+  const sp = R.split(ts);
+  if (!sp) return out(null);
+  const m = sp.main;
+  const mw = (i: number) => (m[i] ? m[i].w : '');
+  // copy A from B / copy B into A
+  if (mw(0) === 'copy' || mw(0) === 'take' || mw(0) === 'prefill') {
+    const from = m.findIndex((x, i) => i > 1 && x.w === 'from');
+    const into = m.findIndex((x, i) => i > 1 && (x.w === 'into' || x.w === 'to' || x.w === 'in'));
+    if (from < 0 && into < 0) { R.fail('not-understood', s, 'Copy from where to where? Say "copy A from B" or "copy B into A".'); return out(null); }
+    const target = settable(R.field(from > 0 ? m.slice(1, from) : m.slice(into + 1), 'the field'));
+    if (!target) return out(null);
+    const v = R.value([{ t: 'the', w: 'the' }, { t: 'value', w: 'value' }, { t: 'of', w: 'of' }, ...(from > 0 ? m.slice(from + 1) : m.slice(1, into))], target);
+    return out(v && finish(target, v, sp.when));
+  }
+  // join A and B into T
+  if (['join', 'combine', 'concatenate', 'merge'].includes(mw(0))) {
+    const into = m.findIndex((x, i) => i > 2 && (x.w === 'into' || x.w === 'in' || x.w === 'to'));
+    if (into < 0) { R.fail('not-understood', s, 'Join them into which field? Say "join A and B into C".'); return out(null); }
+    const target = settable(R.field(m.slice(into + 1), 'the field'));
+    if (!target) return out(null);
+    const v = R.value([...m.slice(1, into), { t: 'joined', w: 'joined' }], target);
+    return out(v && finish(target, v, sp.when));
+  }
+  // set T to V
+  if (['set', 'fill', 'calculate', 'compute', 'default', 'put', 'make', 'change'].includes(mw(0))) {
+    for (let p = 2; p < m.length - 1; p++) {
+      if (!(m[p].w === 'to' || m[p].w === 'as' || m[p].w === 'with' || m[p].t === '=' || m[p].t === 'EQ')) continue;
+      const f = findField(R.ix, m.slice(1, p), (x) => fields.includes(x));
+      if (!f) continue;
+      const target = settable(R.field(m.slice(1, p), 'the field'));
+      if (!target) return out(null);
+      const v = R.value(m.slice(p + 1), target);
+      return out(v && finish(target, v, sp.when));
+    }
+    R.fail('unknown-field', say(m.slice(1)), `I did not find the field and what it should get in "${say(m.slice(1))}". Say "set <field> to <value>".`);
+    return out(null);
+  }
+  // T is V, T = V, T takes the value of V
+  for (let p = 1; p < m.length - 1; p++) {
+    const link = m[p].t === 'COP' || m[p].t === '=' || m[p].t === 'EQ' || ['takes', 'gets', 'holds', 'shows', 'should', 'must', 'will'].includes(m[p].w);
+    if (!link) continue;
+    const f = findField(R.ix, m.slice(0, p), (x) => fields.includes(x));
+    if (!f || !('one' in f)) continue;
+    const target = settable(f.one);
+    if (!target) return out(null);
+    let rest = m.slice(p + 1);
+    while (rest.length && (rest[0].t === 'COP' || ['always', 'now'].includes(rest[0].w))) rest = rest.slice(1);
+    const v = R.value(rest, target);
+    // "Status is Closed" on its own reads like a condition, not like an order: only sums, copies and joins are taken this way
+    if (v && v.kind === 'fixed' && !sp.when) { R.problems = []; R.fail('not-understood', s, `Is this a rule? To give "${show(target)}" a fixed value say "set ${show(target)} to ${v.said}".`); return out(null); }
+    return out(v && finish(target, v, sp.when));
+  }
+  return out(null);
+}
+
+/**
+ * "Offer only A and B in X when …": the options of a choice depend on something. Also "limit X to A and B when …",
+ * "only A and B are available in X when …", "remove C from X when …" (the others stay).
+ * The FEEL is the one the site writes for its "offer" effect: if … then [the options that stay] else [all options].
+ */
+export function readOptionRule(text: string, fields: ReaderField[]): ValueReading {
+  const R = new ValueReader(fields, []);
+  const out = (r: ValueRule | null): ValueReading => (r && !R.problems.length ? { rules: [r], problems: [] } : { rules: [], problems: R.problems.length ? R.problems : [{ kind: 'not-understood', text: text.trim(), message: 'I did not understand this as a rule for options. Say for example "offer only A and B in <field> when …".' }] });
+  let s = text.trim().replace(/[.!]+$/, '');
+  for (let i = 0; i < 3; i++) s = s.replace(VALUE_LEAD, '').replace(TRAIL, '');
+  if (/[.!?;]\s+\S/.test(s.replace(/"[^"]*"/g, '""'))) { R.fail('not-understood', s, 'One rule for options at a time, please: this is more than one sentence.'); return out(null); }
+  let ts = R.toks(s);
+  if (!ts.length) return out(null);
+  // the condition may come first: "when C, offer only …"
+  let when: Cond | undefined;
+  if (VALUE_MARK.has(ts[0].t)) {
+    const cut = ts.map((x, i) => (x.t === ',' || x.t === 'THEN' ? i : -1)).filter((i) => i > 0);
+    let done = false;
+    for (const p of cut) { const r = R.reader.cond(ts.slice(1, p).filter((x) => x.t !== 'only')); if (r.c) { when = ts[0].t === 'UNLESS' ? not(r.c) : r.c; ts = ts.slice(p + 1); done = true; break; } }
+    if (!done) { R.fail('not-understood', s, 'I did not understand the condition at the start. Put a comma or "then" after it.'); return out(null); }
+  } else { const sp = R.split(ts); if (!sp) return out(null); ts = sp.main; when = sp.when; }
+  const w = ts.map((x) => (x.q ? '\u0000' : x.w));
+  const at = (re: RegExp) => { const m = w.join(' ').match(re); return m ? { lead: m[1] ? m[1].trim().split(' ').filter(Boolean).length : 0, m } : null; };
+  const find = (word: (x: Tok) => boolean, from: number) => ts.findIndex((x, i) => i >= from && word(x));
+  let listSpan: Tok[] | null = null; let fieldSpan: Tok[] | null = null; let remove = false;
+  let k: ReturnType<typeof at>;
+  const isIn = (x: Tok) => ['in', 'for', 'as', 'under', 'from'].includes(x.w) || x.w === 'under';
+  if ((k = at(/^((?:offer|show|allow|give|list|keep) only )/))) { const p = ts.map((x, i) => (isIn(x) && i > k!.lead ? i : -1)).filter((i) => i > 0).pop() ?? -1; if (p > 0) { listSpan = ts.slice(k.lead, p); fieldSpan = ts.slice(p + 1); } }
+  else if ((k = at(/^(only (?:offer|show|allow|give|list|keep) )/))) { const p = ts.map((x, i) => (isIn(x) && i > k!.lead ? i : -1)).filter((i) => i > 0).pop() ?? -1; if (p > 0) { listSpan = ts.slice(k.lead, p); fieldSpan = ts.slice(p + 1); } }
+  else if ((k = at(/^((?:limit|restrict|reduce|narrow) )/))) { const p = find((x) => x.w === 'to', k.lead + 1); if (p > 0) { fieldSpan = ts.slice(k.lead, p); listSpan = ts.slice(p + 1); } }
+  else if ((k = at(/^((?:remove|drop|exclude|do not offer|do not show|take) )/))) { const p = ts.map((x, i) => ((x.w === 'from' || x.w === 'in' || (x.w === 'of' && ts[i - 1]?.w === 'out')) && i > k!.lead ? i : -1)).filter((i) => i > 0).pop() ?? -1; if (p > 0) { listSpan = ts.slice(k.lead, ts[p].w === 'of' ? p - 1 : p); fieldSpan = ts.slice(p + 1); remove = true; } }
+  else if (ts[0].w === 'only') { const p = find((x) => ['available', 'offered', 'allowed', 'selectable', 'possible', 'shown'].includes(x.w), 2); if (p > 0 && ts[p + 1] && isIn(ts[p + 1])) { listSpan = ts.slice(1, p).filter((x) => x.t !== 'COP'); fieldSpan = ts.slice(p + 2); } }
+  else if (ts[0].w === 'in') { const p = find((x) => ['offer', 'show', 'allow', 'give', 'list'].includes(x.w), 2); if (p > 0 && ts[p + 1]?.w === 'only') { fieldSpan = ts.slice(1, p).filter((x) => x.t !== ','); listSpan = ts.slice(p + 2); } }
+  else { const p = find((x) => ['offers', 'has', 'shows', 'allows', 'lists', 'gives'].includes(x.w), 1); const o = p > 0 ? (ts[p + 1]?.w === 'only' ? p + 1 : ts[p - 1]?.w === 'only' ? p : -1) : -1; if (o > 0) { fieldSpan = ts.slice(0, ts[p - 1]?.w === 'only' ? p - 1 : p); listSpan = ts.slice(o + 1); } }
+  if (!listSpan || !fieldSpan || !listSpan.length || !fieldSpan.length) return out(null);
+  const target = R.field(fieldSpan, 'the field', (f) => (isChoice(f) || isList(f)) && (f.options?.length || 0) > 1);
+  if (!target) return out(null);
+  const picked: ReaderOption[] = [];
+  let cur: Tok[] = [];
+  const flush = (): boolean => { if (!cur.length) return true; const hit = optionTier(R.ix, target, cur); if (hit.length !== 1) { R.fail(hit.length ? 'ambiguous-option' : 'unknown-option', say(cur), `"${say(cur)}" is not one option of "${show(target)}": ${target.options!.map((o) => o.label).join(', ')}.`, target.options!.map((o) => o.label)); return false; } if (!picked.includes(hit[0].o)) picked.push(hit[0].o); cur = []; return true; };
+  for (const x of listSpan) { if (x.t === ',' || x.t === 'AND' || x.t === 'OR') { if (!flush()) return out(null); } else cur.push(x); }
+  if (!flush()) return out(null);
+  const stay = remove ? target.options!.filter((o) => !picked.includes(o)) : target.options!.filter((o) => picked.includes(o));
+  if (!stay.length || stay.length === target.options!.length) { R.fail('never', say(listSpan), stay.length ? 'That would leave every option in place.' : 'That would leave no option at all.'); return out(null); }
+  if (!when) { R.fail('no-condition', s, `I understood which options of "${show(target)}" stay, but not when. Add "when <field> is <value>".`); return out(null); }
+  if (leavesOf(when).some((l) => l.field === target.key)) { R.fail('wrong-type', show(target), `The options of "${show(target)}" cannot depend on "${show(target)}" itself.`); return out(null); }
+  const list = (os: ReaderOption[]) => `[${os.map((o) => `{label: ${JSON.stringify(o.label)}, value: ${typeof o.value === 'number' || typeof o.value === 'boolean' ? String(o.value) : JSON.stringify(String(o.value))}}`).join(', ')}]`;
+  return out({ target: target.key, key: 'valuesExpression', kind: 'offer', feel: `if ${condToFeel(when, fields, target.key)} then ${list(stay)} else ${list(target.options!)}`, reads: [...new Set(leavesOf(when).map((l) => l.field))], when, options: stay.map((o) => o.value),
+    said: `Offer only ${stay.map((o) => quote(o.label)).join(', ')} in ${quote(show(target))} when ${describeCond(when, fields)}` });
 }

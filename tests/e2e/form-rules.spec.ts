@@ -279,3 +279,43 @@ test('the own assistant: copy a prompt, paste the answer, try and add the rules'
   expect(saved.components[2].requiredExpression).toBe('=visa = true');
   expect(saved.components[3].conditional).toBeUndefined();
 });
+
+test('a value rule: said, checked, added, taken back', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'order.form', JSON.stringify({ type: 'default', components: [
+    { type: 'number', key: 'price', label: 'Price' }, { type: 'number', key: 'pieces', label: 'Pieces' }, { type: 'number', key: 'total', label: 'Total' }] }));
+  await page.getByTestId('form-typed').fill('set the total to price times pieces');
+  await page.getByTestId('form-read').click();
+  const card = page.getByTestId('own-rule');
+  await expect(card).toContainText('if price = null or pieces = null then null else price * pieces');
+  await card.getByTestId('own-add').click();
+  await expect(page.getByTestId('form-done').locator('li')).toHaveCount(1);
+  await page.getByTestId('ask-tab-ask').click();
+  const say = async (t: string) => { await page.getByTestId('ask-input').fill(t); await page.getByTestId('ask-input').press('Enter'); };
+  const last = page.locator('.ask-turn:last-child');
+  await say('set the total to price plus pieces');
+  await expect(last.getByTestId('own-rule')).toContainText('It replaces');
+  await last.getByTestId('own-add').click();
+  await expect(last.getByTestId('ask-added')).toContainText('2 changes');
+  await expect(page.getByTestId('own-rule')).toContainText('In your form');
+  await say('undo');
+  await expect(last.getByTestId('ask-say')).toContainText('Taken back');
+});
+
+test('Persian: a rule is read, shown right to left, and put in the form', async ({ page }) => {
+  await openTab(page);
+  await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
+    { type: 'select', key: 'kind', label: 'نوع سفر', values: [{ label: 'هوایی', value: 'air' }, { label: 'قطار', value: 'rail' }] },
+    { type: 'textfield', key: 'reason', label: 'توضیح' }] }));
+  await page.getByTestId('ask-tab-ask').click();
+  await page.getByTestId('ask-input').fill('توضیح رو نشون بده وقتی نوع سفر هوایی باشه');
+  await page.getByTestId('ask-input').press('Enter');
+  const last = page.locator('.ask-turn:last-child');
+  await expect(last.getByTestId('ask-expression')).toHaveText('=kind != "air"');
+  await expect(last.getByTestId('ask-rule')).toHaveAttribute('dir', 'rtl');
+  await expect(last.getByTestId('ask-rule')).toContainText('این‌طور فهمیدم');
+  await last.getByTestId('ask-to-form').click();
+  await expect(page.getByTestId('form-result')).toBeVisible();
+  await page.getByTestId('form-add').click();
+  await expect(page.getByTestId('form-done').locator('li')).toHaveCount(1);
+});

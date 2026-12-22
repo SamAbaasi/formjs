@@ -9,8 +9,9 @@ import {
   opsOf, otherDates, review, rowsFor, rulesIn, setRule, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type Engine, type FormField, type OpenForm
 } from './formFile';
 import { fieldsAround } from './formPreview';
-import { readSentences, withChoice, type Sentences } from './formSentence';
+import { readSentences, withChoice, wordsOf, type Sentences } from './formSentence';
 import { SayRule } from './SayRule';
+import { isPersian } from './persian';
 import { FieldPicker } from './FieldPicker';
 import { keep, keptWork, type Work } from './work';
 import type { AnswerRule } from './roundTrip';
@@ -18,6 +19,7 @@ import { Copy } from './Copy';
 
 const LiveForm = lazy(() => import('./LiveForm'));
 const OwnAssistant = lazy(() => import('./OwnAssistant'));
+const RuleCard = lazy(() => import('./RuleCard').then((m) => ({ default: m.RuleCard })));
 const Live = (p: ComponentProps<typeof LiveForm>) => <Suspense fallback={<p className="small" role="status">Starting the form…</p>}><LiveForm {...p} /></Suspense>;
 
 const blank = (): Draft => ({ effect: 'show', target: '', join: 'and', conds: [{ field: '', op: 'is' }], options: [] });
@@ -194,6 +196,8 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
   const [upstream, setUpstream] = useState(true);
   const [typed, setTyped] = useState('');
   const [why, setWhy] = useState<Sentences['problems']>([]);
+  /** the sentence was about a value or about options: a rule of its own, not one the line below can show */
+  const [value, setValue] = useState<{ card: AnswerRule; say: string } | null>(null);
   const target = fieldAt(form, draft.target);
   const sources = useMemo(() => sourcesFor(form, target), [form, draft.target]);
   const targets = useMemo(() => targetsFor(form, draft.effect), [form, draft.effect]);
@@ -209,7 +213,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
   useEffect(() => setTryData(null), [draft]);
   const untouched = !draft.target && !draft.conds[0]?.field;
 
-  const set = (d: Partial<Draft>) => { setWhy([]); setDraft({ ...draft, ...d }); };
+  const set = (d: Partial<Draft>) => { setWhy([]); setValue(null); setDraft({ ...draft, ...d }); };
   const setCond = (i: number, c: Partial<Cond>) => set({ conds: draft.conds.map((x, n) => (n === i ? { ...x, ...c } : x)) });
   const setEffect = (effect: Effect) => {
     const fits = targetsFor(form, effect).some((f) => f.at === draft.target);
@@ -229,9 +233,19 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
     const keep = many(op) === many(old.op) && date(op) === date(old.op) && needsValue(op) === needsValue(old.op);
     setCond(i, { op, value: keep ? old.value : many(op) && old.value !== undefined && needsValue(old.op) && !Array.isArray(old.value) ? [old.value] : undefined });
   };
-  const read = (text: string) => {
-    const r = readSentences(form, text);
+  const read = async (text: string) => {
+    const persian = isPersian(text);
+    const r = persian ? readSentences(form, text, (await import('./ruleReaderFa')).readRequestFa) : readSentences(form, text);
     setTyped(text);
+    setValue(null);
+    if (!r.drafts.length && !persian) {
+      // not a condition: a value or a set of options, perhaps
+      const { onForm, readValue } = await import('./valueRule');
+      const v = readValue(text, wordsOf(form).fields);
+      const on = v && 'rule' in v ? onForm(form, v.rule) : null;
+      if (on && 'card' in on) { setValue(on); setWhy([]); setMore([]); return; }
+      if (on) { setWhy([{ message: on.why, text: '', choices: [] }]); return; }
+    }
     if (r.drafts.length) setDraft(r.drafts[0]);
     setMore(r.drafts.slice(1));
     setWhy(r.problems);
@@ -253,6 +267,7 @@ function Builder({ go, form, draft, setDraft, onAdd, asked, onAsked, more, setMo
           ))}
         </div>
       )}
+      {value && <Suspense fallback={null}><RuleCard form={form} rule={value.card} did={value.say} onAdd={onAdd} live={(next, r) => <Live form={next} only={fieldsAround(next, fieldAt(next, r.target)!, r.expression)} watch={watching(r)} />} /></Suspense>}
       {more.length > 0 && <div className="fr-more small" data-testid="form-more">After this one, from the same sentence:<ul>{more.map((d, i) => { const r = draftToChange(form, d); return <li key={i}>{'change' in r ? describe(form, r.change) : r.missing}</li>; })}</ul></div>}
 
       <div className="fr-sentence" role="group" aria-label="The rule">
