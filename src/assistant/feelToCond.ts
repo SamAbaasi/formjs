@@ -11,7 +11,9 @@ type T = { k: 'str' | 'num' | 'name' | 'op' | 'word'; v: string };
 const LEX = /\s+|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|!=|<=|>=|[=<>(),\[\]]|list contains|[A-Za-z_][\w]*(?:\.[A-Za-z_]\w*)*|./gy;
 
 export function feelToCond(expression: string, resolve: (name: string) => ReaderField | null): Cond | Skip {
-  const body = expression.trim().replace(/^=/, '').trim();
+  const body = expression.trim().replace(/^=/, '').trim()
+    .replace(/\bdate and time\(\s*([A-Za-z_][\w.]*)\s*\)|\bdate\(\s*([A-Za-z_][\w.]*)\s*\)/g, (_, a, b) => a || b) // a date field is text in Form.js
+    .replace(/\b(?:now|today)\(\s*\)/g, 'NOW__');
   const ts: T[] = [];
   LEX.lastIndex = 0;
   for (let m: RegExpExecArray | null; (m = LEX.exec(body)) && m[0].length;) {
@@ -19,9 +21,10 @@ export function feelToCond(expression: string, resolve: (name: string) => Reader
     if (/^\s+$/.test(x)) continue;
     if (x[0] === '"') { try { ts.push({ k: 'str', v: JSON.parse(x) }); } catch { return { skip: 'text that is not plain' }; } }
     else if (/^-?\d/.test(x)) ts.push({ k: 'num', v: x });
+    else if (x === 'NOW__') ts.push({ k: 'name', v: x });
     else if (/^(and|or|not|in|null|true|false|list contains|count|if|then|else|for|some|every|satisfies|between|instance|function)$/.test(x)) ts.push({ k: 'word', v: x });
     else if (/^[A-Za-z_]/.test(x)) ts.push({ k: 'name', v: x });
-    else if (/^(!=|<=|>=|[=<>(),\[\]])$/.test(x)) ts.push({ k: 'op', v: x });
+    else if (/^(!=|<=|>=|[=<>(),\[\].])$/.test(x)) ts.push({ k: 'op', v: x });
     else return { skip: 'other syntax (arithmetic, ranges, paths with brackets …)' };
   }
   if (ts.some((t) => t.k === 'word' && /^(if|then|else)$/.test(t.v))) return { skip: 'if / then / else' };
@@ -32,7 +35,9 @@ export function feelToCond(expression: string, resolve: (name: string) => Reader
   const is = (v: string) => ts[i] && ts[i].k !== 'str' && ts[i].v === v;
   const field = (name: string) => resolve(name) || fail('a name that is no field of the form');
   const many = (f: ReaderField) => f.type === 'checklist' || f.type === 'taglist';
-  const choice = (f: ReaderField) => f.type === 'select' || f.type === 'radio';
+  const choice = (f: ReaderField) => (f.type === 'select' || f.type === 'radio') && !!f.options?.length;
+  /** a field whose values are not listed in the form: a text, or a choice that gets its options elsewhere */
+  const free = (f: ReaderField) => !f.options?.length && !['checkbox', 'number', 'datetime', 'checklist', 'taglist'].includes(f.type);
   const leaf = (f: ReaderField, op: LeafOp, value?: unknown): Cond => ({ field: f.key, op, ...(value !== undefined ? { value } : {}) });
   const option = (f: ReaderField, v: unknown) => (f.options || []).some((o) => o.value === v);
   const or = (): Cond | null => { const a = [and()]; while (is('or')) { i++; a.push(and()); } return a.some((x) => !x) ? null : a.length > 1 ? { or: a as Cond[] } : a[0]; };
@@ -62,11 +67,16 @@ export function feelToCond(expression: string, resolve: (name: string) => Reader
       if (!close) return fail('in without a list');
       i++;
       const vals: unknown[] = [];
-      while (ts[i] && !is(close)) { if (ts[i].k === 'str') vals.push(ts[i].v); else if (ts[i].k === 'num') vals.push(Number(ts[i].v)); else if (!is(',')) return fail('a list with null, a range or a field in it'); i++; }
+      let orEmpty = false; // x in ("a", null): one of the values, or still empty
+      // x in [1..5]
+      if (f.type === 'number' && ts[i]?.k === 'num' && ts[i + 1]?.v === '.' && ts[i + 2]?.v === '.' && ts[i + 3]?.k === 'num' && ts[i + 4]?.v === close) { const r: Cond = { and: [leaf(f, close === ']' ? 'ge' : 'gt', Number(ts[i].v)), leaf(f, close === ']' ? 'le' : 'lt', Number(ts[i + 3].v))] }; i += 5; return r; }
+      while (ts[i] && !is(close)) { if (ts[i].k === 'str') { if (ts[i].v === '') orEmpty = true; else vals.push(ts[i].v); } else if (ts[i].k === 'num') vals.push(Number(ts[i].v)); else if (is('null')) orEmpty = true; else if (!is(',')) return fail('a list with a range or a field in it'); i++; }
       if (!is(close)) return fail('brackets'); i++;
-      if (!choice(f)) return fail('in (…) on a field that is not a single choice');
-      if (!vals.length || !vals.every((v) => option(f, v))) return fail('a value that is not an option of the field');
-      return vals.length === 1 ? leaf(f, 'eq', vals[0]) : leaf(f, 'in', vals);
+      if (free(f) && vals.length && vals.every((v) => typeof v === 'string')) { const some: Cond = vals.length === 1 ? leaf(f, 'eq', vals[0]) : leaf(f, 'in', vals); return orEmpty ? { or: [some, leaf(f, 'empty')] } : some; }
+      if (!choice(f)) return fail(many(f) ? 'in (…) on a multiple choice' : 'in (…) on a field that is not a single choice');
+      if (!vals.every((v) => option(f, v))) return fail('a value that is not an option of the field');
+      const some: Cond | null = !vals.length ? null : vals.length === 1 ? leaf(f, 'eq', vals[0]) : leaf(f, 'in', vals);
+      return orEmpty ? (some ? { or: [some, leaf(f, 'empty')] } : leaf(f, 'empty')) : some || fail('an empty list');
     }
     const op = ts[i]?.k === 'op' ? ts[i].v : '';
     if (!['=', '!=', '<', '>', '<=', '>='].includes(op)) {
@@ -75,6 +85,8 @@ export function feelToCond(expression: string, resolve: (name: string) => Reader
     i++;
     const v = ts[i]; i++;
     if (!v) return fail('a comparison without a value');
+    if (v.k === 'name' && v.v === 'NOW__') return f.type === 'datetime' && op !== '=' && op !== '!=' ? leaf(f, op[0] === '<' ? 'past' : 'future') : fail('now() or today() compared with a field that is no date');
+    if (v.k === 'name' && f.type === 'datetime' && (op === '<' || op === '>')) { const g = resolve(v.v); return g && g.type === 'datetime' ? leaf(f, op === '<' ? 'before' : 'after', g.key) : fail('two fields compared with each other'); }
     const eq = op === '=' || op === '!=';
     const pos = (c: Cond | null) => (c && op === '!=' ? { not: c } : c);
     if (v.k === 'word' && v.v === 'null') return eq ? (f.type === 'checkbox' ? fail('a checkbox compared with null') : leaf(f, op === '=' ? 'empty' : 'filled')) : fail('null with < or >');
@@ -92,7 +104,7 @@ export function feelToCond(expression: string, resolve: (name: string) => Reader
       if (!eq) return fail('a text with < or >');
       if (v.v === '') return f.type === 'checkbox' || f.type === 'number' ? fail('"" on a checkbox or number') : leaf(f, op === '=' ? 'empty' : 'filled');
       if (choice(f)) return option(f, v.v) ? pos(leaf(f, 'eq', v.v)) : fail('a value that is not an option of the field');
-      if (f.type === 'textfield' || f.type === 'textarea') return pos(leaf(f, 'eq', v.v));
+      if (free(f)) return pos(leaf(f, 'eq', v.v));
       return fail('a text compared with a field that is no choice and no text');
     }
     return fail(v.k === 'name' ? 'two fields compared with each other' : 'a comparison with something else');
