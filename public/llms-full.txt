@@ -1,4 +1,4 @@
-# Form.js Field Guide — all docs (186)
+# Form.js Field Guide — all docs (190)
 
 <!-- doc: agents | kind: meta | status: decision | md: https://samabaasi.github.io/formjs/docs/agents.md -->
 ---
@@ -7686,7 +7686,7 @@ sources:
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1717-L1730 (sanitizeDateTimePickerValue returns null for the others)"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1591-L1653 (serializeTime and parseIsoTime)"
-related: [issue/value-shape-mismatch, lesson/51-date-and-time-rules-in-feel, lesson/13-replace-a-built-in-type-date-and-time, issue/feel-context-types]
+related: [issue/value-shape-mismatch, lesson/51-date-and-time-rules-in-feel, lesson/13-replace-a-built-in-type-date-and-time, issue/feel-context-types, issue/date-counts-down]
 ---
 
 # A date field is empty, or the time moves by some hours
@@ -7757,7 +7757,7 @@ Do not pass a plain `2024-07-24` through `toDateValue`. JavaScript reads it as m
 
 Import a value, submit without touching the field, and compare. We ran the tables above in Chrome with form-js 2.3.0 in the time zone America/Chicago, in winter and in summer time.
 
-An older problem looks similar: a date that counts down by itself (form-js#1223). We could not reproduce it on 2.3.0.
+An older problem looks similar: [a date that counts down by itself](/issues/date-counts-down). form-js 1.9.1 fixed it.
 
 ## In this site
 
@@ -9965,6 +9965,425 @@ We used a window 2600 pixels wide, with a white area of 2012 pixels, in form-js-
 ## Asked in the community
 
 - [When editing forms, the drop area does not take all available space](https://github.com/bpmn-io/form-js/issues/1445) (open)
+
+
+<!-- doc: issue/wrong-validation-settings | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/wrong-validation-settings.md -->
+---
+id: issue/wrong-validation-settings
+title: "A wrong validation setting shows up only when a user fills in the form"
+kind: issue
+status: verified-against-source
+order: 52
+area: Validation & data
+symptom: "Submit does nothing, a user reads \"Min validation value is not a valid number.\", or the form stays empty. The mistake is in the schema, but importSchema gave no warning."
+seen: "1 GitHub issue, 2026"
+summary: "form-js does not check min, max, pattern or increment when it imports a form. A broken pattern stops the submit without a message, and a wrong increment leaves the whole form empty. A function of 25 lines finds these mistakes before the import."
+keywords: ["invalid pattern", "Invalid regular expression", "Min validation value is not a valid number", "Max validation value is not a valid number", "Invalid number", "check schema", "lint form", "increment", "decimalDigits", "regex", "wrong limit"]
+sources:
+  - type: community
+    ref: "Surface invalid validation configuration errors at import time rather than at runtime (bpmn-io/form-js#1493, open)"
+    url: "https://github.com/bpmn-io/form-js/issues/1493"
+  - type: upstream
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8710-L8745 (runPresetValidation: new RegExp and Big run at validation time)"
+related: [issue/number-limits-saved-as-text, issue/required-only-sometimes, lesson/41-required-at-runtime-and-validation]
+---
+
+# A wrong validation setting shows up only when a user fills in the form
+
+## What you see
+
+A pattern has no closing bracket, and the editor accepts it. Or somebody writes the JSON by hand, and a limit says `1O`, with the letter O, instead of `10`. `importSchema` gives no warning. The mistake reaches the person who fills in the form.
+
+## Why it happens
+
+form-js reads these settings at the moment it needs them. What happens then depends on the setting:
+
+| In the schema | What the user gets |
+| --- | --- |
+| `"min": "1O"` or `"min": ""` | the error `Min validation value is not a valid number.` next to the field, for every value |
+| `"minLength": "x"` or `"maxLength": "x"` | nothing, the limit is not used |
+| `"max": "=limit"`, and `limit` is unknown | nothing, the limit is not used |
+| `"pattern": "[A-Z"` | as soon as the field has a text, Submit does nothing. The console shows `Invalid regular expression` |
+| `"pattern": "/^[a-z]+$/"` | an error for every text, because the slashes count as part of the pattern |
+| `"increment": "abc"` or `"decimalDigits": "two"` | an empty page: no field of the form is drawn. The console shows `[big.js] Invalid number` |
+
+## The fix
+
+Check the schema yourself, before the import:
+
+```js
+// check-validation.js
+const isRule = (value) => typeof value === 'string' && value.trim().startsWith('=');
+
+/** The limits in a schema that form-js cannot use, one line for each. */
+export function checkValidation(field, problems = []) {
+  const { pattern, min, max, minLength, maxLength } = field.validate ?? {};
+  const { increment, decimalDigits, components = [] } = field;
+  const say = (text) => problems.push(`${field.key ?? field.id}: ${text}`);
+
+  const numbers = { min, max, minLength, maxLength, increment, decimalDigits };
+  for (const [name, value] of Object.entries(numbers)) {
+    if (value === undefined || isRule(value)) continue;
+    if (value === '' || Number.isNaN(Number(value))) say(`${name} is "${value}", not a number`);
+  }
+  if (Number(min) > Number(max)) say(`min ${min} is higher than max ${max}`);
+  if (Number(minLength) > Number(maxLength)) say(`minLength ${minLength} is higher than maxLength ${maxLength}`);
+  if (/^\/.*\/[gimsuy]*$/.test(pattern)) say('pattern has slashes around it, remove them');
+  try {
+    new RegExp(pattern);
+  } catch (error) {
+    say(error.message);
+  }
+  for (const child of components) checkValidation(child, problems);
+  return problems;
+}
+```
+
+```js
+const problems = checkValidation(schema);
+if (problems.length) throw new Error(problems.join('\n'));
+await form.importSchema(schema, data);
+```
+
+It also looks into groups and dynamic lists. The best place for it is where the form is saved, or a test that reads all your form files. Then the author of the form sees the message, not the user.
+
+It does not calculate FEEL rules. A limit such as `=limit` is fine for the check, so make sure that `limit` is in the data.
+
+## How to check
+
+We opened a form for every row of the table in Chrome, with form-js 1.21.2 and 2.3.0. Both versions behaved the same. For a schema with six mistakes, three of them inside a group, the function returned this:
+
+```text
+age: min is "1O", not a number
+code: Invalid regular expression: /[A-Z/: Unterminated character class
+pc: pattern has slashes around it, remove them
+len: minLength 9 is higher than maxLength 3
+amount: decimalDigits is "two", not a number
+rate: min 10 is higher than max 5
+```
+
+## Asked in the community
+
+- [Surface invalid validation configuration errors at import time rather than at runtime](https://github.com/bpmn-io/form-js/issues/1493) (open)
+
+
+<!-- doc: issue/required-only-sometimes | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/required-only-sometimes.md -->
+---
+id: issue/required-only-sometimes
+title: "A field should be required only in some cases"
+kind: issue
+status: verified-against-source
+order: 53
+area: Validation & data
+symptom: "A reason must be filled in when the user picks Other, and may stay empty for everything else. Required in the panel is only on or off."
+seen: "1 GitHub issue, open since 2025"
+summary: "form-js 2.3.0 has no FEEL rule for Required. With form-js alone, use two fields with different keys and a Hide if rule on each. In your own app, a module of 30 lines reads a rule from the custom properties and switches Required on and off."
+keywords: ["conditionally required", "required if", "requiredIf", "required depends on another field", "optional or required", "dynamic required", "requiredFields", "mandatory", "binding path is already claimed"]
+sources:
+  - type: community
+    ref: "Validate form fields with custom FEEL expressions (camunda/camunda-modeler#5403, open)"
+    url: "https://github.com/camunda/camunda-modeler/issues/5403"
+  - type: upstream
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8605 (VALIDATE_FEEL_PROPERTIES: min, max, minLength, maxLength)"
+related: [issue/expression-in-static-flag, lesson/41-required-at-runtime-and-validation, lesson/33-required-static-to-fx, issue/wrong-validation-settings]
+---
+
+# A field should be required only in some cases
+
+## What you see
+
+A form has a select `kind` and a text field `reason`. If `kind` is Other, the reason must be there. In all other cases it may stay empty. The panel offers **Required** as a toggle, without the fx button. If you write a rule into `validate.required` by hand, the field is always required ([why](/issues/expression-in-static-flag)).
+
+## Why it happens
+
+In `validate`, form-js evaluates FEEL only for `min`, `max`, `minLength` and `maxLength`. `required` is a plain yes or no.
+
+## The fix
+
+### With form-js alone: two fields
+
+This works everywhere, also in the Camunda Tasklist, where you cannot add code. Make the field twice and show one of the two:
+
+| Key | Label | Required | Hide if |
+| --- | --- | --- | --- |
+| `reason` | Reason | on | `=kind != "other"` |
+| `reasonOptional` | Reason | off | `=kind = "other"` |
+
+A hidden field is not validated, and its value is not in the submitted data. So exactly one of the two arrives. Put them together afterwards, for example in an output mapping:
+
+```feel
+if kind = "other" then reason else reasonOptional
+```
+
+The keys must be different. With the same key twice, the import fails with `binding path 'reason' is already claimed`. A text that the user typed into one field does not move to the other one when `kind` changes.
+
+### In your own app: a rule for Required
+
+Write the rule into the field. In the editor, use the group **Custom properties**, with the name `requiredIf`:
+
+```json
+{ "type": "textfield", "key": "reason", "label": "Reason", "properties": { "requiredIf": "=kind = \"other\"" } }
+```
+
+This module reads it:
+
+```js
+// required-if.js
+class RequiredIf {
+  constructor(eventBus, form, formFieldRegistry, expressionLanguage) {
+    const update = () => {
+      const { schema, data, initialData, errors } = form._getState();
+      const left = { ...errors };
+      let changed = false;
+      for (const field of formFieldRegistry.getAll()) {
+        const rule = field.properties?.requiredIf;
+        if (!rule) continue;
+        const required = expressionLanguage.evaluate(rule, { ...initialData, ...data }) === true;
+        if (required === Boolean(field.validate?.required)) continue;
+        field.validate = { ...field.validate, required };
+        if (!required) delete left[field.id];
+        changed = true;
+      }
+      if (changed) form._setState({ schema, errors: left });
+    };
+    eventBus.on('import.done', update);
+    eventBus.on('changed', update);
+  }
+}
+RequiredIf.$inject = ['eventBus', 'form', 'formFieldRegistry', 'expressionLanguage'];
+
+export const requiredIfModule = {
+  __init__: ['requiredIf'],
+  requiredIf: ['type', RequiredIf]
+};
+```
+
+```js
+const form = new Form({ container, additionalModules: [requiredIfModule] });
+```
+
+The rule can also use data that has no field. If your process decides which fields are required, pass a list `requiredFields` with the data, and give each field a rule like `=list contains(requiredFields, "phone")`. The keys and the form stay the same.
+
+Two limits:
+
+- `form._getState` and `form._setState` are not a public API. Test the module when you update form-js.
+- All rows of a dynamic list share one field. The rule sees the data of the form, not of one row, so use it for fields outside of lists.
+
+## How to check
+
+We did this in Chrome with form-js 1.21.2 and 2.3.0. When we picked Other, the asterisk appeared, and Submit reported `Field is required.` When we went back to Damage, the asterisk and the error were gone. The field with the rule on `requiredFields` had its asterisk from the start.
+
+With two fields, Damage was submitted with an empty reason, and Other was not.
+
+## In this site
+
+The Studio has an fx button for Required. [Required at runtime and validation](/book/41-required-at-runtime-and-validation) shows how that works, and [Required: from static to fx](/book/33-required-static-to-fx) shows the panel entry.
+
+## Asked in the community
+
+- [Validate form fields with custom FEEL expressions](https://github.com/camunda/camunda-modeler/issues/5403) (open)
+
+
+<!-- doc: issue/editor-inside-a-page-form | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/editor-inside-a-page-form.md -->
+---
+id: issue/editor-inside-a-page-form
+title: "A click or Enter in the form editor saves the whole page"
+kind: issue
+status: verified-against-source
+order: 54
+area: Rendering
+symptom: "The form editor stands inside the <form> of an admin page, for example in a CMS. You add an option or press Enter in the panel, and the page is sent and reloads."
+seen: "1 GitHub issue, fixed in form-js 1.7.2"
+summary: "A button without a type and Enter in a text box both send the <form> around them. form-js 1.7.2 gave its buttons a type, but Enter still sends the page in 2.3.0. Put the editor next to the page's form, or stop both with a small function."
+keywords: ["type=button", "outer form", "form in form", "nested form", "WordPress", "CMS", "admin page", "page reloads", "Enter submits", "hidden input", "FormData", "embed the editor"]
+sources:
+  - type: community
+    ref: "Add type=\"button\" attribute to all buttons (bpmn-io/form-js#1077, closed)"
+    url: "https://github.com/bpmn-io/form-js/issues/1077"
+  - type: upstream
+    ref: "form-js changelog, 1.7.2 (non-submit buttons in the library now have type=\"button\")"
+related: [issue/form-renders-twice-in-react, issue/which-button-was-clicked, issue/listeners-left-after-destroy]
+---
+
+# A click or Enter in the form editor saves the whole page
+
+## What you see
+
+Your admin page is one big `<form>` with a Save button, and the form editor is a part of it. You work in the editor, and suddenly the page is saved and reloads:
+
+- before form-js 1.7.2, after a click on almost any button of the editor;
+- also in 2.3.0, when you press **Enter** in a text box of the panel, such as Key or Minimum, or in the search box of the palette.
+
+## Why it happens
+
+This is how HTML works. A `<button>` without a `type` is a submit button for the `<form>` around it. And Enter in a text box sends the form, as a click on its first submit button does.
+
+form-js 1.7.2 added `type="button"` to its own buttons. The text boxes are still inputs of your page's form.
+
+## The fix
+
+### Put the editor next to the form
+
+If you can change the page, keep the editor out of the `<form>`. A hidden input takes the schema along. Its `form` attribute connects it to the form, wherever it stands:
+
+```html
+<form id="page" action="/save" method="post">
+  <input name="title">
+  <button>Save</button>
+</form>
+
+<input type="hidden" name="schema" form="page">
+<div id="editor"></div>
+```
+
+```js
+const page = document.querySelector('#page');
+page.addEventListener('submit', () => {
+  page.elements.schema.value = JSON.stringify(editor.saveSchema());
+});
+```
+
+Now nothing in the editor can send the page, and only `title` and `schema` arrive at the server.
+
+### If the editor has to stay inside
+
+Some systems put every plugin into their form. Then stop both ways at the container of the editor:
+
+```js
+// guard-editor.js
+/** For a form editor that has to stand inside a <form>: nothing in it sends that form. */
+export function guardEditor(container) {
+  container.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) button.type = 'button';
+  }, true);
+  container.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
+  }, true);
+}
+```
+
+```js
+guardEditor(container);
+const editor = new FormEditor({ container });
+```
+
+The first part is for form-js before 1.7.2, and for buttons in your own panel entries that have no `type`.
+
+One thing stays: the inputs of the panel belong to your page's form, so they are sent with it. Next to your own values the server gets names like `key`, `columns`, `minLength` and `pattern`. Ignore them, and give the hidden input a name that is none of these.
+
+## The viewer is different
+
+The form that users fill in may stand inside your page's form. It has its own `<form>`, and its Submit button fires only the `submit` event of form-js. But the values are not sent with your page either. Copy them in that event if you need them.
+
+## How to check
+
+We put a `<form>` around the editor in Chrome and counted how often it was sent:
+
+| form-js | What we did | Without a fix | With `guardEditor` |
+| --- | --- | --- | --- |
+| 1.7.1 | clicked all 20 buttons of the editor | 19 times | 0 |
+| 1.21.2 and 2.3.0 | clicked the buttons of the panel | 0 | 0 |
+| 1.21.2 and 2.3.0 | Enter in Key, Default value, Minimum length, Pattern | each time | 0 |
+
+The Save button of the page still worked, and the hidden input had the new key of the field.
+
+## Asked in the community
+
+- [Add type="button" attribute to all buttons](https://github.com/bpmn-io/form-js/issues/1077) (closed)
+
+
+<!-- doc: issue/date-counts-down | kind: issue | status: verified-against-source | md: https://samabaasi.github.io/formjs/docs/issue/date-counts-down.md -->
+---
+id: issue/date-counts-down
+title: "A date field counts down by itself"
+kind: issue
+status: verified-against-source
+order: 55
+area: Validation & data
+symptom: "The form opens with a date from the data. The date in the field goes back one day after the other, quickly and without an end. Colleagues in Europe do not see it."
+seen: "2 GitHub issues, fixed in form-js 1.9.1"
+summary: "Before form-js 1.9.1, a Date field read 2024-07-24 as midnight UTC. In America that is still the day before, so the field saved the day before, read it again, and so on. Update form-js. If you cannot, for example in Camunda 7, use the subtype Date & Time."
+keywords: ["date counts down", "countdown", "descending date", "endless loop", "wrong day", "one day off", "day before", "US time zone", "Central Time", "America", "Camunda 7", "Tasklist", "7.21", "7.22", "7.23", "7.24"]
+sources:
+  - type: community
+    ref: "Date only field endless countdown when form initialized with data (bpmn-io/form-js#1223, closed)"
+    url: "https://github.com/bpmn-io/form-js/issues/1223"
+  - type: community
+    ref: "Date field rapidly descending value (bpmn-io/form-js#1331, closed)"
+    url: "https://github.com/bpmn-io/form-js/issues/1331"
+  - type: upstream
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3125-L3129 (a Date value is now read as a local day)"
+  - type: upstream
+    ref: "form-js changelog, 1.9.1 (ensure dates are parsed timezone agnostically)"
+related: [issue/datetime-value-empty-or-shifted, issue/feel-dates-null-after-upgrade, issue/changed-setstate-loop]
+---
+
+# A date field counts down by itself
+
+## What you see
+
+A field of the type Date & Time with the subtype **Date** gets the value `2024-07-24` from the data. The field shows 23 July, then 22, then 21, and it does not stop. With a time zone in Europe, the same form works.
+
+## Why it happens
+
+Old versions read the value with `Date.parse("2024-07-24")`. JavaScript takes such a text as midnight in **UTC**. In Chicago it is then still the evening of 23 July.
+
+The field wrote that local day back into the form. That was a new value, so it read it again, and lost another day. East of Greenwich the local day is the right one, so nothing changes there.
+
+form-js 1.9.1 reads the text as a local day.
+
+## The fix
+
+Update to form-js 1.9.1 or newer.
+
+**In Camunda 7** you cannot choose the version. The web apps bring their own form-js, and these versions have the mistake:
+
+| Camunda 7 | form-js in its web apps | In America |
+| --- | --- | --- |
+| 7.21.0 | 1.7.0 | two days are lost, then it stops |
+| 7.22.0, 7.23.0, 7.24.0 | 1.8.7 | it counts down without an end |
+
+There, use the subtype **Date & Time** and pass the day with a time:
+
+```json
+{
+  "type": "datetime",
+  "key": "day",
+  "subtype": "datetime",
+  "dateLabel": "Day",
+  "timeLabel": "Time",
+  "timeSerializingFormat": "no_timezone"
+}
+```
+
+```js
+const value = `${day}T00:00`;        // "2024-07-24" -> "2024-07-24T00:00"
+const dayAgain = value.slice(0, 10); // after the submit
+```
+
+The user sees a time next to the date, but the day stays right.
+
+**Read only does not help enough.** The value stays, but the field shows the day before.
+
+## How to check
+
+You need a time zone in America. In Chrome, open DevTools, then **More tools → Sensors**, and choose San Francisco as the location. Then load the form with a date in its data.
+
+We ran the releases in Chrome with the time zone America/Chicago and the value `2024-07-24`, and read the value four times in about a second:
+
+| form-js | Values |
+| --- | --- |
+| 1.7.0 | 22 July, and it stays |
+| 1.8.7, 1.8.8, 1.9.0 | a new date each time, between 6 and 8 days earlier than the last |
+| 1.9.1, 1.10.0 | 24 July, and it stays |
+
+In São Paulo, 1.9.0 counted down too. In London, Berlin and Auckland it did not. The way with Date & Time kept its value in 1.7.0 and 1.8.7. We tested form-js itself, not the Camunda Tasklist.
+
+## Asked in the community
+
+- [Date only field endless countdown when form initialized with data](https://github.com/bpmn-io/form-js/issues/1223) (closed)
+- [Date field rapidly descending value](https://github.com/bpmn-io/form-js/issues/1331) (closed)
 
 
 <!-- doc: lesson/01-editor-viewer-and-why-we-extend-them | kind: lesson | status: article-differs-source-wins | md: https://samabaasi.github.io/formjs/docs/lesson/01-editor-viewer-and-why-we-extend-them.md -->

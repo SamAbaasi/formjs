@@ -26,7 +26,7 @@ sources:
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1717-L1730 (sanitizeDateTimePickerValue returns null for the others)"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1591-L1653 (serializeTime and parseIsoTime)"
-related: [issue/value-shape-mismatch, lesson/51-date-and-time-rules-in-feel, lesson/13-replace-a-built-in-type-date-and-time, issue/feel-context-types]
+related: [issue/value-shape-mismatch, lesson/51-date-and-time-rules-in-feel, lesson/13-replace-a-built-in-type-date-and-time, issue/feel-context-types, issue/date-counts-down]
 ---
 
 # A date field is empty, or the time moves by some hours
@@ -97,7 +97,7 @@ Do not pass a plain `2024-07-24` through `toDateValue`. JavaScript reads it as m
 
 Import a value, submit without touching the field, and compare. We ran the tables above in Chrome with form-js 2.3.0 in the time zone America/Chicago, in winter and in summer time.
 
-An older problem looks similar: a date that counts down by itself (form-js#1223). We could not reproduce it on 2.3.0.
+An older problem looks similar: [a date that counts down by itself](/issues/date-counts-down). form-js 1.9.1 fixed it.
 
 ## In this site
 

@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-22",
  "site": "https://samabaasi.github.io/formjs",
- "count": 186,
+ "count": 190,
  "docs": [
   {
    "id": "agents",
@@ -5556,7 +5556,8 @@
     "issue/value-shape-mismatch",
     "lesson/51-date-and-time-rules-in-feel",
     "lesson/13-replace-a-built-in-type-date-and-time",
-    "issue/feel-context-types"
+    "issue/feel-context-types",
+    "issue/date-counts-down"
    ],
    "file": "content/issue/28-datetime-value-empty-or-shifted.md",
    "area": "Validation & data",
@@ -7053,6 +7054,230 @@
    "symptom": "On a wide monitor you drag a field from the palette onto the white area and let go. Nothing is added. It works only closer to the middle.",
    "seen": "1 GitHub issue, open since 2025",
    "order": 51
+  },
+  {
+   "id": "issue/wrong-validation-settings",
+   "title": "A wrong validation setting shows up only when a user fills in the form",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js does not check min, max, pattern or increment when it imports a form. A broken pattern stops the submit without a message, and a wrong increment leaves the whole form empty. A function of 25 lines finds these mistakes before the import.",
+   "url": "/issues/wrong-validation-settings",
+   "md": "/docs/issue/wrong-validation-settings.md",
+   "headings": [
+    "A wrong validation setting shows up only when a user fills in the form",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "invalid pattern",
+    "Invalid regular expression",
+    "Min validation value is not a valid number",
+    "Max validation value is not a valid number",
+    "Invalid number",
+    "check schema",
+    "lint form",
+    "increment",
+    "decimalDigits",
+    "regex",
+    "wrong limit"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Surface invalid validation configuration errors at import time rather than at runtime (bpmn-io/form-js#1493, open)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1493"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8710-L8745 (runPresetValidation: new RegExp and Big run at validation time)"
+    }
+   ],
+   "related": [
+    "issue/number-limits-saved-as-text",
+    "issue/required-only-sometimes",
+    "lesson/41-required-at-runtime-and-validation"
+   ],
+   "file": "content/issue/52-wrong-validation-settings.md",
+   "area": "Validation & data",
+   "symptom": "Submit does nothing, a user reads \"Min validation value is not a valid number.\", or the form stays empty. The mistake is in the schema, but importSchema gave no warning.",
+   "seen": "1 GitHub issue, 2026",
+   "order": 52
+  },
+  {
+   "id": "issue/required-only-sometimes",
+   "title": "A field should be required only in some cases",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "form-js 2.3.0 has no FEEL rule for Required. With form-js alone, use two fields with different keys and a Hide if rule on each. In your own app, a module of 30 lines reads a rule from the custom properties and switches Required on and off.",
+   "url": "/issues/required-only-sometimes",
+   "md": "/docs/issue/required-only-sometimes.md",
+   "headings": [
+    "A field should be required only in some cases",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "With form-js alone: two fields",
+    "In your own app: a rule for Required",
+    "How to check",
+    "In this site",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "conditionally required",
+    "required if",
+    "requiredIf",
+    "required depends on another field",
+    "optional or required",
+    "dynamic required",
+    "requiredFields",
+    "mandatory",
+    "binding path is already claimed"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Validate form fields with custom FEEL expressions (camunda/camunda-modeler#5403, open)",
+     "url": "https://github.com/camunda/camunda-modeler/issues/5403"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L8605 (VALIDATE_FEEL_PROPERTIES: min, max, minLength, maxLength)"
+    }
+   ],
+   "related": [
+    "issue/expression-in-static-flag",
+    "lesson/41-required-at-runtime-and-validation",
+    "lesson/33-required-static-to-fx",
+    "issue/wrong-validation-settings"
+   ],
+   "file": "content/issue/53-required-only-sometimes.md",
+   "area": "Validation & data",
+   "symptom": "A reason must be filled in when the user picks Other, and may stay empty for everything else. Required in the panel is only on or off.",
+   "seen": "1 GitHub issue, open since 2025",
+   "order": 53
+  },
+  {
+   "id": "issue/editor-inside-a-page-form",
+   "title": "A click or Enter in the form editor saves the whole page",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "A button without a type and Enter in a text box both send the <form> around them. form-js 1.7.2 gave its buttons a type, but Enter still sends the page in 2.3.0. Put the editor next to the page's form, or stop both with a small function.",
+   "url": "/issues/editor-inside-a-page-form",
+   "md": "/docs/issue/editor-inside-a-page-form.md",
+   "headings": [
+    "A click or Enter in the form editor saves the whole page",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "Put the editor next to the form",
+    "If the editor has to stay inside",
+    "The viewer is different",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "type=button",
+    "outer form",
+    "form in form",
+    "nested form",
+    "WordPress",
+    "CMS",
+    "admin page",
+    "page reloads",
+    "Enter submits",
+    "hidden input",
+    "FormData",
+    "embed the editor"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Add type=\"button\" attribute to all buttons (bpmn-io/form-js#1077, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1077"
+    },
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 1.7.2 (non-submit buttons in the library now have type=\"button\")"
+    }
+   ],
+   "related": [
+    "issue/form-renders-twice-in-react",
+    "issue/which-button-was-clicked",
+    "issue/listeners-left-after-destroy"
+   ],
+   "file": "content/issue/54-editor-inside-a-page-form.md",
+   "area": "Rendering",
+   "symptom": "The form editor stands inside the <form> of an admin page, for example in a CMS. You add an option or press Enter in the panel, and the page is sent and reloads.",
+   "seen": "1 GitHub issue, fixed in form-js 1.7.2",
+   "order": 54
+  },
+  {
+   "id": "issue/date-counts-down",
+   "title": "A date field counts down by itself",
+   "kind": "issue",
+   "status": "verified-against-source",
+   "summary": "Before form-js 1.9.1, a Date field read 2024-07-24 as midnight UTC. In America that is still the day before, so the field saved the day before, read it again, and so on. Update form-js. If you cannot, for example in Camunda 7, use the subtype Date & Time.",
+   "url": "/issues/date-counts-down",
+   "md": "/docs/issue/date-counts-down.md",
+   "headings": [
+    "A date field counts down by itself",
+    "What you see",
+    "Why it happens",
+    "The fix",
+    "How to check",
+    "Asked in the community"
+   ],
+   "keywords": [
+    "date counts down",
+    "countdown",
+    "descending date",
+    "endless loop",
+    "wrong day",
+    "one day off",
+    "day before",
+    "US time zone",
+    "Central Time",
+    "America",
+    "Camunda 7",
+    "Tasklist",
+    "7.21",
+    "7.22",
+    "7.23",
+    "7.24"
+   ],
+   "sources": [
+    {
+     "type": "community",
+     "ref": "Date only field endless countdown when form initialized with data (bpmn-io/form-js#1223, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1223"
+    },
+    {
+     "type": "community",
+     "ref": "Date field rapidly descending value (bpmn-io/form-js#1331, closed)",
+     "url": "https://github.com/bpmn-io/form-js/issues/1331"
+    },
+    {
+     "type": "upstream",
+     "ref": "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L3125-L3129 (a Date value is now read as a local day)"
+    },
+    {
+     "type": "upstream",
+     "ref": "form-js changelog, 1.9.1 (ensure dates are parsed timezone agnostically)"
+    }
+   ],
+   "related": [
+    "issue/datetime-value-empty-or-shifted",
+    "issue/feel-dates-null-after-upgrade",
+    "issue/changed-setstate-loop"
+   ],
+   "file": "content/issue/55-date-counts-down.md",
+   "area": "Validation & data",
+   "symptom": "The form opens with a date from the data. The date in the field goes back one day after the other, quickly and without an end. Colleagues in Europe do not see it.",
+   "seen": "2 GitHub issues, fixed in form-js 1.9.1",
+   "order": 55
   },
   {
    "id": "lesson/01-editor-viewer-and-why-we-extend-them",
