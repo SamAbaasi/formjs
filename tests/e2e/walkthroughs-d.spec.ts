@@ -13,6 +13,21 @@ async function ddOpen(page: Page, label: string) {
     await expect(preview(page).getByTestId('dd-list')).toBeVisible({ timeout: 1000 });
   }).toPass();
 }
+/** Wait until the preview shows the editor's current schema (no re-import pending). */
+async function synced(page: Page) {
+  await expect.poll(() => page.evaluate(() => {
+    const lab = (window as any).__fgLab;
+    return !!lab && JSON.stringify(lab.getSchema()) === lab.previewed;
+  })).toBe(true);
+}
+/** Open the list and read its options; a late re-import can close it, so both steps retry together. */
+async function ddOptions(page: Page, label: string, expected: string[]) {
+  await synced(page);
+  await expect(async () => {
+    await ddOpen(page, label);
+    await expect(preview(page).getByRole('option')).toHaveText(expected, { timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+}
 async function ddPick(page: Page, label: string, option: string) {
   await ddOpen(page, label);
   const item = preview(page).getByRole('option', { name: option, exact: true });
@@ -32,8 +47,7 @@ test.describe('lesson walkthroughs · part 9', () => {
     await notDone(page, 0);
     await expect(panelHeader(page, 'Option rules')).toBeVisible(); // Team is selected
     await pickOption(preview(page), page, 'Category', 'Software');
-    await ddOpen(page, 'Team');
-    await expect(preview(page).getByRole('option')).toHaveText(['Service desk', 'Platform team']);
+    await ddOptions(page, 'Team', ['Service desk', 'Platform team']);
     await preview(page).getByRole('option', { name: 'Platform team' }).click();
     await done(page, 0);
 
@@ -46,8 +60,7 @@ test.describe('lesson walkthroughs · part 9', () => {
 
     await replaceText(page, feelBox(entry(await group(page, 'Options'), 'Options expression')), 'teams[active]');
     await expect.poll(async () => (await schemaOf(page, 'owner')).dropdown_config.binding_expression).toBe('=teams[active]');
-    await ddOpen(page, 'Owner team');
-    await expect(preview(page).getByRole('option')).toHaveText(['Service desk', 'Field crew']); // not "Old team"
+    await ddOptions(page, 'Owner team', ['Service desk', 'Field crew']); // not "Old team"
     await preview(page).getByRole('option', { name: 'Field crew' }).click();
     await done(page, 2);
 
