@@ -6,12 +6,14 @@ export type Source = { type: string; ref: string; url?: string; note?: string; c
 export type Entry = {
   id: string; title: string; kind: string; status: string; summary?: string; url: string; md: string;
   sources: Source[]; related?: string[]; headings?: string[];
+  /** the Markdown file in the repository */
+  file?: string;
   // lessons and articles
   order?: number; minutes?: number;
   // lessons only
   part?: number; tracks?: string[]; lab?: Lab; steps?: Step[];
   // articles only: topic, how many corrections the source made, the lessons built on it
-  topic?: string; corrections?: number; lessons?: number[];
+  topic?: string; author?: string; corrections?: number; lessons?: number[];
   // reference only: sidebar group
   group?: string; groupOrder?: number;
 };

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, Link, useRouter } from '../router';
 import { lessonSlug, lessonsOf, loadDocsIndex, type Entry, type LessonEntry } from '../docsIndex';
 import { renderInline, renderMarkdown, routeLinks, stripFrontmatter } from '../markdown';
-import { SourceRef } from '../docs/reader';
+import { ImprovePage, SourceRef } from '../docs/reader';
 import { stepsDone, type CheckContext } from '../book/checks';
 import { LessonLab } from '../book/labs';
 import { clearLesson, readProgress, saveSteps } from '../book/progress';
@@ -94,6 +94,7 @@ function Lesson({ entry, lessons }: { entry: LessonEntry; lessons: LessonEntry[]
             ))}
           </ul>
           <p style={{ margin: '8px 0 0' }}>Markdown for agents: <a href={BASE + entry.md}>{entry.md}</a></p>
+          <ImprovePage entry={entry} />
         </aside>
         <nav className="lesson-nav" aria-label="Lessons">
           {prev ? <Link to={href(prev)} className="btn" data-testid="lesson-prev">← {prev.order}. {prev.title}</Link> : <span />}

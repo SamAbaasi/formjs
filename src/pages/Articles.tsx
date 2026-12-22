@@ -8,10 +8,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { articleSlug, articlesOf, loadCurriculum, loadDocsIndex, type ArticleEntry, type Entry, type Part } from '../docsIndex';
 import { routeLinks } from '../markdown';
-import { CopyMarkdown, ReadingProgress, Sources, StatusChip, Toc, markReading, readState, useDocMarkdown, useHeadings } from '../docs/reader';
+import { TOPICS, articlePage, formUrl, newPageUrl, nextNumber } from '../docs/contribute.mjs';
+import { CopyMarkdown, NotChecked, ReadingProgress, Sources, StatusChip, Toc, markReading, readState, useDocMarkdown, useHeadings } from '../docs/reader';
 import '../docs/docs.css';
 
-const TOPICS = ['Architecture', 'Properties Panel', 'FEEL & runtime', 'Components & data'];
 const SERIES = 'https://dev.to/samabaasi/series/39072';
 const pad = (n: number) => String(n).padStart(2, '0');
 const topicId = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '');
@@ -39,6 +39,7 @@ function SeriesIndex({ articles }: { articles: ArticleEntry[] }) {
   const next = last && state.read[last.id] ? articles.find((a) => a.order > last.order && !state.read[a.id]) : last;
   const hours = Math.round(articles.reduce((s, a) => s + a.minutes, 0) / 60);
   const corrections = articles.reduce((s, a) => s + a.corrections, 0);
+  const blank = useMemo(() => newPageUrl('article', articlePage({ title: 'TODO: the title', slug: 'my-article', order: nextNumber(articles.map((a) => ({ file: a.file || '', text: `order: ${a.order}` }))) })), [articles]);
   const needle = q.trim().toLowerCase();
   const shown = articles.filter((a) => (topic === 'all' || a.topic === topic)
     && (!needle || `${a.order} ${a.title} ${a.summary} ${a.topic}`.toLowerCase().includes(needle)));
@@ -84,10 +85,13 @@ function SeriesIndex({ articles }: { articles: ArticleEntry[] }) {
             return <button key={t} type="button" className="chip" aria-pressed={topic === t} onClick={() => setTopic(t)} data-testid={`topic-${t === 'all' ? 'all' : topicId(t)}`}>{t === 'all' ? 'All' : t} <span>{count}</span></button>;
           })}
         </div>
-        <label className="search">
-          <span className="sr-only">Search the articles</span>
-          <input type="search" placeholder="Search the articles" value={q} onChange={(e) => setQ(e.target.value)} data-testid="articles-search" />
-        </label>
+        <div className="series-find">
+          <label className="search">
+            <span className="sr-only">Search the articles</span>
+            <input type="search" placeholder="Search the articles" value={q} onChange={(e) => setQ(e.target.value)} data-testid="articles-search" />
+          </label>
+          <a className="btn" href={formUrl('article')} target="_blank" rel="noreferrer" data-testid="write-article">Write an article</a>
+        </div>
       </div>
 
       {shown.length === 0 && <p className="fg-empty" data-testid="articles-empty">No article matches. <button type="button" className="linkish" onClick={() => { setQ(''); setTopic('all'); }}>Show all</button></p>}
@@ -101,7 +105,7 @@ function SeriesIndex({ articles }: { articles: ArticleEntry[] }) {
               <p>{(a.summary || '').replace(/, with corrections.*$|; corrections.*$/i, '.')}</p>
               <span className="meta">
                 <span>{a.minutes} min</span>
-                {a.corrections ? <span className="tag differs">{a.corrections} correction{a.corrections > 1 ? 's' : ''}</span> : <span className="tag ok">Checked</span>}
+                {a.status === 'community-reported' ? <span className="tag differs">Not checked yet</span> : a.corrections ? <span className="tag differs">{a.corrections} correction{a.corrections > 1 ? 's' : ''}</span> : <span className="tag ok">Checked</span>}
                 {a.lessons.length ? <span>{a.lessons.length} lesson{a.lessons.length > 1 ? 's' : ''}</span> : null}
                 {state.read[a.id] && <span className="tag read">✓ Read</span>}
               </span>
@@ -109,6 +113,7 @@ function SeriesIndex({ articles }: { articles: ArticleEntry[] }) {
           </li>
         ))}
       </ol>
+      <p className="contribute-line">Solved something that others will meet too? <a href={formUrl('article')} target="_blank" rel="noreferrer">Tell us the idea or paste your text</a>, or <a href={blank} target="_blank" rel="noreferrer" data-testid="write-article-file">start the page yourself</a> on GitHub.</p>
     </div>
   );
 }
@@ -151,10 +156,11 @@ function ArticleReader({ article, articles, docs }: { article: ArticleEntry; art
             <h1>{article.title}</h1>
             <p className="dek">{(article.summary || '').replace(/, with corrections.*$|; corrections.*$/i, '.')}</p>
             <p className="byline">
-              <span>By Sami</span><span>{article.minutes} min read</span>
+              <span>By {article.author || 'Sami'}</span><span>{article.minutes} min read</span>
               <StatusChip status={article.status} />
               {original && <a href={original} rel="noreferrer">Original on dev.to ↗</a>}
             </p>
+            <NotChecked entry={article} />
           </header>
           <details className="toc-inline">
             <summary>On this page</summary>

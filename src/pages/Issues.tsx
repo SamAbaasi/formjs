@@ -8,11 +8,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { issueSlug, issuesOf, loadDocsIndex, type Entry, type IssueEntry } from '../docsIndex';
 import { routeLinks } from '../markdown';
-import { CopyMarkdown, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
+import { AREAS, formUrl, issuePage, newPageUrl, nextNumber } from '../docs/contribute.mjs';
+import { CopyMarkdown, NotChecked, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
 import '../docs/docs.css';
 import '../docs/issues.css';
 
-const AREAS = ['Registration & DI', 'Event bus', 'Properties Panel', 'Rendering', 'FEEL', 'Lock & visibility', 'Validation & data', 'Build & packages'];
 const areaSlug = (a: string) => a.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 
 export default function Issues({ path }: { path: string }) {
@@ -35,15 +35,20 @@ function IssuesHome({ issues }: { issues: IssueEntry[] }) {
   const needle = q.trim().toLowerCase();
   const shown = issues.filter((d) => (!area || d.area === area) && (!needle || `${d.title} ${d.symptom} ${d.summary} ${((d as IssueEntry & { keywords?: string[] }).keywords || []).join(' ')}`.toLowerCase().includes(needle)));
   const areas = AREAS.filter((a) => issues.some((d) => d.area === a));
+  const unchecked = issues.some((d) => d.status === 'community-reported');
+  const blank = useMemo(() => newPageUrl('issue', issuePage({ title: 'TODO: the problem in a few words', slug: 'my-problem', order: nextNumber(issues.map((d) => ({ file: d.file || '', text: `order: ${d.order}` }))) })), [issues]);
   return (
     <div className="wrap issues-home" data-testid="issues-index">
       <header className="issues-hero">
         <p className="eyebrow">Common issues</p>
         <h1>When it breaks, it usually breaks the same way</h1>
-        <p className="dek">The problems that come back again and again when you extend Form.js: in real project history and in community threads. Each one says what you see, why it happens and the fix, checked against the code.</p>
+        <p className="dek">The problems that come back again and again when you extend Form.js: in real project history and in community threads. Each one says what you see, why it happens and the fix, checked against the code{unchecked ? ', or marked when nobody has checked it yet' : ''}.</p>
       </header>
       <div className="issues-tools">
-        <label className="search"><input type="search" placeholder="Search a symptom or an error message" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the issues" data-testid="issues-search" /></label>
+        <div className="issues-find">
+          <label className="search"><input type="search" placeholder="Search a symptom or an error message" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the issues" data-testid="issues-search" /></label>
+          <a className="btn" href={formUrl('problem')} target="_blank" rel="noreferrer" data-testid="add-issue">Add an issue</a>
+        </div>
         <div className="chips" role="group" aria-label="Area">
           <button type="button" className={'chip' + (!area ? ' on' : '')} aria-pressed={!area} onClick={() => setArea(null)} data-testid="area-all">All <span className="n">{issues.length}</span></button>
           {areas.map((a) => (
@@ -58,7 +63,7 @@ function IssuesHome({ issues }: { issues: IssueEntry[] }) {
               <Link to={d.url} className="issue-card" data-testid={`issue-${issueSlug(d)}`}>
                 <span className="issue-n" aria-hidden="true">{String(d.order).padStart(2, '0')}</span>
                 <span className="issue-body">
-                  <span className="issue-top"><span className={'area a-' + areaSlug(d.area)}>{d.area}</span><span className="seen">{d.seen}</span></span>
+                  <span className="issue-top"><span className={'area a-' + areaSlug(d.area)}>{d.area}</span><span className="seen">{d.seen}</span>{d.status === 'community-reported' && <span className="status differs">Not checked yet</span>}</span>
                   <b>{d.title}</b>
                   <span className="symptom">{d.symptom}</span>
                 </span>
@@ -67,9 +72,9 @@ function IssuesHome({ issues }: { issues: IssueEntry[] }) {
           ))}
         </ol>
       ) : (
-        <div className="fg-empty" data-testid="issues-empty">No issue matches. <button type="button" className="linkish" onClick={() => { setQ(''); setArea(null); }}>Show all</button></div>
+        <div className="fg-empty" data-testid="issues-empty">No issue matches. <button type="button" className="linkish" onClick={() => { setQ(''); setArea(null); }}>Show all</button> or <a href={formUrl('problem', { title: q.trim().slice(0, 200) })} target="_blank" rel="noreferrer" data-testid="add-issue-search">add it as a new issue</a>.</div>
       )}
-      <p className="issues-foot">Found a problem that is not here? It probably has a cousin above: search the error text. The <Link to="/docs/reference/known-risks">known risks</Link> list what is still open.</p>
+      <p className="issues-foot">Found a problem that is not here? It probably has a cousin above: search the error text. If not, <a href={formUrl('problem')} target="_blank" rel="noreferrer">fill in a short form</a>, or <a href={blank} target="_blank" rel="noreferrer" data-testid="write-issue">write the page yourself</a> on GitHub. The <Link to="/docs/reference/known-risks">known risks</Link> list what is still open.</p>
     </div>
   );
 }
@@ -89,6 +94,7 @@ function IssuePage({ entry, issues, docs }: { entry: IssueEntry; issues: IssueEn
           <p className="eyebrow"><Link to="/issues">Common issues</Link> · {entry.area}</p>
           <h1>{entry.title}</h1>
           <p className="byline issue-byline"><StatusChip status={entry.status} /><span className="issue-seen">{entry.seen}</span></p>
+          <NotChecked entry={entry} />
           <p className="issue-symptom" data-testid="issue-symptom"><b>What you see.</b> {entry.symptom}</p>
         </header>
         <details className="toc-inline">

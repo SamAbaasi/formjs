@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { BASE } from '../router';
 import type { Entry, Source } from '../docsIndex';
+import { editUrl } from './contribute.mjs';
 import { sourceLink } from './sourceLinks.mjs';
 import { renderMarkdown, stripFrontmatter, stripTitle } from '../markdown';
 
@@ -135,14 +136,28 @@ export function Sources({ entry }: { entry: Entry }) {
         ))}
       </ul>
       <p className="src-md">Markdown for agents: <a href={BASE + entry.md}>{entry.md}</a></p>
+      <ImprovePage entry={entry} />
     </aside>
   );
+}
+
+/** Opens the source file of a page in GitHub's editor. GitHub does the login, the copy and the pull request. */
+export function ImprovePage({ entry }: { entry: Entry }) {
+  if (!entry.file) return null;
+  return <p className="contribute-line">Something wrong or missing? <a className="btn" href={editUrl(entry.file)} target="_blank" rel="noreferrer" data-testid="improve-page">Improve this page</a></p>;
+}
+
+/** Stands under the title until someone has checked the page (status community-reported). */
+export function NotChecked({ entry }: { entry: Entry }) {
+  if (entry.status !== 'community-reported') return null;
+  return <p className="not-checked" data-testid="not-checked">Sent in by a reader. Nobody has checked this page against the code yet, so try it before you rely on it.</p>;
 }
 
 const STATUS_TEXT: Record<string, [string, string]> = {
   'verified-against-source': ['Checked against the source', 'ok'],
   'article-differs-source-wins': ['Source wins: see corrections', 'differs'],
   'original-article': ['Checked: no corrections', 'ok'],
+  'community-reported': ['Community report, not checked yet', 'differs'],
   planned: ['Planned', 'planned'],
   decision: ['Decision', 'decision']
 };

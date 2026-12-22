@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '../router';
 import { loadDocsIndex, type Entry } from '../docsIndex';
 import { routeLinks } from '../markdown';
-import { CopyMarkdown, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
+import { CopyMarkdown, NotChecked, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
 import '../docs/docs.css';
 
 type Group = { title: string; blurb: string; docs: Entry[] };
@@ -152,6 +152,7 @@ function DocPage({ entry, docs }: { entry: Entry; docs: Entry[] }) {
         <p className="eyebrow"><Link to="/docs">Reference</Link>{group ? ` · ${group}` : ''}</p>
         <h1>{entry.title}</h1>
         <p className="byline"><StatusChip status={entry.status} /><span className="small">{entry.sources.length} source{entry.sources.length > 1 ? 's' : ''}</span></p>
+        <NotChecked entry={entry} />
         {entry.summary && <p className="dek">{entry.summary}</p>}
         <details className="toc-inline">
           <summary>On this page</summary>
