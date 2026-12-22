@@ -1,5 +1,6 @@
 /** Sentences typed in Ask, read with the fields of the opened form, as drafts the page shows for checking. */
-import { draftToChange, fieldAt, nameOf, plainOp, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type FormField, type OpenForm } from './formFile';
+import { componentAt, draftToChange, fieldAt, nameIn, nameOf, plainOp, sourcesFor, targetsFor, type Cond, type Draft, type Effect, type FormField, type OpenForm } from './formFile';
+import { feelToCond } from './feelToCond';
 import { readRequest, type Cond as Tree, type Leaf, type LeafOp, type Problem, type ReaderField, type ReadRule } from './ruleReader';
 
 export interface Sentences {
@@ -12,20 +13,36 @@ export interface Sentences {
 export const sayProblem = (message: string) => message.replace(/called "(?:the|an?|my|our|this) /i, 'called "');
 
 const cache = new WeakMap<OpenForm, { fields: ReaderField[]; at: Map<string, string> }>();
-/** The fields as the reader wants them. Names are unique: two lists may both have a "count". */
+/** The parts of the form as the reader wants them. Names are unique: two lists may both have a "count". */
 export function wordsOf(form: OpenForm) {
   const known = cache.get(form);
   if (known) return known;
   const at = new Map<string, string>();
-  const fields = form.fields.filter((f) => f.key).map((f): ReaderField => {
-    let key = f.name;
+  const names = new Map<FormField, string>();
+  for (const f of form.fields) {
+    let key = f.key ? f.name : `part_${f.at.replace(/\W/g, '_')}`;
     if (at.has(key)) key = `${f.name}_in_${f.scope.join('_') || 'form'}`;
     while (at.has(key)) key += '_';
     at.set(key, f.at);
+    names.set(f, key);
+  }
+  const fields = form.fields.map((f): ReaderField => {
     // a long label is typed as it is on the form, unless another field has the same one
     const label = f.whole && !form.fields.some((x) => x !== f && x.whole === f.whole) ? f.whole : nameOf(form, f);
-    return { key, label, type: kind(f), subtype: f.subtype, options: f.options?.map((o) => ({ label: o.label, value: o.value })), ...(f.scope.length ? { list: f.scope.join('/') } : {}) };
+    const group = [...f.parents].reverse().map((p) => fieldAt(form, p)).find((p) => p && p.type !== 'default');
+    return {
+      key: names.get(f)!, label, type: kind(f), subtype: f.subtype, options: f.options?.map((o) => ({ label: o.label, value: o.value })),
+      ...(f.scope.length ? { list: f.scope.join('/') } : {}), ...(group ? { group: group.label } : {})
+    };
   });
+  // "when X is visible" is the condition X already has
+  for (const [i, f] of form.fields.entries()) {
+    const hide = componentAt(form.schema, f.at)?.conditional?.hide;
+    if (typeof hide !== 'string' || !hide.trim()) continue;
+    const sources = sourcesFor(form, f);
+    const c = feelToCond(hide, (name) => { const x = sources.findIndex((s) => nameIn(s, f) === name); return x < 0 ? null : fields[form.fields.indexOf(sources[x])]; });
+    if (!('skip' in c)) fields[i].hiddenWhen = c;
+  }
   const out = { fields, at };
   cache.set(form, out);
   return out;

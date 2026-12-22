@@ -6,7 +6,7 @@
  * A sentence put together from these suggestions is one the reader understands (see guide.test.ts).
  * Free text is still allowed: when the text leaves this shape the list is simply empty.
  */
-import type { ReaderField } from './ruleReader';
+import { NO_VALUE, type ReaderField } from './ruleReader';
 
 export type SuggestionKind = 'effect' | 'field' | 'when' | 'test' | 'value' | 'join' | 'number' | 'done';
 export interface Suggestion { kind: SuggestionKind; /** what the list shows */ label: string; /** what is put into the text (replaces the last `replace` characters) */ insert: string; replace: number }
@@ -48,16 +48,19 @@ export function nextWords(text: string, fields: ReaderField[]): Guide {
   const fieldList = (fs: ReaderField[]): [string, string][] => fs.map((f) => [f.label!, write(f.label!)]);
   const optionSay = (o: { label: string }) => [`"${o.label}"`, o.label];
 
-  if (!take(EFFECTS, (e) => [e])) return offer('effect', EFFECTS.map((e) => [e, e]), 'Start with what should happen.');
+  const effect = take(EFFECTS, (e) => [e]);
+  if (!effect) return offer('effect', EFFECTS.map((e) => [e, e]), 'Start with what should happen.');
   const targets: ReaderField[] = [];
+  const able = effect === 'Show' || effect === 'Hide' ? named : named.filter((f) => !NO_VALUE.has(f.type));
   for (;;) {
-    const f = take(named.filter((x) => !targets.includes(x)), fieldSay);
-    if (!f) return offer('field', fieldList(named.filter((x) => !targets.includes(x))), 'Which field?');
+    const left = able.filter((x) => !targets.includes(x));
+    const f = take(left, fieldSay);
+    if (!f) return offer('field', fieldList(left), 'Which field?');
     targets.push(f);
     if (!take(['and'], (x) => [x])) break;
   }
   if (!take(WHENS, (w) => [w])) return offer('when', [...WHENS.map((w) => [w, w] as [string, string]), ['and (one more field)', 'and']], 'When?');
-  const sources = named.filter((f) => !targets.includes(f) && !(f.list && !targets.every((t) => t.list === f.list)));
+  const sources = named.filter((f) => !NO_VALUE.has(f.type) && !targets.includes(f) && !(f.list && !targets.every((t) => t.list === f.list)));
   let joined: string | null = null;
   for (;;) {
     const f = take(sources, fieldSay);

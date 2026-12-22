@@ -48,6 +48,19 @@ describe('a sentence becomes the rule on the page', () => {
     const { drafts, problems } = readSentences(r.form, `require ${long.toLowerCase()} only if needs a visa is checked`);
     expect([problems, drafts.map((d) => [d.effect, d.target])]).toEqual([[], [['require', '0']]]);
   });
+  it('hides a whole group, tells two equal labels apart by their section, and knows when a field is visible', () => {
+    const r = openForm(JSON.stringify({ type: 'default', components: [
+      { type: 'checkbox', key: 'visa', label: 'Needs a visa' },
+      { type: 'group', label: 'Passport details', components: [{ type: 'textfield', key: 'pass_no', label: 'Number' }] },
+      { type: 'group', label: 'Car details', components: [{ type: 'textfield', key: 'plate', label: 'Number' }] },
+      { type: 'textfield', key: 'embassy', label: 'Embassy', conditional: { hide: '=visa != true' } }, { type: 'textfield', key: 'note', label: 'Remark' }] }), 'x.form');
+    if (!r.ok) throw new Error(r.why);
+    const say = (t: string) => { const x = readSentences(r.form, t); return [...x.drafts.map((d) => { const c = draftToChange(r.form, d); return 'change' in c ? `${words(r.form, c.change)} | ${changeBody(r.form, c.change)}` : c.missing; }), ...x.problems.map((p) => `? ${p.choices.join(', ')}`)]; };
+    expect(say('show the passport details only when needs a visa is checked')).toEqual(['Show Passport details only when Needs a visa is checked | visa != true']);
+    expect(say('require the number in the car details section when needs a visa is checked')).toEqual(['Require Number (plate) when Needs a visa is checked | visa = true']);
+    expect(say('lock the remark when the embassy is visible')).toEqual(['Lock Remark when Needs a visa is checked | visa = true']);
+    expect(say('require the passport details when needs a visa is checked')[0]).toMatch(/\?|cannot|not required/);
+  });
   it('refuses what is not in the form, and a list row read from outside', () => {
     for (const text of ['show the invoice when kind of trip is by plane', 'show the reason when kind of trip is by boat', 'show the reason when it feels right', 'show the reason when stay the night is checked']) {
       const r = readSentences(form, text);
