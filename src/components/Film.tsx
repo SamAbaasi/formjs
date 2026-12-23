@@ -11,6 +11,7 @@ export const CHATGPT_FILM = file('your-own-chatgpt', '1:53', 'Say the rule, then
 // one short film for one page; these are not in that program either
 export const LOGIC_FILM = file('why-locked', '0:49', 'Why is this field locked?');
 export const FEEL_FILM = file('first-feel-rule', '0:47', 'Your first FEEL rule.');
+export const COMPONENTS_FILM = file('your-own-components', '1:00', 'Not another text box.');
 export const CHECK_FILM = file('find-mistakes', '0:47', 'Find what is wrong with your form.');
 
 /** A video that is only fetched when somebody presses play. Its captions are part of the picture. */

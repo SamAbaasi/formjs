@@ -154,7 +154,7 @@
 .ho{padding:28px 32px 26px;border-radius:20px;background:var(--primary-soft)}
 .ho-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 32px;margin-bottom:22px}
 .home .ho-head h2{margin:0 0 8px;font-size:32px}.ho-head p:not(.ht-name){max-width:680px;margin:0;color:#4d4b45;font-size:16px}
-.ho-head .btn{padding:9px 15px;font-size:14.5px}
+.ho-head .btn{padding:9px 15px;font-size:14.5px}.ho-head .ht-go{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
 .ho-flow{display:grid;grid-template-columns:minmax(0,1.15fr) 64px minmax(0,.95fr) 64px minmax(0,1.2fr);align-items:center}
 .ho-flow .hr-arrow{width:64px;height:34px}
 .ho-cap{margin:0 0 7px;font:600 12.5px var(--sans);color:#6b4a41}

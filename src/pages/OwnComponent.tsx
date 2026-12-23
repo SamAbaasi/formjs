@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { BASE, Link } from '../router';
 import { renderMarkdown } from '../markdown';
+import { COMPONENTS_FILM, WithFilm } from '../components/Film';
 import { saveFile } from '../assistant/formFile';
 import { downloadZip } from '../book/build/zip';
 import { useCopy } from '../feel/CopyFeel';
@@ -46,17 +47,15 @@ export default function OwnComponent() {
         onAdd={(more) => setStart({ files: [...('files' in start ? start.files : []).filter((f) => !more.some((m) => m.name === f.name)), ...more] })} />
         : known && !why ? <p className="lead" role="status">Loading…</p> : (
           <>
-            <div className="ow-top">
-              <div>
-                <h1>Use your own React component in a form</h1>
-                <p className="lead">Choose its file. You get a folder for your project: your component as it is, and a short field file with its name, its icon and its settings for the Properties Panel.</p>
-              </div>
+            <WithFilm file={COMPONENTS_FILM}>
+              <h1>Use your own React component in a form</h1>
+              <p className="lead">Choose its file. You get a folder for your project: your component as it is, and a short field file with its name, its icon and its settings for the Properties Panel.</p>
               <div className="ow-start">
                 <Drop onFiles={(files) => { setWhy(''); setStart({ files }); }} onWhy={setWhy} />
                 {why && <p className="ask-note" role="alert">{why}</p>}
                 <p className="small">The file is read in this tab. It is not run, not stored and not sent anywhere.</p>
               </div>
-            </div>
+            </WithFilm>
             <Suspense fallback={<div className="ow-ready" style={{ minHeight: 900 }} />}><Gallery onTake={go} /></Suspense>
             <section className="ow-shadcn" aria-labelledby="ow-s">
               <h2 id="ow-s">Your project has shadcn/ui?</h2>

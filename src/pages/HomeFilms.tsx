@@ -2,21 +2,22 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { flushSync } from 'react-dom';
 import { Link } from '../router';
 import { openAsk } from '../assistant/openAsk';
-import { ASK_FILM, CHATGPT_FILM, CHECK_FILM, FEEL_FILM, Film, LOGIC_FILM, useFilm, type FilmFile } from '../components/Film';
+import { ASK_FILM, CHATGPT_FILM, CHECK_FILM, COMPONENTS_FILM, FEEL_FILM, Film, LOGIC_FILM, useFilm, type FilmFile } from '../components/Film';
 import { localKey } from '../local/chatgpt';
 
 interface HomeFilm { file: FilmFile; name: string; text: string; title: string; to?: string; button: string }
 const SAY = 'Say it, and the form does it';
 const ASK: HomeFilm = { file: ASK_FILM, title: SAY, button: 'Try it with my form', name: 'What Ask does', text: 'Open a form, say a rule, see the field appear, download the form.' };
 const CHATGPT: HomeFilm = { file: CHATGPT_FILM, title: SAY, to: '/docs/chatgpt', button: 'Connect my ChatGPT', name: 'With your own ChatGPT', text: 'Start the guide on your computer, and your ChatGPT plan answers in Ask. Ask works without it too.' };
+const COMPONENTS: HomeFilm = { file: COMPONENTS_FILM, title: 'Not another text box', to: '/components/your-own', button: 'See the components', name: 'Components', text: 'Car damage, a signature, a pain map: take a ready component, or bring your own.' };
 const LOGIC: HomeFilm = { file: LOGIC_FILM, title: 'Why is this field locked?', to: '/logic', button: 'Open Logic', name: 'Logic', text: 'Three places can lock a field. See them in their order, with the reason for every lock.' };
 const FEEL: HomeFilm = { file: FEEL_FILM, title: 'Your first FEEL rule', to: '/feel', button: 'Open FEEL', name: 'FEEL', text: 'Read a rule like a sentence, change the answer, and watch the field come and go.' };
 const CHECK: HomeFilm = { file: CHECK_FILM, title: 'Find what is wrong with your form', to: '/check', button: 'Check a form', name: 'Check', text: 'Open your form, see its mistakes, repair them with a click, and download it.' };
 
 /** The videos of Home and which one is in front. The program on the reader's computer has only the one about Ask. */
 export function useHomeFilms() {
-  const chatgpt = useFilm(), ask = useFilm(), logic = useFilm(), feel = useFilm(), check = useFilm();
-  const films = localKey() ? [{ ...ASK, film: ask }] : [{ ...CHATGPT, film: chatgpt }, { ...ASK, film: ask }, { ...LOGIC, film: logic }, { ...FEEL, film: feel }, { ...CHECK, film: check }];
+  const components = useFilm(), chatgpt = useFilm(), ask = useFilm(), logic = useFilm(), feel = useFilm(), check = useFilm();
+  const films = localKey() ? [{ ...ASK, film: ask }] : [{ ...COMPONENTS, film: components }, { ...CHATGPT, film: chatgpt }, { ...ASK, film: ask }, { ...LOGIC, film: logic }, { ...FEEL, film: feel }, { ...CHECK, film: check }];
   const [n, setN] = useState(0);
   /** Brings a video to the front. One that plays is ended. */
   const pick = (i: number) => {

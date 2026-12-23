@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
 import { openAsk } from '../assistant/openAsk';
-import { ASK_FILM, CHECK_FILM, LOGIC_FILM, type FilmFile } from '../components/Film';
+import { ASK_FILM, CHECK_FILM, COMPONENTS_FILM, LOGIC_FILM, type FilmFile } from '../components/Film';
 import { HomeFilms, useHomeFilms } from './HomeFilms';
 import { Arrow, Art, HeroArt } from './homeArt';
 import { AskScene, CheckScene, IssuesScene, LogicScene, OwnScene, PauseButton } from './homeScenes';
@@ -25,15 +25,18 @@ const PLACES: { to?: string; href?: string; art: string; title: string; text: st
   { to: '/agents', art: 'agents', title: 'For agents', text: 'The same pages as Markdown, for your own AI.' }
 ];
 
+interface Watch { length: string; play: () => void }
+const WatchButton = ({ name, film }: { name: string; film: Watch }) => <button type="button" className="linkish hv-watch" aria-label={`Watch the film about ${name}, ${film.length}`} onClick={film.play}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>{film.length}</button>;
+
 /** One tool: its picture at work, what it does for the reader, and the ways in. */
-function Tool({ name, id, title, text, wide, film, open, children }: { name: string; id: string; title: string; text: string; wide?: boolean; film?: { length: string; play: () => void }; open: ReactNode; children: ReactNode }) {
+function Tool({ name, id, title, text, wide, film, open, children }: { name: string; id: string; title: string; text: string; wide?: boolean; film?: Watch; open: ReactNode; children: ReactNode }) {
   return (
     <article className={wide ? 'ht-tool wide' : 'ht-tool'} data-testid={id}>
       {children}
       <div className="ht-text">
         <h3><span className="ht-name">{name}</span>{title}</h3>
         <p>{text}</p>
-        <p className="ht-go">{open}{film && <button type="button" className="linkish hv-watch" aria-label={`Watch the film about ${name}, ${film.length}`} onClick={film.play}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>{film.length}</button>}</p>
+        <p className="ht-go">{open}{film && <WatchButton name={name} film={film} />}</p>
       </div>
     </article>
   );
@@ -42,6 +45,7 @@ function Tool({ name, id, title, text, wide, film, open, children }: { name: str
 export default function Home() {
   const films = useHomeFilms();
   const film = (file: FilmFile) => (films.has(file) ? { length: file.length, play: () => films.watch(file) } : undefined);
+  const ownFilm = film(COMPONENTS_FILM);
   return (
     <div className="wrap home" data-testid="home">
       <section className="hh">
@@ -74,7 +78,7 @@ export default function Home() {
       <section className="ho" id="own" aria-labelledby="ho-title" data-testid="home-own">
         <div className="ho-head">
           <div><p className="ht-name">New in Components</p><h2 id="ho-title">Use your own component in a form</h2><p>Choose your React or shadcn/ui component. You get a folder that makes it a Form.js field, with its icon in the palette and its settings in the Properties Panel.</p></div>
-          <Link to="/components/your-own" className="btn primary">Choose my component</Link>
+          <p className="ht-go"><Link to="/components/your-own" className="btn primary">Choose my component</Link>{ownFilm && <WatchButton name="components" film={ownFilm} />}</p>
         </div>
         <OwnScene />
       </section>
