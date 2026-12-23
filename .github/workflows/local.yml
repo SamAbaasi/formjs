@@ -8,6 +8,10 @@ on:
         description: Make a draft release when every test passes
         type: boolean
         default: false
+      m_chip:
+        description: Try the file for the M chip here. Without it, try the file of the draft on a Mac before publishing
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -50,12 +54,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # not macos-latest: on 2026-12-23 it had no free machine four times in a row
-          - { on: macos-15, zip: formjs-field-guide-mac-apple-silicon.zip }
-          - { on: macos-15-intel, zip: formjs-field-guide-mac-intel.zip }
-          - { on: windows-latest, zip: formjs-field-guide-windows.zip }
-    runs-on: ${{ matrix.on }}
+        # on 2026-12-23 GitHub had no free Mac with an M chip for hours, so that one can be left out
+        zip: ${{ fromJSON(inputs.m_chip && '["windows", "mac-intel", "mac-apple-silicon"]' || '["windows", "mac-intel"]') }}
+    runs-on: ${{ matrix.zip == 'windows' && 'windows-latest' || matrix.zip == 'mac-intel' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -70,7 +71,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir "$RUNNER_TEMP/un zipped"
-          ditto -x -k "files/${{ matrix.zip }}" "$RUNNER_TEMP/un zipped"
+          ditto -x -k "files/formjs-field-guide-${{ matrix.zip }}.zip" "$RUNNER_TEMP/un zipped"
           cd "$RUNNER_TEMP/un zipped"/*/
           ls -l
           codesign --verify --strict --verbose=2 node
@@ -81,7 +82,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Expand-Archive "files/${{ matrix.zip }}" "$env:RUNNER_TEMP/un zipped"
+          Expand-Archive "files/formjs-field-guide-${{ matrix.zip }}.zip" "$env:RUNNER_TEMP/un zipped"
           $dir = (Get-ChildItem "$env:RUNNER_TEMP/un zipped" -Directory)[0].FullName
           Get-ChildItem $dir
           $s = Get-AuthenticodeSignature "$dir/node.exe"

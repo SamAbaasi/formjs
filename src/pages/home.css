@@ -83,11 +83,33 @@
 @keyframes hr-in{from{transform:translateY(8px)}to{transform:none}}
 
 /* the video */
-.hv{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:40px;align-items:center}
-.hv.playing{grid-template-columns:minmax(0,1fr);gap:24px}
-.hv p{color:var(--muted);margin:0 0 20px}
-.hv h2{margin-bottom:12px}
-.hv p.hv-more{margin:18px 0 0;font-size:15px}
+/* the videos: one in front, the other one behind it. --d: how far a slide is from the front, --away: the same without the sign */
+.hv{--w:68%;--step:31%}
+.hv-stage{position:relative;display:grid;justify-items:center;touch-action:pan-y}
+.hv-stage.dragged{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.hv-slide{grid-area:1/1;width:var(--w);transform:translateX(calc(var(--d)*var(--step))) scale(calc(1 - .16*var(--away)));transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hv-slide:not(.front){opacity:.5}
+.hv-slide:not(.front) figcaption,.hv-slide:not(.front) .film-play{visibility:hidden}
+.dragged .hv-slide{transition:none}
+.dragged .hv-slide:not(.front){opacity:calc(1 - .5*var(--away))}
+.hv figcaption{text-align:center}
+/* below the words on both pictures */
+.hv-slide .film-play{align-items:end;padding-bottom:5%}
+.hv-other{position:absolute;z-index:1;top:0;bottom:32px;left:0;width:calc((100% - var(--w))/2);border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.hv-other.next{left:auto;right:0}
+.hv-other span{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0000001a;display:grid;place-items:center}
+.hv-other svg{width:20px;height:20px;fill:none;stroke:#1F2421;stroke-width:2.2}
+.dragged .hv-other span{opacity:0}
+.hv-dots{display:flex;justify-content:center;margin-top:8px}
+.hv-dots button{height:28px;min-width:24px;padding:0 5px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.hv-dots i{width:9px;height:9px;border-radius:9px;background:#8a8377;transition:width .25s,background .25s}
+.hv-dots [aria-pressed=true] i{width:28px;background:var(--primary)}
+.hv-text{text-align:center;margin-top:8px}
+.hv-text h2{margin-bottom:8px}
+.hv-text p{color:var(--muted);text-wrap:balance;max-width:600px;margin:0 auto 18px}
+.hv-text p b{display:block;color:var(--ink)}
+.playing .hv-slide.front{width:100%;transition:none}
+.playing .hv-slide:not(.front){visibility:hidden}
 .hv-watch{display:inline-flex;align-items:center;gap:8px}
 .hv-watch svg{width:15px;height:15px;fill:var(--primary)}
 
@@ -131,8 +153,9 @@
   .hr-arrow{flex-basis:52px;width:52px;margin:0 3px}
 }
 @media (max-width:820px){
-  .hh,.hp-row,.hv{grid-template-columns:minmax(0,1fr)}
-  .hv{gap:24px}
+  .hh,.hp-row{grid-template-columns:minmax(0,1fr)}
+  .hv{--w:84%;--step:17%}
+  .hv-other span{display:none}
   .hp-row{gap:34px}
   .home>section{margin-bottom:48px}
   .hr{padding:24px 18px}
@@ -141,4 +164,4 @@
   .hr-arrow{flex:none;align-self:center;width:60px;height:46px;margin:0;transform:rotate(90deg) scale(.8)}
 }
 @media (max-width:480px){.hm{grid-template-columns:minmax(0,1fr);gap:20px}.hr-who button{width:100%}}
-@media (prefers-reduced-motion:reduce){.hr-stop,.hr-arrow path,.hp-say{animation:none}.ha-lock,.ha-effect,.ha-star,.hm .hart{transition:none}}
+@media (prefers-reduced-motion:reduce){.hr-stop,.hr-arrow path,.hp-say{animation:none}.ha-lock,.ha-effect,.ha-star,.hm .hart,.hv-slide,.hv-dots i{transition:none}}

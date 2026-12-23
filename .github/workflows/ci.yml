@@ -66,7 +66,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Browser
-        run: npx playwright install --with-deps chromium
+        # it takes 20 seconds, but on 2026-12-23 it hung for 15 minutes
+        run: for n in 1 2 3; do timeout 180 npx playwright install --with-deps chromium && exit 0; done; exit 1
       - name: Pages from content/ (a pull request brings only its source file)
         run: npm run content
       - name: End-to-end tests (no screenshot comparisons)

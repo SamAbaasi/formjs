@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { BASE } from '../router';
 import './film.css';
 
 export interface FilmFile { src: string; poster: string; length: string; title: string }
+const file = (name: string, length: string, title: string): FilmFile => ({ src: `${BASE}/video/${name}.mp4`, poster: `${BASE}/video/${name}.jpg`, length, title });
+export const ASK_FILM = file('say-the-rule', '0:52', 'Say the rule. The form follows.');
+/** The program on the reader's computer comes without this one: who sees the page there has already started it. */
+export const CHATGPT_FILM = file('your-own-chatgpt', '1:53', 'Say the rule, then ask your own ChatGPT.');
 
 /** A video that is only fetched when somebody presses play. Its captions are part of the picture. */
 export function useFilm() {

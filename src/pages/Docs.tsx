@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BASE, Link, useRouter } from '../router';
 import { loadDocsIndex, type Entry } from '../docsIndex';
 import { routeLinks } from '../markdown';
-import { Film, useFilm, type FilmFile } from '../components/Film';
+import { CHATGPT_FILM, Film, useFilm } from '../components/Film';
 import { localKey } from '../local/chatgpt';
 import { CopyMarkdown, NotChecked, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
 import '../docs/docs.css';
@@ -136,9 +136,6 @@ function Sidebar({ docs, current }: { docs: Entry[]; current: string }) {
   );
 }
 
-const CHATGPT_FILM: FilmFile = { src: `${BASE}/video/your-own-chatgpt.mp4`, poster: `${BASE}/video/your-own-chatgpt.jpg`, length: '1:53', title: 'Say the rule, then ask your own ChatGPT.' };
-
-/** The program on the reader's computer comes without this video: who sees the page there has already started it. */
 function ChatGPTFilm() {
   const film = useFilm();
   return localKey() ? null : <div className="doc-film" data-testid="doc-film" data-length={CHATGPT_FILM.length}><Film film={film} file={CHATGPT_FILM} /></div>;

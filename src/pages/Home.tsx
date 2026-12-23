@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { BASE, Link } from '../router';
+import { Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
 import { openAsk, type AskTab } from '../assistant/openAsk';
-import { Film, useFilm, type FilmFile } from '../components/Film';
-import { localKey } from '../local/chatgpt';
+import { HomeFilms, useHomeFilms } from './HomeFilms';
 import { Arrow, Art, HeroArt } from './homeArt';
 import './home.css';
 
@@ -72,22 +71,6 @@ function Routes() {
   );
 }
 
-const FILM: FilmFile = { src: `${BASE}/video/say-the-rule.mp4`, poster: `${BASE}/video/say-the-rule.jpg`, length: '0:52', title: 'Say the rule. The form follows.' };
-
-function HomeFilm({ film }: { film: ReturnType<typeof useFilm> }) {
-  return (
-    <section className={film.on ? 'hv playing' : 'hv'} aria-labelledby="hv-title" data-testid="home-film" data-length={FILM.length}>
-      <Film film={film} file={FILM} />
-      <div>
-        <h2 id="hv-title">Say it, and the form does it</h2>
-        <p>One minute: open a form, say a rule, see the field appear, download the form.</p>
-        <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { film.video.current?.pause(); openAsk('form', e.currentTarget); }}>Try it with my form</button>
-        {!localKey() && <p className="hv-more"><Link to="/docs/chatgpt">With your own ChatGPT: the video of two minutes</Link></p>}
-      </div>
-    </section>
-  );
-}
-
 function AskCard() {
   const [n, setN] = useState(0);
   const s = SAID[n];
@@ -142,7 +125,7 @@ function FeelCard() {
 }
 
 export default function Home() {
-  const film = useFilm();
+  const films = useHomeFilms();
   return (
     <div className="wrap home" data-testid="home">
       <section className="hh">
@@ -153,12 +136,12 @@ export default function Home() {
             <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>
             <Link to="/learn" className="btn">Start a lesson</Link>
             <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
-            <button type="button" className="btn hv-watch" onClick={film.play} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
+            <button type="button" className="btn hv-watch" onClick={films.watch} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
           </p>
         </div>
         <HeroArt />
       </section>
-      <HomeFilm film={film} />
+      <HomeFilms {...films} />
       <Routes />
       <section aria-labelledby="hp-title">
         <h2 id="hp-title">Three tools you will use the most</h2>
