@@ -66,12 +66,13 @@ export async function expectOnlyChanged(page: Page, allowed: string[], action: (
 /* --------------------------------------------------------------- layout
  * Design invariants that hold on every page and every viewport. */
 export async function layoutInvariants(page: Page) {
-  const issues = await page.evaluate(() => {
+  // on a phone window.innerWidth grows with a page that is too wide, so the size comes from outside
+  const issues = await page.evaluate((width) => {
     const out: string[] = [];
     const de = document.documentElement;
-    if (de.scrollWidth > window.innerWidth + 1) {
+    if (de.scrollWidth > width + 1) {
       // name the element that sticks out: wider than the window while its parent is not
-      const vw = window.innerWidth + 1;
+      const vw = width + 1;
       const name = (el: Element) => {
         const h = el as HTMLElement;
         const tid = h.closest('[data-testid]')?.getAttribute('data-testid');
@@ -82,7 +83,7 @@ export async function layoutInvariants(page: Page) {
         const pr = el.parentElement?.getBoundingClientRect();
         return r.right > vw && r.width > 0 && pr && pr.right <= vw;
       }).slice(0, 2).map(name);
-      out.push(`horizontal overflow: page is ${de.scrollWidth}px wide in a ${window.innerWidth}px window (${culprits.join(', ') || 'unknown element'})`);
+      out.push(`horizontal overflow: page is ${de.scrollWidth}px wide in a ${width}px window (${culprits.join(', ') || 'unknown element'})`);
     }
     const regions = Array.from(document.querySelectorAll<HTMLElement>('[data-region]')).filter((el) => getComputedStyle(el).display !== 'none' && el.offsetParent !== null);
     const boxes = regions.map((el) => ({ name: el.dataset.region!, r: el.getBoundingClientRect() }));
@@ -114,7 +115,7 @@ export async function layoutInvariants(page: Page) {
       if (b.offsetParent && b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).overflow !== 'visible') out.push(`button text clipped: "${b.innerText.slice(0, 30)}"`);
     });
     return out;
-  });
+  }, page.viewportSize()!.width);
   expect(issues, 'layout: ' + (issues[0] || '')).toEqual([]);
 }
 

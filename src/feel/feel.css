@@ -32,7 +32,7 @@
 .feel-editor{flex:1;min-width:0;font-size:14px}
 .feel-editor .cm-editor{min-height:72px;padding:4px 2px}
 .feel-editor .cm-editor.cm-focused{outline:0}
-.feel-editor .cm-content{font-family:var(--mono)}
+.feel-editor .cm-content{font-family:var(--mono);font-variant-ligatures:none!important}
 .feel-issues{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
 .feel-issues li{padding:6px 10px;border-radius:7px;margin-top:4px}
 .feel-issues li.error{background:#FDECEA;color:#8C1D18}

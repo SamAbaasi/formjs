@@ -84,6 +84,8 @@
 
 /* the video */
 /* the videos: one in front, the other one behind it. --d: how far a slide is from the front, --away: the same without the sign */
+/* the films beside the front one may reach past the edge of the window, the page may not get wider */
+.app:has(.hv){overflow-x:clip}
 .hv{--w:68%;--step:31%}
 .hv-stage{position:relative;display:grid;justify-items:center;touch-action:pan-y}
 .hv-stage.dragged{cursor:grabbing;user-select:none;-webkit-user-select:none}
