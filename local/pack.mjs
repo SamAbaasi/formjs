@@ -51,8 +51,10 @@ ${windows
   ? `Double-click "Start Field Guide.cmd". When Windows warns that it does not know the publisher:
 "More info", then "Run anyway".`
   : `Double-click "Start Field Guide.command". macOS stops it the first time, because this small
-project has no paid signature from Apple. Close that message, open System Settings, "Privacy &
-Security", scroll down and press "Open Anyway".`}
+project has no paid signature from Apple. Close that message. Then
+  macOS 15 or newer:  open System Settings, "Privacy & Security", scroll down, "Open Anyway".
+                      macOS asks once more: confirm it.
+  macOS 14 or older:  hold Control and click the file, "Open", and "Open" in the next message.`}
 A window opens that shows the address, and the guide opens in your browser.
 
 STOP       Close that window.

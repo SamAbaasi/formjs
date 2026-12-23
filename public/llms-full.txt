@@ -127,9 +127,18 @@ related: [agents]
 
 | You have | What you can do | Where the answer appears |
 |---|---|---|
+| **Any chat**, also a free one | [Copy a prompt and paste the answer back](#with-any-chat-and-no-download), here on the website | Every rule in the answer is checked in the guide |
 | **ChatGPT** with a paid plan | [Start the guide on your computer](#chatgpt-in-the-chat-of-the-guide) and connect your plan | In the chat of the guide |
 | **Claude** Desktop or Claude Code | [Connect the guide to Claude](#claude) | In Claude |
-| Any chat, also a free one | **Ask → Add a rule → Ask your own ChatGPT or Claude**: copy a prompt, paste the answer back | Every rule in the answer is checked in the guide |
+
+## With any chat, and no download
+
+1. Open **Ask**, choose **Add a rule**, and open your form.
+2. Open **Ask your own ChatGPT or Claude, and check its answer here**, and write what you want.
+3. Press **Copy and open ChatGPT**. Paste the prompt into the chat and send it. Claude, Gemini or another chat works too.
+4. Copy the whole answer, come back, and press **Paste the answer**. Every rule in it is checked and tried on your form before you can add it.
+
+This page sends nothing: you carry the text yourself. The prompt has your sentence, the keys, types and option values of the fields, a label where a key says nothing, and the rules in the form. Parts without a value, such as a text, a picture or a group, go with their id and their name or first words. No data of a filled in form is in it. You can read it first under **What is in it**, for example when the form is an internal one. The page reads your clipboard only when you press **Paste the answer**, and your browser may ask you first.
 
 ## ChatGPT in the chat of the guide
 
@@ -161,7 +170,9 @@ Nothing else to install. Node is inside, so each file has about 50 MB. They are 
 
 Your computer will warn you the first time. The warning means that nobody paid Apple or Microsoft for a signature of this program. It does not say that something is wrong with it, and it does not say that all is well: [look at it yourself](#is-it-safe) first.
 
-- **macOS:** open the ZIP and double-click **Start Field Guide.command**. macOS stops it. Close the message, open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** ([Apple describes it here](https://support.apple.com/en-us/102445)).
+- **macOS:** open the ZIP and double-click **Start Field Guide.command**. macOS stops it, for example with "cannot be opened because it is from an unidentified developer". Close that message, then:
+  - **macOS 15 or newer:** open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. macOS asks once more: confirm it ([Apple describes it here](https://support.apple.com/en-us/102445)).
+  - **macOS 14 or older:** in Finder, hold **Control** and click the file, choose **Open**, and press **Open** in the next message ([Apple describes it here](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/14.0/mac/14.0)).
 - **Windows:** right-click the ZIP, choose **Extract All…**, then double-click **Start Field Guide.cmd** in the new folder. At "Windows protected your PC" choose **More info**, then **Run anyway**.
 
 A window with the address opens, and the browser with the guide. Close that window to stop it.
@@ -1137,7 +1148,7 @@ The page calculates what Form.js does with the values that are in the form: whic
 
 **Speaking** uses the browser's own speech recognition, in English or Persian. The words appear in the text box while you speak; you can change them before you send. The browser sends the sound to its own speech service, so the page says that first and starts only when the reader agrees. If the browser already has a speech pack on the device (`SpeechRecognition` with `processLocally`), the reader can choose that instead: one language, and the sound stays there. The page never downloads a pack. The button is a microphone while it is off and a red square while it is on. "Microphone on" appears only when the browser really listens, with a level that moves with the sound where the browser gives one; after five silent seconds the note says that nothing is heard, and at the end it says "Microphone off". The same note says where the sound goes, and has a link that stops using the service.
 
-A speech recognizer must be told its language before it listens. Chrome accepts one microphone in two recognizers at once, so there is no language to choose: an English and a Persian one both listen, and the page shows the text of the one that understood. For English speech the Persian one wrote nothing in nearly every test; for Persian speech it writes common Persian words, and those decide. After an English sentence the next one may be Persian; after Persian words it stays Persian until the button is pressed again. In other browsers it is English, or Persian when the text in the box is already Persian.
+A speech recognizer must be told its language before it listens. Chrome accepts one microphone in two recognizers at once, so there is no language to choose: an English and a Persian one both listen, and the page shows the text of the one that understood. For English speech the Persian one writes nothing, or a few English words in Persian letters ("فون" for "phone"); for Persian speech it writes common Persian words, and those decide. When only one of the two has written something, the page waits a moment for the other one. After a sentence that is not clearly Persian the next one may be in the other language; after two common Persian words it stays Persian until the button is pressed again. In other browsers it is English, or Persian when the text in the box is already Persian.
 
 ## 2 · "Copy prompt for your AI" and llms.txt
 

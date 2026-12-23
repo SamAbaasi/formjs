@@ -18,4 +18,10 @@ test('the language is taken from what the two recognizers wrote', () => {
   expect(spokenLang('hide the comment', 'هاید که', true)).toBe('en');
   expect(spokenLang('told behind the alarm', 'توضیحات را مخفی کن', true)).toBe('fa');
   expect(spokenLang('', '')).toBe(null);
+  // as Chrome wrote them down (2026-12-23): short English rules, also with words that Persian took over
+  expect(spokenLang('hide comment', 'کامنت')).toBe('en');
+  expect(spokenLang('hide the form', 'هاید د فرم')).toBe('en');
+  // English that sounds like small Persian words
+  expect(spokenLang('can you hide the form as soon as', 'کن یو هاید د فرم از سون از')).toBe('en');
+  expect(spokenLang('told behind the alarm', 'کامنت رو قفل کن', true)).toBe('fa');
 });

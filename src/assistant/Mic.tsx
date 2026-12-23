@@ -56,15 +56,21 @@ export const mend = (said: string) => said.replace(/(^|[.,;]\s*|\b(?:and|then)\s
 /** Words of nearly every Persian sentence here. Not the ones that sound like an English word, such as "to", "in" or "man". */
 const COMMON = new Set(('را رو از که یا تا است هست هستش نیست بود نبود باشد باشه نباشد نباشه شد شود بشه نشود نشه شده کن کنید کنم کند کنه نکن نکنید بکن بکنید کرد بده بدهید نده وقتی اگر اگه زمانی هنگامی موقعی مگر '
   + 'همه هیچ فقط اما ولی چه چی چیست چیه چرا چطور چطوری چگونه کجا کدام کدوم برای روی باید نباید نشان نشون مخفی پنهان قفل اجباری اختیاری الزامی خالی پر باز بسته برابر مساوی بیشتر کمتر بزرگتر کوچکتر بالای زیر '
-  + 'مقدار فیلد فرم قانون شرط بذار بگذار حذف اضافه نمایش ببین بگو می نمی میخوام میخواهم خواهم سلام ممنون لطفا بله نه قبلی همین اون آن چند یک').split(' '));
-/** How many words of a sentence are common Persian ones. */
-const common = (fa: string) => fa.replace(/ي/g, 'ی').replace(/ك/g, 'ک').split(/[\s\u200c.,،؛؟!?]+/).filter((w) => COMMON.has(w)).length;
+  + 'مقدار قانون شرط بذار بگذار حذف اضافه نمایش ببین بگو می نمی میخوام میخواهم خواهم سلام ممنون لطفا بله نه قبلی همین اون آن چند یک').split(' '));
+/** English that was heard as Persian gives these too ("can", "as", "may", "row", "should", "on", "but"): alone they prove nothing, and they count half. */
+const DOUBTFUL = new Set('کن از می رو که تا نه پر باز بود شد شود بشه آن اون چه چی یک هست'.split(' '));
+/** How sure is it that a sentence is Persian? 0: no word that only Persian has. */
+const persianIn = (fa: string) => {
+  const found = fa.replace(/ي/g, 'ی').replace(/ك/g, 'ک').split(/[\s\u200c.,،؛؟!?]+/).filter((w) => COMMON.has(w));
+  const half = found.filter((w) => DOUBTFUL.has(w)).length;
+  return found.length > half ? found.length - half / 2 : 0;
+};
 /**
- * Which of the two understood? English makes the Persian one write nothing, or no common word; Persian makes the
- * English one write nonsense. Once English words are on the screen, one common Persian word is not enough to replace them.
+ * Which of the two understood? English makes the Persian one write nothing, or English words in Persian letters; Persian
+ * makes the English one write nonsense. Once English words are on the screen, one common Persian word is not enough to replace them.
  */
 export const spokenLang = (en: string, fa: string, shown = false): Lang | null => {
-  if (fa.trim() && (!en.trim() || common(fa) > (shown ? 1 : 0))) return 'fa';
+  if (fa.trim() && (!en.trim() || persianIn(fa) >= (shown ? 2 : 1))) return 'fa';
   return en.trim() ? 'en' : null;
 };
 /** Only a browser that takes a microphone track can listen in two languages. */
@@ -92,8 +98,10 @@ function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { c
   }, 90);
   return () => { clearInterval(every); box()?.style.removeProperty('--loud'); ctx.close().catch(() => {}); };
 }
-/** English words alone may be Persian that was heard wrong: they wait this long for the Persian ones. */
+/** The words of one recognizer alone may be the other language, heard wrong: they wait this long for the other one. */
 const HOLD = 700;
+/** So long after a finished sentence the other recognizer may still write the same sound down. */
+const LATE = 1500;
 const OFF = 'Microphone off.';
 const OFF_ALONE = 'Microphone off: the browser stopped it, as it does after a silence. Press the button to go on.';
 const add = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ');
@@ -159,10 +167,13 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     let failed = '';
     let tracks: MediaStreamTrack[] = [];
     let noMeter = () => {};
-    const ears = LANGS.map((l) => ({ l, r: null as any, done: '', live: '', skip: 0, count: 0, quiet: 0, out: false }));
+    const ears = LANGS.map((l) => ({ l, r: null as any, done: '', live: '', skip: 0, count: 0, quiet: 0, final: false, out: false, late: '', lateAt: 0 }));
+    let closed: { l: Lang; at: number } | null = null;
     const free = () => { clearTimeout(timer.current); clearTimeout(held); noMeter(); tracks.forEach((t) => t.stop()); };
     const finish = () => {
       const alone = wanted.current;
+      // words that still waited for the other language
+      if (!picked) show(true);
       rec.current = null;
       wanted.current = false;
       free();
@@ -176,13 +187,29 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       const [en, fa] = ears.map((e) => add(e.done, e.live));
       const l = settled || spokenLang(en, fa, picked === 'en');
       if (!l) return;
-      if (l === 'en' && !picked && !late) { held ||= window.setTimeout(() => { if (rec.current === hub && !picked) show(true); }, HOLD); return; }
+      const sure = l === 'fa' && persianIn(fa) >= 2;
+      if (!picked && !settled && !late && !sure) { held ||= window.setTimeout(() => { held = 0; if (rec.current === hub && !picked) { show(true); close(); } }, HOLD); return; }
+      clearTimeout(held);
+      held = 0;
+      // typed while the words were waiting
+      if (!picked) before = now.current;
       picked = l;
-      if (l === 'fa' && !settled) settle(l);
+      // not on the first Persian letters: the English recognizer may only be slower
+      if (sure && !settled) settle(l);
       written.current = now.current = add(before, mend(l === 'en' ? en : fa));
       lastSound.current = Date.now();
       setMute(false);
       onText(written.current);
+    };
+    /** A sentence is finished, and the other language has nothing to say about it: it stays, and the next one may be in the other language. */
+    const close = () => {
+      const [en, fa] = ears;
+      const none = (e: (typeof ears)[number]) => !e.done && !e.live;
+      if (settled || !picked || !(picked === 'en' ? en.final && (none(fa) || (fa.final && !persianIn(add(fa.done, fa.live)))) : fa.final && (none(en) || en.final))) return;
+      before = written.current!;
+      ears.forEach((x) => { x.done = x.live = x.late = ''; x.final = false; x.skip = x.count; });
+      closed = { l: picked, at: Date.now() };
+      if (picked === 'fa') picked = null;
     };
     const hub = {
       stop: () => { ears.forEach((e) => e.r?.stop()); timer.current = window.setTimeout(() => { if (rec.current === hub) { ears.forEach((e) => e.r?.abort()); finish(); } }, 3000); },
@@ -194,36 +221,43 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       let heard = false;
       let error = '';
       ear.r = r;
-      ear.skip = ear.count = 0;
+      ear.skip = ear.count = ear.lateAt = 0;
+      ear.late = '';
       r.lang = tagOf(ear.l);
       r.interimResults = true;
       r.continuous = true;
       r.onstart = () => { if (rec.current === hub) live(); };
-      r.onspeechstart = () => { if (rec.current !== hub) return; live(); clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
+      r.onspeechstart = () => { if (rec.current !== hub) return; live(); if (!wanted.current) return; clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
       r.onresult = (e: any) => {
         if (rec.current !== hub || ear.out) return;
         live();
         ear.count = e.results.length;
         // the reader typed in between: keep that, and add only what is said from here on, in the same language
-        if (written.current !== null && picked && now.current !== written.current) {
-          settle(picked);
+        if (written.current !== null && now.current !== written.current) {
+          if (picked) settle(picked);
           if (ear.out) return;
-          before = now.current;
-          ear.done = '';
-          ear.skip = e.resultIndex || 0;
+          before = written.current = now.current;
+          const from = Math.max(ear.skip, e.resultIndex || 0);
+          ears.forEach((x) => { x.done = x.live = ''; x.final = false; x.skip = x.count; });
+          ear.skip = from;
         }
-        ear.live = join([...e.results].slice(ear.skip).map((x: any) => x[0].transcript.trim()));
+        const said = () => join([...e.results].slice(ear.skip).map((x: any) => x[0].transcript.trim()));
+        // the sentence before, once more, from the slower one: not a new one, unless it goes on
+        if (ear.late && ear.count > ear.lateAt) { ear.skip = Math.max(ear.skip, ear.lateAt); ear.late = ''; }
+        ear.live = said();
         if (!ear.live.trim()) return;
+        if (closed && closed.l !== ear.l && !settled && (Date.now() - closed.at < LATE || ear.live === ear.late) && !(ear.l === 'fa' && persianIn(ear.live) >= 2)) {
+          ear.late = ear.live; ear.lateAt = ear.count; ear.live = '';
+          return;
+        }
+        ear.final = !!e.results[ear.count - 1].isFinal;
         heard = true;
         ears.forEach((x) => { x.quiet = 0; });
-        clearTimeout(timer.current);
+        // after the button was pressed the timer ends a recognizer that never does
+        if (wanted.current) clearTimeout(timer.current);
         setMute(false);
         show();
-        // a finished English sentence, and nothing in Persian: it stays, and the next one may be Persian
-        if (!settled && picked === 'en' && ear.l === 'en' && e.results[ear.count - 1].isFinal && !ears[1].live && !ears[1].done) {
-          before = written.current!;
-          ears.forEach((x) => { x.done = x.live = ''; x.skip = x.count; });
-        }
+        close();
       };
       r.onerror = (e: any) => { error = e.error || 'unknown'; };
       r.onend = () => {
@@ -288,7 +322,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
         heard = true;
         quiet = 0;
         const said = join([...e.results].slice(skip).map((x: any) => x[0].transcript.trim()));
-        written.current = add(before, mend(said));
+        // `now` too: the next words may come before the page has drawn these, and that is not the reader typing
+        written.current = now.current = add(before, mend(said));
         onText(written.current);
       };
       r.onerror = (e: any) => { failed = e.error || 'unknown'; };

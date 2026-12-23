@@ -24,6 +24,11 @@ export function thingsOf(findings: Finding[]): Thing[] {
   return [...by].map(([id, list]) => ({ id, list }));
 }
 
+/** What was done, in one line: "Fixed: Hide on Room, now with “High”", or "Done on Days: “Swap them”". */
+export const didOf = (x: Finding, repair?: Repair): string =>
+  repair && x.kind !== 'rule' ? `Done${x.field ? ` on ${x.field}` : ''}: “${repair.label}”`
+    : `Fixed: ${RULE_NAMES[x.where!] || x.where} on ${x.field}${repair ? `, now with “${repair.label}”` : ''}`;
+
 interface Shared { form: OpenForm; go: (to: string) => void; onShow: (at: string) => void }
 
 function ThingItem({ form, thing, go, onShow, onFix }: Shared & { thing: Thing; onFix: (f: OpenForm, did: string) => void }) {
@@ -43,7 +48,7 @@ function ThingItem({ form, thing, go, onShow, onFix }: Shared & { thing: Thing; 
       {rule && <code className="ck-new">{rule}</code>}
       <div className="ck-do">
         {choice && rule === undefined && fixes.every((f) => f.x.kind === 'rule') && <span>Use instead:</span>}
-        {fixes.map((f) => <button key={f.label} type="button" className={`btn ${choice ? '' : 'primary'}`} onClick={() => onFix(applyFix(form, f.x, f.repair), `${f.label === 'Fix it' ? 'Fixed' : f.label}: ${RULE_NAMES[f.x.where!] || f.x.where} on ${f.x.field}`)}>{f.label}</button>)}
+        {fixes.map((f) => <button key={f.label} type="button" className={`btn ${choice ? '' : 'primary'}`} onClick={() => onFix(applyFix(form, f.x, f.repair), didOf(f.x, f.repair))}>{f.label}</button>)}
         {first.at !== undefined && <button type="button" className="linkish" aria-label={`Show ${first.field} in the form`} onClick={() => onShow(first.at!)}>Show it</button>}
         {page && <button type="button" className="linkish" aria-label={`Read more about ${first.field || 'this'}`} onClick={() => go(pageUrl(page))}>Read more</button>}
       </div>

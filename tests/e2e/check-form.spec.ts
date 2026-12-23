@@ -52,8 +52,10 @@ test('mistakes are repaired with one click, and the file comes back; nothing is 
   await things(page).filter({ hasText: '=not(priority in ("critical"))' }).getByRole('button', { name: 'Fix it' }).click();
   await expect(page.getByTestId('check-done')).toContainText('Fixed: Hide on Phone');
   await things(page).filter({ hasText: 'Days' }).getByRole('button', { name: 'Swap them' }).click();
+  await expect(page.getByTestId('check-done')).toContainText('Done on Days: “Swap them”');
   // "urgent" is no option: the reader says which one was meant
   await things(page).filter({ hasText: 'Room' }).getByRole('button', { name: 'High', exact: true }).click();
+  await expect(page.getByTestId('check-done')).toContainText('Fixed: Hide on Room, now with “High”');
   await expect(page.getByTestId('check-findings').getByRole('heading')).toHaveText('Nothing to fix');
   await expect(live(page).getByLabel('Name')).toHaveValue('Ada');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('check-download').click()]);

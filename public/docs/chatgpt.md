@@ -20,9 +20,18 @@ related: [agents]
 
 | You have | What you can do | Where the answer appears |
 |---|---|---|
+| **Any chat**, also a free one | [Copy a prompt and paste the answer back](#with-any-chat-and-no-download), here on the website | Every rule in the answer is checked in the guide |
 | **ChatGPT** with a paid plan | [Start the guide on your computer](#chatgpt-in-the-chat-of-the-guide) and connect your plan | In the chat of the guide |
 | **Claude** Desktop or Claude Code | [Connect the guide to Claude](#claude) | In Claude |
-| Any chat, also a free one | **Ask → Add a rule → Ask your own ChatGPT or Claude**: copy a prompt, paste the answer back | Every rule in the answer is checked in the guide |
+
+## With any chat, and no download
+
+1. Open **Ask**, choose **Add a rule**, and open your form.
+2. Open **Ask your own ChatGPT or Claude, and check its answer here**, and write what you want.
+3. Press **Copy and open ChatGPT**. Paste the prompt into the chat and send it. Claude, Gemini or another chat works too.
+4. Copy the whole answer, come back, and press **Paste the answer**. Every rule in it is checked and tried on your form before you can add it.
+
+This page sends nothing: you carry the text yourself. The prompt has your sentence, the keys, types and option values of the fields, a label where a key says nothing, and the rules in the form. Parts without a value, such as a text, a picture or a group, go with their id and their name or first words. No data of a filled in form is in it. You can read it first under **What is in it**, for example when the form is an internal one. The page reads your clipboard only when you press **Paste the answer**, and your browser may ask you first.
 
 ## ChatGPT in the chat of the guide
 
@@ -54,7 +63,9 @@ Nothing else to install. Node is inside, so each file has about 50 MB. They are 
 
 Your computer will warn you the first time. The warning means that nobody paid Apple or Microsoft for a signature of this program. It does not say that something is wrong with it, and it does not say that all is well: [look at it yourself](#is-it-safe) first.
 
-- **macOS:** open the ZIP and double-click **Start Field Guide.command**. macOS stops it. Close the message, open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** ([Apple describes it here](https://support.apple.com/en-us/102445)).
+- **macOS:** open the ZIP and double-click **Start Field Guide.command**. macOS stops it, for example with "cannot be opened because it is from an unidentified developer". Close that message, then:
+  - **macOS 15 or newer:** open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. macOS asks once more: confirm it ([Apple describes it here](https://support.apple.com/en-us/102445)).
+  - **macOS 14 or older:** in Finder, hold **Control** and click the file, choose **Open**, and press **Open** in the next message ([Apple describes it here](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/14.0/mac/14.0)).
 - **Windows:** right-click the ZIP, choose **Extract All…**, then double-click **Start Field Guide.cmd** in the new folder. At "Windows protected your PC" choose **More info**, then **Run anyway**.
 
 A window with the address opens, and the browser with the guide. Close that window to stop it.

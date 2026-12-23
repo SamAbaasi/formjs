@@ -302,7 +302,7 @@ test('a sentence that cannot be read goes on to the own assistant', async ({ pag
   await expect(page.getByTestId('gpt-for-rule')).toHaveCount(0);
 });
 
-test('the own assistant: copy a prompt, paste the answer, try and add the rules', async ({ page }) => {
+test('the own assistant: copy a prompt, paste the answer, try and add the rules', async ({ page, context }) => {
   await openTab(page);
   await upload(page, 'trip.form', JSON.stringify({ type: 'default', components: [
     { type: 'select', key: 'kind', label: 'Kind of trip', values: [{ label: 'By plane', value: 'air' }, { label: 'By train', value: 'rail' }] },
@@ -327,6 +327,12 @@ test('the own assistant: copy a prompt, paste the answer, try and add the rules'
   await expect(cards.nth(2)).toContainText('Cannot be added');
   await expect(cards.nth(2).getByTestId('own-add')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Copy the correction' })).toBeVisible();
+  // back with the correction still in the clipboard: the rules that are there stay
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy the correction' }).click();
+  await page.getByTestId('own-paste').click();
+  await expect(page.getByTestId('own-no-paste')).toContainText('not the answer');
+  await expect(cards).toHaveCount(3);
   await cards.nth(0).getByTestId('own-try').click();
   await expect(cards.nth(0).getByLabel('Needs a visa')).toBeVisible();
   await cards.nth(0).getByLabel('Needs a visa').check();
@@ -339,6 +345,72 @@ test('the own assistant: copy a prompt, paste the answer, try and add the rules'
   const saved = JSON.parse(readFileSync((await file.path())!, 'utf8'));
   expect(saved.components[2].requiredExpression).toBe('=visa = true');
   expect(saved.components[3].conditional).toBeUndefined();
+});
+
+const TRIP = JSON.stringify({ type: 'default', components: [{ type: 'checkbox', key: 'visa', label: 'Needs a visa' }, { type: 'textfield', key: 'reason', label: 'Reason' }] });
+const openOwn = async (page: Page) => {
+  await openTab(page);
+  await upload(page, 'trip.form', TRIP);
+  await page.getByTestId('form-own').locator('> summary').click();
+};
+
+test('the own assistant: one button copies and opens the chat, one brings the answer back @mobile', async ({ page, context }) => {
+  await context.route(/^https:\/\/(chatgpt\.com|claude\.ai)\//, (r) => r.fulfill({ contentType: 'text/html', body: '<title>chat</title><textarea></textarea>' }));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openOwn(page);
+  await expect(page.getByTestId('own-open')).toBeDisabled();
+  await page.getByTestId('own-question').fill('Require the reason for a visa');
+  const [chat] = await Promise.all([context.waitForEvent('page'), page.getByTestId('own-open').click()]);
+  await expect(chat).toHaveURL('https://chatgpt.com/'); // the question is not in the address
+  await chat.bringToFront();
+  const prompt = await chat.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain('Question: Require the reason for a visa');
+  await chat.close();
+  await page.bringToFront();
+  await expect(page.getByTestId('own-said')).toHaveText('The prompt is copied.');
+  // back without the answer: the prompt is still in the clipboard
+  await page.getByTestId('own-paste').click();
+  await expect(page.getByTestId('own-no-paste')).toContainText('not the answer');
+  await expect(page.getByTestId('own-answer')).toHaveValue('');
+  await page.getByTestId('own-answer').fill(prompt);
+  await expect(page.getByTestId('own-is-prompt')).toBeVisible();
+  await expect(page.getByTestId('own-rule')).toHaveCount(0);
+  await page.evaluate(() => navigator.clipboard.writeText('  '));
+  await page.getByTestId('own-paste').click();
+  await expect(page.getByTestId('own-no-paste')).toContainText('no text in the clipboard');
+  await page.evaluate((t) => navigator.clipboard.writeText(t), 'Here:\n```json\n{"rules":[{"target":"reason","property":"required","expression":"=visa = true","why":"a visa needs one"}]}\n```');
+  await page.getByTestId('own-paste').click();
+  await expect(page.getByTestId('own-rule')).toContainText('Can be added');
+  await expect(page.getByTestId('own-rule')).toBeInViewport();
+  await expect(page.getByTestId('own-no-paste')).toHaveCount(0);
+  await page.getByTestId('own-add').click();
+  await expect(page.getByTestId('form-said')).toContainText('Added: Required on');
+  // another chat
+  await page.getByTestId('own-question').fill('Hide the reason without a visa');
+  await expect(page.getByTestId('own-said')).toBeHidden();
+  const [other] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'Copy and open Claude' }).click()]);
+  await expect(other).toHaveURL('https://claude.ai/new');
+});
+
+test('the own assistant: a browser that gives nothing from the clipboard, or takes nothing', async ({ page, context }) => {
+  await context.route('https://chatgpt.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'chat' }));
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { readText: () => Promise.reject(new Error('no')), writeText: () => Promise.reject(new Error('no')) } }); });
+  await openOwn(page);
+  await page.getByTestId('own-paste').click();
+  await expect(page.getByTestId('own-no-paste')).toContainText('into the box yourself');
+  await expect(page.getByTestId('own-answer')).toBeFocused();
+  await page.getByTestId('own-question').fill('Require the reason for a visa');
+  // a browser that copies only a selection: the second way is taken
+  await page.evaluate(() => { const real = document.execCommand.bind(document); let n = 0; document.execCommand = (c: string) => (n++ ? real(c) : false); });
+  await page.getByTestId('own-copy').click();
+  await expect(page.getByTestId('own-said')).toHaveText('The prompt is copied.');
+  await expect(page.locator('body > textarea')).toHaveCount(0);
+  await page.getByTestId('own-question').fill('Require the reason for every visa');
+  await page.evaluate(() => { document.execCommand = () => false; });
+  await page.getByTestId('own-open').click();
+  await expect(page.getByTestId('own-said')).toContainText('did not let this page copy');
+  await page.waitForTimeout(400);
+  expect(context.pages()).toHaveLength(1);
 });
 
 test('a value rule: said, checked, added, taken back', async ({ page }) => {

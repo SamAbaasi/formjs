@@ -15,6 +15,8 @@ test.describe('the note', () => {
     await expect(page.getByTestId('ask-hint')).toContainText('I write the FEEL');
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
     await layoutInvariants(page);
+    // the note fades in: its colours count when it is there
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
     const axe = await new AxeBuilder({ page }).include('.ask-float').withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
     await page.getByTestId('ask-hint-close').click();
@@ -248,6 +250,61 @@ test('speaking English: Persian letters for English words change nothing, and th
   await page.waitForTimeout(400);
   await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
   await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Do not use it any more']);
+});
+
+const TWO = JSON.stringify({ type: 'default', components: [{ type: 'textfield', key: 'hotel', label: 'Hotel' }, { type: 'textfield', key: 'status', label: 'Status' }] });
+const toRules = async (page: any) => {
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-tab-form').click();
+  await page.getByTestId('form-file').setInputFiles({ name: 'a.form', mimeType: 'application/json', buffer: Buffer.from(TWO) });
+};
+
+test('speaking English in "Add a rule": Persian letters that come first do not turn it to Persian', async ({ page }) => {
+  // the Persian recognizer is faster, once inside the time to wait and once after it
+  for (const late of [400, 1500]) {
+    const p = await page.context().newPage();
+    await speaksBoth(p, { fa: [[60, 'هاید'], [200, 'هاید د هتل']], en: [[late, 'hide'], [late + 200, 'hide the hotel when'], [late + 700, 'hide the hotel when status is new'], [late + 1200, 'hide the hotel when status is new.'], [late + 1700, 'hide the hotel when status is new|or status is closed']] });
+    await toRules(p);
+    await p.getByTestId('ask-mic').click();
+    await expect(p.getByTestId('form-typed')).toHaveValue('hide the hotel when status is new');
+    await expect(p.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'true');
+    await expect(p.getByTestId('form-typed')).toHaveValue('hide the hotel when status is new or status is closed');
+    await p.close();
+  }
+});
+
+test('speaking: what the reader types before the language is sure stays', async ({ page }) => {
+  await speaksBoth(page, { fa: [[60, 'تلفن.'], [2600, 'تلفن.|خالی']], en: [] });
+  await toRules(page);
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('form-typed')).toHaveValue('تلفن');
+  await page.getByTestId('form-typed').fill('شماره');
+  await expect(page.getByTestId('form-typed')).toHaveValue('شماره خالی', { timeout: 6000 });
+});
+
+test('speaking one word and stopping at once: the word is there', async ({ page }) => {
+  await speaksBoth(page, { en: [[300, 'hide']], fa: [] });
+  await toRules(page);
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic')).toHaveAccessibleName('Turn the microphone off');
+  await page.waitForTimeout(450);
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide');
+});
+
+test('speaking English: the same words in Persian letters, after the sentence was finished, are not added', async ({ page }) => {
+  // the times are those of Chrome for "hide comment" (2026-12-23)
+  await speaksBoth(page, { en: [[60, 'hide comment'], [860, 'hide comment.'], [4300, 'hide comment|hide the hotel'], [4600, 'hide comment|hide the hotel.']], fa: [[1220, 'کامنت'], [1840, 'کامنت'], [2900, 'کامنت.'], [5000, 'کامنت.|هاید'], [7000, 'کامنت.|هاید.']] });
+  await toRules(page);
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment');
+  await page.waitForTimeout(3300);
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment');
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment hide the hotel');
+  await page.waitForTimeout(3000);
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment hide the hotel');
 });
 
 test('speaking an English sentence and then a Persian one: both stay', async ({ page }) => {
