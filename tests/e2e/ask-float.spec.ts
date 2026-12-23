@@ -92,9 +92,10 @@ const speaks = (page: any, onDevice: Record<string, string>, says: string[][]) =
   class Fake {
     static available = async (o: any) => (o.processLocally ? onDevice[o.langs[0].slice(0, 2)] || 'unavailable' : 'available');
     static install = async (o: any) => { w.__speech.push(['install', o.langs[0]]); return true; };
-    processLocally = false; lang = ''; ended = false; onresult: any; onend: any; onerror: any; onspeechstart: any;
+    processLocally = false; lang = ''; ended = false; onstart: any; onresult: any; onend: any; onerror: any; onspeechstart: any;
     end() { if (!this.ended) { this.ended = true; this.onend(); } }
     start() {
+      setTimeout(() => this.onstart?.(), 5);
       w.__speech.push(['start', this.lang, this.processLocally]);
       const parts = says[n++];
       if (!parts) return; // goes on listening
@@ -147,7 +148,7 @@ test('speaking a language that is not on the device: says where the voice goes, 
   await expect(page.getByTestId('ask-input')).toHaveValue('نظر را مخفی کن وقتی وضعیت بسته است');
   expect((await log(page))[0]).toEqual(['start', 'fa-IR', false]);
   // there is no language to choose
-  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Turn voice off']);
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Do not use it any more']);
 });
 
 test('the speech pack writes nothing: the reader is told, and the service starts only after a yes', async ({ page }) => {
@@ -175,9 +176,10 @@ const speaksBoth = (page: any, says: Record<string, [number, string][]>, before 
   const used: Record<string, boolean> = {};
   class Fake {
     static available = async () => 'available';
-    lang = ''; ended = false; onresult: any; onend: any; onerror: any; onspeechstart: any;
+    lang = ''; ended = false; onstart: any; onresult: any; onend: any; onerror: any; onspeechstart: any;
     end() { if (!this.ended) { this.ended = true; this.onend(); } }
     start(t: any) {
+      setTimeout(() => this.onstart?.(), w.__slow || 5);
       const l = this.lang.slice(0, 2);
       w.__speech.push(['start', this.lang, !!t]);
       if (used[l]) return;
@@ -190,6 +192,36 @@ const speaksBoth = (page: any, says: Record<string, [number, string][]>, before 
   Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
   w.SpeechRecognition = Fake;
 }, [says, before]);
+
+test('the microphone says whether it is on: opening, on, off, and the button never looks the same @mobile', async ({ page }) => {
+  await speaksBoth(page, {});
+  await page.addInitScript(() => { (window as any).__slow = 700; });
+  await page.goto('/feel');
+  await page.getByTestId('ask-float').click();
+  await page.getByTestId('ask-tab-form').click();
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'a.form', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ type: 'default', components: [{ type: 'textfield', key: 'a', label: 'A' }, { type: 'textfield', key: 'b', label: 'B' }] })) });
+  const mic = page.locator('.fr-say').getByTestId('ask-mic');
+  const note = page.getByTestId('ask-mic-note');
+  const look = () => mic.evaluate((b) => getComputedStyle(b).backgroundColor + b.querySelector('svg')!.innerHTML);
+  const off = await look();
+  await expect(mic).toHaveAccessibleName('Speak: turn the microphone on');
+  await mic.click();
+  await expect(note).toContainText('Opening the microphone');
+  await expect(note).toContainText('Microphone on');
+  await expect(mic).toHaveAccessibleName('Turn the microphone off');
+  expect(await look(), 'on does not look like off').not.toBe(off);
+  await mic.click();
+  await expect(note).toHaveText('Microphone off.');
+  await expect.poll(look).toBe(off);
+  await expect(note, 'it goes away by itself').toHaveCount(0, { timeout: 9000 });
+  // pressed again before it was open: nothing stays on
+  await mic.click();
+  await expect(note).toContainText('Opening the microphone');
+  await mic.click();
+  await expect(note).toHaveText('Microphone off.');
+  await page.waitForTimeout(900);
+  await expect(mic).toHaveAttribute('aria-pressed', 'false');
+});
 
 test('speaking Persian or English: the language is found without a click', async ({ page }) => {
   await speaksBoth(page, { en: [[60, 'told'], [120, 'told behind the alarm']], fa: [[200, 'توضیحات'], [260, 'توضیحات را مخفی کن']] });
@@ -215,7 +247,7 @@ test('speaking English: Persian letters for English words change nothing, and th
   await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
   await page.waitForTimeout(400);
   await expect(page.getByTestId('ask-input')).toHaveValue('please hide the comment');
-  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Turn voice off']);
+  await expect(page.getByTestId('ask-mic-note').getByRole('button')).toHaveText(['Do not use it any more']);
 });
 
 test('speaking an English sentence and then a Persian one: both stay', async ({ page }) => {

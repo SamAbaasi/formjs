@@ -119,9 +119,12 @@ test('the form is looked at with the tools, and never handed over whole', async 
   assert.match(outs[0], /catering_note/);
   assert.match(outs[1], /"status": "(ok|check)"/);
   assert.ok(last.input.some((i) => i.type === 'reasoning'));
-  await g.ask('[add] small', { form: FORM });
+  const b = await g.ask('[add] small', { form: FORM });
   const tried = JSON.parse(ai.seen.responses.at(-1).input.find((i) => i.type === 'function_call_output').output);
   assert.equal(tried.added, true); assert.ok(!('form' in tried), 'not the whole form');
+  // the model tried the rule and forgot to hand it over: the page gets it all the same
+  assert.match(b.said, /^Tried it\./);
+  assert.deepEqual(JSON.parse(/```json\n([\s\S]+)\n```$/.exec(b.said)[1]), { rules: [{ target: 'catering_note', property: 'hide', expression: '=room = "small"' }], tried: true });
 });
 test('a model that never stops looking up is stopped', async () => {
   const a = await g.ask('[loop]');

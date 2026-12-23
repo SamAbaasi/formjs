@@ -76,21 +76,26 @@ function linked(html: string): string {
 const RULES = /```json\s*(\{\s*"rules"[\s\S]*?\})\s*```/;
 const DOING: Record<string, string> = { search_docs: 'Searching the guide', read_doc: 'Reading a page of the guide', list_fields: 'Looking at the fields of your form', check_expression: 'Checking the rule', add_rule: 'Trying the rule in your form' };
 
+/** The rules of a finished answer, checked on the form that is open. */
+const rulesOf = (told: Told, form: OpenForm | null) => { const found = told.done && form ? RULES.exec(told.text) : null; return found ? readAnswer(found[1], form!).rules : []; };
+
+/** The local program adds this to a rule that the model tried and did not list in its answer. */
+const ONLY_TRIED = /"tried":true\}\s*```/;
+
 export function Reply({ told, onAdd = addStep, live }: { told: Told; onAdd?: (next: OpenForm, did: string) => void; /** the rule in a running form */ live?: (next: OpenForm, rule: AnswerRule) => ReactNode }) {
   const { go } = useRouter();
   const route = useMemo(() => routeLinks(go), [go]);
-  const found = RULES.exec(told.text);
   const text = told.text.replace(RULES, '').replace(/```json\s*\{\s*"rules"[\s\S]*$/, '').trim();
   const html = useMemo(() => linked(clean(text)), [text]);
   useWork(); // an added rule changes the form
   const form = openedForm();
-  const rules = useMemo(() => (told.done && found && form ? readAnswer(found[1], form).rules : []), [told.done, found?.[1], form]);
+  const rules = useMemo(() => rulesOf(told, form), [told.done, told.text, form]);
   const working = !told.done && !told.failure;
   return (
     <div className="ask-a gpt-a" data-testid="gpt-answer" aria-busy={working}>
       {text && <div className="ask-md" dir="auto" onClick={(e) => { if ((e.target as HTMLElement).closest('a')?.target !== '_blank') route(e); }} dangerouslySetInnerHTML={{ __html: html }} />}
       {working && !text && <p className="small" role="status">{DOING[told.tools.at(-1) || ''] || (told.tools.length ? 'Looking at your form' : 'ChatGPT is thinking')}…</p>}
-      {rules.length > 0 && form && <Suspense fallback={null}>{rules.map((r) => <RuleCard key={`${r.target}|${r.key}`} form={form} rule={r} onAdd={onAdd} live={live} by="from ChatGPT" />)}</Suspense>}
+      {rules.length > 0 && form && <Suspense fallback={null}>{rules.map((r) => <RuleCard key={`${r.target}|${r.key}`} form={form} rule={r} onAdd={onAdd} live={live} by="from ChatGPT" tried={ONLY_TRIED.test(told.text)} />)}</Suspense>}
       {told.done && <p className="small gpt-by">Written by ChatGPT{rules.length ? '. The rules were checked here' : ''}. It can be wrong.</p>}
       {told.failure && <div className="gpt-fail" role="alert" data-testid="gpt-fail"><p><b>{told.failure.code === 'limit' ? 'Usage limit reached' : 'No answer from ChatGPT'}</b> {told.failure.message}</p>
         {told.failure.detail && <p className="small">{told.failure.detail}</p>}
@@ -110,6 +115,7 @@ export function ForRule({ say, read, form, onAdd, live }: { say: string; /** the
   const ask = () => { setTold({ text: '', tools: [] }); askChatGPT({ question: say, page: path, form: formText(form), history: [] }, setTold); };
   const button = <><div className="ask-actions"><button type="button" className={read ? 'btn' : 'btn primary'} onClick={ask} data-testid="gpt-rule">{told ? 'Ask ChatGPT again' : 'Ask ChatGPT'}</button><WhatIsSent /></div>
     <p className="small">Sends this sentence to OpenAI. ChatGPT can then look at what is in <bdi>{form.name}</bdi>: labels, keys, options, rules and texts.</p></>;
+  const none = !!told?.done && !rulesOf(told, form).length;
   if (!told) return <section className="gpt-card gpt-rule" data-testid="gpt-for-rule"><b>{read ? 'Not what you meant?' : 'Your ChatGPT can try it'}</b>{button}</section>;
-  return <section className="gpt-card gpt-rule" data-testid="gpt-for-rule"><p className="ask-q" dir="auto">{say}</p><Reply told={told} onAdd={onAdd} live={live} />{told.failure && button}</section>;
+  return <section className="gpt-card gpt-rule" data-testid="gpt-for-rule"><p className="ask-q" dir="auto">{say}</p><Reply told={told} onAdd={onAdd} live={live} />{none && <p className="small" role="status" data-testid="gpt-no-rule"><b>No rule came with this answer.</b> It changed nothing in your form, whatever it says.</p>}{(told.failure || none) && button}</section>;
 }

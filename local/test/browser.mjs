@@ -93,6 +93,12 @@ try {
     await see(id('form-sentence')); await see(page.getByText('Not what you meant?')); await see(id('gpt-rule')); await picture('7-read');
     await id('form-again').click(); assert.equal(await id('gpt-for-rule').count(), 0);
   });
+  await step('a rule that ChatGPT only tried is there to add; an answer without a rule says so', async () => {
+    const say = async (q) => { await id('form-typed').fill(q); await page.keyboard.press('Enter'); await see(id('gpt-rule')); await id('gpt-rule').click(); };
+    await say('[add] zzyzx the small one'); await see(id('gpt-for-rule').getByTestId('own-tried')); assert.equal(await id('gpt-no-rule').count(), 0); await picture('8-tried');
+    await say('[claim] zzyzx the small one'); await see(id('gpt-no-rule')); await see(id('gpt-rule')); assert.equal(await id('gpt-for-rule').getByTestId('own-rule').count(), 0); await picture('9-no-rule'); await axe();
+    await id('form-typed').fill('');
+  });
   await step('a rule in the chat, with a button', async () => {
     await id('ask-tab-ask').click();
     await see(id('gpt-reads'));
@@ -105,11 +111,11 @@ try {
     await id('gpt-instead').click();
     const turn = page.locator('.ask-turn').last();
     await see(turn.getByText('Usage limit reached')); await see(turn.getByRole('link', { name: 'Manage usage' }));
-    await see(turn.locator('.ask-a:not(.gpt-a)')); await picture('8-limit'); await axe();
+    await see(turn.locator('.ask-a:not(.gpt-a)')); await picture('10-limit'); await axe();
   });
   await step('on a phone', async () => {
     await page.setViewportSize({ width: 390, height: 780 });
-    await see(id('gpt-use')); await picture('9-phone');
+    await see(id('gpt-use')); await picture('11-phone');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.setViewportSize({ width: 1280, height: 860 });
   });

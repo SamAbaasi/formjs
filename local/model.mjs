@@ -58,6 +58,8 @@ export function openModel({ account, tools, instructions, api = 'https://api.ope
       if (!chosen) throw new Refused('not_eligible', 'Your ChatGPT account has no model for this guide.');
       const said = (role, content) => ({ role, content });
       const input = [...history.flatMap((h) => [said('user', h.q), ...(h.a ? [said('assistant', h.a)] : [])]), ...(page ? [said('developer', `The reader has this page of the guide open: ${page}`)] : []), said('user', question)];
+      /** the rules that fit the form when the model tried them, one for each field and property */
+      const fits = new Map();
       for (let round = 1; ; round++) {
         const body = {
           model: chosen, instructions: instructions(!!form), input, store: false, stream: true,
@@ -73,8 +75,9 @@ export function openModel({ account, tools, instructions, api = 'https://api.ope
         const id = res.headers.get('x-request-id');
         const items = [];
         let done = false;
+        let text = '';
         for await (const e of events(res.body)) {
-          if (e.type === 'response.output_text.delta') tell({ t: 'text', d: e.delta });
+          if (e.type === 'response.output_text.delta') { text += e.delta; tell({ t: 'text', d: e.delta }); }
           else if (e.type === 'response.output_item.done') items.push(e.item);
           else if (e.type === 'response.completed') done = true;
           else if (e.type === 'response.failed') throw problem(0, e.response?.error, id);
@@ -83,7 +86,12 @@ export function openModel({ account, tools, instructions, api = 'https://api.ope
         }
         if (!done) throw new Refused('failed', 'The connection to ChatGPT broke off.');
         const calls = items.filter((i) => i.type === 'function_call');
-        if (!calls.length) return { model: chosen };
+        if (!calls.length) {
+          // a model tries a rule, says that it is done, and sometimes forgets to hand the rule over: the page needs it to show and check it.
+          // It may also have decided against it, so the page says that it was only tried.
+          if (fits.size && !/"rules"\s*:/.test(text)) tell({ t: 'text', d: `\n\n\`\`\`json\n${JSON.stringify({ rules: [...fits.values()], tried: true })}\n\`\`\`` });
+          return { model: chosen };
+        }
         // what the model wrote before it looked something up is not the answer
         tell({ t: 'again' });
         // nothing is stored at OpenAI, so a thought can only go back when it came with its content
@@ -92,7 +100,11 @@ export function openModel({ account, tools, instructions, api = 'https://api.ope
           const name = String(c.name).replace(`${SPACE}.`, '');
           tell({ t: 'tool', name });
           let output;
-          try { output = await tools.call(name, JSON.parse(c.arguments || '{}'), form); } catch (e) { output = `The tool failed: ${String(e?.message || e).slice(0, 300)}`; }
+          try {
+            const args = JSON.parse(c.arguments || '{}');
+            output = await tools.call(name, args, form);
+            if (name === 'add_rule' && /"added":\s*true/.test(output)) fits.set(`${args.target}|${args.property}`, { target: args.target, property: args.property, expression: args.expression });
+          } catch (e) { output = `The tool failed: ${String(e?.message || e).slice(0, 300)}`; }
           input.push({ type: 'function_call_output', call_id: c.call_id, output });
         }
       }

@@ -116,7 +116,7 @@ describe('sentences become rules that a real form follows', () => {
     expect(next.schema.components[1].readonly).toBe('=amount != null and amount > 5');
     for (const [data, locked] of [[{ amount: 9 }, true], [{ amount: 1 }, false], [{}, false]] as const) {
       const live = await run(next.schema, data);
-      expect([data, (live.container.querySelector('[id*="f2"]') as HTMLInputElement).readOnly]).toEqual([data, locked]);
+      expect([data, (live.container.querySelector('input[id*="-f2"]') as HTMLInputElement).readOnly]).toEqual([data, locked]);
     }
   });
 

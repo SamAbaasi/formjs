@@ -6,7 +6,7 @@ import { applyRule, type AnswerRule } from './roundTrip';
 export const PROPERTY_NAMES: Record<AnswerRule['property'], string> = { hide: 'Hide', readonly: 'Read only', required: 'Required', disabled: 'Disabled', options: 'Options', value: 'Value', keep: 'Keep the value', latest: 'Latest value' };
 const STATUS = { ok: 'Can be added', check: 'Look at the note first', stop: 'Cannot be added' };
 
-export function RuleCard({ form, rule: r, onAdd, live, by, did }: {
+export function RuleCard({ form, rule: r, onAdd, live, by, did, tried }: {
   form: OpenForm; rule: AnswerRule;
   onAdd: (next: OpenForm, did: string) => void;
   /** the rule in a running form; `next` is the form with the rule in it */
@@ -14,6 +14,8 @@ export function RuleCard({ form, rule: r, onAdd, live, by, did }: {
   by?: string;
   /** the rule in one sentence, for the list of changes */
   did?: string;
+  /** the model tried it, and did not list it in its answer */
+  tried?: boolean;
 }) {
   const [trying, setTrying] = useState(false);
   const f = fieldAt(form, r.target);
@@ -25,6 +27,7 @@ export function RuleCard({ form, rule: r, onAdd, live, by, did }: {
       <p className="own-head"><b>{PROPERTY_NAMES[r.property]}</b> on {name} <span className="own-status">{isIn ? 'In your form' : STATUS[r.status]}</span></p>
       <code>{r.expression}</code>
       {r.why && <p className="small">The assistant says: {r.why}</p>}
+      {tried && !isIn && <p className="fr-problem check" data-testid="own-tried">ChatGPT tried this rule but did not list it in its answer. Check that it is what the answer describes.</p>}
       {!isIn && r.problems.map((p, i) => <p key={i} className={`fr-problem ${p.level}`}>{p.message}</p>)}
       {r.existing && !isIn && <p className="small">It replaces: <code className="own-old">{r.existing}</code></p>}
       {r.rows.length > 0 && canAdd && (

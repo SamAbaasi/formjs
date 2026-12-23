@@ -59,7 +59,12 @@
 .ask-form,.fr-type{position:relative}
 .ask-mic{flex:none;display:inline-flex}
 .ask-mic button:not(.linkish){display:grid;place-items:center;width:34px;height:34px;border:1px solid #CFC9BB;border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
-.ask-mic button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.ask-mic button.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 calc(3px + var(--loud,0) * 9px) var(--primary-soft);transition:box-shadow .1s linear}
+.ask-mic button.start{border-style:dashed;border-color:var(--primary);color:var(--primary)}
+.mic-on{display:flex;align-items:center;gap:9px;margin-bottom:2px;color:var(--primary)}
+.mic-bars{display:inline-flex;align-items:center;gap:3px;height:18px}
+.mic-bars i{width:3px;height:calc(3px + var(--loud,0) * var(--h) * 15px);border-radius:2px;background:currentColor;transition:height .09s linear}
+.mic-where{display:block;margin-top:6px;color:var(--muted,#6B665C);font-size:12px}
 .ask-mic button:disabled{opacity:.5;cursor:default}
 .ask-mic button:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:1px}
 .ask-mic-note{position:absolute;z-index:6;right:12px;bottom:calc(100% + 6px);max-width:min(330px,84%);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px rgba(31,36,33,.18);font-size:13px;line-height:1.45}
@@ -107,7 +112,7 @@ label.fr-choice{display:block;margin-bottom:10px}
 .fr p.fr-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:560px){.ask,.ask.wide{right:0;left:0;bottom:0;width:100%;height:min(74vh,600px);border-radius:14px 14px 0 0}.ask.wide{height:min(86vh,760px)}.ask.big{width:100%;max-width:100%;height:100dvh;border-radius:0}.fr-pick{font-size:16px}}
 
-@media (prefers-reduced-motion:reduce){.ask{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.ask{animation:none;transition:none}.ask-mic button.on{box-shadow:0 0 0 4px var(--primary-soft);transition:none}.mic-bars i{transition:none}}
 
 .fr-own{margin:16px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}
 .fr-own > summary{font-weight:600;cursor:pointer}
@@ -143,7 +148,7 @@ label.fr-choice{display:block;margin-bottom:10px}
 .fr-send{border:0;background:var(--primary);color:#fff}
 .fr-send:hover{filter:brightness(1.08)}
 .fr-send:focus-visible{outline:2px solid var(--fjs-sel);outline-offset:2px}
-.fr-say .ask-mic:last-child button:not(.linkish):not(.on){background:var(--primary);border-color:var(--primary);color:#fff}
+.fr-say .ask-mic:last-child button:not(.linkish):not(.on){border-color:var(--primary);color:var(--primary)}
 .fr-type .ask-mic-note{bottom:auto;top:78px;right:0}
 .fr-next{margin-top:9px}
 .fr .fr-next p{margin:0 0 7px}

@@ -8,14 +8,15 @@
  * There is no language to choose. A recognizer must be told one. Chrome can give one microphone to two of them at once, so there
  * both write, and the text of the one that understood is shown. Elsewhere it is English.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const Speech: any = typeof window === 'undefined' ? null : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 /** The languages Ask can read. */
 type Lang = 'en' | 'fa';
 const LANGS: Lang[] = ['en', 'fa'];
 type Where = 'device' | 'service' | 'none';
-type State = 'off' | 'ask' | 'on';
+/** `start`: the microphone is being opened, nothing is heard yet. */
+type State = 'off' | 'ask' | 'start' | 'on';
 
 const mine = () => (typeof navigator === 'undefined' ? [] : [...(navigator.languages || [navigator.language])]);
 const tagOf = (l: Lang) => mine().find((x) => x.toLowerCase().startsWith(`${l}-`)) || (l === 'fa' ? 'fa-IR' : 'en-US');
@@ -45,7 +46,7 @@ async function whereFor(lang: Lang): Promise<Where> {
 
 const WHY: Record<string, string> = {
   'not-allowed': 'The browser did not allow the microphone.', 'service-not-allowed': 'The browser did not allow its speech service.', 'audio-capture': 'No microphone was found.',
-  'no-speech': 'I heard nothing. Press the button and try again.', network: 'The speech service of the browser could not be reached. Please type.', 'language-not-supported': 'This browser cannot write down this language. Please type.'
+  'no-speech': 'Microphone off: I heard nothing. Press the button and try again.', network: 'The speech service of the browser could not be reached. Please type.', 'language-not-supported': 'This browser cannot write down this language. Please type.'
 };
 const FAILED = 'Speech did not work in this browser. Please type.';
 /** Some phones give the whole sentence again with every result: a result that begins with the one before replaces it. */
@@ -68,8 +69,33 @@ export const spokenLang = (en: string, fa: string, shown = false): Lang | null =
 };
 /** Only a browser that takes a microphone track can listen in two languages. */
 const canBoth = () => 'processLocally' in Speech.prototype && !/Android/i.test(navigator.userAgent) && !!navigator.mediaDevices?.getUserMedia;
+/** This long without a sound: say so, the microphone may be muted or the wrong one. */
+const SILENT = 5000;
+const BARS = [.55, .85, 1, .8, .5];
+/** Shows on `box` how loud it is, as the CSS variable --loud from 0 to 1. `last` is when something was heard. Gives back how to end it. */
+function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { current: number }, silent: (yes: boolean) => void) {
+  const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+  if (!Ctx) return () => {};
+  const sound = new MediaStream([track]), ctx: AudioContext = new Ctx(), ear = ctx.createAnalyser(), wave = new Float32Array(ear.fftSize = 1024);
+  ctx.createMediaStreamSource(sound).connect(ear);
+  ctx.resume().catch(() => {});
+  last.current = Date.now();
+  let told = false;
+  const every = window.setInterval(() => {
+    ear.getFloatTimeDomainData(wave);
+    const loud = Math.min(1, Math.sqrt(wave.reduce((a, x) => a + x * x, 0) / wave.length) * 9);
+    box()?.style.setProperty('--loud', loud.toFixed(2));
+    // a level that is not running measures nothing
+    if (loud > .03 || ctx.state !== 'running') last.current = Date.now();
+    const now = Date.now() - last.current > SILENT;
+    if (now !== told) silent(told = now);
+  }, 90);
+  return () => { clearInterval(every); box()?.style.removeProperty('--loud'); ctx.close().catch(() => {}); };
+}
 /** English words alone may be Persian that was heard wrong: they wait this long for the Persian ones. */
 const HOLD = 700;
+const OFF = 'Microphone off.';
+const OFF_ALONE = 'Microphone off: the browser stopped it, as it does after a silence. Press the button to go on.';
 const add = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ');
 
 export function Mic({ text, onText }: { text: string; onText: (text: string) => void }) {
@@ -81,6 +107,17 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const [pack, setPack] = useState(false);
   /** the sound stays on the device now */
   const [here, setHere] = useState(false);
+  /** no sound arrives */
+  const [silent, setSilent] = useState(false);
+  /** there is a sound level to show */
+  const [bars, setBars] = useState(false);
+  /** "Microphone off", for a moment after it was on */
+  const [bye, setBye] = useState('');
+  const byeTimer = useRef(0);
+  const box = useRef<HTMLSpanElement>(null);
+  const lastSound = useRef(0);
+  /** the button was pressed, the last words are still being written */
+  const [ending, setEnding] = useState(false);
   const rec = useRef<any>(null);
   const wanted = useRef(false);
   const now = useRef(text);
@@ -90,9 +127,17 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const timer = useRef(0);
   const button = useRef<HTMLButtonElement>(null);
   const off = () => { wanted.current = false; clearTimeout(timer.current); const r = rec.current; rec.current = null; r?.abort?.(); };
-  useEffect(() => off, []);
+  useEffect(() => () => { off(); clearTimeout(byeTimer.current); }, []);
+  const live = () => setState((x) => (x === 'start' ? 'on' : x));
+  const ended = (text: string) => { setBye(text); clearTimeout(byeTimer.current); byeTimer.current = window.setTimeout(() => setBye(''), 6000); };
+  /** It is off: why, when it was not the button. */
+  const over = (failed: string, alone: boolean) => {
+    if (failed && failed !== 'aborted' && (!written.current || (alone && failed !== 'no-speech'))) setNote(WHY[failed] || FAILED);
+    else ended(alone ? OFF_ALONE : OFF);
+  };
+  const opening = () => { setNote(''); setBye(''); setMute(false); setSilent(false); setBars(false); setEnding(false); setState('start'); };
   // the question was sent, or the line was cleared: what comes next is not part of it
-  useEffect(() => { if (state === 'on' && !text && written.current) { off(); setState('off'); } }, [text]);
+  useEffect(() => { if (state === 'on' && !text && written.current) { off(); setState('off'); ended(OFF); } }, [text]);
 
   /** What was said is ready to be changed or sent: the cursor goes to its end. Not on a phone, where the keyboard would open. */
   const toText = () => {
@@ -104,8 +149,7 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const listenBoth = async (first: Lang) => {
     off();
     setHere(false);
-    setNote('');
-    setMute(false);
+    opening();
     wanted.current = true;
     written.current = null;
     let before = now.current;
@@ -114,14 +158,17 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     let held = 0;
     let failed = '';
     let tracks: MediaStreamTrack[] = [];
+    let noMeter = () => {};
     const ears = LANGS.map((l) => ({ l, r: null as any, done: '', live: '', skip: 0, count: 0, quiet: 0, out: false }));
-    const free = () => { clearTimeout(timer.current); clearTimeout(held); tracks.forEach((t) => t.stop()); };
+    const free = () => { clearTimeout(timer.current); clearTimeout(held); noMeter(); tracks.forEach((t) => t.stop()); };
     const finish = () => {
+      const alone = wanted.current;
       rec.current = null;
       wanted.current = false;
       free();
       setState('off');
-      if (written.current) toText(); else if (failed) setNote(WHY[failed] || FAILED);
+      if (written.current) toText();
+      over(failed, alone);
     };
     /** From here on only this language: it was heard, or the reader changed its text by hand. */
     const settle = (l: Lang) => { settled = l; ears.forEach((e) => { if (e.l !== l) { e.out = true; e.r?.abort(); } }); };
@@ -133,6 +180,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       picked = l;
       if (l === 'fa' && !settled) settle(l);
       written.current = now.current = add(before, mend(l === 'en' ? en : fa));
+      lastSound.current = Date.now();
+      setMute(false);
       onText(written.current);
     };
     const hub = {
@@ -140,7 +189,6 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       abort: () => { ears.forEach((e) => e.r?.abort()); free(); }
     };
     rec.current = hub;
-    setState('on');
     const hear = (ear: (typeof ears)[number], track: MediaStreamTrack) => {
       const r = new Speech();
       let heard = false;
@@ -150,9 +198,11 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       r.lang = tagOf(ear.l);
       r.interimResults = true;
       r.continuous = true;
-      r.onspeechstart = () => { clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
+      r.onstart = () => { if (rec.current === hub) live(); };
+      r.onspeechstart = () => { if (rec.current !== hub) return; live(); clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
       r.onresult = (e: any) => {
         if (rec.current !== hub || ear.out) return;
+        live();
         ear.count = e.results.length;
         // the reader typed in between: keep that, and add only what is said from here on, in the same language
         if (written.current !== null && picked && now.current !== written.current) {
@@ -193,18 +243,18 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       tracks = stream.getAudioTracks();
       if (rec.current !== hub) { free(); return; }
       tracks.push(tracks[0].clone());
+      try { noMeter = meter(tracks[0], () => box.current, lastSound, setSilent); setBars(true); } catch { /* it works without the level */ }
       ears.forEach((e, i) => hear(e, tracks[i]));
     } catch { if (rec.current === hub) begin(first, true); }
   };
   const listen = (l: Lang, local: boolean) => {
     off();
     setHere(local);
-    setNote('');
+    opening();
     wanted.current = true;
     written.current = null;
     let quiet = 0;
     let words = false;
-    setMute(false);
     /** Speech was heard, but no word was written. */
     const noWords = async () => {
       if (!local) { setMute(true); return; }
@@ -227,9 +277,11 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       r.interimResults = true;
       // on Android a long session repeats its own results; short ones, one after the other, do not
       r.continuous = !/Android/i.test(navigator.userAgent);
-      r.onspeechstart = () => { spoke = true; clearTimeout(timer.current); if (!words) timer.current = window.setTimeout(() => { if (rec.current === r && !words) noWords(); }, DEAF); };
+      r.onstart = () => { if (rec.current === r) live(); };
+      r.onspeechstart = () => { if (rec.current !== r) return; spoke = true; live(); clearTimeout(timer.current); if (!words) timer.current = window.setTimeout(() => { if (rec.current === r && !words) noWords(); }, DEAF); };
       r.onresult = (e: any) => {
         if (rec.current !== r) return;
+        live();
         if (!words && [...e.results].some((x: any) => x[0].transcript.trim())) { words = true; clearTimeout(timer.current); setMute(false); }
         // the reader typed in between: keep that, and add only what is said from here on
         if (written.current !== null && heard && now.current !== written.current) { before = now.current; skip = e.resultIndex || 0; }
@@ -247,18 +299,20 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
         if (local && spoke && !words && !failed) { noWords(); return; }
         const stop = !wanted.current || (failed && failed !== 'no-speech') || (!heard && ++quiet >= 2);
         if (!stop) { try { session(); return; } catch { failed = 'unknown'; } }
+        const alone = wanted.current;
         wanted.current = false;
         setState('off');
         if (written.current) toText();
-        if (failed && failed !== 'aborted' && !(failed === 'no-speech' && written.current !== null)) setNote(WHY[failed] || FAILED);
+        over(failed, alone);
       };
       r.start();
     };
-    try { session(); setState('on'); } catch { off(); setState('off'); setNote(FAILED); }
+    try { session(); } catch { off(); setState('off'); setNote(FAILED); }
   };
   const begin = async (l: Lang, one = false) => {
     off();
     setNote('');
+    setBye('');
     setLang(l);
     setMute(false);
     if (!one && saved().service && canBoth()) { listenBoth(l); return; }
@@ -272,17 +326,30 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const agree = () => { save({ service: true, device: false }); if (canBoth()) listenBoth(lang); else listen(lang, false); };
   if (!Speech) return null;
   const on = state === 'on';
+  const busy = on || state === 'start';
+  const label = on ? 'Turn the microphone off' : busy ? 'Cancel' : 'Speak: turn the microphone on';
+  const press = () => {
+    if (on) { wanted.current = false; setEnding(true); rec.current?.stop?.(); }
+    else if (busy) { off(); setState('off'); ended(OFF); }
+    else if (state === 'ask') setState('off');
+    else begin(guessLang(text));
+  };
   return (
-    <span className="ask-mic">
-      <button ref={button} type="button" className={on ? 'on' : ''} aria-pressed={on} aria-label={on ? 'Stop listening' : 'Speak'} title={on ? 'Stop listening' : 'Speak'} data-testid="ask-mic"
-        onClick={() => { if (on) { wanted.current = false; rec.current?.stop?.(); } else if (state === 'ask') setState('off'); else begin(guessLang(text)); }}>
-        <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 3a2.4 2.4 0 0 1 2.4 2.4v4.2a2.4 2.4 0 0 1-4.8 0V5.4A2.4 2.4 0 0 1 10 3zM5 9.4a5 5 0 0 0 10 0M10 14.4V17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+    <span className="ask-mic" ref={box}>
+      <button ref={button} type="button" className={on ? 'on' : busy ? 'start' : ''} aria-pressed={busy} aria-label={label} title={label} data-testid="ask-mic" onClick={press}>
+        {on ? <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.6" fill="currentColor" /></svg>
+          : <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 3a2.4 2.4 0 0 1 2.4 2.4v4.2a2.4 2.4 0 0 1-4.8 0V5.4A2.4 2.4 0 0 1 10 3zM5 9.4a5 5 0 0 0 10 0M10 14.4V17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>}
       </button>
-      {(note || state !== 'off') && (
+      {(note || bye || state !== 'off') && (
         <span className="ask-mic-note" role="status" data-testid="ask-mic-note">
           {state === 'ask' && <>{mute && 'The speech pack of your browser wrote nothing. '}Your browser uses its own speech service for this: your voice is sent there (in Chrome, to Google). This page gets only the text. <button type="button" className="linkish" onClick={agree}>Turn on voice</button>{pack && <> or <button type="button" className="linkish" onClick={() => { save({ device: true }); listen(lang, true); }}>only {lang === 'fa' ? 'Persian' : 'English'}, on this device</button></>}</>}
-          {on && (mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : <>Listening {here ? 'on this device' : 'through the speech service of your browser'}. Press the button again to stop. {!here && <button type="button" className="linkish" onClick={() => { off(); save({ service: false, device: false }); setState('off'); setNote('Voice is off. The button asks you again next time.'); }} data-testid="ask-voice-off">Turn voice off</button>}</>)}
-          {state === 'off' && note}
+          {state === 'start' && <><b>Opening the microphone…</b> If your browser asks, allow it.</>}
+          {on && <>
+            <span className="mic-on"><b>Microphone on</b>{bars && <span className="mic-bars" aria-hidden="true">{BARS.map((h, i) => <i key={i} style={{ '--h': h } as CSSProperties} />)}</span>}</span>
+            {ending ? <>Stopping… The last words are still being written.</> : mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : silent ? <>I hear nothing. Speak, or check which microphone your browser uses.</> : <>Speak now. Press the red square to stop.</>}
+            <span className="mic-where">{here ? 'Your voice stays on this device.' : <>Your voice goes to the speech service of your browser. <button type="button" className="linkish" onClick={() => { off(); save({ service: false, device: false }); setState('off'); setNote('Voice is off. The button asks you again next time.'); }} data-testid="ask-voice-off">Do not use it any more</button></>}</span>
+          </>}
+          {state === 'off' && (note || bye)}
         </span>
       )}
     </span>
