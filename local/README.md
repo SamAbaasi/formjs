@@ -3,7 +3,7 @@
 It runs on this computer only (`127.0.0.1`). How to get it, with or without Node, is on the page [Your own ChatGPT or Claude](https://samabaasi.github.io/formjs/docs/chatgpt).
 
 ```bash
-npx -y https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.3/formjs-field-guide-local.tgz
+npx -y https://github.com/SamAbaasi/formjs/releases/download/local-v0.1.2/formjs-field-guide-local.tgz
 ```
 
 The browser opens. The guide answers by itself first, and your ChatGPT only what the guide cannot. Choose **Ask**, then **Continue with ChatGPT**. You sign in on the page of OpenAI, not here.
