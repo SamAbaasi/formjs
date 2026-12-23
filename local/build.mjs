@@ -33,6 +33,6 @@ if (only !== 'site') {
 if (only !== 'program') {
   rmSync(join(out, 'site'), { recursive: true, force: true });
   execFileSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', join(out, 'site'), '--logLevel', 'warn'], { cwd: root, stdio: 'inherit', env: { ...process.env, BASE_PATH: '/' } });
-  // the long film shows how to start this program: whoever has it does not need it (10 MB)
-  for (const f of ['mp4', 'jpg']) rmSync(join(out, `site/video/your-own-chatgpt.${f}`), { force: true });
+  // of the films only the one about Ask comes along; the others would triple the download
+  for (const f of readdirSync(join(out, 'site/video'))) if (!f.startsWith('say-the-rule.')) rmSync(join(out, 'site/video', f));
 }

@@ -104,7 +104,7 @@ test('home: the video about your own ChatGPT is in front, the other one behind i
   // only the one in front can be reached
   await expect(film.getByRole('button', { name: /Play the video/ })).toHaveCount(1);
   // the other one can be seen, and the page is not wider because of it
-  const [back, box] = [await film.locator('.hv-slide:not(.front)').boundingBox(), await film.locator('.front').boundingBox()];
+  const [back, box] = [await film.locator('.hv-slide:not(.front):not(.far)').boundingBox(), await film.locator('.front').boundingBox()];
   expect(back!.x + back!.width).toBeGreaterThan(box!.x + box!.width + 15);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
@@ -147,6 +147,15 @@ test('home: the video about your own ChatGPT is in front, the other one behind i
   await front('your-own-chatgpt');
   await expect(film.locator('video[controls]')).toHaveCount(0);
   expect(await film.locator('video').evaluateAll((v) => v.every((x) => (x as HTMLVideoElement).paused))).toBe(true);
+
+  // the short ones: each with its own words, and a button to its page
+  for (const [name, title, button, src] of [['Logic', 'Why is this field locked?', 'Open Logic', 'why-locked'], ['FEEL', 'Your first FEEL rule', 'Open FEEL', 'first-feel-rule'], ['Check', 'Find what is wrong with your form', 'Check a form', 'find-mistakes']]) {
+    await dot(new RegExp(`^${name},`)).click();
+    await front(src);
+    await expect(film.getByRole('heading', { name: title })).toBeVisible();
+    await expect(film.getByRole('link', { name: button })).toHaveAttribute('href', new RegExp(`/${name.toLowerCase()}$`));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
 });
 
 test('home: scrolling sideways picks a video, scrolling down moves the page', async ({ page }) => {
@@ -203,3 +212,33 @@ test('the drawing makes itself, and stands still for a reader who wants no motio
   expect(await running()).toBe(0);
   await expect(page.locator('.ha-cover')).toHaveCSS('opacity', '0');
 });
+
+for (const [path, name] of [['/logic', 'why-locked'], ['/feel', 'first-feel-rule'], ['/check', 'find-mistakes']]) {
+  test(`${path}: its short video waits for a click, grows, and gives the title back @mobile`, async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });
+    await page.goto(path);
+    const film = page.getByTestId('page-film');
+    const video = film.locator('video');
+    const play = film.getByRole('button', { name: /Play the video/ });
+    await expect(play).toBeVisible();
+    await expect(film.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(video).toHaveAttribute('src', new RegExp(`${name}\\.mp4$`));
+    expect((await page.request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+    const small = (await video.boundingBox())!.width;
+    expect(asked, 'nothing is fetched before play').toEqual([]);
+    await play.click();
+    await expect(video).toHaveAttribute('controls');
+    await expect(video).toBeFocused();
+    await expect(video).toBeInViewport({ ratio: 0.9 });
+    expect((await video.boundingBox())!.width).toBeGreaterThan(small);
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+    if (await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"') !== '')) {
+      await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+      const length = await video.evaluate((v: HTMLVideoElement) => v.duration);
+      await expect(film, 'the length on the picture is the real one').toHaveAttribute('data-length', `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padStart(2, '0')}`);
+      await video.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.2; return v.play(); });
+      await expect(play).toBeVisible();
+    }
+  });
+}

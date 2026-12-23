@@ -7,6 +7,7 @@ import { downloadName, formText, rulesIn, saveFile, type OpenForm } from '../ass
 import { stateOf, type Situation } from '../assistant/formState';
 import { keep, onWork, takeCheckStart, useWork, type Work } from '../assistant/work';
 import { EXAMPLE } from '../check/example';
+import { CHECK_FILM, WithFilm } from '../components/Film';
 import { Mistakes, Plain, Rules, Tests, useLater, type View } from '../check/Findings';
 import { Reason } from '../check/Reason';
 import type { Spot, Values } from '../check/CheckLive';
@@ -22,8 +23,10 @@ export default function Check() {
     <div className="ck" data-testid="check-page">
       {work ? <Opened key={opened.current.n} work={work} /> : (
         <div className="ck-start">
-          <h1>Check a form</h1>
-          <p className="lead">See its mistakes and repair them. Click a field to learn why it is hidden, locked or refused.</p>
+          <WithFilm file={CHECK_FILM}>
+            <h1>Check a form</h1>
+            <p className="lead">See its mistakes and repair them. Click a field to learn why it is hidden, locked or refused.</p>
+          </WithFilm>
           <div className="ck-card"><OpenFile onOpen={(f) => keep({ first: f, steps: [] })} example={EXAMPLE} /></div>
         </div>
       )}

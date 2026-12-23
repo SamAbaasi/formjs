@@ -2,17 +2,21 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { flushSync } from 'react-dom';
 import { Link } from '../router';
 import { openAsk } from '../assistant/openAsk';
-import { ASK_FILM, CHATGPT_FILM, Film, useFilm } from '../components/Film';
+import { ASK_FILM, CHATGPT_FILM, CHECK_FILM, FEEL_FILM, Film, LOGIC_FILM, useFilm, type FilmFile } from '../components/Film';
 import { localKey } from '../local/chatgpt';
 
-const ASK = { file: ASK_FILM, name: 'What Ask does', text: 'Open a form, say a rule, see the field appear, download the form.' };
-const CHATGPT = { file: CHATGPT_FILM, name: 'With your own ChatGPT', text: 'Start the guide on your computer, and your ChatGPT plan answers in Ask. Ask works without it too.' };
+interface HomeFilm { file: FilmFile; name: string; text: string; title: string; to?: string; button: string }
+const SAY = 'Say it, and the form does it';
+const ASK: HomeFilm = { file: ASK_FILM, title: SAY, button: 'Try it with my form', name: 'What Ask does', text: 'Open a form, say a rule, see the field appear, download the form.' };
+const CHATGPT: HomeFilm = { file: CHATGPT_FILM, title: SAY, to: '/docs/chatgpt', button: 'Connect my ChatGPT', name: 'With your own ChatGPT', text: 'Start the guide on your computer, and your ChatGPT plan answers in Ask. Ask works without it too.' };
+const LOGIC: HomeFilm = { file: LOGIC_FILM, title: 'Why is this field locked?', to: '/logic', button: 'Open Logic', name: 'Logic', text: 'Three places can lock a field. See them in their order, with the reason for every lock.' };
+const FEEL: HomeFilm = { file: FEEL_FILM, title: 'Your first FEEL rule', to: '/feel', button: 'Open FEEL', name: 'FEEL', text: 'Read a rule like a sentence, change the answer, and watch the field come and go.' };
+const CHECK: HomeFilm = { file: CHECK_FILM, title: 'Find what is wrong with your form', to: '/check', button: 'Check a form', name: 'Check', text: 'Open your form, see its mistakes, repair them with a click, and download it.' };
 
-/** The two videos of Home and which one is in front. The program on the reader's computer has only the one about Ask. */
+/** The videos of Home and which one is in front. The program on the reader's computer has only the one about Ask. */
 export function useHomeFilms() {
-  const chatgpt = useFilm();
-  const ask = useFilm();
-  const films = localKey() ? [{ ...ASK, film: ask }] : [{ ...CHATGPT, film: chatgpt }, { ...ASK, film: ask }];
+  const chatgpt = useFilm(), ask = useFilm(), logic = useFilm(), feel = useFilm(), check = useFilm();
+  const films = localKey() ? [{ ...ASK, film: ask }] : [{ ...CHATGPT, film: chatgpt }, { ...ASK, film: ask }, { ...LOGIC, film: logic }, { ...FEEL, film: feel }, { ...CHECK, film: check }];
   const [n, setN] = useState(0);
   /** Brings a video to the front. One that plays is ended. */
   const pick = (i: number) => {
@@ -21,11 +25,11 @@ export function useHomeFilms() {
     setN(i);
   };
   // in front first: a video behind cannot be focused
-  const watch = () => { flushSync(() => pick(films.length - 1)); ask.play(); };
+  const watch = () => { flushSync(() => pick(films.findIndex((f) => f.film === ask))); ask.play(); };
   return { films, n, pick, watch };
 }
 
-/** One video in front, the other one half hidden behind it. Drag, swipe, scroll sideways, or press an arrow, a dot or the one behind. */
+/** One video in front, its neighbours half hidden behind it. Drag, swipe, scroll sideways, or press an arrow, a dot or the one behind. */
 export function HomeFilms({ films, n, pick }: ReturnType<typeof useHomeFilms>) {
   const stage = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState(0);
@@ -33,7 +37,7 @@ export function HomeFilms({ films, n, pick }: ReturnType<typeof useHomeFilms>) {
   const from = useRef<{ x: number; moved: boolean } | null>(null);
   /** letting go after a drag also makes a click: that one does not count */
   const noClick = useRef(false);
-  const { film, file, name, text } = films[n];
+  const { film, file, name, text, title, to, button } = films[n];
   const many = films.length > 1;
 
   const down = (e: PointerEvent) => { noClick.current = false; from.current = many && !film.on && e.button === 0 ? { x: e.clientX, moved: false } : null; };
@@ -80,20 +84,20 @@ export function HomeFilms({ films, n, pick }: ReturnType<typeof useHomeFilms>) {
         {films.map((f, i) => {
           const d = i - n - drag, away = Math.min(1, Math.abs(d));
           return (
-            <div key={f.name} className={i === n ? 'hv-slide front' : 'hv-slide'} inert={i !== n} style={{ '--d': d, '--away': away, zIndex: away < .5 ? 2 : 1 } as CSSProperties}>
-              <Film film={f.film} file={f.file} />
+            <div key={f.name} className={i === n ? 'hv-slide front' : Math.abs(i - n) > 1 ? 'hv-slide far' : 'hv-slide'} inert={i !== n} style={{ '--d': Math.max(-1.6, Math.min(1.6, d)), '--away': away, zIndex: away < .5 ? 2 : 1 } as CSSProperties}>
+              <Film film={f.film} file={f.file} bare={Math.abs(i - n) > 1} />
             </div>
           );
         })}
-        {many && !film.on && films.map((f, i) => i !== n && <button key={f.name} type="button" className={i > n ? 'hv-other next' : 'hv-other'} tabIndex={-1} aria-hidden="true" onClick={() => pick(i)}><span><svg viewBox="0 0 24 24"><path d={i > n ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} /></svg></span></button>)}
+        {many && !film.on && films.map((f, i) => Math.abs(i - n) === 1 && <button key={f.name} type="button" className={i > n ? 'hv-other next' : 'hv-other'} tabIndex={-1} aria-hidden="true" onClick={() => pick(i)}><span><svg viewBox="0 0 24 24"><path d={i > n ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} /></svg></span></button>)}
       </div>
-      {many && <div className="hv-dots" role="group" aria-label="Pick a video">{films.map((f, i) => <button key={f.name} type="button" aria-pressed={i === n} aria-label={`${f.name}, ${f.file.length}`} onClick={() => pick(i)}><i /></button>)}</div>}
+      {many && <div className="hv-dots" role="group" aria-label="Pick a video">{films.map((f, i) => <button key={f.name} type="button" aria-pressed={i === n} aria-label={`${f.name}, ${f.file.length}`} title={f.name} onClick={() => pick(i)}><i /></button>)}</div>}
       <div className="hv-text">
-        <h2 id="hv-title">Say it, and the form does it</h2>
+        <h2 id="hv-title">{title}</h2>
         <p>{many && <b>{name}</b>}{text}</p>
-        {file === ASK_FILM
-          ? <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { film.video.current?.pause(); openAsk('form', e.currentTarget); }}>Try it with my form</button>
-          : <Link to="/docs/chatgpt" className="btn primary">Connect my ChatGPT</Link>}
+        {to
+          ? <Link to={to} className="btn primary">{button}</Link>
+          : <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { film.video.current?.pause(); openAsk('form', e.currentTarget); }}>{button}</button>}
       </div>
     </section>
   );

@@ -7,6 +7,7 @@
 .ck-start{max-width:720px;margin:0 auto;padding-top:14px}
 .ck-start h1{font-size:40px}
 .ck-start .lead{margin:10px 0 24px}
+.ck-start .with-film{column-gap:36px;margin-bottom:26px}.ck-start .with-film .lead{margin-bottom:0}
 .ck-start .fr-drop{padding:44px 14px}
 .ck-start .fr-drop .btn{padding:11px 20px;font-size:15px}
 .ck-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:22px}

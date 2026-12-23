@@ -11,6 +11,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
 a{color:var(--primary)}
 code{font:0.88em var(--mono);background:#F1EEE6;padding:1px 5px;border-radius:4px}
+/* the font draws != as one sign, but it has to be typed as two. !important because every "font:" switches the joining on again */
+code,pre,textarea,input,.cm-content,.codeview,.feel-snips button,.feel-built,.feel-prompt,.ha-code{font-variant-ligatures:none!important}
 pre{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.2}
 .app{min-height:100vh;display:flex;flex-direction:column}

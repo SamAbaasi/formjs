@@ -10,6 +10,7 @@ import { collectLogicRows, formatValue, type LogicProperty, type LogicRow } from
 import { getFormFields, validateFeel } from './tools';
 import { FX_PROPERTIES } from './editor/fxProperties';
 import { allComponents } from './runtime/schema';
+import { LOGIC_FILM, WithFilm } from '../components/Film';
 
 const PROPERTIES: LogicProperty[] = ['readonly', 'disabled', 'required'];
 type Status = 'open' | 'closed';
@@ -275,12 +276,14 @@ function AddRule(props: { fields: { key: string; type: string; label?: string }[
 function LogicLab() {
   return (
     <div className="wrap fl-page" data-testid="logic">
-      <p className="eyebrow">Form Logics lab</p>
-      <h1>Why is this field locked?</h1>
-      <p className="lead">
-        A field can be locked by its own switch, by a FEEL rule, or by the whole form being read-only.
-        Try a situation, or edit a switch or a rule in the table: the real form and the explanation change together.
-      </p>
+      <WithFilm file={LOGIC_FILM}>
+        <p className="eyebrow">Form Logics lab</p>
+        <h1>Why is this field locked?</h1>
+        <p className="lead">
+          A field can be locked by its own switch, by a FEEL rule, or by the whole form being read-only.
+          Try a situation, or edit a switch or a rule in the table: the real form and the explanation change together.
+        </p>
+      </WithFilm>
       <ol className="fl-order" aria-label="What decides, in this order">
         <li><b>1. The form</b> Read-only? Then every field is read-only and the rest is not asked.</li>
         <li><b>2. The switch</b> On locks the field, whatever a rule says.</li>

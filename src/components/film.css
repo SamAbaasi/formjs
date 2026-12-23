@@ -1,4 +1,4 @@
-/* The video with its play button, on Home and on /docs/chatgpt */
+/* The video with its play button, on Home, on /docs/chatgpt and at the start of a page */
 .film{margin:0}
 .film-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#FAF6EF;box-shadow:0 26px 60px #7a2f1a26,0 4px 14px #7a2f1a14}
 .film-screen video{display:block;width:100%;height:100%;object-fit:cover}
@@ -11,3 +11,13 @@
 .film figcaption{font-size:13px;color:var(--muted);margin-top:12px}
 @media (max-width:480px){.film-disc{width:64px;height:64px}.film-disc svg{width:30px;height:30px}.film-screen{border-radius:12px}}
 @media (prefers-reduced-motion:reduce){.film-disc{transition:none}}
+/* beside the title of a page */
+.with-film{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px 48px;align-items:start;margin-bottom:20px}
+.with-film .film figcaption{margin-top:8px;font-size:12.5px}
+.with-film:not(.playing) .film-screen{border-radius:14px;box-shadow:0 14px 34px #7a2f1a1f,0 3px 10px #7a2f1a14}
+/* small: the button stands under the title in the picture, not on it */
+.with-film:not(.playing) .film-play{place-items:end start;padding:14px 16px}
+.with-film:not(.playing) .film-disc{width:48px;height:48px;box-shadow:0 8px 22px #a83a2659}.with-film:not(.playing) .film-disc svg{width:23px;height:23px;margin-left:3px}
+.with-film:not(.playing) .film-time{right:10px;bottom:10px;font-size:12.5px;padding:3px 8px}
+.with-film.playing{grid-template-columns:minmax(0,1fr)}.with-film.playing .film{max-width:960px}
+@media (max-width:900px){.with-film{grid-template-columns:minmax(0,1fr)}.with-film:not(.playing) .film{max-width:320px}}

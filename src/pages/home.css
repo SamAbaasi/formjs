@@ -89,6 +89,7 @@
 .hv-stage.dragged{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .hv-slide{grid-area:1/1;width:var(--w);transform:translateX(calc(var(--d)*var(--step))) scale(calc(1 - .16*var(--away)));transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
 .hv-slide:not(.front){opacity:.5}
+.hv-slide.far{visibility:hidden}
 .hv-slide:not(.front) figcaption,.hv-slide:not(.front) .film-play{visibility:hidden}
 .dragged .hv-slide{transition:none}
 .dragged .hv-slide:not(.front){opacity:calc(1 - .5*var(--away))}
