@@ -179,7 +179,7 @@ test('plain Form.js: what it does not know, and a way without it @mobile', async
   await expect(page.getByTestId('check-plain-text')).toContainText('Required by a rule');
   await picture(page);
   await page.getByTestId('check-plain-text').getByRole('button', { name: /^Read more/ }).click();
-  await expect(page).toHaveURL(/\/issues\/53-/);
+  await expect(page).toHaveURL(/\/issues\/required-only-sometimes$/);
   // the form is still open on the way back
   await page.goBack();
   await expect(page.getByTestId('form-name')).toHaveText('repair.form');
@@ -264,4 +264,15 @@ test('voice: the note says where the sound goes, and turns it off again', async 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fg-speech')!).service)).toBe(false);
   await page.getByTestId('ask-mic').click();
   await expect(page.getByRole('button', { name: 'Turn on voice' })).toBeVisible();
+});
+
+test('"Read more" opens the page about the mistake, and the old address with a number leads there too', async ({ page }) => {
+  await openCheck(page);
+  await things(page).filter({ hasText: 'Days' }).getByRole('button', { name: /^Read more/ }).click();
+  await expect(page).toHaveURL(/\/issues\/wrong-validation-settings$/);
+  const title = await page.getByRole('heading', { level: 1 }).textContent();
+  expect(title).not.toContain('Not found');
+  await page.goto('/issues/52-wrong-validation-settings');
+  await expect(page).toHaveURL(/\/issues\/wrong-validation-settings$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!);
 });

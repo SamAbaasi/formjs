@@ -7,8 +7,9 @@ function currentPath(): string {
   const p = window.location.pathname;
   const rel = p.startsWith(BASE) ? p.slice(BASE.length) : p;
   // GitHub Pages serves /page/index.html at /page/ (a redirect adds the slash): drop it.
-  if (rel.length > 1 && rel.endsWith('/')) {
-    const clean = rel.replace(/\/+$/, '');
+  // Check once linked to /issues/52-name, the name of the file: the page is /issues/name.
+  const clean = rel.replace(/(.)\/+$/, '$1').replace(/^\/issues\/\d+-/, '/issues/');
+  if (clean !== rel) {
     window.history.replaceState(window.history.state, '', BASE + clean + window.location.search + window.location.hash);
     return clean;
   }
