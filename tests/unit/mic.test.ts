@@ -4,6 +4,7 @@ import { mend, spokenLang } from '../../src/assistant/Mic';
 test('"hide" is put right where the browser heard something else, and only there', () => {
   expect(mend('hi the comment when status is closed')).toBe('hide the comment when status is closed');
   expect(mend('show the phone and high the reason')).toBe('show the phone and hide the reason');
+  expect(mend('hide the phone when they startus is closed')).toBe('hide the phone when the status is closed');
   for (const fine of ['hide the reason when priority is high', 'hi there', 'lock the price when the risk is high the first time']) expect(mend(fine)).toBe(fine);
 });
 
@@ -24,4 +25,8 @@ test('the language is taken from what the two recognizers wrote', () => {
   // English that sounds like small Persian words
   expect(spokenLang('can you hide the form as soon as', 'کن یو هاید د فرم از سون از')).toBe('en');
   expect(spokenLang('told behind the alarm', 'کامنت رو قفل کن', true)).toBe('fa');
+  // the sentence before decides only where neither says anything of its own
+  expect(spokenLang('telephone', 'تلفن')).toBe('en');
+  expect(spokenLang('telephone', 'تلفن', false, 'fa')).toBe('fa');
+  expect(spokenLang('lock the status when the phone is not empty', 'لاک تست', false, 'fa')).toBe('en');
 });

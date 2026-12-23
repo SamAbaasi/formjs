@@ -1,6 +1,6 @@
 {
   "name": "formjs-field-guide-local",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "The Form.js Field Guide on your own computer, with a chat that your own ChatGPT plan answers.",
   "license": "MIT",

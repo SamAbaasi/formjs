@@ -13,6 +13,8 @@ const MOST = 40;
 export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text: string; setText: (t: string) => void; onRead: (t: string) => void }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
+  /** the microphone is in use: nothing is offered then, and nothing moves */
+  const [mic, setMic] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLUListElement>(null);
   // the Persian words are loaded with the first Persian letter
@@ -30,7 +32,7 @@ export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text:
     return gone ? sayProblem(gone.message) : 'Go on in your own words, then press Enter.';
   }, [guide, text, form, persian, fa]);
   const items = guide.suggestions.filter((s) => s.kind !== 'number').slice(0, MOST);
-  const shown = open;
+  const shown = open && !mic;
   const type = (t: string) => { setText(t); setAt(-1); setOpen(true); };
   const take = (s: Suggestion) => { type(applySuggestion(text, s)); input.current?.focus(); };
   const move = (n: number) => { setAt(n); requestAnimationFrame(() => list.current?.children[n]?.scrollIntoView({ block: 'nearest' })); };
@@ -49,8 +51,8 @@ export function SayRule({ form, text, setText, onRead }: { form: OpenForm; text:
         <textarea ref={input} rows={1} dir="auto" value={text} onChange={(e) => type(e.target.value.replace(/\n/g, ' '))} onClick={() => setOpen(true)} onKeyDown={key} autoComplete="off" spellCheck={false} enterKeyHint="go"
           role="combobox" aria-expanded={shown} aria-controls="fr-next" aria-autocomplete="list" aria-activedescendant={shown && items[at] ? `fr-next-${at}` : undefined}
           aria-label="Say it in your own words" placeholder="Say it in your own words" data-testid="form-typed" />
-        <Mic text={text} onText={type} />
-        {text.trim() && <button type="submit" className="fr-send" aria-label="Make the rule" title="Make the rule" data-testid="form-read"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h11.5M11 5.2 15.8 10 11 14.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+        <Mic text={text} onText={type} onBusy={setMic} />
+        <button type="submit" className="fr-send" disabled={!text.trim()} aria-label="Make the rule" title="Make the rule" data-testid="form-read"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h11.5M11 5.2 15.8 10 11 14.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
       </div>
       {shown && (
         <div className="fr-next" data-testid="form-next">

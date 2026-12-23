@@ -168,14 +168,22 @@ test('the speech pack writes nothing: the reader is told, and the service starts
   expect((await log(page))[1]).toEqual(['start', 'en-US', false]);
 });
 
-/** Two recognizers on one microphone: `says` holds, by language, what each writes and when (ms). "|" parts sentences, "." ends one. */
-const speaksBoth = (page: any, says: Record<string, [number, string][]>, before = {}) => page.addInitScript(([says, before]: any) => {
+type Said = [number, string][];
+/**
+ * Two recognizers on one microphone: `says` holds, by language, what each writes and when (ms). "|" parts sentences, "." ends one.
+ * A list of such lists: what the first pair writes, then the next one. `voice`: from when to when (ms) the microphone hears a voice.
+ */
+const speaksBoth = (page: any, says: Record<string, Said | Said[]>, voice: [number, number][] = []) => page.addInitScript(([says, voice]: any) => {
   const w = window as any;
-  if (!localStorage.getItem('fg-speech')) localStorage.setItem('fg-speech', JSON.stringify({ service: true, ...before }));
+  if (!localStorage.getItem('fg-speech')) localStorage.setItem('fg-speech', JSON.stringify({ service: true }));
   w.__speech = [];
   const track = () => ({ stop() { w.__speech.push(['track off']); }, clone: track });
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => ({ getAudioTracks: () => [track()] }) } });
-  const used: Record<string, boolean> = {};
+  if (voice.length) {
+    w.MediaStream = class {};
+    w.AudioContext = class { state = 'running'; from = Date.now(); createMediaStreamSource() { return { connect() {} }; } createAnalyser() { return { getFloatTimeDomainData: (a: Float32Array) => a.fill(voice.some(([x, y]: number[]) => Date.now() - this.from > x && Date.now() - this.from < y) ? .05 : .004) }; } async resume() {} async close() {} };
+  }
+  const used: Record<string, number> = {};
   class Fake {
     static available = async () => 'available';
     lang = ''; ended = false; onstart: any; onresult: any; onend: any; onerror: any; onspeechstart: any;
@@ -184,16 +192,17 @@ const speaksBoth = (page: any, says: Record<string, [number, string][]>, before 
       setTimeout(() => this.onstart?.(), w.__slow || 5);
       const l = this.lang.slice(0, 2);
       w.__speech.push(['start', this.lang, !!t]);
-      if (used[l]) return;
-      used[l] = true;
-      for (const [at, text] of says[l] || []) setTimeout(() => !this.ended && this.onresult({ resultIndex: 0, results: text.split('|').map((t: string, i: number, all: string[]) => Object.assign([{ transcript: t.replace('.', '') }], { isFinal: i < all.length - 1 || t.endsWith('.') })) }), at);
+      const n = used[l] = (used[l] ?? -1) + 1;
+      const list = says[l] || [];
+      for (const [at, text] of Array.isArray(list[0]?.[0]) ? list[n] || [] : n ? [] : list) setTimeout(() => !this.ended && this.onresult({ resultIndex: 0, results: text.split('|').map((t: string, i: number, all: string[]) => Object.assign([{ transcript: t.replace('.', '') }], { isFinal: i < all.length - 1 || t.endsWith('.') })) }), at);
     }
-    stop() { setTimeout(() => this.end(), 10); }
+    // the last words come after the end of the sound
+    stop() { setTimeout(() => this.end(), voice.length ? 900 : 10); }
     abort() { this.ended = true; }
   }
   Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
   w.SpeechRecognition = Fake;
-}, [says, before]);
+}, [says, voice]);
 
 test('the microphone says whether it is on: opening, on, off, and the button never looks the same @mobile', async ({ page }) => {
   await speaksBoth(page, {});
@@ -275,7 +284,7 @@ test('speaking English in "Add a rule": Persian letters that come first do not t
 });
 
 test('speaking: what the reader types before the language is sure stays', async ({ page }) => {
-  await speaksBoth(page, { fa: [[60, 'تلفن.'], [2600, 'تلفن.|خالی']], en: [] });
+  await speaksBoth(page, { fa: [[[60, 'تلفن']], [[1500, 'خالی']]], en: [] });
   await toRules(page);
   await page.getByTestId('ask-mic').click();
   await expect(page.getByTestId('form-typed')).toHaveValue('تلفن');
@@ -294,36 +303,78 @@ test('speaking one word and stopping at once: the word is there', async ({ page 
   await expect(page.getByTestId('form-typed')).toHaveValue('hide');
 });
 
-test('speaking English: the same words in Persian letters, after the sentence was finished, are not added', async ({ page }) => {
-  // the times are those of Chrome for "hide comment" (2026-12-23)
-  await speaksBoth(page, { en: [[60, 'hide comment'], [860, 'hide comment.'], [4300, 'hide comment|hide the hotel'], [4600, 'hide comment|hide the hotel.']], fa: [[1220, 'کامنت'], [1840, 'کامنت'], [2900, 'کامنت.'], [5000, 'کامنت.|هاید'], [7000, 'کامنت.|هاید.']] });
+test('speaking in "Add a rule": both buttons stay where they are, and nothing is offered while the microphone is on @mobile', async ({ page }) => {
+  await speaksBoth(page, { en: [[300, 'hide'], [700, 'hide the hotel'], [1100, 'hide the hotel when the status is closed and the status is not new and the hotel is not empty']], fa: [] });
   await toRules(page);
-  await page.getByTestId('ask-mic').click();
-  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment');
-  await page.waitForTimeout(3300);
-  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment');
-  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment hide the hotel');
-  await page.waitForTimeout(3000);
-  await expect(page.getByTestId('form-typed')).toHaveValue('hide comment hide the hotel');
+  const mic = page.getByTestId('ask-mic');
+  const send = page.getByTestId('form-read');
+  const box = page.getByTestId('form-typed');
+  // from the corner of the box, measured at once: the panel may still be sliding in
+  const at = () => page.locator('.fr-say').evaluate((say) => { const [b, m, s] = [say, say.querySelector('[data-testid=ask-mic]')!, say.querySelector('[data-testid=form-read]')!].map((e) => e.getBoundingClientRect()); return [b.right - m.x, m.y - b.y, b.right - s.x, s.y - b.y].map(Math.round); });
+  await expect(send, 'nothing to send yet').toBeDisabled();
+  const before = await at();
+  // the list is open, as after a click into the box
+  await box.click();
+  await expect(page.getByTestId('form-next')).toBeVisible();
+  await mic.click();
+  await expect(page.getByTestId('form-next'), 'the note of the microphone has the place').toHaveCount(0);
+  // long enough for a second line
+  await expect(box).toHaveValue(/is not empty$/);
+  await expect(page.getByTestId('form-next')).toHaveCount(0);
+  await expect(box).toHaveAttribute('aria-expanded', 'false');
+  await expect(send).toBeEnabled();
+  expect(await at(), 'a click meant for the microphone does not send').toEqual(before);
+  await mic.click();
+  await expect(mic).toHaveAttribute('aria-pressed', 'false');
+  expect(await at()).toEqual(before);
+  // typing gets the list as before
+  await expect(page.getByTestId('form-next')).toBeVisible();
+  await box.fill('hide the ');
+  await expect(page.getByTestId('form-next').getByRole('option')).toHaveText(['Hotel', 'Status']);
 });
 
-test('speaking an English sentence and then a Persian one: both stay', async ({ page }) => {
-  await speaksBoth(page, { en: [[60, 'hide the comment'], [900, 'hide the comment.'], [1300, 'hide the comment|told'], [1500, 'hide the comment|told behind']], fa: [[950, ''], [1400, '|توضیحات را'], [1600, '|توضیحات را مخفی کن']] });
-  await page.goto('/feel');
-  await page.getByTestId('ask-float').click();
+test('speaking: a pause ends a sentence, the next one may be in the other language, and none is lost', async ({ page }) => {
+  // what Chrome wrote for a real voice (2026-12-23), a little faster: the Persian side goes on writing late, and rarely finishes a sentence
+  await speaksBoth(page, {
+    en: [[[300, 'hide the'], [700, 'hide the comment'], [1700, 'hide the comment when they startus is closed.']], [[200, 'required the'], [600, 'require the phone.']], [[300, 'vastavazi'], [600, 'vatibase yet passed to the.']], [[300, 'lock'], [600, 'lock the hotel']]],
+    fa: [[[300, 'هاید'], [900, 'کامنت'], [2300, 'هاید د کامنت که']], [[900, 'ریکوایر']], [[900, 'وقتی وضعیت بسته است'], [1900, 'وقتی وضعیت بسته است تلفن را مخفی کن']], [[400, 'لاک']]]
+  }, [[100, 700], [2000, 2700], [4000, 4700], [6000, 6700]]);
+  await toRules(page);
   await page.getByTestId('ask-mic').click();
-  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment');
-  await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment توضیحات را مخفی کن');
+  const box = page.getByTestId('form-typed');
+  await expect(box).toHaveValue('hide the comment when the status is closed');
+  await expect(box).toHaveValue('hide the comment when the status is closed require the phone');
+  await expect(box).toHaveValue('hide the comment when the status is closed require the phone وقتی وضعیت بسته است تلفن را مخفی کن');
+  await expect(box).toHaveValue('hide the comment when the status is closed require the phone وقتی وضعیت بسته است تلفن را مخفی کن lock the hotel');
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('ask-mic')).toHaveAttribute('aria-pressed', 'false');
+  await expect(box).toHaveValue(/closed require .* lock the hotel$/);
 });
 
 test('speaking in two languages: what the reader changes by hand stays', async ({ page }) => {
-  await speaksBoth(page, { en: [[60, 'hide the comment'], [2500, 'hide the comment when']] });
+  await speaksBoth(page, { en: [[[60, 'hide the comment'], [2500, 'hide the comment when']], [[1500, 'when the price is empty']]] });
   await page.goto('/feel');
   await page.getByTestId('ask-float').click();
   await page.getByTestId('ask-mic').click();
   await expect(page.getByTestId('ask-input')).toHaveValue('hide the comment');
   await page.getByTestId('ask-input').fill('lock the price');
-  await expect(page.getByTestId('ask-input')).toHaveValue('lock the price hide the comment when', { timeout: 6000 });
+  await expect(page.getByTestId('ask-input')).toHaveValue('lock the price when the price is empty', { timeout: 6000 });
+  await page.waitForTimeout(1200);
+  await expect(page.getByTestId('ask-input')).toHaveValue('lock the price when the price is empty');
+});
+
+test('speaking, a pause, a change by hand, speaking on: nothing comes twice', async ({ page }) => {
+  await speaksBoth(page, { en: [[[300, 'hide the hotel'], [2600, 'hide the hotels.']], [[2500, 'when status is new']]], fa: [] }, [[100, 700], [4000, 4600]]);
+  await toRules(page);
+  await page.getByTestId('ask-mic').click();
+  const box = page.getByTestId('form-typed');
+  await expect(box).toHaveValue('hide the hotel');
+  // the pause: two more recognizers have started
+  await expect.poll(async () => (await log(page)).filter((x: any) => x[0] === 'start').length).toBe(4);
+  await box.fill('lock the hotel');
+  await expect(box).toHaveValue('lock the hotel when status is new', { timeout: 6000 });
+  await page.waitForTimeout(1200);
+  await expect(box).toHaveValue('lock the hotel when status is new');
 });
 
 test('no button to speak in a browser without speech recognition', async ({ page }) => {

@@ -6,7 +6,8 @@
  * the service, while the same sentence came out right in a profile without the pack. Where a pack is there and
  * writes nothing, the reader is told and offered the service.
  * There is no language to choose. A recognizer must be told one. Chrome can give one microphone to two of them at once, so there
- * both write, and the text of the one that understood is shown. Elsewhere it is English.
+ * both write, and the text of the one that understood is shown. Every sentence gets two of its own: a pause ends it, and what
+ * comes later cannot change it. Elsewhere it is English.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
@@ -51,8 +52,8 @@ const WHY: Record<string, string> = {
 const FAILED = 'Speech did not work in this browser. Please type.';
 /** Some phones give the whole sentence again with every result: a result that begins with the one before replaces it. */
 export const join = (parts: string[]) => parts.reduce<string[]>((out, p) => { const last = out.at(-1); return last && /Android/i.test(navigator.userAgent) && p.toLowerCase().startsWith(last.toLowerCase()) ? [...out.slice(0, -1), p] : [...out, p]; }, []).join(' ');
-/** "Hide the comment" is often written down as "hi the comment" or "high the comment". */
-export const mend = (said: string) => said.replace(/(^|[.,;]\s*|\b(?:and|then)\s+)(?:hi|high|height|hyde)(?=\s+(?:the|my|this|that|these|those)\b)/gi, '$1hide');
+/** "Hide the comment" is often written down as "hi the comment" or "high the comment", and "the status" as "they startus". */
+export const mend = (said: string) => said.replace(/(^|[.,;]\s*|\b(?:and|then)\s+)(?:hi|high|height|hyde)(?=\s+(?:the|my|this|that|these|those)\b)/gi, '$1hide').replace(/\b(?:they|the) startus\b/gi, 'the status');
 /** Words of nearly every Persian sentence here. Not the ones that sound like an English word, such as "to", "in" or "man". */
 const COMMON = new Set(('را رو از که یا تا است هست هستش نیست بود نبود باشد باشه نباشد نباشه شد شود بشه نشود نشه شده کن کنید کنم کند کنه نکن نکنید بکن بکنید کرد بده بدهید نده وقتی اگر اگه زمانی هنگامی موقعی مگر '
   + 'همه هیچ فقط اما ولی چه چی چیست چیه چرا چطور چطوری چگونه کجا کدام کدوم برای روی باید نباید نشان نشون مخفی پنهان قفل اجباری اختیاری الزامی خالی پر باز بسته برابر مساوی بیشتر کمتر بزرگتر کوچکتر بالای زیر '
@@ -65,12 +66,15 @@ const persianIn = (fa: string) => {
   const half = found.filter((w) => DOUBTFUL.has(w)).length;
   return found.length > half ? found.length - half / 2 : 0;
 };
+/** A word of nearly every English rule. */
+const ENGLISH = /\b(hide|show|lock|unlock|require|make|set|when|if|unless|only|and|or|not|empty|how|what|why|where|can|do)\b/i;
 /**
  * Which of the two understood? English makes the Persian one write nothing, or English words in Persian letters; Persian
  * makes the English one write nonsense. Once English words are on the screen, one common Persian word is not enough to replace them.
+ * `last`: the language of the sentence before. It decides where neither says anything of its own, such as for the name of a field.
  */
-export const spokenLang = (en: string, fa: string, shown = false): Lang | null => {
-  if (fa.trim() && (!en.trim() || persianIn(fa) >= (shown ? 2 : 1))) return 'fa';
+export const spokenLang = (en: string, fa: string, shown = false, last: Lang | null = null): Lang | null => {
+  if (fa.trim() && (!en.trim() || persianIn(fa) >= (shown ? 2 : 1) || (last === 'fa' && !ENGLISH.test(en)))) return 'fa';
   return en.trim() ? 'en' : null;
 };
 /** Only a browser that takes a microphone track can listen in two languages. */
@@ -78,8 +82,13 @@ const canBoth = () => 'processLocally' in Speech.prototype && !/Android/i.test(n
 /** This long without a sound: say so, the microphone may be muted or the wrong one. */
 const SILENT = 5000;
 const BARS = [.55, .85, 1, .8, .5];
-/** Shows on `box` how loud it is, as the CSS variable --loud from 0 to 1. `last` is when something was heard. Gives back how to end it. */
-function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { current: number }, silent: (yes: boolean) => void) {
+/** This long without a voice, after one: the sentence is over. */
+const PAUSE = 900;
+/**
+ * Shows on `box` how loud it is, as the CSS variable --loud from 0 to 1. `last` is when something was heard. `paused`: somebody
+ * spoke, and then nobody did. Gives back how to end it.
+ */
+function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { current: number }, silent: (yes: boolean) => void, paused: () => void) {
   const Ctx = window.AudioContext || (window as any).webkitAudioContext;
   if (!Ctx) return () => {};
   const sound = new MediaStream([track]), ctx: AudioContext = new Ctx(), ear = ctx.createAnalyser(), wave = new Float32Array(ear.fftSize = 1024);
@@ -87,9 +96,13 @@ function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { c
   ctx.resume().catch(() => {});
   last.current = Date.now();
   let told = false;
+  /** the sound of the room, how often a voice was heard in this sentence, and when last */
+  let room = .01, spoke = 0, spokeAt = 0;
   const every = window.setInterval(() => {
     ear.getFloatTimeDomainData(wave);
-    const loud = Math.min(1, Math.sqrt(wave.reduce((a, x) => a + x * x, 0) / wave.length) * 9);
+    const level = Math.sqrt(wave.reduce((a, x) => a + x * x, 0) / wave.length), loud = Math.min(1, level * 9);
+    room = Math.min(level, room + .0002);
+    if (level > Math.max(.008, room * 3)) { spoke++; spokeAt = Date.now(); } else if (spoke > 2 && Date.now() - spokeAt > PAUSE) { spoke = 0; paused(); }
     box()?.style.setProperty('--loud', loud.toFixed(2));
     // a level that is not running measures nothing
     if (loud > .03 || ctx.state !== 'running') last.current = Date.now();
@@ -100,13 +113,14 @@ function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { c
 }
 /** The words of one recognizer alone may be the other language, heard wrong: they wait this long for the other one. */
 const HOLD = 700;
-/** So long after a finished sentence the other recognizer may still write the same sound down. */
-const LATE = 1500;
+/** So long the recognizers of a sentence that is over may still write its last words. */
+const REST = 5000;
 const OFF = 'Microphone off.';
 const OFF_ALONE = 'Microphone off: the browser stopped it, as it does after a silence. Press the button to go on.';
 const add = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ');
 
-export function Mic({ text, onText }: { text: string; onText: (text: string) => void }) {
+/** `onBusy`: the microphone is asked for, being opened or on. */
+export function Mic({ text, onText, onBusy }: { text: string; onText: (text: string) => void; onBusy?: (busy: boolean) => void }) {
   const [state, setState] = useState<State>('off');
   const [note, setNote] = useState('');
   const [lang, setLang] = useState<Lang>('en');
@@ -136,6 +150,7 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
   const button = useRef<HTMLButtonElement>(null);
   const off = () => { wanted.current = false; clearTimeout(timer.current); const r = rec.current; rec.current = null; r?.abort?.(); };
   useEffect(() => () => { off(); clearTimeout(byeTimer.current); }, []);
+  useEffect(() => onBusy?.(state !== 'off'), [state]);
   const live = () => setState((x) => (x === 'start' ? 'on' : x));
   const ended = (text: string) => { setBye(text); clearTimeout(byeTimer.current); byeTimer.current = window.setTimeout(() => setBye(''), 6000); };
   /** It is off: why, when it was not the button. */
@@ -144,8 +159,12 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     else ended(alone ? OFF_ALONE : OFF);
   };
   const opening = () => { setNote(''); setBye(''); setMute(false); setSilent(false); setBars(false); setEnding(false); setState('start'); };
+  /** the newest texts from here: any other text is one that the reader changed */
+  const sent = useRef<string[]>([]);
   // the question was sent, or the line was cleared: what comes next is not part of it
-  useEffect(() => { if (state === 'on' && !text && written.current) { off(); setState('off'); ended(OFF); } }, [text]);
+  useEffect(() => {
+    if (state === 'on' && !text && written.current) { off(); setState('off'); ended(OFF); } else if (!sent.current.includes(text)) rec.current?.changed?.();
+  }, [text]);
 
   /** What was said is ready to be changed or sent: the cursor goes to its end. Not on a phone, where the keyboard would open. */
   const toText = () => {
@@ -161,19 +180,20 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
     wanted.current = true;
     written.current = null;
     let before = now.current;
-    let picked: Lang | null = null;
-    let settled: Lang | null = null;
-    let held = 0;
     let failed = '';
     let tracks: MediaStreamTrack[] = [];
     let noMeter = () => {};
-    const ears = LANGS.map((l) => ({ l, r: null as any, done: '', live: '', skip: 0, count: 0, quiet: 0, final: false, out: false, late: '', lateAt: 0 }));
-    let closed: { l: Lang; at: number } | null = null;
-    const free = () => { clearTimeout(timer.current); clearTimeout(held); noMeter(); tracks.forEach((t) => t.stop()); };
+    /** One sentence, with an English and a Persian recognizer of its own. `lang`: the one that is shown. `last`: that of the sentence before. */
+    const turnOf = (last: Lang | null) => ({ last, lang: null as Lang | null, held: 0, ears: LANGS.map((l) => ({ l, r: null as any, done: '', live: '', quiet: 0 })) });
+    type Turn = ReturnType<typeof turnOf>;
+    type Ear = Turn['ears'][number];
+    let turns: Turn[] = [];
+    const words = (e: Ear) => add(e.done, e.live);
+    const free = () => { clearTimeout(timer.current); turns.forEach((t) => clearTimeout(t.held)); noMeter(); tracks.forEach((t) => t.stop()); };
     const finish = () => {
       const alone = wanted.current;
       // words that still waited for the other language
-      if (!picked) show(true);
+      turns.forEach((t) => { if (!t.lang) show(t, true); });
       rec.current = null;
       wanted.current = false;
       free();
@@ -181,94 +201,74 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       if (written.current) toText();
       over(failed, alone);
     };
-    /** From here on only this language: it was heard, or the reader changed its text by hand. */
-    const settle = (l: Lang) => { settled = l; ears.forEach((e) => { if (e.l !== l) { e.out = true; e.r?.abort(); } }); };
-    const show = (late = false) => {
-      const [en, fa] = ears.map((e) => add(e.done, e.live));
-      const l = settled || spokenLang(en, fa, picked === 'en');
+    const show = (t: Turn, late = false) => {
+      const [en, fa] = t.ears.map(words);
+      const l = spokenLang(en, fa, t.lang === 'en', t.last);
       if (!l) return;
-      const sure = l === 'fa' && persianIn(fa) >= 2;
-      if (!picked && !settled && !late && !sure) { held ||= window.setTimeout(() => { held = 0; if (rec.current === hub && !picked) { show(true); close(); } }, HOLD); return; }
-      clearTimeout(held);
-      held = 0;
-      // typed while the words were waiting
-      if (!picked) before = now.current;
-      picked = l;
-      // not on the first Persian letters: the English recognizer may only be slower
-      if (sure && !settled) settle(l);
-      written.current = now.current = add(before, mend(l === 'en' ? en : fa));
+      if (!t.lang && !late && !(l === 'fa' && persianIn(fa) >= 2)) { t.held ||= window.setTimeout(() => { if (rec.current === hub && turns.includes(t) && !t.lang) show(t, true); }, HOLD); return; }
+      // typed while the first words were waiting
+      if (written.current === null) before = now.current;
+      t.lang = l;
+      written.current = now.current = turns.reduce((all, x) => (x.lang ? add(all, mend(words(x.ears[LANGS.indexOf(x.lang)]))) : all), before);
       lastSound.current = Date.now();
       setMute(false);
+      sent.current = [...sent.current.slice(-3), written.current];
       onText(written.current);
     };
-    /** A sentence is finished, and the other language has nothing to say about it: it stays, and the next one may be in the other language. */
-    const close = () => {
-      const [en, fa] = ears;
-      const none = (e: (typeof ears)[number]) => !e.done && !e.live;
-      if (settled || !picked || !(picked === 'en' ? en.final && (none(fa) || (fa.final && !persianIn(add(fa.done, fa.live)))) : fa.final && (none(en) || en.final))) return;
-      before = written.current!;
-      ears.forEach((x) => { x.done = x.live = x.late = ''; x.final = false; x.skip = x.count; });
-      closed = { l: picked, at: Date.now() };
-      if (picked === 'fa') picked = null;
+    /** A sentence begins. The recognizers of the one before listen until these two do. */
+    const begins = (last?: Turn) => {
+      const t = turnOf(last ? last.lang || last.last : null);
+      turns.push(t);
+      t.ears.forEach((e, i) => hear(t, e, tracks[i], () => last?.ears[i].r?.stop()));
+      if (last) window.setTimeout(() => last.ears.forEach((e) => e.r?.abort()), REST);
     };
+    const all = (what: (r: any) => void) => turns.forEach((t) => t.ears.forEach((e) => e.r && what(e.r)));
     const hub = {
-      stop: () => { ears.forEach((e) => e.r?.stop()); timer.current = window.setTimeout(() => { if (rec.current === hub) { ears.forEach((e) => e.r?.abort()); finish(); } }, 3000); },
-      abort: () => { ears.forEach((e) => e.r?.abort()); free(); }
+      /** The reader changed the text by hand: that stays, and what is said from here on is added. */
+      changed: () => {
+        if (written.current === null || !wanted.current) return;
+        before = written.current = now.current;
+        const last = turns.at(-1)!;
+        // nothing was said yet in the newest one: it goes on
+        turns = last.ears.some(words) ? [] : [last];
+        if (!turns.length) begins(last);
+      },
+      stop: () => { all((r) => r.stop()); timer.current = window.setTimeout(() => { if (rec.current === hub) { all((r) => r.abort()); finish(); } }, 3000); },
+      abort: () => { all((r) => r.abort()); free(); }
     };
     rec.current = hub;
-    const hear = (ear: (typeof ears)[number], track: MediaStreamTrack) => {
+    const hear = (t: Turn, ear: Ear, track: MediaStreamTrack, ready = () => {}) => {
       const r = new Speech();
       let heard = false;
       let error = '';
       ear.r = r;
-      ear.skip = ear.count = ear.lateAt = 0;
-      ear.late = '';
       r.lang = tagOf(ear.l);
       r.interimResults = true;
       r.continuous = true;
-      r.onstart = () => { if (rec.current === hub) live(); };
+      r.onstart = () => { if (rec.current === hub) { live(); ready(); } };
       r.onspeechstart = () => { if (rec.current !== hub) return; live(); if (!wanted.current) return; clearTimeout(timer.current); if (written.current === null) timer.current = window.setTimeout(() => { if (rec.current === hub && written.current === null) setMute(true); }, DEAF); };
       r.onresult = (e: any) => {
-        if (rec.current !== hub || ear.out) return;
+        if (rec.current !== hub || !turns.includes(t)) return;
         live();
-        ear.count = e.results.length;
-        // the reader typed in between: keep that, and add only what is said from here on, in the same language
-        if (written.current !== null && now.current !== written.current) {
-          if (picked) settle(picked);
-          if (ear.out) return;
-          before = written.current = now.current;
-          const from = Math.max(ear.skip, e.resultIndex || 0);
-          ears.forEach((x) => { x.done = x.live = ''; x.final = false; x.skip = x.count; });
-          ear.skip = from;
-        }
-        const said = () => join([...e.results].slice(ear.skip).map((x: any) => x[0].transcript.trim()));
-        // the sentence before, once more, from the slower one: not a new one, unless it goes on
-        if (ear.late && ear.count > ear.lateAt) { ear.skip = Math.max(ear.skip, ear.lateAt); ear.late = ''; }
-        ear.live = said();
+        ear.live = join([...e.results].map((x: any) => x[0].transcript.trim()));
         if (!ear.live.trim()) return;
-        if (closed && closed.l !== ear.l && !settled && (Date.now() - closed.at < LATE || ear.live === ear.late) && !(ear.l === 'fa' && persianIn(ear.live) >= 2)) {
-          ear.late = ear.live; ear.lateAt = ear.count; ear.live = '';
-          return;
-        }
-        ear.final = !!e.results[ear.count - 1].isFinal;
         heard = true;
-        ears.forEach((x) => { x.quiet = 0; });
+        t.ears.forEach((x) => { x.quiet = 0; });
         // after the button was pressed the timer ends a recognizer that never does
         if (wanted.current) clearTimeout(timer.current);
         setMute(false);
-        show();
-        close();
+        show(t);
       };
       r.onerror = (e: any) => { error = e.error || 'unknown'; };
       r.onend = () => {
         if (rec.current !== hub || ear.r !== r) return;
-        ear.done = add(ear.done, ear.live);
+        ear.done = words(ear);
         ear.live = '';
         ear.r = null;
         if (error && error !== 'aborted') failed = error;
-        const stop = !wanted.current || ear.out || (error && error !== 'no-speech') || (!heard && ++ear.quiet >= 2);
-        if (!stop) { try { hear(ear, track); return; } catch { failed = 'unknown'; ear.r = null; } }
-        if (ears.every((x) => !x.r)) finish();
+        const stop = !wanted.current || t !== turns.at(-1) || (error && error !== 'no-speech') || (!heard && ++ear.quiet >= 2);
+        if (!stop) { try { hear(t, ear, track); return; } catch { failed = 'unknown'; ear.r = null; } }
+        if (turns.every((x) => x.ears.every((y) => !y.r))) finish();
       };
       r.start(track);
     };
@@ -277,8 +277,8 @@ export function Mic({ text, onText }: { text: string; onText: (text: string) => 
       tracks = stream.getAudioTracks();
       if (rec.current !== hub) { free(); return; }
       tracks.push(tracks[0].clone());
-      try { noMeter = meter(tracks[0], () => box.current, lastSound, setSilent); setBars(true); } catch { /* it works without the level */ }
-      ears.forEach((e, i) => hear(e, tracks[i]));
+      try { noMeter = meter(tracks[0], () => box.current, lastSound, setSilent, () => { if (rec.current === hub && wanted.current) begins(turns.at(-1)); }); setBars(true); } catch { /* it works without the level */ }
+      begins();
     } catch { if (rec.current === hub) begin(first, true); }
   };
   const listen = (l: Lang, local: boolean) => {
