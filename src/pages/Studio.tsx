@@ -265,7 +265,7 @@ ${pretty(submitted)}` : `
       </div>
 
       {hint && (
-        <div className="hint" role="dialog" aria-label="How the Studio works" style={{ left: 300, top: 150 }} data-testid="hint">
+        <div className="hint" role="dialog" aria-label="How the Studio works" data-testid="hint">
           <b>Three steps</b>
           <ol>
             <li>Pick a field on the canvas.</li>

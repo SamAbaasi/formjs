@@ -11,6 +11,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
 a{color:var(--primary)}
 code{font:0.88em var(--mono);background:#F1EEE6;padding:1px 5px;border-radius:4px}
+/* a long file path in a text breaks: without this a lesson is wider than a phone */
+:is(p,li,dd) code,.src-link code,.sources li,:is(.doc,.prose) :is(h2,h3){overflow-wrap:anywhere}
 /* the font draws != as one sign, but it has to be typed as two. !important because every "font:" switches the joining on again */
 code,pre,textarea,input,.codeview,.feel-snips button,.feel-built,.feel-prompt,.ha-code{font-variant-ligatures:none!important}
 pre{margin:0}
@@ -111,8 +113,9 @@ footer.site .heart{color:var(--primary)}
 .events{font:12px/1.7 var(--mono);padding:10px 16px}
 .events .t{color:var(--muted);margin-right:8px}
 .fg-empty{color:var(--muted);font-size:13px;padding:14px 16px}
-.hint{position:absolute;z-index:30;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:13px;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.hint{position:absolute;z-index:30;left:300px;top:150px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:13px;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .hint ol{margin:6px 0 8px;padding-left:18px}
+@media (max-width:700px){.hint{left:16px}}
 
 /* narrow: preview becomes a tab */
 .preview-toggle{display:none}
