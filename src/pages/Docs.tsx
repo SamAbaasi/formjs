@@ -6,9 +6,11 @@
  */
 import { PageLoading, DocLoading } from '../components/Loading';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useRouter } from '../router';
+import { BASE, Link, useRouter } from '../router';
 import { loadDocsIndex, type Entry } from '../docsIndex';
 import { routeLinks } from '../markdown';
+import { Film, useFilm, type FilmFile } from '../components/Film';
+import { localKey } from '../local/chatgpt';
 import { CopyMarkdown, NotChecked, Sources, StatusChip, Toc, useDocMarkdown, useHeadings } from '../docs/reader';
 import '../docs/docs.css';
 
@@ -134,6 +136,14 @@ function Sidebar({ docs, current }: { docs: Entry[]; current: string }) {
   );
 }
 
+const CHATGPT_FILM: FilmFile = { src: `${BASE}/video/your-own-chatgpt.mp4`, poster: `${BASE}/video/your-own-chatgpt.jpg`, length: '1:53', title: 'Say the rule, then ask your own ChatGPT.' };
+
+/** The program on the reader's computer comes without this video: who sees the page there has already started it. */
+function ChatGPTFilm() {
+  const film = useFilm();
+  return localKey() ? null : <div className="doc-film" data-testid="doc-film" data-length={CHATGPT_FILM.length}><Film film={film} file={CHATGPT_FILM} /></div>;
+}
+
 function DocPage({ entry, docs }: { entry: Entry; docs: Entry[] }) {
   const { go } = useRouter();
   const body = useRef<HTMLDivElement>(null);
@@ -154,6 +164,7 @@ function DocPage({ entry, docs }: { entry: Entry; docs: Entry[] }) {
         <p className="byline"><StatusChip status={entry.status} /><span className="small">{entry.sources.length} source{entry.sources.length > 1 ? 's' : ''}</span></p>
         <NotChecked entry={entry} />
         {entry.summary && <p className="dek">{entry.summary}</p>}
+        {entry.id === 'chatgpt' && <ChatGPTFilm />}
         <details className="toc-inline">
           <summary>On this page</summary>
           <Toc headings={headings} active={active} testid="doc-toc-inline" />

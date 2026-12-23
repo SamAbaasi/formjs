@@ -1,0 +1,13 @@
+/* The video with its play button, on Home and on /docs/chatgpt */
+.film{margin:0}
+.film-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#FAF6EF;box-shadow:0 26px 60px #7a2f1a26,0 4px 14px #7a2f1a14}
+.film-screen video{display:block;width:100%;height:100%;object-fit:cover}
+.film-play{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.film-play:focus-visible{outline:3px solid var(--primary);outline-offset:-6px;border-radius:18px}
+.film-disc{width:84px;height:84px;border-radius:50%;background:var(--primary);display:grid;place-items:center;box-shadow:0 14px 38px #a83a2680;transition:transform .2s}
+.film-play:hover .film-disc{transform:scale(1.08)}
+.film-disc svg{width:40px;height:40px;fill:#fff;margin-left:4px}
+.film-time{position:absolute;right:16px;bottom:16px;background:#241c18e6;color:#fff;font-size:13.5px;font-weight:600;border-radius:8px;padding:5px 10px}
+.film figcaption{font-size:13px;color:var(--muted);margin-top:12px}
+@media (max-width:480px){.film-disc{width:64px;height:64px}.film-disc svg{width:30px;height:30px}.film-screen{border-radius:12px}}
+@media (prefers-reduced-motion:reduce){.film-disc{transition:none}}

@@ -85,18 +85,9 @@
 /* the video */
 .hv{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:40px;align-items:center}
 .hv.playing{grid-template-columns:minmax(0,1fr);gap:24px}
-.hv figure{margin:0}
 .hv p{color:var(--muted);margin:0 0 20px}
 .hv h2{margin-bottom:12px}
-.hv-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#FAF6EF;box-shadow:0 26px 60px #7a2f1a26,0 4px 14px #7a2f1a14}
-.hv-screen video{display:block;width:100%;height:100%;object-fit:cover}
-.hv-play{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
-.hv-play:focus-visible{outline:3px solid var(--primary);outline-offset:-6px;border-radius:18px}
-.hv-disc{width:84px;height:84px;border-radius:50%;background:var(--primary);display:grid;place-items:center;box-shadow:0 14px 38px #a83a2680;transition:transform .2s}
-.hv-play:hover .hv-disc{transform:scale(1.08)}
-.hv-disc svg{width:40px;height:40px;fill:#fff;margin-left:4px}
-.hv-time{position:absolute;right:16px;bottom:16px;background:#241c18e6;color:#fff;font-size:13.5px;font-weight:600;border-radius:8px;padding:5px 10px}
-.hv figcaption{font-size:13px;color:var(--muted);margin-top:12px}
+.hv p.hv-more{margin:18px 0 0;font-size:15px}
 .hv-watch{display:inline-flex;align-items:center;gap:8px}
 .hv-watch svg{width:15px;height:15px;fill:var(--primary)}
 
@@ -149,5 +140,5 @@
   .hr-path li{flex-direction:column;align-items:stretch}
   .hr-arrow{flex:none;align-self:center;width:60px;height:46px;margin:0;transform:rotate(90deg) scale(.8)}
 }
-@media (max-width:480px){.hv-disc{width:64px;height:64px}.hv-disc svg{width:30px;height:30px}.hv-screen{border-radius:12px}.hm{grid-template-columns:minmax(0,1fr);gap:20px}.hr-who button{width:100%}}
-@media (prefers-reduced-motion:reduce){.hr-stop,.hr-arrow path,.hp-say{animation:none}.ha-lock,.ha-effect,.ha-star,.hm .hart,.hv-disc{transition:none}}
+@media (max-width:480px){.hm{grid-template-columns:minmax(0,1fr);gap:20px}.hr-who button{width:100%}}
+@media (prefers-reduced-motion:reduce){.hr-stop,.hr-arrow path,.hp-say{animation:none}.ha-lock,.ha-effect,.ha-star,.hm .hart{transition:none}}

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { BASE, Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
 import { openAsk, type AskTab } from '../assistant/openAsk';
+import { Film, useFilm, type FilmFile } from '../components/Film';
+import { localKey } from '../local/chatgpt';
 import { Arrow, Art, HeroArt } from './homeArt';
 import './home.css';
 
@@ -70,47 +72,17 @@ function Routes() {
   );
 }
 
-/** The video is only fetched when somebody presses play. Its captions are part of the picture. */
-const FILM = { src: `${BASE}/video/say-the-rule.mp4`, poster: `${BASE}/video/say-the-rule.jpg`, length: '0:52', title: 'Say the rule. The form follows.' };
+const FILM: FilmFile = { src: `${BASE}/video/say-the-rule.mp4`, poster: `${BASE}/video/say-the-rule.jpg`, length: '0:52', title: 'Say the rule. The form follows.' };
 
-function useFilm() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [on, setOn] = useState(false);
-  const play = () => {
-    const v = video.current!;
-    setOn(true);
-    v.focus({ preventScroll: true });
-    v.play().catch(() => {}); // the controls are there, whatever happens
-  };
-  // it grows while it plays, so bring it into view after that
-  useEffect(() => {
-    if (on) video.current!.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [on]);
-  // at the end the picture with the play button comes back
-  const end = () => { video.current!.load(); setOn(false); };
-  return { video, on, play, end };
-}
-
-function Film({ film }: { film: ReturnType<typeof useFilm> }) {
-  const { video, on, play, end } = film;
+function HomeFilm({ film }: { film: ReturnType<typeof useFilm> }) {
   return (
-    <section className={on ? 'hv playing' : 'hv'} aria-labelledby="hv-title" data-testid="home-film" data-length={FILM.length}>
-      <figure>
-        <div className="hv-screen">
-          <video ref={video} src={FILM.src} poster={FILM.poster} width={1280} height={720} preload="none" playsInline controls={on} tabIndex={on ? 0 : -1} aria-label={`Video: ${FILM.title}`} onEnded={end} />
-          {!on && (
-            <button type="button" className="hv-play" onClick={play} aria-label={`Play the video, ${FILM.length}`}>
-              <span className="hv-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>
-              <span className="hv-time" aria-hidden="true">{FILM.length}</span>
-            </button>
-          )}
-        </div>
-        <figcaption>{FILM.title} Voice: elevenlabs.io</figcaption>
-      </figure>
+    <section className={film.on ? 'hv playing' : 'hv'} aria-labelledby="hv-title" data-testid="home-film" data-length={FILM.length}>
+      <Film film={film} file={FILM} />
       <div>
         <h2 id="hv-title">Say it, and the form does it</h2>
         <p>One minute: open a form, say a rule, see the field appear, download the form.</p>
-        <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { video.current?.pause(); openAsk('form', e.currentTarget); }}>Try it with my form</button>
+        <button type="button" className="btn primary" data-testid="home-film-try" onClick={(e) => { film.video.current?.pause(); openAsk('form', e.currentTarget); }}>Try it with my form</button>
+        {!localKey() && <p className="hv-more"><Link to="/docs/chatgpt">With your own ChatGPT: the video of two minutes</Link></p>}
       </div>
     </section>
   );
@@ -186,7 +158,7 @@ export default function Home() {
         </div>
         <HeroArt />
       </section>
-      <Film film={film} />
+      <HomeFilm film={film} />
       <Routes />
       <section aria-labelledby="hp-title">
         <h2 id="hp-title">Three tools you will use the most</h2>

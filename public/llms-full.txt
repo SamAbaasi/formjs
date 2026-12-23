@@ -135,6 +135,8 @@ related: [agents]
 
 A small free program shows this guide on your own computer, at an address that only your computer can reach. There, **Ask** has a button **Continue with ChatGPT**. The guide still answers first. What it cannot answer goes to your ChatGPT, and under **Add a rule** you can give it a sentence for the form you opened. Every rule it writes is checked before you can add it.
 
+Why not here, on the website? [OpenAI's terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) want such a sign-in to stay on your own computer, not on a server of ours. You do not have to type an address: the program opens your browser at an address like `127.0.0.1:4870`. `127.0.0.1` means "this computer".
+
 You need ChatGPT Go, Plus, Pro or Business; in a Business workspace an admin has to allow it ([OpenAI explains it here](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)). The answers count toward your plan; this guide costs nothing. OpenAI decides in which countries it works.
 
 ### With one line in the terminal

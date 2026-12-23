@@ -89,6 +89,29 @@ test('home: the video waits for a click, plays, and gives its picture back @mobi
   }
 });
 
+test('/docs/chatgpt: the long video waits for a click, and Home leads to it @mobile', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });
+  await page.goto('/');
+  await page.getByRole('link', { name: /With your own ChatGPT/ }).click();
+  await expect(page).toHaveURL(/\/docs\/chatgpt$/);
+  const film = page.getByTestId('doc-film');
+  const video = film.locator('video');
+  await expect(film.getByRole('button', { name: /Play the video/ })).toBeVisible();
+  expect(asked, 'nothing is fetched before play').toEqual([]);
+  await film.getByRole('button', { name: /Play the video/ }).click();
+  await expect(video).toHaveAttribute('controls');
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  if (await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"') !== '')) {
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+    const length = await video.evaluate((v: HTMLVideoElement) => v.duration);
+    await expect(film, 'the length on the picture is the real one').toHaveAttribute('data-length', `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padStart(2, '0')}`);
+  }
+  await page.goto('/docs/agents');
+  await expect(page.getByTestId('doc-page')).toBeVisible();
+  await expect(page.getByTestId('doc-film')).toHaveCount(0);
+});
+
 test('the drawing makes itself, and stands still for a reader who wants no motion @mobile', async ({ page }) => {
   await page.goto('/');
   const running = () => page.evaluate(() => [...document.querySelectorAll('.ha-svg *')].flatMap((e) => e.getAnimations()).length);

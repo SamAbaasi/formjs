@@ -9,7 +9,8 @@ export interface State { signedIn: boolean; plan: boolean; /** also of the accou
 export interface Failure { code: string; message: string; detail?: string }
 export interface Told { text: string; tools: string[]; failure?: Failure; done?: boolean; model?: string }
 
-export const localKey = () => document.querySelector('meta[name="fg-local"]')?.getAttribute('content') || null;
+/** Null on the website, and while the pages are written out at build time, where there is no document. */
+export const localKey = () => typeof document === 'undefined' ? null : document.querySelector('meta[name="fg-local"]')?.getAttribute('content') || null;
 const post = (what: string, body?: unknown, signal?: AbortSignal) => fetch(`/local/${what}`, { method: 'POST', signal, headers: { 'X-Field-Guide': localKey()!, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
 
 let state: State | null = null;

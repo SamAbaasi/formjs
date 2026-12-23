@@ -226,3 +226,4 @@ a.lesson-chip::after{content:"→";margin-left:auto;color:var(--ok)}
   .article-grid{grid-template-columns:1fr}
   .series{padding-top:24px}
 }
+.doc-film{margin:0 0 28px}
