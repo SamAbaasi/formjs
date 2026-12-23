@@ -51,7 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { on: macos-latest, zip: formjs-field-guide-mac-apple-silicon.zip }
+          # not macos-latest: on 2026-12-23 it had no free machine four times in a row
+          - { on: macos-15, zip: formjs-field-guide-mac-apple-silicon.zip }
           - { on: macos-15-intel, zip: formjs-field-guide-mac-intel.zip }
           - { on: windows-latest, zip: formjs-field-guide-windows.zip }
     runs-on: ${{ matrix.on }}
