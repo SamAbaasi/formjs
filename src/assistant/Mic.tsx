@@ -113,8 +113,10 @@ function meter(track: MediaStreamTrack, box: () => HTMLElement | null, last: { c
 }
 /** The words of one recognizer alone may be the other language, heard wrong: they wait this long for the other one. */
 const HOLD = 700;
-/** So long the recognizers of a sentence that is over may still write its last words. */
-const REST = 5000;
+/** Recognizers end by themselves after their last words. With a slow connection those came up to 45 s late: only after this long are they cut off. */
+const REST = 60000;
+/** The button was pressed: so long without a new word, and the ones still missing are given up. */
+const LAST = 8000;
 const OFF = 'Microphone off.';
 const OFF_ALONE = 'Microphone off: the browser stopped it, as it does after a silence. Press the button to go on.';
 const add = (a: string, b: string) => [a.trim(), b.trim()].filter(Boolean).join(' ');
@@ -158,12 +160,21 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
     if (failed && failed !== 'aborted' && (!written.current || (alone && failed !== 'no-speech'))) setNote(WHY[failed] || FAILED);
     else ended(alone ? OFF_ALONE : OFF);
   };
-  const opening = () => { setNote(''); setBye(''); setMute(false); setSilent(false); setBars(false); setEnding(false); setState('start'); };
-  /** the newest texts from here: any other text is one that the reader changed */
-  const sent = useRef<string[]>([]);
+  const opening = () => { setNote(''); setBye(''); setMute(false); setSilent(false); setBars(false); setEnding(false); sent.current.clear(); typed.current = false; setState('start'); };
+  /** the texts from here: any other text is one that the reader changed. All of them, because many can come at once. */
+  const sent = useRef(new Set<string>());
+  /** the reader typed, perhaps back to a text that was there before */
+  const typed = useRef(false);
+  useEffect(() => {
+    const field = button.current?.closest('form')?.querySelector<HTMLTextAreaElement>('textarea, input');
+    const type = () => { if (field!.value !== now.current) typed.current = true; };
+    field?.addEventListener('input', type);
+    return () => field?.removeEventListener('input', type);
+  }, [state]);
   // the question was sent, or the line was cleared: what comes next is not part of it
   useEffect(() => {
-    if (state === 'on' && !text && written.current) { off(); setState('off'); ended(OFF); } else if (!sent.current.includes(text)) rec.current?.changed?.();
+    if (state === 'on' && !text && written.current) { off(); setState('off'); ended(OFF); } else if (typed.current || !sent.current.has(text)) rec.current?.changed?.();
+    typed.current = false;
   }, [text]);
 
   /** What was said is ready to be changed or sent: the cursor goes to its end. Not on a phone, where the keyboard would open. */
@@ -183,6 +194,8 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
     let failed = '';
     let tracks: MediaStreamTrack[] = [];
     let noMeter = () => {};
+    /** the button was pressed: starts the time for the last words again */
+    let stopping: (() => void) | null = null;
     /** One sentence, with an English and a Persian recognizer of its own. `lang`: the one that is shown. `last`: that of the sentence before. */
     const turnOf = (last: Lang | null) => ({ last, lang: null as Lang | null, held: 0, ears: LANGS.map((l) => ({ l, r: null as any, done: '', live: '', quiet: 0 })) });
     type Turn = ReturnType<typeof turnOf>;
@@ -212,7 +225,7 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
       written.current = now.current = turns.reduce((all, x) => (x.lang ? add(all, mend(words(x.ears[LANGS.indexOf(x.lang)]))) : all), before);
       lastSound.current = Date.now();
       setMute(false);
-      sent.current = [...sent.current.slice(-3), written.current];
+      sent.current.add(written.current);
       onText(written.current);
     };
     /** A sentence begins. The recognizers of the one before listen until these two do. */
@@ -233,7 +246,14 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
         turns = last.ears.some(words) ? [] : [last];
         if (!turns.length) begins(last);
       },
-      stop: () => { all((r) => r.stop()); timer.current = window.setTimeout(() => { if (rec.current === hub) { all((r) => r.abort()); finish(); } }, 3000); },
+      stop: () => {
+        const end = () => { if (rec.current !== hub) return; all((r) => r.abort()); finish(); };
+        // pressed once more: do not wait for the last words
+        if (stopping) { end(); return; }
+        stopping = () => { clearTimeout(timer.current); timer.current = window.setTimeout(end, LAST); };
+        stopping();
+        all((r) => r.stop());
+      },
       abort: () => { all((r) => r.abort()); free(); }
     };
     rec.current = hub;
@@ -254,8 +274,7 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
         if (!ear.live.trim()) return;
         heard = true;
         t.ears.forEach((x) => { x.quiet = 0; });
-        // after the button was pressed the timer ends a recognizer that never does
-        if (wanted.current) clearTimeout(timer.current);
+        if (stopping) stopping(); else clearTimeout(timer.current);
         setMute(false);
         show(t);
       };
@@ -364,7 +383,8 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
   const busy = on || state === 'start';
   const label = on ? 'Turn the microphone off' : busy ? 'Cancel' : 'Speak: turn the microphone on';
   const press = () => {
-    if (on) { wanted.current = false; setEnding(true); rec.current?.stop?.(); }
+    // the second press does not wait for the last words
+    if (on && !(ending && !rec.current?.changed)) { wanted.current = false; setEnding(true); rec.current?.stop?.(); }
     else if (busy) { off(); setState('off'); ended(OFF); }
     else if (state === 'ask') setState('off');
     else begin(guessLang(text));
@@ -381,7 +401,7 @@ export function Mic({ text, onText, onBusy }: { text: string; onText: (text: str
           {state === 'start' && <><b>Opening the microphone…</b> If your browser asks, allow it.</>}
           {on && <>
             <span className="mic-on"><b>Microphone on</b>{bars && <span className="mic-bars" aria-hidden="true">{BARS.map((h, i) => <i key={i} style={{ '--h': h } as CSSProperties} />)}</span>}</span>
-            {ending ? <>Stopping… The last words are still being written.</> : mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : silent ? <>I hear nothing. Speak, or check which microphone your browser uses.</> : <>Speak now. Press the red square to stop.</>}
+            {ending ? <>Stopping… The last words are still being written. Press again not to wait.</> : mute ? <>I hear you, but the browser writes no words. Speak slowly, or type.</> : silent ? <>I hear nothing. Speak, or check which microphone your browser uses.</> : <>Speak now. Press the red square to stop.</>}
             <span className="mic-where">{here ? 'Your voice stays on this device.' : <>Your voice goes to the speech service of your browser. <button type="button" className="linkish" onClick={() => { off(); save({ service: false, device: false }); setState('off'); setNote('Voice is off. The button asks you again next time.'); }} data-testid="ask-voice-off">Do not use it any more</button></>}</span>
           </>}
           {state === 'off' && (note || bye)}

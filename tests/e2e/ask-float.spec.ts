@@ -191,13 +191,14 @@ const speaksBoth = (page: any, says: Record<string, Said | Said[]>, voice: [numb
     start(t: any) {
       setTimeout(() => this.onstart?.(), w.__slow || 5);
       const l = this.lang.slice(0, 2);
+      (w.__ears ||= {})[l] = this;
       w.__speech.push(['start', this.lang, !!t]);
       const n = used[l] = (used[l] ?? -1) + 1;
       const list = says[l] || [];
       for (const [at, text] of Array.isArray(list[0]?.[0]) ? list[n] || [] : n ? [] : list) setTimeout(() => !this.ended && this.onresult({ resultIndex: 0, results: text.split('|').map((t: string, i: number, all: string[]) => Object.assign([{ transcript: t.replace('.', '') }], { isFinal: i < all.length - 1 || t.endsWith('.') })) }), at);
     }
     // the last words come after the end of the sound
-    stop() { setTimeout(() => this.end(), voice.length ? 900 : 10); }
+    stop() { setTimeout(() => this.end(), w.__lag || (voice.length ? 900 : 10)); }
     abort() { this.ended = true; }
   }
   Object.defineProperty(Fake.prototype, 'processLocally', { value: false, writable: true });
@@ -361,6 +362,38 @@ test('speaking in two languages: what the reader changes by hand stays', async (
   await expect(page.getByTestId('ask-input')).toHaveValue('lock the price when the price is empty', { timeout: 6000 });
   await page.waitForTimeout(1200);
   await expect(page.getByTestId('ask-input')).toHaveValue('lock the price when the price is empty');
+});
+
+test('speaking with a slow connection: words that come long after the pause, or after the button, are not lost', async ({ page }) => {
+  // as with Chrome during a big download (2026-12-23)
+  await page.addInitScript(() => { (window as any).__lag = 30_000; });
+  await speaksBoth(page, { en: [[[300, 'hide'], [7500, 'hide the hotel.']], [[600, 'require'], [10_500, 'require the status.']]], fa: [] }, [[100, 700], [2000, 2700]]);
+  await toRules(page);
+  const mic = page.getByTestId('ask-mic');
+  await mic.click();
+  const box = page.getByTestId('form-typed');
+  await expect(box).toHaveValue('hide the hotel require', { timeout: 12_000 });
+  await mic.click();
+  await expect(page.getByTestId('ask-mic-note')).toContainText('The last words are still being written');
+  await expect(box).toHaveValue('hide the hotel require the status', { timeout: 8000 });
+  // nobody has to wait for the rest
+  await mic.click();
+  await expect(mic).toHaveAttribute('aria-pressed', 'false', { timeout: 1000 });
+  await expect(box).toHaveValue('hide the hotel require the status');
+});
+
+test('speaking: many words that arrive at once are not taken for a change by hand', async ({ page }) => {
+  await speaksBoth(page, { en: [[300, 'hide'], [2500, 'hide the hotel when the status is new']], fa: [] });
+  await toRules(page);
+  // with a slow connection (2026-12-23) six results came between the moment a text is drawn and the moment the page looks at it
+  await page.getByTestId('form-typed').evaluate((box) => {
+    const says = (l: string, t: string) => (window as any).__ears[l].onresult({ resultIndex: 0, results: [Object.assign([{ transcript: t }], { isFinal: false })] });
+    new MutationObserver((_, all) => { all.disconnect(); says('en', 'hide the hotel'); for (let i = 0; i < 5; i++) says('fa', 'هاید'); }).observe(box, { childList: true, characterData: true, subtree: true });
+  });
+  await page.getByTestId('ask-mic').click();
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide the hotel');
+  await expect(page.getByTestId('form-typed')).toHaveValue('hide the hotel when the status is new');
+  expect((await log(page)).filter((x: any) => x[0] === 'start'), 'no new pair of recognizers').toHaveLength(2);
 });
 
 test('speaking, a pause, a change by hand, speaking on: nothing comes twice', async ({ page }) => {
