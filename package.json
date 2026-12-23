@@ -18,6 +18,7 @@
     "privacy": "node scripts/privacy-check.mjs"
   },
   "dependencies": {
+    "@babel/parser": "^7.29.21",
     "@bpmn-io/feel-editor": "^2.8.1",
     "@bpmn-io/feelin": "^7.3.0",
     "@bpmn-io/form-js-editor": "2.3.0",

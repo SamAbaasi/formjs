@@ -1,0 +1,27 @@
+.person-name {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 560px;
+}
+.person-name label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.person-name label { flex: 1 1 140px; }
+.person-name .title { flex: 0 1 80px; }
+.person-name :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.person-name select { padding: 0 6px; }
+.person-name :disabled { opacity: .6; cursor: default; }
+.person-name :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

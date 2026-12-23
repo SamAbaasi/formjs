@@ -1,0 +1,30 @@
+.month-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  max-width: 268px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-background, #fff);
+}
+.month-picker header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+.month-picker button {
+  min-width: 32px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.month-picker button:hover:enabled:not([aria-pressed='true']) { background: var(--soft); }
+.month-picker button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.month-picker :disabled { opacity: .6; cursor: default; }
+.month-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

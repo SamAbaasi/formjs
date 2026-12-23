@@ -6,7 +6,10 @@ import incidentWork from './incident-work-step.form.json';
 import changeScoping from './change-request-scoping.form.json';
 import recipients from './notification-recipients.form.json';
 
-export type Sample = { id: string; title: string; schema: any; data?: Record<string, unknown> };
+import type { RatingChoices } from '../book/build/rating';
+
+/** `built`: the field type a lesson built, which the form uses */
+export type Sample = { id: string; title: string; schema: any; data?: Record<string, unknown>; built?: RatingChoices };
 
 export const SAMPLES: Sample[] = [
   { id: 'starter-service-request', title: 'Starter · Service request', schema: starter },

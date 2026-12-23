@@ -1,0 +1,21 @@
+.phone-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  max-width: 320px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+}
+.phone-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.phone-input :is(select, input) {
+  height: 36px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.phone-input select { padding: 0 4px 0 10px; border-right: 1px solid var(--line); }
+.phone-input input { flex: 1; min-width: 0; padding: 0 12px; }
+.phone-input:has(:disabled) { opacity: .6; }

@@ -1,0 +1,78 @@
+/* /components/your-own: the field at the left, its folder at the right */
+.ow{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+.ow h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin:6px 0 10px;text-wrap:balance}
+.ow h2{font-size:21px;margin:0 0 6px}.ow h3,.ow [data-testid=own-field] h2{font-size:16px;margin:24px 0 8px}
+.ow .lead{max-width:720px;margin:0 0 24px}
+.ow .btn{padding:8px 14px;border-radius:10px;font-size:14px}
+.ow-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:20px 56px;align-items:center;margin-bottom:46px}.ow-top .lead{margin-bottom:0}
+.ow-title{font-size:clamp(26px,3vw,34px)!important;margin:0 0 18px!important}
+.ow-start{padding:22px 24px;border-radius:18px;background:var(--surface);box-shadow:0 1px 2px rgba(60,40,20,.05),0 14px 40px rgba(60,40,20,.07)}
+.ow-start .fr-drop{padding:38px 14px}.ow-start .small{margin:0}.ow-start .fr-drop .btn{padding:11px 20px;font-size:15px}
+.ow-ready h2,.ow-shadcn h2{font-size:26px}
+.ow-ready > p,.ow-shadcn p{margin:0 0 16px;color:var(--muted)}
+.ow-groups{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:6px}.ow-groups:last-of-type{margin-bottom:22px}.ow-groups>span{width:112px;color:var(--muted);font-size:13px}
+.ow-groups button{padding:6px 14px;border:0;border-radius:18px;background:none;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
+.ow-groups button:hover{color:var(--ink)}.ow-groups button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ow-ready > ul{columns:3;column-gap:18px;margin:0;padding:0;list-style:none}
+.ow-ready > ul > li{display:flex;flex-direction:column;gap:18px;margin:0 0 18px;padding:22px 20px 16px;border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(60,40,20,.05),0 10px 28px rgba(60,40,20,.07);break-inside:avoid}
+.ow-live{color:#22242a;font:14px/20px 'IBM Plex Sans',var(--sans);--color-borders:#b9bcc6}
+.ow-live *{box-sizing:border-box}
+.ow-take{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.45}
+.ow-take b{display:block;color:var(--ink);font:600 16.5px var(--serif)}.ow-take .btn{flex:none;padding:6px 12px}
+.ow-ready > h3{margin:6px 0 16px}
+.ow-whole{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start;margin:0 0 30px}.ow-whole .ow-card + .ow-card{position:sticky;top:76px;margin:0}
+.ow-whole h3{margin:0 0 10px;font-size:22px}.ow-whole p{line-height:1.55}.ow-whole .btn.primary{margin-top:14px}
+.ow-whole .fjs-container h3{margin:14px 0 0;font:600 17px 'IBM Plex Sans',var(--sans)}
+.ow-whole pre{max-height:320px;margin:14px 0 0;padding:14px 16px;overflow:auto;border-radius:12px;background:var(--bg);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ow-know{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;margin:14px 0 0;color:var(--muted);font-size:14px;line-height:1.6}.ow-know p{margin:0}.ow-know b{color:var(--ink)}
+.ow-shadcn{margin-top:40px}
+.ow-picks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.ow-picks button{display:grid;justify-items:center;gap:2px;padding:14px 8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 14px/1.3 var(--sans);cursor:pointer;transition:transform .15s,border-color .15s}
+.ow-picks button:hover{border-color:#B9B4A6;transform:translateY(-2px)}
+.ow-picks svg{width:46px;height:46px}
+.ow :is(.btn,.linkish,.ow-icons button,.ow-files button,.ow-groups button,.ow-picks button,summary):focus-visible,.ow [data-testid=own-field] :focus-visible{outline:2px solid var(--fjs-sel);outline-offset:2px}
+
+.ow-close{display:block;margin:0 0 16px;font-size:14px}
+.ow-cols{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:26px;align-items:start}
+.ow-card{padding:24px 28px;border-radius:18px;background:var(--surface);box-shadow:0 1px 2px rgba(60,40,20,.05),0 14px 40px rgba(60,40,20,.07)}
+.ow-card + .ow-card{margin-top:20px}
+.ow-found{margin:0 0 6px;line-height:1.7}
+.ow code{font-size:13px;overflow-wrap:anywhere}
+.ow-row{display:grid;gap:4px;margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.ow-row :is(input,select){width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #CFC9BB;border-radius:9px;background:#fff;color:var(--ink);font:14px var(--sans)}
+.ow-more summary{width:fit-content;color:var(--muted);font-size:14px;cursor:pointer}.ow-more[open] summary{margin-bottom:10px}
+.ow-name{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center}
+.ow-tile{display:grid;justify-items:center;align-content:center;gap:2px;height:104px;padding:0 6px;border:1px solid #DDD9CF;border-radius:4px;background:#fff;color:#22242a;text-align:center;font:12.5px/1.25 'IBM Plex Sans',var(--sans);overflow:hidden}
+.ow-tile svg{width:48px;height:48px}.ow-tile span{max-width:100%;overflow-wrap:anywhere}
+.ow-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;max-height:124px;margin-top:4px;padding:2px;overflow:auto}
+.ow-svg{margin:6px 0 0}.ow-svg .linkish{font-size:13.5px}
+.ow-icons button{padding:0;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer}
+.ow-icons button:hover{background:var(--bg)}.ow-icons button[aria-pressed=true]{background:var(--primary-soft);color:var(--primary)}
+.ow-icons svg{display:block;width:36px;height:36px;margin:auto}
+.ow-settings{margin:24px 0 0;padding:0;border:0}.ow-settings legend{padding:0;margin-bottom:8px;font:600 16px var(--serif)}
+.ow-settings > div{display:grid;grid-template-columns:minmax(0,1fr) 118px;align-items:center;gap:10px;padding:4px 0}
+.ow-settings > div label{display:flex;align-items:center;gap:9px;font-size:14.5px;cursor:pointer;overflow-wrap:anywhere}
+.ow-settings > div :is(input:not([type=checkbox]),select),.ow-settings textarea{width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid #CFC9BB;border-radius:8px;background:#fff;color:var(--ink);font:13.5px var(--sans)}
+.ow-settings > div :disabled{opacity:.45}.ow-settings textarea{resize:vertical}.ow-settings .small{margin:0 0 6px}
+.ow-try{min-height:120px;overflow-x:clip}
+/* the text of the form lines up with the lines below it */
+.ow-try > div{margin:0 -38px}.ow-try .fjs-container .fjs-powered-by{margin-right:38px}.ow-try .fjs-container{background:none}.ow-try .fjs-container .fjs-form{padding:0}
+.ow-try > p{display:flex;flex-wrap:wrap;gap:4px 12px;margin:14px 0 8px;font-size:14px;color:var(--muted)}.ow-try > label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.ow-card > p:first-child{margin-top:0}.ow-wait{margin:0;padding:24px 4px;color:var(--muted)}
+
+.ow-steps{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.ow-steps li{position:relative;padding:0 0 20px 42px;counter-increment:s}
+.ow-steps li::before{content:counter(s);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:9px;background:var(--primary-soft);color:var(--primary);font:600 15px/28px var(--sans);text-align:center}
+.ow-steps p{margin:0 0 8px}
+.ow-cmd{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:12px;background:#1e1b2e}
+.ow-cmd code{flex:1;min-width:0;padding:0;background:none;color:#ece8f8;font:13px/1.5 var(--mono);letter-spacing:-.01em}
+.ow-cmd .btn{flex:none}
+.ow-code pre{margin:0;overflow:auto}.ow-file pre{max-height:460px}
+.ow-zip,.ow-note{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.6}.ow-zip .linkish{font-size:14px}
+.ow-files{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ow-files button{padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:13px var(--mono);cursor:pointer}
+.ow-files button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:1040px){.ow-ready > ul{columns:2}.ow-picks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:960px){.ow-cols,.ow-top,.ow-whole{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:660px){.ow-ready > ul{columns:1}.ow-know{grid-template-columns:1fr}.ow-groups>span{width:100%}}
+@media (max-width:560px){.ow-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.ow{padding:22px 16px 48px}.ow-card,.ow-start{padding:20px 18px}.ow-try > div{margin:0 -28px}.ow-try .fjs-container .fjs-powered-by{margin-right:28px}.ow-cmd{flex-direction:column;align-items:stretch;padding:12px 14px}.ow-cmd .btn{align-self:flex-start}}

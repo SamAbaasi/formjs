@@ -1,0 +1,41 @@
+.decision-buttons {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+.decision-buttons div { display: flex; flex-wrap: wrap; gap: 8px; }
+.decision-buttons button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.decision-buttons button:hover:enabled { border-color: var(--accent); }
+.decision-buttons button { flex: 1 1 84px; min-height: 40px; padding: 0 8px; font-weight: 600; }
+.decision-buttons button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.decision-buttons label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.decision-buttons :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.decision-buttons select { padding: 0 6px; }
+.decision-buttons textarea { height: auto; min-height: 72px; padding: 9px 12px; resize: vertical; }
+.decision-buttons p { margin: 0; font-size: 13px; }
+.decision-buttons :disabled { opacity: .6; cursor: default; }
+.decision-buttons :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

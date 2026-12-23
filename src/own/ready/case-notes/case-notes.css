@@ -1,0 +1,40 @@
+.case-notes {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+}
+.case-notes ol { margin: 0; padding: 0; list-style: none; }
+.case-notes li { position: relative; margin: 0; padding: 7px 34px 7px 12px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.case-notes time { display: block; font-size: 12.5px; opacity: .8; }
+.case-notes :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.case-notes select { padding: 0 6px; }
+.case-notes textarea { height: auto; min-height: 72px; padding: 9px 12px; resize: vertical; }
+.case-notes button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.case-notes button:hover:enabled { border-color: var(--accent); }
+.case-notes .add { justify-self: start; }
+.case-notes li button { position: absolute; right: 2px; top: 6px; min-height: 0; width: 26px; height: 26px; padding: 0; border: 0; background: none; font-size: 17px; }
+.case-notes :disabled { opacity: .6; cursor: default; }
+.case-notes :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

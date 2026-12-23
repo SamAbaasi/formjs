@@ -1,0 +1,29 @@
+.body-measures {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.body-measures label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.body-measures :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.body-measures select { padding: 0 6px; }
+.body-measures input { width: 110px; }
+.body-measures p { margin: 0; font-size: 13px; }
+.body-measures p { line-height: 36px; }
+.body-measures b { font-size: 16px; }
+.body-measures :disabled { opacity: .6; cursor: default; }
+.body-measures :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

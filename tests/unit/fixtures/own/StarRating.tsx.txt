@@ -1,0 +1,20 @@
+import "./star-rating.css";
+
+type StarRatingProps = {
+  value: number | null;
+  onChange: (value: number) => void;
+  max?: number;
+  size?: "sm" | "lg";
+  disabled?: boolean;
+};
+
+export function StarRating({ value, onChange, max = 5, size = "sm", disabled }: StarRatingProps) {
+  return (
+    <div className={"star-rating " + size} role="radiogroup">
+      {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n} disabled={disabled}
+          className={value != null && n <= value ? "on" : ""} onClick={() => onChange(n)}>★</button>
+      ))}
+    </div>
+  );
+}

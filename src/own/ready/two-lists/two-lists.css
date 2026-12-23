@@ -1,0 +1,33 @@
+.two-lists {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.two-lists p { margin: 0 0 5px; font-size: 13px; }
+.two-lists ul {
+  min-height: 116px;
+  height: calc(100% - 25px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  list-style: none;
+}
+.two-lists button {
+  width: 100%;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.two-lists button:hover:enabled:not([aria-pressed='true']) { background: var(--soft); }
+.two-lists :disabled { opacity: .6; cursor: default; }
+.two-lists :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

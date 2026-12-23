@@ -10,6 +10,7 @@ import { FormLab, type LabEvent, type LabMode, type Schema } from '../lab/FormLa
 import { compactDiff, lineDiff } from '../lab/diff';
 import { SAMPLES, sampleById } from '../samples';
 import { extensionTabs } from '../formjs/studioTabs';
+import { ratingModules } from '../book/build/rating';
 
 type TabId = 'schema' | 'diff' | 'input' | 'output' | 'events' | 'code' | string;
 
@@ -68,7 +69,7 @@ export default function Studio() {
       onSelection: (f) => setSelected(f),
       onEvent: (e) => setEvents((prev) => [e, ...prev].slice(0, 60)),
       onError: (m) => setError(m)
-    });
+    }, sample.built && ratingModules(sample.built));
     labRef.current = lab;
     (window as any).__fgLab = lab; // read-only hook for the automated tests
     setError(null);

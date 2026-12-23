@@ -25,8 +25,9 @@ export function useHomeFilms() {
     setN(i);
   };
   // in front first: a video behind cannot be focused
-  const watch = () => { flushSync(() => pick(films.findIndex((f) => f.film === ask))); ask.play(); };
-  return { films, n, pick, watch };
+  const watch = (file: FilmFile) => { const i = films.findIndex((f) => f.file === file); flushSync(() => pick(i)); films[i].film.play(); };
+  const has = (file: FilmFile) => films.some((f) => f.file === file);
+  return { films, n, pick, watch, has };
 }
 
 /** One video in front, its neighbours half hidden behind it. Drag, swipe, scroll sideways, or press an arrow, a dot or the one behind. */

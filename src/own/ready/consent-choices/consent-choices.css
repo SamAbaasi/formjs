@@ -1,0 +1,28 @@
+.consent-choices {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  max-width: 480px;
+}
+.consent-choices div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 9px 0; }
+.consent-choices div + div { border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+.consent-choices span { flex: 1 1 200px; }
+.consent-choices small { display: block; font-size: 12.5px; opacity: .8; }
+.consent-choices button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.consent-choices button:hover:enabled { border-color: var(--accent); }
+.consent-choices button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.consent-choices p { margin: 0; font-size: 13px; }
+.consent-choices p { flex-basis: 100%; }
+.consent-choices .wrong { color: #a02a20; }
+.consent-choices :disabled { opacity: .6; cursor: default; }
+.consent-choices :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

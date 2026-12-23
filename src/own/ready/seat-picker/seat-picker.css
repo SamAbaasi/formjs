@@ -1,0 +1,25 @@
+.seat-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: inline-grid;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.seat-picker p { margin: 0 0 4px 22px; border-bottom: 3px solid var(--line); font-size: 12px; text-align: center; }
+.seat-picker div { display: flex; align-items: center; gap: 6px; }
+.seat-picker span { width: 16px; font-size: 12px; }
+.seat-picker button {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px 7px 4px 4px;
+  background: var(--color-background, #fff);
+  cursor: pointer;
+}
+.seat-picker button:hover:enabled:not([aria-pressed='true']) { background: var(--soft); }
+.seat-picker button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); }
+.seat-picker button:disabled { background: #d6d6d6; cursor: default; }
+.seat-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

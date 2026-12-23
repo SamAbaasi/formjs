@@ -1,0 +1,17 @@
+.opening-hours { --line: var(--color-borders, #8d8d8d); --accent: var(--color-accent, #0077cc); max-width: 420px; }
+.opening-hours div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; padding: 3px 0; }
+.opening-hours div + div { border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+.opening-hours label { display: flex; flex: 1; align-items: center; gap: 9px; min-width: 112px; }
+.opening-hours input[type='checkbox'] { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.opening-hours input[type='time'] {
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  height: 30px;
+  padding: 0 7px;
+}
+.opening-hours :disabled { opacity: .6; cursor: default; }
+.opening-hours :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -1,0 +1,40 @@
+.people-list {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  gap: 8px;
+  max-width: 580px;
+}
+.people-list div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.people-list :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.people-list select { padding: 0 6px; }
+.people-list input { flex: 2 1 150px; width: auto; }
+.people-list [type='date'] { flex: 1 1 130px; }
+.people-list select { flex: 1 1 110px; width: auto; }
+.people-list button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.people-list button:hover:enabled { border-color: var(--accent); }
+.people-list .drop { flex: none; min-height: 0; width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1; }
+.people-list .add { justify-self: start; border-style: dashed; }
+.people-list :disabled { opacity: .6; cursor: default; }
+.people-list :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -214,7 +214,19 @@ test.describe('lesson walkthroughs (group e)', () => {
     const download = page.waitForEvent('download');
     await page.getByTestId('build-download').click();
     expect((await download).suggestedFilename()).toBe('visit-score-field.zip');
+    const bytes = await (await import('node:fs/promises')).readFile(await (await download).path());
+    expect(bytes.includes(Buffer.from('visit-score-field.css'))).toBe(true);
     await page.getByTestId('step-4-read').click();
     await complete(page);
   });
+});
+
+test('build lab: the field it built also runs in the Studio', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('fg-hint-studio-v1', '1'));
+  await page.goto('/book/08-write-a-preact-renderer');
+  await expect(page.getByTestId('lab-build').getByTestId('rating').first()).toBeVisible();
+  await page.getByTestId('lab-open-studio').click();
+  await expect(page).toHaveURL(/\/studio\?sample=handoff/);
+  await expect(page.locator('.fjs-editor-container').getByTestId('rating')).toHaveCSS('display', 'flex');
+  await expect(page.getByText('not supported')).toHaveCount(0);
 });

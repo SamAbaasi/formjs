@@ -1,0 +1,24 @@
+.cover-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  max-width: 560px;
+  container-type: inline-size;
+}
+.cover-picker .covers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.cover-picker button { display: grid; align-content: start; gap: 6px; padding: 14px 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--color-background, #fff); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.cover-picker button:hover:enabled { border-color: var(--accent); }
+.cover-picker [aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: 0 0 0 2px var(--accent); }
+.cover-picker .name { font-size: 15px; font-weight: 700; }
+.cover-picker .price { margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent); font-size: 12px; }
+.cover-picker b { font-size: 22px; }
+.cover-picker .in::before { content: '✓ '; color: #18794e; font-weight: 700; }
+.cover-picker .out { color: #6b6b6b; text-decoration: line-through; }
+.cover-picker .out::before { content: '– '; }
+/* only for screen readers */
+.cover-picker i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 330px) {
+  .cover-picker .covers { grid-auto-flow: row; }
+}
+.cover-picker :disabled { opacity: .6; cursor: default; }
+.cover-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

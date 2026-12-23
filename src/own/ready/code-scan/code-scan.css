@@ -1,0 +1,38 @@
+.code-scan {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  gap: 8px;
+  max-width: 340px;
+}
+.code-scan div { display: flex; gap: 8px; }
+.code-scan :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.code-scan select { padding: 0 6px; }
+.code-scan button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.code-scan button:hover:enabled { border-color: var(--accent); }
+.code-scan button { flex: none; height: 36px; }
+.code-scan video { width: 100%; border-radius: 8px; background: #20262b; }
+.code-scan p { margin: 0; font-size: 13px; }
+.code-scan :disabled { opacity: .6; cursor: default; }
+.code-scan :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

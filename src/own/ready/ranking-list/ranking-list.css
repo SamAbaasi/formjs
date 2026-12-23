@@ -1,0 +1,40 @@
+.ranking-list {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.ranking-list ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: place; }
+.ranking-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  cursor: grab;
+  counter-increment: place;
+}
+.ranking-list li::before {
+  content: counter(place);
+  width: 24px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+}
+.ranking-list li.held { opacity: .5; }
+.ranking-list span { flex: 1; min-width: 0; }
+.ranking-list button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ranking-list button:hover:enabled:not([aria-pressed='true']) { background: var(--soft); }
+.ranking-list :disabled { opacity: .6; cursor: default; }
+.ranking-list :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

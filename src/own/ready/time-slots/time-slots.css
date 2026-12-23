@@ -1,0 +1,21 @@
+.time-slots {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 7px;
+}
+.time-slots button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 7px 0;
+  font-variant-numeric: tabular-nums;
+}
+.time-slots button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.time-slots :disabled { opacity: .6; cursor: default; }
+.time-slots :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.time-slots button:disabled { text-decoration: line-through; }

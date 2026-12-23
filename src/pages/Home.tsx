@@ -1,151 +1,88 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+/** Home: a form that lives, the four tools at work, your own component, the films, and where to start. */
+import type { ReactNode } from 'react';
 import { Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
-import { openAsk, type AskTab } from '../assistant/openAsk';
+import { openAsk } from '../assistant/openAsk';
+import { ASK_FILM, CHECK_FILM, LOGIC_FILM, type FilmFile } from '../components/Film';
 import { HomeFilms, useHomeFilms } from './HomeFilms';
 import { Arrow, Art, HeroArt } from './homeArt';
+import { AskScene, CheckScene, IssuesScene, LogicScene, OwnScene, PauseButton } from './homeScenes';
 import './home.css';
 
-interface Stop { title: string; text: string; to?: string; ask?: AskTab }
-const ROUTES: { id: string; art: string; who: string; stops: Stop[] }[] = [
-  { id: 'new', art: 'seed', who: 'I am new to this', stops: [
-    { to: '/learn/fx', title: 'Take a first lesson', text: 'Turn a fixed switch into a rule, step by step.' },
-    { to: '/feel', title: 'Practise FEEL', text: 'Twelve small tasks that check themselves.' },
-    { to: '/studio', title: 'Build in the Studio', text: 'The real editor, with everything you just learned.' }] },
-  { id: 'form', art: 'form', who: 'I have a form', stops: [
-    { ask: 'form', title: 'Open it in Ask', text: 'Say which field should change, and when. The file stays in your browser.' },
-    { to: '/check', title: 'Have it checked', text: 'Its mistakes, and why a field is hidden or locked.' },
-    { to: '/studio', title: 'Finish it in the Studio', text: 'Change fields and rules, then export the form.' }] },
-  { id: 'component', art: 'components', who: 'I want my own component', stops: [
-    { to: '/components', title: 'See nine, live', text: 'Each one with its panel, its data and its source.' },
-    { to: '/learn/component', title: 'Build one yourself', text: 'Renderer, palette entry, panel group, registration.' },
-    { to: '/docs', title: 'Look up the details', text: 'Events, services and schema keys.' }] },
-  { id: 'broken', art: 'issues', who: 'Something is broken', stops: [
-    { to: '/issues', title: 'Find your error', text: 'What you see, why it happens and the fix.' },
-    { ask: 'ask', title: 'Paste it into Ask', text: 'It looks for the page that explains it.' },
-    { to: '/articles', title: 'Read how it works', text: 'The article series, checked against the source.' }] }
+const FIRST = [
+  { to: '/learn/fx', title: 'Take a first lesson', text: 'Turn a fixed switch into a rule.' },
+  { to: '/feel', title: 'Practice FEEL', text: 'Small tasks that check themselves.' },
+  { to: '/studio', title: 'Build in the Studio', text: 'The real editor, with a preview.' }
 ];
-
-/** Checked against the engine of Ask in tests/unit/home.test.ts */
-export const SAID = [
-  { say: 'Hide the comment when status is closed', key: 'Hide', feel: '=status = "closed"' },
-  { say: 'Require the phone when priority is high', key: 'Required', feel: '=priority = "high"' },
-  { say: 'Show the reason when request type is other', key: 'Hide', feel: '=request_type != "other"' }
-];
-
 const PLACES: { to?: string; href?: string; art: string; title: string; text: string }[] = [
   { to: '/learn', art: 'learn', title: 'Learn', text: 'Short lessons with a live lab beside the text.' },
   { to: '/components', art: 'components', title: 'Components', text: 'Dropdown+, Table+, Grid, attachments and more, running.' },
   { to: '/studio', art: 'studio', title: 'Studio', text: 'The real Form.js editor, with fx properties and a preview.' },
-  { to: '/issues', art: 'issues', title: 'Issues', text: 'Known errors, their cause and the fix.' },
+  { to: '/feel', art: 'feel', title: 'FEEL', text: 'The small language of rules, with tasks to practice.' },
   { to: '/articles', art: 'articles', title: 'Articles', text: 'The full story, from a first field to evaluators.' },
   { to: '/docs', art: 'docs', title: 'Reference', text: 'Schema keys, events, FEEL context and traps.' },
   { href: BOOK_PDF, art: 'book', title: 'Free PDF book', text: 'All lessons in one file, to read offline.' },
   { to: '/agents', art: 'agents', title: 'For agents', text: 'The same pages as Markdown, for your own AI.' }
 ];
 
-function Go({ stop, children }: { stop: Stop; children: ReactNode }) {
-  return stop.to
-    ? <Link to={stop.to} className="hr-stop">{children}</Link>
-    : <button type="button" className="hr-stop" onClick={(e) => openAsk(stop.ask!, e.currentTarget)}>{children}</button>;
-}
-
-function Routes() {
-  const [id, setId] = useState('form');
-  const route = ROUTES.find((r) => r.id === id)!;
+/** One tool: its picture at work, what it does for the reader, and the ways in. */
+function Tool({ name, id, title, text, wide, film, open, children }: { name: string; id: string; title: string; text: string; wide?: boolean; film?: { length: string; play: () => void }; open: ReactNode; children: ReactNode }) {
   return (
-    <section className="hr" aria-labelledby="hr-title" data-testid="home-routes">
-      <h2 id="hr-title">Where do I start?</h2>
-      <div className="hr-who" role="group" aria-label="Pick what fits you">
-        {ROUTES.map((r) => <button key={r.id} type="button" aria-pressed={r.id === id} onClick={() => setId(r.id)}><Art name={r.art} />{r.who}</button>)}
+    <article className={wide ? 'ht-tool wide' : 'ht-tool'} data-testid={id}>
+      {children}
+      <div className="ht-text">
+        <h3><span className="ht-name">{name}</span>{title}</h3>
+        <p>{text}</p>
+        <p className="ht-go">{open}{film && <button type="button" className="linkish hv-watch" aria-label={`Watch the film about ${name}, ${film.length}`} onClick={film.play}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>{film.length}</button>}</p>
       </div>
-      <ol className="hr-path" key={id} aria-label={`The way for: ${route.who}`}>
-        {route.stops.map((s, i) => (
-          <li key={s.title} style={{ '--i': i } as CSSProperties}>
-            {i > 0 && <Arrow n={i + ROUTES.indexOf(route)} />}
-            <Go stop={s}><b>{s.title}</b><span>{s.text}</span></Go>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function AskCard() {
-  const [n, setN] = useState(0);
-  const s = SAID[n];
-  return (
-    <article className="hp" data-testid="home-ask">
-      <div className="hp-demo">
-        <p className="hp-say" key={n}>{s.say}</p>
-        <p className="hp-feel"><span>{s.key}</span><code>{s.feel}</code></p>
-        <button type="button" className="linkish" onClick={() => setN((n + 1) % SAID.length)}>Another sentence</button>
-      </div>
-      <h3>Ask</h3>
-      <p>Say a rule in plain English and get the FEEL. Open your own form and try the rule on it. Runs in this page, nothing is sent.</p>
-      <button type="button" className="btn" onClick={(e) => openAsk('ask', e.currentTarget)} data-testid="home-open-ask">Open Ask</button>
-    </article>
-  );
-}
-
-function LogicCard() {
-  const [on, setOn] = useState({ form: false, switch: false, rule: true });
-  const by = on.form ? 'the form' : on.switch ? 'its switch' : on.rule ? 'a rule' : '';
-  return (
-    <article className="hp" data-testid="home-logic">
-      <div className="hp-demo">
-        <div className="hp-toggles" role="group" aria-label="What can lock the field">
-          {([['form', 'Form'], ['switch', 'Switch'], ['rule', 'Rule']] as const).map(([k, label]) => <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{label}</label>)}
-        </div>
-        <p className={by ? 'hp-field locked' : 'hp-field'}><span>Due date</span>24 December</p>
-        <p className="hp-why" role="status">{by ? <>Locked by <b>{by}</b></> : 'Nothing locks it'}</p>
-      </div>
-      <h3>Logic</h3>
-      <p>Why is this field locked? The form decides first, then its switch, then the rule. Change each one on a real form.</p>
-      <Link to="/logic" className="btn">Open Logic</Link>
-    </article>
-  );
-}
-
-function FeelCard() {
-  const [days, setDays] = useState(7);
-  const yes = days > 5;
-  return (
-    <article className="hp" data-testid="home-feel">
-      <div className="hp-demo">
-        <label className="hp-range"><span>days = <b>{days}</b></span><input type="range" min="1" max="10" value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
-        <p className="hp-feel"><span>Required</span><code>=days &gt; 5</code></p>
-        <p className="hp-why" role="status"><b className={yes ? 'hp-true' : 'hp-false'}>{String(yes)}</b> {yes ? 'so the field must be filled in' : 'so the field is optional'}</p>
-      </div>
-      <h3>FEEL</h3>
-      <p>The small language that rules are written in. Read a value, compare it, get an answer. Practise it with checks and real examples.</p>
-      <Link to="/feel" className="btn">Open FEEL</Link>
     </article>
   );
 }
 
 export default function Home() {
   const films = useHomeFilms();
+  const film = (file: FilmFile) => (films.has(file) ? { length: file.length, play: () => films.watch(file) } : undefined);
   return (
     <div className="wrap home" data-testid="home">
       <section className="hh">
         <div>
           <h1 className="hero-title">Extend Form.js with the real editor in front of you</h1>
-          <p className="lead">Write rules in FEEL, build your own components and see them run in a real form. What you learn here is what you ship.</p>
+          <p className="lead">A guide for people who build on Form.js and Camunda forms. Say a rule and get the FEEL, check your form for mistakes, and put your own component into the editor.</p>
           <p className="hh-go">
             <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>
             <Link to="/learn" className="btn">Start a lesson</Link>
             <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
-            <button type="button" className="btn hv-watch" onClick={films.watch} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
+            <button type="button" className="btn hv-watch" onClick={() => films.watch(ASK_FILM)} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
           </p>
         </div>
         <HeroArt />
       </section>
       <HomeFilms {...films} />
-      <Routes />
-      <section aria-labelledby="hp-title">
-        <h2 id="hp-title">Three tools you will use the most</h2>
-        <div className="hp-row"><AskCard /><LogicCard /><FeelCard /></div>
+      <section aria-labelledby="ht-title">
+        <div className="ht-head"><h2 id="ht-title">What you can do here</h2><p>Four tools that run in your browser, with your own form if you like.</p><PauseButton /></div>
+        <div className="ht">
+          <Tool wide name="Ask" id="home-ask" title="Say a rule. Get the FEEL." text="Write or say what a field should do, in plain English. Ask writes the rule and tries it on your own form. Nothing is sent." film={film(ASK_FILM)}
+            open={<button type="button" className="btn" onClick={(e) => openAsk('ask', e.currentTarget)} data-testid="home-open-ask">Open Ask</button>}><AskScene /></Tool>
+          <Tool name="Check" id="home-check" title="Find the mistakes in your form" text="It lists what is wrong, repairs it with a click, and says why a field is hidden, locked or refused." film={film(CHECK_FILM)}
+            open={<Link to="/check" className="btn">Check a form</Link>}><CheckScene /></Tool>
+          <Tool name="Logic" id="home-logic" title="See why a field is locked" text="The form decides first, then the field’s switch, then its rule. Try each one on a real form." film={film(LOGIC_FILM)}
+            open={<Link to="/logic" className="btn">Open Logic</Link>}><LogicScene /></Tool>
+          <Tool wide name="Issues" id="home-issues" title="Find your error, and the fix" text="Paste a piece of the error message. Each page says what you see, why it happens and the fix."
+            open={<Link to="/issues" className="btn">Search the issues</Link>}><IssuesScene /></Tool>
+        </div>
+      </section>
+      <section className="ho" id="own" aria-labelledby="ho-title" data-testid="home-own">
+        <div className="ho-head">
+          <div><p className="ht-name">New in Components</p><h2 id="ho-title">Use your own component in a form</h2><p>Choose your React or shadcn/ui component. You get a folder that makes it a Form.js field, with its icon in the palette and its settings in the Properties Panel.</p></div>
+          <Link to="/components/your-own" className="btn primary">Choose my component</Link>
+        </div>
+        <OwnScene />
+      </section>
+      <section aria-labelledby="hn-title">
+        <h2 id="hn-title">New to this?</h2>
+        <ol className="hn">
+          {FIRST.map((f, i) => <li key={f.to}>{i > 0 && <Arrow n={i - 1} />}<Link to={f.to}><b>{f.title}</b>{f.text}</Link></li>)}
+        </ol>
       </section>
       <section aria-labelledby="hm-title">
         <h2 id="hm-title">What is where</h2>

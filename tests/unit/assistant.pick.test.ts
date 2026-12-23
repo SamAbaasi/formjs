@@ -1,11 +1,12 @@
 // One page, a few pages, or none: what Ask shows, and what it finds in the titles of the form-js issues.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import questions from './fixtures/assistant-questions.json';
 import list from '../../public/form-js-issues.json';
 import { buildIndex } from '../../src/assistant/answer';
 import { pick } from '../../src/assistant/pick';
 import { buildReports, type Row } from '../../src/assistant/reports';
 import { reportsOf } from '../../src/search/searchIndex';
+import { loadSearchData } from '../../src/search/searchData';
 
 const json = import.meta.glob('../../public/docs/{index,search}.json', { eager: true, import: 'default' }) as Record<string, any>;
 const docs = json['../../public/docs/index.json'].docs.filter((d: any) => d.kind !== 'meta').map((d: any) => ({ ...d, reports: reportsOf(d) }));
@@ -42,6 +43,28 @@ describe('one page, a few, or none', () => {
     expect(p.reports.map((r) => r.number), 'not named again').not.toContain(report.number);
   });
   it('works without the list of reports', () => expect(pick('no provider for form', index, buildReports([])).how).toBe('page'));
+});
+
+describe('with the ready components and whole forms in the list', () => {
+  const all = (async () => {
+    vi.stubGlobal('fetch', async (url: string) => ({ ok: true, json: async () => json[Object.keys(json).find((k) => k.endsWith(url.split('/').pop()!))!] }));
+    const d = await loadSearchData(); vi.unstubAllGlobals();
+    return { full: buildIndex(d.docs, d.chunks), without: buildIndex(d.docs.filter((x) => !x.small), d.chunks), small: d.docs.filter((x) => x.small).length };
+  })();
+  it('answers the questions about the guide as before', async () => {
+    const { full, without, small } = await all, other: string[] = [];
+    expect(small).toBeGreaterThan(100);
+    for (const [q] of asked) {
+      const a = pick(q, without, reports), b = pick(q, full, reports), show = (p: typeof a) => `${p.how} ${p.pages[0]?.doc.id}`;
+      if (show(a) !== show(b)) other.push(`${q}: ${show(a)} -> ${show(b)}`);
+    }
+    expect(other).toEqual([]);
+    for (const q of questions.offtopic) expect(pick(q, full, reports).how, q).toBe('none');
+  });
+  it.each([
+    ['signature', 'component/ready-signature-pad'], ['how can I add a signature to my form', 'component/ready-signature-pad'], ['iban field', 'component/ready-iban-input'],
+    ['how do I use a shadcn component', 'component/your-own'], ['a form for a job application', 'component/form-apply-for-a-job'], ['mark damage on a car', 'component/ready-car-damage']
+  ])('%s', async (q, id) => { const p = pick(q, (await all).full, reports); expect(p.pages.map((x) => x.doc.id)).toContain(id); });
 });
 
 describe('reports', () => {

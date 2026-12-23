@@ -1,0 +1,29 @@
+.weighted-score {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+}
+.weighted-score div { display: flex; align-items: center; gap: 5px; }
+.weighted-score span { flex: 1; min-width: 0; }
+.weighted-score small { opacity: .75; }
+.weighted-score button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.weighted-score button:hover:enabled { border-color: var(--accent); }
+.weighted-score button { width: 34px; padding: 0; }
+.weighted-score button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.weighted-score p { margin: 0; font-size: 13px; }
+.weighted-score p { text-align: right; }
+.weighted-score b { font-size: 17px; }
+.weighted-score :disabled { opacity: .6; cursor: default; }
+.weighted-score :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

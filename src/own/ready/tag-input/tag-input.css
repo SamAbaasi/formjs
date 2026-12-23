@@ -1,0 +1,44 @@
+.tag-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+}
+.tag-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tag-input span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 1px 10px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.tag-input button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tag-input input {
+  flex: 1;
+  min-width: 120px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.tag-input:has(input:disabled) { opacity: .6; }

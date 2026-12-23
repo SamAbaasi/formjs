@@ -1,0 +1,31 @@
+.week-hours {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+  max-width: 520px;
+}
+.week-hours label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.week-hours label { flex: 0 1 62px; text-align: center; }
+.week-hours :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.week-hours select { padding: 0 6px; }
+.week-hours input { padding: 0 4px; text-align: center; }
+.week-hours p { margin: 0; font-size: 13px; }
+.week-hours p { margin-left: 8px; line-height: 36px; }
+.week-hours b { font-size: 16px; }
+.week-hours :disabled { opacity: .6; cursor: default; }
+.week-hours :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

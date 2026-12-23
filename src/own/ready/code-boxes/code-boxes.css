@@ -1,0 +1,32 @@
+.code-boxes {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+}
+.code-boxes span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.code-boxes:focus-within .next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.code-boxes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  cursor: text;
+}
+.code-boxes:has(:disabled) { opacity: .6; }

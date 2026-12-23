@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, layoutInvariants, expectOnlyChanged, useLessonFixtures } from './helpers';
 
-const PAGES = ['/', '/docs', '/agents', '/check', '/logic', '/feel', '/learn', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components'];
+const PAGES = ['/', '/docs', '/agents', '/check', '/logic', '/feel', '/learn', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components', '/components/your-own'];
 
 for (const path of PAGES) {
   test(`page ${path} renders with footer and no layout problems @mobile`, async ({ page }) => {
@@ -92,12 +92,13 @@ test('docs index links open docs; clicking one changes only the page body', asyn
   await expect(page.getByTestId('doc-page')).toBeVisible();
 });
 
-for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/learn', '/book/91-fixture-feel', '/book/92-fixture-inspector', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components', '/components/dropdown?v=large', '/components/attachment', '/components/datetime', '/components/radio-checklist', '/components/table', '/components/grid', '/components/image-annotation', '/issues']) {
+for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/learn', '/book/91-fixture-feel', '/book/92-fixture-inspector', '/articles', '/articles/07-toggle-or-feel', '/docs/reference/feel-context', '/components', '/components/your-own', '/components/dropdown?v=large', '/components/attachment', '/components/datetime', '/components/radio-checklist', '/components/table', '/components/grid', '/components/image-annotation', '/issues']) {
   test(`accessibility: no serious or critical issues on ${path}`, async ({ page }) => {
     await useLessonFixtures(page);
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    if (path.startsWith('/components/')) await page.getByTestId('preview').locator('.fjs-form-field').first().waitFor();
+    if (path === '/components/your-own') await page.locator('.car-damage').waitFor();
+    else if (path.startsWith('/components/')) await page.getByTestId('preview').locator('.fjs-form-field').first().waitFor();
     // The Properties Panel is form-js's own markup (checked in the Studio test below); our fields are checked.
     const result = await new AxeBuilder({ page }).exclude('[data-testid="panel"]').analyze();
     const bad = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target}`);

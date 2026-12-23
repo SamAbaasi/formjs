@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './helpers';
 
-test('home: the drawing, the ways and the three demos react', async ({ page }) => {
+test('home: the drawing and the four tools react, and stay as the reader leaves them', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // nothing moves by itself
   await page.goto('/');
   // the drawn form: the rule follows the status
   const status = page.getByTestId('hero-status');
@@ -10,41 +11,79 @@ test('home: the drawing, the ways and the three demos react', async ({ page }) =
   await expect(page.getByText('The due date can be changed.')).toBeAttached();
   await status.press('Enter');
   await expect(page.getByText('The due date is locked.')).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Pause the pictures' })).toBeHidden();
 
-  // a way for each reader, three stops each, no dead end
-  const routes = page.getByTestId('home-routes');
-  for (const who of ['I am new to this', 'I want my own component', 'Something is broken', 'I have a form']) {
-    await routes.getByRole('button', { name: who }).click();
-    await expect(routes.getByRole('button', { name: who })).toHaveAttribute('aria-pressed', 'true');
-    await expect(routes.locator('.hr-stop')).toHaveCount(3);
-  }
-  await routes.getByRole('button', { name: 'Open it in Ask' }).click();
-  await expect(page.getByTestId('ask-tab-form')).toHaveAttribute('aria-selected', 'true');
-  await page.getByTestId('ask-close').click();
-  await expect(routes.getByRole('button', { name: 'Open it in Ask' })).toBeFocused();
-
-  const logic = page.getByTestId('home-logic');
-  await expect(logic.getByRole('status')).toHaveText('Locked by a rule');
-  await logic.getByLabel('Form').check();
-  await expect(logic.getByRole('status')).toHaveText('Locked by the form');
-  await logic.getByLabel('Form').uncheck();
-  await logic.getByLabel('Rule').uncheck();
-  await expect(logic.getByRole('status')).toHaveText('Nothing locks it');
-
-  const feel = page.getByTestId('home-feel');
-  await feel.getByRole('slider').fill('5');
-  await expect(feel.getByRole('status')).toContainText('false');
-  await feel.getByRole('slider').fill('6');
-  await expect(feel.getByRole('status')).toContainText('true');
-
-  await page.getByTestId('home-ask').getByRole('button', { name: 'Another sentence' }).click();
-  await expect(page.getByTestId('home-ask')).toContainText('Require the phone when priority is high');
+  const ask = page.getByTestId('home-ask');
+  await ask.getByRole('button', { name: 'Another sentence' }).click();
+  await expect(ask).toContainText('Require the phone when priority is high');
+  await expect(ask).toContainText('must be filled in');
   await page.getByTestId('home-open-ask').click();
   await expect(page.getByTestId('ask-tab-ask')).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('ask-close').click();
+  await expect(page.getByTestId('home-open-ask')).toBeFocused();
+
+  const check = page.getByTestId('home-check');
+  await check.getByRole('button', { name: 'Give it a new id' }).click();
+  await expect(check.getByRole('status')).toContainText('1 thing to fix');
+  await check.getByRole('button', { name: 'Take the slashes away' }).click();
+  await expect(check.getByRole('status')).toContainText('Nothing left to fix');
+
+  const logic = page.getByTestId('home-logic'), why = page.getByTestId('home-why');
+  await expect(why).toHaveText('Locked by a rule');
+  await logic.getByLabel('Form').check();
+  await expect(why).toHaveText('Locked by the form');
+  await logic.getByLabel('Form').uncheck();
+  await logic.getByLabel('Rule').uncheck();
+  await expect(why).toHaveText('Nothing locks it');
+
+  const issues = page.getByTestId('home-issues'), search = issues.getByRole('searchbox');
+  await search.fill('submitted');
+  await expect(issues.locator('mark')).toHaveText('submitted');
+  await expect(issues.getByRole('link', { name: /missing or undefined/ })).toBeVisible();
+  await search.fill('locale');
+  await expect(issues).toContainText('Not one of these four.');
+
+  const own = page.getByTestId('home-own');
+  await own.getByRole('button', { name: 'Rate 2 of 5' }).click();
+  await expect(own).toContainText('rating: 2');
+  await expect(own.getByTestId('home-ready')).toHaveText(/^See all \d+, running$/);
 
   const axe = await new AxeBuilder({ page }).include('[data-testid=home]').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+
+  // the search goes on where all issues are
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/issues\?q=locale$/);
+  await expect(page.getByRole('searchbox', { name: 'Search the issues' })).toHaveValue('locale');
+});
+
+test('home: the pictures move on the screen, rest under the pointer, and can be paused @mobile', async ({ page }) => {
+  await page.goto('/');
+  const logic = page.getByTestId('home-logic'), why = page.getByTestId('home-why');
+  await logic.scrollIntoViewIfNeeded();
+  await expect(why).toHaveText('Locked by the form', { timeout: 12_000 });
+  await page.getByRole('button', { name: 'Pause the pictures' }).click();
+  const now = await why.textContent();
+  await page.waitForTimeout(2500);
+  await expect(why).toHaveText(now!);
+  await page.getByRole('button', { name: 'Pause the pictures' }).click();
+  await logic.scrollIntoViewIfNeeded(); // a picture off the screen rests too
+  await page.mouse.move(2, 2); // and so does one under the pointer
+  await expect(why).not.toHaveText(now!, { timeout: 12_000 });
+  // the reader's own click ends it
+  await logic.getByLabel('Rule').click();
+  const mine = await why.textContent();
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(2500);
+  await expect(why).toHaveText(mine!);
+});
+
+test('home: the film of a tool plays in the row of films', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('home-check').getByRole('button', { name: /Watch the film about Check/ }).click();
+  const film = page.getByTestId('home-film');
+  await expect(film).toHaveClass(/playing/);
+  await expect(film.locator('.hv-slide.front video')).toHaveAttribute('src', /find-mistakes\.mp4$/);
 });
 
 test('home: every place on the map opens @mobile', async ({ page }) => {
@@ -204,7 +243,9 @@ test('the drawing makes itself, and stands still for a reader who wants no motio
   expect(await running()).toBeGreaterThan(8);
   // it ends as a drawing that works: everything visible, nothing moved
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.ha-up, .ha-fade, .ha-drop, .ha-form, .ha-leaf')].every((e) => getComputedStyle(e).opacity === '1' && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e).transform)))).toBe(true);
-  await page.getByTestId('hero-status').click();
+  const status = page.getByTestId('hero-status');
+  await status.hover(); // the drawing moves by itself later: it rests under the pointer
+  if ((await status.getAttribute('aria-label'))!.includes('Closed')) await status.click();
   await expect(page.locator('.ha-svg')).toContainText('nothing to lock');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();

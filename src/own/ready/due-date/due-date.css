@@ -1,0 +1,41 @@
+.due-date {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 480px;
+}
+.due-date button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.due-date button:hover:enabled { border-color: var(--accent); }
+.due-date button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.due-date :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.due-date select { padding: 0 6px; }
+.due-date input { width: 150px; height: 34px; }
+.due-date p { margin: 0; font-size: 13px; }
+.due-date p { flex-basis: 100%; }
+.due-date .wrong { color: #a02a20; }
+.due-date :disabled { opacity: .6; cursor: default; }
+.due-date :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

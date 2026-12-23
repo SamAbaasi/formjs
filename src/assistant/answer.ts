@@ -59,7 +59,7 @@ export function buildIndex(docs: SearchDoc[], chunks: Chunk[]): AnswerIndex {
   const byId = new Map(docs.map((d) => [d.id, d]));
   type Row = { doc: SearchDoc; heading: string | null; tf: Map<string, number>; len: number };
   const rows: Row[] = [];
-  const df = new Map<string, number>();
+  const df = new Map<string, number>(), names = new Set<string>();
   const add = (doc: SearchDoc, heading: string | null, body: string, first: boolean) => {
     const tf = new Map<string, number>();
     const put = (text: string, weight: number) => { for (const w of tokens(text)) tf.set(w, (tf.get(w) || 0) + weight); };
@@ -68,7 +68,7 @@ export function buildIndex(docs: SearchDoc[], chunks: Chunk[]): AnswerIndex {
     if (heading) put(heading, 2.5);
     put(body, 1);
     let len = 0;
-    for (const [w, n] of tf) { len += n; df.set(w, (df.get(w) || 0) + 1); }
+    for (const [w, n] of tf) { len += n; if (doc.small) names.add(w); else df.set(w, (df.get(w) || 0) + 1); }
     rows.push({ doc, heading, tf, len });
   };
   const seen = new Set<string>();
@@ -80,8 +80,8 @@ export function buildIndex(docs: SearchDoc[], chunks: Chunk[]): AnswerIndex {
     add(doc, first ? null : c.heading, c.text, first);
   }
   for (const d of docs) if (!seen.has(d.id)) add(d, null, '', true);
-  const avg = rows.reduce((n, r) => n + r.len, 0) / Math.max(1, rows.length);
-  const idf = (w: string) => Math.log(1 + (rows.length - (df.get(w) || 0) + 0.5) / ((df.get(w) || 0) + 0.5));
+  const counted = rows.filter((r) => !r.doc.small), avg = counted.reduce((n, r) => n + r.len, 0) / Math.max(1, counted.length);
+  const idf = (w: string) => Math.log(1 + (counted.length - (df.get(w) || 0) + 0.5) / ((df.get(w) || 0) + 0.5));
 
   const find = (question: string, limit = 4): Passage[] => {
     const q = queryTokens(question);
@@ -118,7 +118,7 @@ export function buildIndex(docs: SearchDoc[], chunks: Chunk[]): AnswerIndex {
   const knows = (question: string) => {
     // "calculate" is known through "computed"
     const alias = new Map(Object.entries(SAME).map(([w, s]) => [stem(w), s.split(' ').map(stem)]));
-    const seenOften = (w: string) => [w, ...(alias.get(w) || [])].some((x) => (df.get(x) || 0) >= 4);
+    const seenOften = (w: string) => [w, ...(alias.get(w) || [])].some((x) => (df.get(x) || 0) >= 4 || names.has(x));
     const own = [...queryTokens(question)].filter(([, v]) => v === 1).map(([w]) => w);
     // a word the site hardly uses weighs more: it is probably what the question is about
     const total = own.reduce((n, w) => n + idf(w), 0);

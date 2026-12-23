@@ -117,6 +117,16 @@ export function ratingModules(c: RatingChoices) {
   };
 }
 
+/** The look of it, in the lab and in the Studio: `.fg-rating` in formjs/fields/fields.css. */
+export function ratingCss(c: RatingChoices) {
+  const at = `.${cleanType(c.type)}-choice`, stars = c.style === 'stars';
+  return `${at} { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+${at} button { min-width: 36px; height: 36px; border: 1px solid #c6c6c6; border-radius: 6px; background: #fff; color: ${stars ? '#b0b0b0' : '#33312c'}; font-size: ${stars ? 18 : 14}px; line-height: 1; cursor: pointer; }
+${at} button.on { ${stars ? 'border-color: #e3b341; color: #d99a00' : 'border-color: #1f1e1b; background: #1f1e1b; color: #fff'}; }
+${at} button:disabled { cursor: default; opacity: .7; }
+`;
+}
+
 /** The code for the same choices, as a reader would write it. */
 export function ratingCode(c: RatingChoices) {
   const type = cleanType(c.type);
@@ -131,6 +141,7 @@ export function ratingCode(c: RatingChoices) {
       `import { NumberFieldEntry, isNumberFieldEntryEdited } from '@bpmn-io/properties-panel';`,
       `import { usePropertiesPanelService } from '@bpmn-io/form-js-editor';`
     ] : []),
+    `import './${type}-field.css';`,
     ``,
     `const html = htm.bind(h); // form-js renders with Preact`,
     ``,
@@ -142,9 +153,10 @@ export function ratingCode(c: RatingChoices) {
     `  return html\``,
     `    <div class="fjs-form-field fjs-form-field-${type}">`,
     `      <\${Label} id=\${domId + '-label'} label=\${field.label} />`,
-    `      <div role="radiogroup" aria-labelledby=\${domId + '-label'}>`,
+    `      <div class="${type}-choice" role="radiogroup" aria-labelledby=\${domId + '-label'}>`,
     `        \${[...Array(max)].map((_, i) => i + 1).map((n) => html\``,
-    `          <button type="button" role="radio" aria-checked=\${value === n}`,
+    `          <button type="button" role="radio" aria-checked=\${value === n} aria-label=\${n + ' of ' + max}`,
+    `            class=\${n <= value ? 'on' : ''}`,
     `            disabled=\${disabled || readonly} onClick=\${() => set(n)}>\${${face}}</button>\`)}`,
     `      </div>`,
     `      <\${Description} id=\${domId + '-description'} description=\${field.description} />`,

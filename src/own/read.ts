@@ -1,0 +1,123 @@
+/**
+ * Reads a React component file: what it exports, what it imports, and the properties of its component.
+ * The file is only parsed, never run. The parser is loaded when a file is chosen.
+ */
+import { parse } from '@babel/parser';
+import type { Prop, ReadFile } from './plan';
+
+type Node = any;
+
+const pascal = (s: string) => s.replace(/(^|[-_ ])(\w)/g, (_, __, c) => c.toUpperCase());
+
+/** `want`: the component to take when the file has several. Throws when the file is not JavaScript. */
+export function readComponent(name: string, text: string, want = ''): ReadFile {
+  const program: Node = parse(text, { sourceType: 'module', plugins: ['jsx', 'typescript', 'decorators-legacy'], errorRecovery: true }).program;
+  const src = (n: Node) => text.slice(n.start, n.end).replace(/\s+/g, ' ');
+  const from: Record<string, { mod: string; name: string }> = {}, mods: string[] = [], exported: string[] = [], types: Record<string, Node> = {};
+  const fns: Record<string, { fn: Node; type?: Node }> = {};
+  let main = '';
+
+  /** `forwardRef<Ref, Props>((props, ref) => …)`, `memo(…)`: the function inside, and the type written beside it */
+  const unwrap = (n: Node, type?: Node): { fn: Node; type?: Node } | null => {
+    if (!n) return null;
+    if (/^(ArrowFunction|Function)Expression$|^FunctionDeclaration$/.test(n.type)) return { fn: n, type };
+    if (n.type === 'CallExpression') { const t = (n.typeParameters || n.typeArguments)?.params; return unwrap(n.arguments[0], t ? t[t.length - 1] : type); }
+    if (n.type === 'Identifier') return fns[n.name] || null;
+    return /^TS(As|Satisfies)Expression$/.test(n.type) ? unwrap(n.expression, type) : null;
+  };
+  const declare = (d: Node): string[] => {
+    if (!d) return [];
+    if (d.type === 'FunctionDeclaration' && d.id) { fns[d.id.name] = { fn: d }; return [d.id.name]; }
+    if (d.type === 'TSTypeAliasDeclaration') types[d.id.name] = d.typeAnnotation;
+    if (d.type === 'TSInterfaceDeclaration') types[d.id.name] = d;
+    if (d.type !== 'VariableDeclaration') return [];
+    return d.declarations.filter((v: Node) => v.id.type === 'Identifier').map((v: Node) => {
+      const note = v.id.typeAnnotation?.typeAnnotation, f = unwrap(v.init, (note?.typeParameters || note?.typeArguments)?.params?.[0]);
+      if (f) fns[v.id.name] = f;
+      return v.id.name;
+    });
+  };
+  for (const s of program.body as Node[]) {
+    if (s.type === 'ImportDeclaration') {
+      if (s.importKind !== 'type') mods.push(s.source.value);
+      for (const x of s.specifiers) from[x.local.name] = { mod: s.source.value, name: x.type === 'ImportSpecifier' ? x.imported.name ?? x.imported.value : x.type === 'ImportDefaultSpecifier' ? 'default' : '*' };
+    } else if (s.type === 'ExportNamedDeclaration') {
+      exported.push(...declare(s.declaration));
+      for (const x of s.specifiers) if (x.exported?.name === 'default') main = x.local.name; else if (x.exported) exported.push(x.exported.name);
+    } else if (s.type === 'ExportDefaultDeclaration') {
+      const d = s.declaration;
+      if (d.type === 'Identifier') main = d.name;
+      else { const f = unwrap(d); main = d.id?.name || pascal(name.replace(/\.\w+$/, '')); if (f) fns[main] = f; }
+    } else declare(s);
+  }
+
+  const components = [...new Set([main, ...exported])].filter((n) => /^[A-Z]/.test(n) && fns[n]);
+  const wanted = pascal(name.replace(/\.\w+$/, '')).toLowerCase();
+  const pick = components.find((n) => n === want) || components.find((n) => n.toLowerCase() === wanted) || components[0] || '';
+  const file: ReadFile = {
+    name, components, main: pick, isDefault: !!pick && pick === main, exports: exported,
+    npm: [...new Set(mods.filter((m) => !/^[.@~#]?\//.test(m) && !m.startsWith('.')).map((m) => m.split('/').slice(0, m[0] === '@' ? 2 : 1).join('/')))],
+    near: [...new Set(mods.filter((m) => m.startsWith('.')))], alias: [...new Set(mods.filter((m) => /^[@~#]\//.test(m)))],
+    props: {}, rest: false, base: ''
+  };
+  if (!pick) return file;
+
+  const { fn, type } = fns[pick], props = file.props;
+  const literal = (n: Node) => (n && /^(Numeric|String|Boolean)Literal$/.test(n.type) ? n.value : n?.type === 'UnaryExpression' && n.operator === '-' ? -n.argument.value : undefined);
+  const fromPattern = (p: Node) => {
+    for (const x of p.properties) {
+      if (x.type === 'RestElement') { file.rest = true; continue; }
+      props[x.key.name ?? x.key.value] = { default: x.value.type === 'AssignmentPattern' ? literal(x.value.right) : undefined };
+    }
+  };
+  const first = fn.params[0]?.type === 'AssignmentPattern' ? fn.params[0].left : fn.params[0];
+  if (first?.type === 'ObjectPattern') fromPattern(first);
+  else if (first?.type === 'Identifier') {
+    // function Stars(props) { const { value } = props; … props.onChange(…) }
+    const walk = (n: Node): void => {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (n.type === 'VariableDeclarator' && n.id.type === 'ObjectPattern' && n.init?.name === first.name) fromPattern(n.id);
+      if (n.type === 'MemberExpression' && n.object.name === first.name && !n.computed) props[n.property.name] ??= {};
+      if (n.type === 'JSXSpreadAttribute' && n.argument.name === first.name) file.rest = true;
+      for (const k in n) if (k !== 'loc' && typeof n[k] === 'object') walk(n[k]);
+    };
+    walk(fn.body);
+  }
+
+  /** a list of { value, label }: what a select takes as its options */
+  const isOptions = (t: Node): boolean => {
+    if (t?.type !== 'TSArrayType') return false;
+    let e = t.elementType; if (e.type === 'TSTypeReference') e = types[e.typeName.name];
+    const names = (e?.members || e?.body?.body || []).map((m: Node) => m.key?.name);
+    return names.includes('value') && names.includes('label');
+  };
+  const readType = (t: Node, depth = 0): void => {
+    if (!t || depth > 6) return;
+    if (t.type === 'TSIntersectionType') return t.types.forEach((x: Node) => readType(x, depth + 1));
+    if (t.type === 'TSParenthesizedType') return readType(t.typeAnnotation, depth + 1);
+    if (t.type === 'TSInterfaceDeclaration') (t.extends || []).forEach((x: Node) => readType({ type: 'TSTypeReference', typeName: x.expression, typeParameters: x.typeParameters || x.typeArguments }, depth + 1));
+    const members = t.type === 'TSTypeLiteral' ? t.members : t.type === 'TSInterfaceDeclaration' ? t.body.body : null;
+    for (const m of members || []) {
+      const key = m.key?.name ?? m.key?.value; if (!key) continue;
+      const of = m.typeAnnotation?.typeAnnotation;
+      props[key] = { ...props[key], type: isOptions(of) ? 'Option[]' : m.type === 'TSMethodSignature' ? src(m) : of && src(of.type === 'TSTypeReference' && types[of.typeName.name] && !/^TS(Interface|TypeLiteral)/.test(types[of.typeName.name].type) ? types[of.typeName.name] : of) };
+    }
+    if (t.type !== 'TSTypeReference') return;
+    const named = src(t.typeName), args = (t.typeParameters || t.typeArguments)?.params || [];
+    if (types[named]) return readType(types[named], depth + 1);
+    if (/^(Omit|Partial|Required|Readonly|Pick|(React\.)?PropsWithChildren)$/.test(named)) return readType(args[0], depth + 1);
+    const html = /(Input|Textarea|Select)HTMLAttributes$/.exec(named);
+    if (html) { file.base = `native:${html[1].toLowerCase()}`; return; }
+    if (!/ComponentProps(WithoutRef|WithRef)?$/.test(named) || !args[0]) return;
+    if (args[0].type === 'TSLiteralType') file.base = `native:${args[0].literal.value}`;
+    else if (args[0].type === 'TSTypeQuery') {
+      const [head, member] = src(args[0].exprName).split('.'), at = from[head]; if (!at) return;
+      const single = /^@radix-ui\/react-(.+)$/.exec(at.mod);
+      file.base = at.mod === 'radix-ui' ? `radix:${at.name}` : single ? `radix:${pascal(single[1])}` : `${at.mod}:${at.name === '*' ? member : at.name}`;
+    }
+  };
+  readType(type);
+  readType(first?.typeAnnotation?.typeAnnotation);
+  return file;
+}

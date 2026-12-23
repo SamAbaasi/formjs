@@ -1,0 +1,43 @@
+.inspection-list {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  max-width: 480px;
+}
+.inspection-list div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+.inspection-list span { flex: 1 1 110px; }
+.inspection-list button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.inspection-list button:hover:enabled { border-color: var(--accent); }
+.inspection-list .ok[aria-pressed='true'] { border-color: #18794e; background: #d8f3e2; color: #11573a; }
+.inspection-list .fault[aria-pressed='true'] { border-color: #a02a20; background: #ffe0dc; color: #8a1f16; }
+.inspection-list .none[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); }
+.inspection-list :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.inspection-list select { padding: 0 6px; }
+.inspection-list input { flex: 1 1 100%; }
+.inspection-list p { margin: 0; font-size: 13px; }
+.inspection-list p { padding-top: 8px; }
+.inspection-list b { color: #a02a20; }
+.inspection-list :disabled { opacity: .6; cursor: default; }
+.inspection-list :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

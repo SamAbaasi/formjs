@@ -14,7 +14,7 @@ import { viewerModules } from '../formjs';
 import { LogicLabBody } from '../formjs/logicLab';
 import { FeelPlayground, type PlaygroundState } from '../feel/FeelPlayground';
 import { effectiveState, type CheckContext, type Lab } from './checks';
-import { RATING_DEFAULTS, cleanType, ratingCode, ratingModules, ratingSchema, type RatingChoices } from './build/rating';
+import { RATING_DEFAULTS, cleanType, ratingCode, ratingCss, ratingModules, ratingSchema, type RatingChoices } from './build/rating';
 import { EVALUATOR_DATA, EVALUATOR_DEFAULTS, cleanProperty, evaluatorFiles, evaluatorModules, evaluatorSchema, type EvaluatorChoices, type EvaluatorStats } from './build/evaluator';
 import { downloadZip } from './build/zip';
 import { renderMarkdown, routeLinks } from '../markdown';
@@ -333,7 +333,7 @@ function BuildLab({ lab, update }: LabProps) {
   const openInStudio = () => {
     const fl = labRef.current;
     if (!fl || error) return;
-    saveHandoff({ title: 'From the lesson', schema: fl.getSchema(), data: fl.getData() });
+    saveHandoff({ title: 'From the lesson', schema: fl.getSchema(), data: fl.getData(), built: applied });
     go('/studio?sample=handoff&mode=extended');
   };
 
@@ -387,6 +387,7 @@ function BuildLab({ lab, update }: LabProps) {
         <span className="small">Code is generated from the choices. It is read-only in this version.</span>
         <button type="button" className="btn" onClick={() => downloadZip(`${cleanType(applied.type)}-field.zip`, [
           { name: `${cleanType(applied.type)}-field.js`, text: ratingCode(applied) },
+          { name: `${cleanType(applied.type)}-field.css`, text: ratingCss(applied) },
           { name: 'example.form.json', text: JSON.stringify(ratingSchema(applied), null, 2) + '\n' }
         ])} data-testid="build-download">Download files</button>
         <button type="button" className="btn" onClick={openInStudio} disabled={!!error} data-testid="lab-open-studio">Open in Studio</button>

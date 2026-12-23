@@ -1,0 +1,20 @@
+.yes-no {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 260px;
+}
+.yes-no button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 10px;
+}
+.yes-no button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.yes-no :disabled { opacity: .6; cursor: default; }
+.yes-no :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

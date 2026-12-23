@@ -1,0 +1,22 @@
+.birth-date {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.birth-date label { display: grid; gap: 4px; font-size: 12.5px; }
+.birth-date :is(input, select) {
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.birth-date p { flex-basis: 100%; margin: 0; color: #a02a20; font-size: 12.5px; }
+.birth-date :disabled { opacity: .6; cursor: default; }
+.birth-date :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

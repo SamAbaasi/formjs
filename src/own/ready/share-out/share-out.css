@@ -1,0 +1,34 @@
+.share-out { --line: var(--color-borders, #8d8d8d); --accent: var(--color-accent, #0077cc); display: grid; gap: 7px; }
+.share-out > div {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) 1.2fr 72px;
+  align-items: center;
+  gap: 10px;
+}
+.share-out progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #dcdcdc;
+  overflow: hidden;
+}
+.share-out progress::-webkit-progress-bar { background: #dcdcdc; }
+.share-out progress::-webkit-progress-value { background: var(--accent); }
+.share-out progress::-moz-progress-bar { background: var(--accent); }
+.share-out input {
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+}
+.share-out p { margin: 0; font-size: 13px; text-align: right; }
+.share-out .done { color: #14663c; }
+.share-out .over { color: #a02a20; }
+.share-out :disabled { opacity: .6; cursor: default; }
+.share-out :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

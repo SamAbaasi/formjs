@@ -32,7 +32,7 @@ const Articles = lazy(PAGES['/articles']);
 const Components = lazy(PAGES['/components']);
 const Issues = lazy(PAGES['/issues']);
 
-// Read and practise first, then the tools.
+// Read and practice first, then the tools.
 const NAV = [
   { to: '/learn', label: 'Learn', also: ['/book'] },
   { to: '/articles', label: 'Articles', also: ['/docs/article/'] },

@@ -1,0 +1,23 @@
+.weekday-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.weekday-picker button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.weekday-picker button:hover:enabled { border-color: var(--accent); }
+.weekday-picker button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.weekday-picker :disabled { opacity: .6; cursor: default; }
+.weekday-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

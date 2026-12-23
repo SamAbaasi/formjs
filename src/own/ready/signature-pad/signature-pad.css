@@ -1,0 +1,34 @@
+.signature-pad { --line: var(--color-borders, #8d8d8d); --accent: var(--color-accent, #0077cc); max-width: 440px; }
+.signature-pad canvas {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(#cfcfcf 0 0) 50% 78% / 86% 1px no-repeat, #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+.signature-pad div { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.signature-pad button {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.signature-pad input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  height: 32px;
+}
+.signature-pad :disabled { opacity: .6; cursor: default; }
+.signature-pad :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

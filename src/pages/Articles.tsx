@@ -74,7 +74,7 @@ function SeriesIndex({ articles }: { articles: ArticleEntry[] }) {
               <Link to={articles[0]?.url || '/articles'} className="btn primary" data-testid="series-continue">Start reading</Link>
             </>
           )}
-          <p className="small">Originally on <a href={SERIES} rel="noreferrer">dev.to</a>. Want to practise? Each article lists the lessons built on it.</p>
+          <p className="small">Originally on <a href={SERIES} rel="noreferrer">dev.to</a>. Want to practice? Each article lists the lessons built on it.</p>
         </div>
       </section>
 
@@ -175,7 +175,7 @@ function ArticleReader({ article, articles, docs }: { article: ArticleEntry; art
 
           {lessons.length > 0 && (
             <section className="reader-section" data-testid="article-lessons">
-              <h2>Practise it</h2>
+              <h2>Practice it</h2>
               <p className="small">Lessons built on this article, each with a live lab.</p>
               <ul className="lesson-chips">
                 {lessons.map((l) => (

@@ -1,0 +1,36 @@
+.counted-text {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+}
+.counted-text textarea {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  height: auto;
+  padding: 8px 11px;
+  resize: vertical;
+}
+.counted-text progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: #dcdcdc;
+  overflow: hidden;
+}
+.counted-text progress::-webkit-progress-bar { background: #dcdcdc; }
+.counted-text progress::-webkit-progress-value { background: var(--accent); }
+.counted-text progress::-moz-progress-bar { background: var(--accent); }
+.counted-text span { font-size: 12.5px; }
+.counted-text .few { color: #a02a20; }
+.counted-text :disabled { opacity: .6; cursor: default; }
+.counted-text :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

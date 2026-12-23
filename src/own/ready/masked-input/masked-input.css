@@ -1,0 +1,18 @@
+.masked-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  width: 100%;
+  max-width: 240px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  letter-spacing: .08em;
+}
+.masked-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.masked-input:disabled { opacity: .6; }

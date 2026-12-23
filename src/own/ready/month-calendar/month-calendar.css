@@ -1,0 +1,38 @@
+.month-calendar {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  width: 268px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-background, #fff);
+}
+.month-calendar header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.month-calendar .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  min-height: 226px;
+  align-content: start;
+}
+.month-calendar span { padding: 3px 0; font-size: 12px; text-align: center; }
+.month-calendar button {
+  min-width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.month-calendar button:hover:enabled:not([aria-pressed='true']) { background: var(--soft); }
+.month-calendar .today { box-shadow: inset 0 0 0 1px var(--accent); }
+.month-calendar button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.month-calendar :disabled { opacity: .6; cursor: default; }
+.month-calendar :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

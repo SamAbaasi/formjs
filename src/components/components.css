@@ -100,3 +100,8 @@
   .cmp-log{font-size:12px}
   .cmp-log th:nth-child(5),.cmp-log td:nth-child(5){display:none}
 }
+.cmp-own{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:center;margin:0 0 26px;padding:20px 24px;border-radius:18px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(60,40,20,.05),0 14px 40px rgba(60,40,20,.09)}
+.cmp-own:hover .btn{filter:brightness(1.08)}.cmp-own:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.cmp-own b{display:block;font:600 21px/1.3 var(--serif)}.cmp-own > span > span{color:var(--muted);font-size:15px}
+.cmp-own-art{display:grid;grid-template-columns:44px 44px;gap:6px;color:var(--ink)}.cmp-own-art svg{display:block;width:44px;height:44px;border-radius:10px;background:var(--bg)}
+@media (max-width:700px){.cmp-own{grid-template-columns:auto minmax(0,1fr)}.cmp-own .btn{grid-column:1/-1;justify-self:start}}

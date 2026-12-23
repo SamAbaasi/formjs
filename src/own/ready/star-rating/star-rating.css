@@ -1,0 +1,14 @@
+.star-rating button {
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: #b9b9b9;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .12s;
+}
+.star-rating.large button { font-size: 38px; }
+.star-rating button.on { color: #e5a13a; }
+.star-rating button:hover:enabled { transform: scale(1.15); }
+.star-rating button:disabled { cursor: default; opacity: .6; }

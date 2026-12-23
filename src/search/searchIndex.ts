@@ -6,7 +6,7 @@
  */
 import { slugify } from '../markdown';
 
-export type SearchDoc = { id: string; title: string; kind: string; url: string; summary?: string; keywords?: string[]; /** what the reader sees, on an issue page */ symptom?: string; /** who has checked the page */ status?: string; /** the form-js issues the page is about */ reports?: number[] };
+export type SearchDoc = { id: string; title: string; kind: string; url: string; summary?: string; keywords?: string[]; /** what the reader sees, on an issue page */ symptom?: string; /** who has checked the page */ status?: string; /** the form-js issues the page is about */ reports?: number[]; /** a line of a long list: found, but not counted when Ask learns which words are rare */ small?: boolean };
 export type Chunk = { id: string; doc: string; heading: string; text: string };
 export type Hit = { doc: SearchDoc; url: string; heading: string | null; snippet: string; score: number };
 

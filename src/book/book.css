@@ -124,13 +124,6 @@
 .build-code{padding:10px;overflow:auto}
 .build-code figure.codeblock{margin:0}
 .lab-right .build-palette.off,.lab-right .build-code.off{display:none}
-.fg-rating{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
-.fg-rating button{min-width:36px;height:36px;border:1px solid #C6C6C6;border-radius:6px;background:#fff;font-size:18px;line-height:1;cursor:pointer;color:#B0B0B0}
-.fg-rating.buttons button{font-size:14px;color:#33312C}
-.fg-rating button.on{color:#D99A00;border-color:#E3B341}
-.fg-rating.buttons button.on{background:#1F1E1B;color:#fff;border-color:#1F1E1B;color:#fff}
-.fg-rating button:disabled{cursor:default;opacity:.7}
-.fjs-editor-container .fg-rating button{pointer-events:none}
 
 /* evaluator kit */
 .build-key{display:flex;align-items:center;gap:2px}

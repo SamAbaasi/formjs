@@ -1,0 +1,19 @@
+.row-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  overflow-x: auto;
+}
+.row-picker table { width: 100%; border-collapse: collapse; }
+.row-picker td { padding: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+.row-picker td:first-child { width: 30px; padding-left: 8px; }
+.row-picker label { display: block; padding: 9px 8px; cursor: pointer; }
+.row-picker .sum { font-variant-numeric: tabular-nums; text-align: right; }
+.row-picker .on { background: var(--soft); }
+.row-picker input { display: block; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.row-picker p { margin: 0; font-size: 13px; }
+.row-picker :disabled { opacity: .6; cursor: default; }
+.row-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

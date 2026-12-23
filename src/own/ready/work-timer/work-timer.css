@@ -1,0 +1,39 @@
+.work-timer {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+}
+.work-timer b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.work-timer :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.work-timer select { padding: 0 6px; }
+.work-timer input { width: 84px; text-align: right; }
+.work-timer button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.work-timer button:hover:enabled { border-color: var(--accent); }
+.work-timer .press { min-width: 96px; min-height: 42px; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+.work-timer :disabled { opacity: .6; cursor: default; }
+.work-timer :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

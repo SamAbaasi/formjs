@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
@@ -11,15 +11,20 @@ import { FormLab, type Schema } from '../lab/FormLab';
 import { mockApi, type LogEntry } from '../formjs/fields/mockApi';
 import { renderInline, renderMarkdown, routeLinks } from '../markdown';
 import { SourceRef } from '../docs/reader';
+import { PageLoading } from '../components/Loading';
+import { ICONS } from '../own/icons';
 import { saveHandoff } from '../samples';
 import '../components/components.css';
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const code = (lang: string, text: string) => renderMarkdown('```' + lang + '\n' + text.replace(/\s+$/, '') + '\n```');
 
+const OwnComponent = lazy(() => import('./OwnComponent'));
+
 export default function Components({ path }: { path: string }) {
   const slug = path.replace(/^\/components\/?/, '').split('/')[0];
   if (!slug) return <ComponentsIndex />;
+  if (slug === 'your-own') return <Suspense fallback={<PageLoading shape="cards" />}><OwnComponent /></Suspense>;
   const entry = componentBySlug(slug);
   if (!entry) return <div className="wrap fg-empty" data-testid="component-missing">No component "{slug}". <Link to="/components">All components</Link></div>;
   return <ComponentPage key={entry.slug} entry={entry} />;
@@ -37,6 +42,11 @@ function ComponentsIndex() {
         <h1>{COMPONENTS.length} components, built for real forms</h1>
         <p className="dek">Each one runs here in the real Form.js viewer, with its real Properties Panel. Try the variants, read the data it writes, and read the source: every file is short and says what changed from the project it came from.</p>
       </header>
+      <Link to="/components/your-own" className="cmp-own" data-testid="own-link">
+        <span className="cmp-own-art" aria-hidden="true">{['star', 'slider', 'switch', 'calendar'].map((n) => <svg key={n} viewBox="8 8 38 38" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[n] }} />)}</span>
+        <span><b>Use your own React component</b><span>Choose its file, or take one from shadcn/ui. You get the field file and its settings for the Properties Panel.</span></span>
+        <span className="btn primary">Try it</span>
+      </Link>
       <ul className="cmp-grid" data-testid="components-grid">
         {COMPONENTS.map((c) => (
           <li key={c.slug}>

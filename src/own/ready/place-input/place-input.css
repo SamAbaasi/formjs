@@ -1,0 +1,32 @@
+.place-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.place-input button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  height: 36px;
+  padding: 0 13px;
+}
+.place-input input {
+  width: 108px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+}
+.place-input p { flex-basis: 100%; margin: 0; font-size: 12.5px; }
+.place-input p:empty { display: none; }
+.place-input :disabled { opacity: .6; cursor: default; }
+.place-input :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

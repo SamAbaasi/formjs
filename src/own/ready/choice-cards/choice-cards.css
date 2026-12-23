@@ -1,0 +1,29 @@
+.choice-cards {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 10px;
+}
+.choice-cards button {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choice-cards span { font-size: 13px; opacity: .8; }
+.choice-cards button:hover:enabled { border-color: var(--accent); }
+.choice-cards button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.choice-cards :disabled { opacity: .6; cursor: default; }
+.choice-cards :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

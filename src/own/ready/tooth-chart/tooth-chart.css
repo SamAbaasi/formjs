@@ -1,0 +1,33 @@
+.tooth-chart {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 10px;
+  max-width: 380px;
+}
+.tooth-chart .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tooth-chart button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tooth-chart button:hover:enabled { border-color: var(--accent); }
+.tooth-chart button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.tooth-chart i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
+.tooth-chart svg { display: block; width: 100%; border-radius: 14px; background: #fbeeee; }
+.tooth-chart rect { fill: #fff; stroke: #c9a9a9; stroke-width: 1.2; transition: fill .15s; }
+.tooth-chart g { cursor: pointer; outline: none; }
+.tooth-chart g:hover rect, .tooth-chart g:focus-visible rect { stroke: var(--accent); stroke-width: 2.4; }
+.tooth-chart g[aria-disabled='true'] { pointer-events: none; }
+.tooth-chart text { fill: #4a3535; font-size: 8.5px; font-weight: 600; text-anchor: middle; }
+.tooth-chart svg > text { fill: #855; font-size: 11px; font-weight: 400; }
+.tooth-chart .light { fill: #fff; }
+.tooth-chart p { margin: 0; font-size: 13px; }
+.tooth-chart :disabled { opacity: .6; cursor: default; }
+.tooth-chart :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

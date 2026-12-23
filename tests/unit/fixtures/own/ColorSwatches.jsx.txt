@@ -1,0 +1,17 @@
+import React, { useState } from 'react';
+
+const DEFAULT = ['#e5484d', '#f5a524', '#30a46c', '#0090ff'];
+
+export default function ColorSwatches({ selected, onPick, colors = DEFAULT, showName = false }) {
+  const [hover, setHover] = useState(null);
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      {colors.map((c) => (
+        <button key={c} type="button" title={c} aria-pressed={selected === c}
+          onMouseEnter={() => setHover(c)} onMouseLeave={() => setHover(null)} onClick={() => onPick(c)}
+          style={{ width: 28, height: 28, borderRadius: 14, background: c, border: selected === c ? '3px solid #111' : '1px solid #999' }} />
+      ))}
+      {showName && <code>{hover || selected || ''}</code>}
+    </div>
+  );
+}

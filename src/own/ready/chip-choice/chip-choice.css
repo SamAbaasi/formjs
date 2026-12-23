@@ -1,0 +1,21 @@
+.chip-choice {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-choice button {
+  border: 1px solid var(--line);
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 18px;
+}
+.chip-choice button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); }
+.chip-choice button[aria-pressed='true']::before { content: '✓ '; color: var(--accent); }
+.chip-choice :disabled { opacity: .6; cursor: default; }
+.chip-choice :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

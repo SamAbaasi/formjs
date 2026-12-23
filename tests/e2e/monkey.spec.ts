@@ -20,6 +20,7 @@ const TARGETS = [
   { path: '/articles/07-toggle-or-feel', name: 'article' },
   { path: '/docs/reference/feel-context', name: 'reference-page' },
   { path: '/components', name: 'components' },
+  { path: '/components/your-own', name: 'component-own' },
   { path: '/components/dropdown?v=cascade', name: 'component-dropdown' },
   { path: '/components/attachment', name: 'component-attachment' },
   { path: '/components/dynamic-list?v=nested', name: 'component-list' },

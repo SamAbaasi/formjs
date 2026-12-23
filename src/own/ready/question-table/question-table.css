@@ -1,0 +1,6 @@
+.question-table { --line: var(--color-borders, #8d8d8d); --accent: var(--color-accent, #0077cc); overflow-x: auto; }
+.question-table table { width: 100%; border-collapse: collapse; }
+.question-table th, .question-table td { padding: 8px 10px; font-weight: 400; text-align: center; }
+.question-table tbody th { text-align: left; }
+.question-table tbody tr { border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+.question-table input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }

@@ -1,0 +1,42 @@
+.date-time {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 8px;
+  max-width: 400px;
+}
+.date-time div { display: flex; flex-wrap: wrap; gap: 6px; }
+.date-time :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.date-time select { padding: 0 6px; }
+.date-time [type='date'] { flex: 3 1 150px; }
+.date-time [type='time'] { flex: 2 1 100px; }
+.date-time button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.date-time button:hover:enabled { border-color: var(--accent); }
+.date-time .soon button { min-height: 30px; border-radius: 16px; font-size: 13px; }
+.date-time button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.date-time p { margin: 0; font-size: 13px; }
+.date-time [role='alert'] { color: #a02a20; }
+.date-time :disabled { opacity: .6; cursor: default; }
+.date-time :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

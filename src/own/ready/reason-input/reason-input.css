@@ -1,0 +1,25 @@
+.reason-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  gap: 9px;
+  max-width: 380px;
+}
+.reason-input label { display: flex; align-items: center; gap: 9px; }
+.reason-input :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.reason-input select { padding: 0 6px; }
+.reason-input :is([type='checkbox'], [type='radio']) { flex: none; width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--accent); }
+.reason-input :disabled { opacity: .6; cursor: default; }
+.reason-input :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

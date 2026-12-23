@@ -1,0 +1,42 @@
+.number-picker {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+.number-picker .look { display: flex; gap: 8px; }
+.number-picker :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.number-picker select { padding: 0 6px; }
+.number-picker button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.number-picker button:hover:enabled { border-color: var(--accent); }
+.number-picker .free { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.number-picker .free button { display: grid; align-content: center; min-height: 54px; padding: 6px 12px; border-radius: 10px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; }
+.number-picker button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.number-picker small { color: #18794e; font-size: 11px; font-weight: 500; }
+.number-picker mark { background: none; color: color-mix(in srgb, var(--accent) 88%, #000); text-decoration: underline 2px; text-underline-offset: 3px; }
+.number-picker p { margin: 0; font-size: 13px; }
+.number-picker :disabled { opacity: .6; cursor: default; }
+.number-picker :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

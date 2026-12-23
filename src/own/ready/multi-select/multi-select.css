@@ -1,0 +1,26 @@
+.multi-select {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  --soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  position: relative;
+  max-width: 420px;
+}
+.multi-select button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.multi-select .now { display: flex; flex-wrap: wrap; gap: 5px; min-height: 42px; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--color-background, #fff); cursor: text; }
+.multi-select .now:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.multi-select .now span { display: flex; align-items: center; padding-left: 10px; border-radius: 6px; background: var(--soft); font-size: 13px; }
+.multi-select .now button { width: 26px; height: 28px; font-size: 16px; line-height: 1; }
+.multi-select input { flex: 1 1 90px; min-width: 60px; height: 28px; padding: 0 4px; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 14px; }
+.multi-select .menu { position: absolute; z-index: 20; inset: calc(100% + 4px) 0 auto; padding: 6px; border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: 10px; background: var(--color-background, #fff); box-shadow: 0 10px 28px #0002; }
+.multi-select p { display: flex; justify-content: space-between; margin: 2px 10px 6px; font-size: 13px; }
+.multi-select p button { color: color-mix(in srgb, var(--accent) 88%, #000); font-weight: 600; }
+.multi-select ul { max-height: 220px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.multi-select li { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 7px; font-size: 14px; cursor: pointer; }
+.multi-select li i { display: grid; place-items: center; width: 17px; height: 17px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px; color: #fff; font-size: 12px; font-style: normal; line-height: 1; }
+.multi-select [aria-selected='true'] i { border-color: var(--accent); background: var(--accent); }
+.multi-select [aria-selected='true'] i::before { content: '✓'; }
+.multi-select [aria-disabled='true'] { opacity: .5; }
+.multi-select .at { background: var(--soft); }
+.multi-select :disabled { opacity: .6; cursor: default; }
+.multi-select :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.multi-select input:focus-visible { outline: 0; }

@@ -1,0 +1,62 @@
+.outline-marks {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: grid;
+  gap: 7px;
+  max-width: 440px;
+}
+.outline-marks .plan { position: relative; touch-action: none; }
+.outline-marks svg { display: block; width: 100%; border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, var(--color-background, #fff)); fill: #b9c7d2; stroke-linecap: round; stroke-linejoin: round; cursor: crosshair; }
+.outline-marks .limb { fill: none; stroke: #b9c7d2; stroke-width: 13; }
+.outline-marks .leg { stroke-width: 18; }
+.outline-marks .wall { fill: #fff; stroke: #7b8794; stroke-width: 4; }
+.outline-marks text { fill: #56616b; font-size: 11px; text-anchor: middle; }
+.outline-marks p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.outline-marks p b { flex: 0 0 18px; text-align: center; }
+.outline-marks :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.outline-marks select { padding: 0 6px; }
+.outline-marks select { flex: 0 0 110px; }
+.outline-marks button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.outline-marks button:hover:enabled { border-color: var(--accent); }
+.outline-marks .drop { flex: none; min-height: 0; width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1; }
+.outline-marks .add { justify-self: start; border-style: dashed; }
+.outline-marks .plan button {
+  position: absolute;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b3261e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: grab;
+}
+.outline-marks :disabled { opacity: .6; cursor: default; }
+.outline-marks :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.outline-marks .plan button:disabled { opacity: 1; }

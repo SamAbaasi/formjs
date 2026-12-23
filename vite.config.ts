@@ -32,6 +32,7 @@ export default defineConfig({
     dedupe: ['preact', 'preact/hooks', 'preact/compat']
   },
   optimizeDeps: {
+    include: ['@babel/parser'], // loaded late, on /components/your-own
     esbuildOptions: {
       plugins: [{
         name: 'properties-panel-root-preact',
@@ -46,7 +47,12 @@ export default defineConfig({
   },
   // files that tests and builds write must not reload the page a test is reading
   server: { port: 5173, strictPort: true, watch: { ignored: ['**/test-results*/**', '**/dist*/**', '**/scripts/**'] }, warmup: { clientFiles: ['./src/main.tsx', './src/pages/*.tsx', './src/lab/*.tsx', './src/feel/*.tsx'] } },
-  build: { chunkSizeWarningLimit: 1500 },
+  build: {
+    chunkSizeWarningLimit: 1500,
+    // the ready components come together: a hundred small files would be two hundred requests.
+    // React has its own file, or it would be put in with them and every page would load all of them
+    rollupOptions: { output: { manualChunks: (id) => (/\/own\/ready\/[^/]+\/[^/?]+$/.test(id) ? 'own-ready' : /\/node_modules\/(react|react-dom|scheduler)\/|commonjsHelpers/.test(id) ? 'react' : undefined) } }
+  },
   test: {
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     environment: 'node',

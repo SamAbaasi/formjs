@@ -1,0 +1,26 @@
+.money-input {
+  --line: var(--color-borders, #8d8d8d);
+  --accent: var(--color-accent, #0077cc);
+  display: flex;
+  align-items: center;
+  max-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--color-background, #fff);
+}
+.money-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.money-input span { padding-left: 12px; }
+.money-input input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.money-input:has(:disabled) { opacity: .6; }

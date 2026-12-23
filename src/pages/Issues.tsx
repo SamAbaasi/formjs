@@ -30,7 +30,7 @@ export default function Issues({ path }: { path: string }) {
 }
 
 function IssuesHome({ issues }: { issues: IssueEntry[] }) {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') || ''); // from the search on Home
   const [area, setArea] = useState<string | null>(null);
   const needle = q.trim().toLowerCase();
   const shown = issues.filter((d) => (!area || d.area === area) && (!needle || `${d.title} ${d.symptom} ${d.summary} ${((d as IssueEntry & { keywords?: string[] }).keywords || []).join(' ')}`.toLowerCase().includes(needle)));

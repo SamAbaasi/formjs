@@ -80,7 +80,7 @@ function ReferenceHome({ docs }: { docs: Entry[] }) {
         <>
           <div className="ways">
             <Link to="/articles" className="way"><span className="way-k">Read</span><b>Articles</b><span>{articles} articles, each with its corrections from the source</span></Link>
-            <Link to="/learn" className="way"><span className="way-k">Practise</span><b>Lessons</b><span>{lessons} lessons, each with a live lab</span></Link>
+            <Link to="/learn" className="way"><span className="way-k">Practice</span><b>Lessons</b><span>{lessons} lessons, each with a live lab</span></Link>
             <Link to="/agents" className="way"><span className="way-k">Automate</span><b>For AI agents</b><span>llms.txt, Markdown files, a JSON index and search chunks</span></Link>
           </div>
           <div className="ref-groups">
