@@ -347,11 +347,11 @@ async function photo(f: Locator, label?: string) {
 /** what a value says, where the moment or the picture itself does not matter */
 const plain = (now: unknown, wanted: unknown): unknown => (wanted === 'ANY' ? (now ? 'ANY' : now) : wanted === 'JPEG' ? String(now).slice(0, 23).replace('data:image/jpeg;base64,', 'JPEG') : Array.isArray(wanted) && Array.isArray(now) && now.length === wanted.length ? now.map((x, i) => plain(x, wanted[i]))
   : wanted && now && typeof wanted === 'object' && typeof now === 'object' && !Array.isArray(wanted) ? Object.fromEntries(Object.entries(now).map(([k, x]) => [k, plain(x, (wanted as any)[k])])) : now);
-for (const part of [0, 1, 2, 3, 4, 5]) test(`every ready one can be filled in, locked and read by a screen reader (${part + 1} of 6)`, async ({ page, context }) => {
+for (const part of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) test(`every ready one can be filled in, locked and read by a screen reader (${part + 1} of 10)`, async ({ page, context }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 48.2, longitude: 16.3 });
   expect(DOES).toHaveLength(111);
-  for (const [name, act, data] of DOES.filter((_, i) => i % 6 === part)) await test.step(name, async () => {
+  for (const [name, act, data] of DOES.filter((_, i) => i % 10 === part)) await test.step(name, async () => {
     await page.goto(`/components/your-own?take=${name}`);
     const form = page.getByTestId('own-try'), shown = page.getByTestId('own-data');
     await form.locator(`.fjs-form-field-${name}`).waitFor();
