@@ -6,19 +6,24 @@ import '@bpmn-io/form-js-viewer/dist/assets/form-js.css';
 import '@bpmn-io/form-js-editor/dist/assets/form-js-editor.css';
 import '@bpmn-io/form-js-editor/dist/assets/properties-panel.css';
 import { Link, useRouter } from '../router';
-import { COMPONENTS, TIER2, componentBySlug, loadSource, type ComponentEntry, type Variant } from '../components/catalog';
+import { COMPONENTS, componentBySlug, loadSource, type ComponentEntry, type Variant } from '../components/catalog';
 import { FormLab, type Schema } from '../lab/FormLab';
 import { mockApi, type LogEntry } from '../formjs/fields/mockApi';
 import { renderInline, renderMarkdown, routeLinks } from '../markdown';
 import { SourceRef } from '../docs/reader';
 import { PageLoading } from '../components/Loading';
 import { ICONS } from '../own/icons';
+import { READY } from '../own/ready';
+import { COMPONENTS_FILM, WithFilm } from '../components/Film';
 import { saveHandoff } from '../samples';
+import '../assistant/ask.css';
 import '../components/components.css';
+import '../own/own.css';
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const code = (lang: string, text: string) => renderMarkdown('```' + lang + '\n' + text.replace(/\s+$/, '') + '\n```');
 
+const Gallery = lazy(() => import('../own/Gallery'));
 const OwnComponent = lazy(() => import('./OwnComponent'));
 
 export default function Components({ path }: { path: string }) {
@@ -35,39 +40,39 @@ function Icon({ letter }: { letter: string }) {
 }
 
 function ComponentsIndex() {
+  const { go } = useRouter();
   return (
-    <div className="wrap cmp-home" data-testid="components-index">
-      <header className="cmp-hero">
-        <p className="eyebrow">Components</p>
-        <h1>{COMPONENTS.length} components, built for real forms</h1>
-        <p className="dek">Each one runs here in the real Form.js viewer, with its real Properties Panel. Try the variants, read the data it writes, and read the source: every file is short and says what changed from the project it came from.</p>
-      </header>
-      <Link to="/components/your-own" className="cmp-own" data-testid="own-link">
+    <div className="ow cmp-home" data-testid="components-index">
+      <WithFilm file={COMPONENTS_FILM}>
+        <h1>{READY.length} components for your forms</h1>
+        <p className="lead">They all run here: press them, type, draw. Take the one you need, or a whole form. Each is plain React and CSS.</p>
+        <p className="cmp-ways"><Link to="/components/your-own" className="btn" data-testid="own-link">Use my own component</Link> <a href="#inside" className="linkish" onClick={(e) => { e.preventDefault(); document.getElementById('inside')!.scrollIntoView({ behavior: 'smooth' }); }}>Fields with rules and data</a></p>
+      </WithFilm>
+      <Suspense fallback={<div className="ow-ready" style={{ minHeight: 900 }} />}><Gallery onTake={(name) => go(`/components/your-own?take=${name}`)} /></Suspense>
+      <Link to="/components/your-own" className="cmp-own">
         <span className="cmp-own-art" aria-hidden="true">{['star', 'slider', 'switch', 'calendar'].map((n) => <svg key={n} viewBox="8 8 38 38" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[n] }} />)}</span>
         <span><b>Use your own React component</b><span>Choose its file, or take one from shadcn/ui. You get the field file and its settings for the Properties Panel.</span></span>
         <span className="btn primary">Try it</span>
       </Link>
-      <ul className="cmp-grid" data-testid="components-grid">
-        {COMPONENTS.map((c) => (
-          <li key={c.slug}>
-            <Link to={`/components/${c.slug}`} className="cmp-card" data-testid={`component-card-${c.slug}`}>
-              <span className="cmp-card-top"><Icon letter={c.letter} /><span className={'kind ' + (c.kind === 'New type' ? 'new' : 'override')}>{c.kind}</span></span>
-              <b>{c.title}</b>
-              <code>{c.type}</code>
-              <span className="sum">{c.summary}</span>
-              <span className="meta">{c.variants.length} variants to try</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {TIER2.length > 0 && (
-        <section className="cmp-next" aria-labelledby="cmp-next-h">
-          <h2 id="cmp-next-h">Coming next</h2>
-          <ul>{TIER2.map((t) => <li key={t.title}><b>{t.title}</b><span>{t.summary}</span></li>)}</ul>
-        </section>
-      )}
+      <section id="inside" className="cmp-inside" aria-labelledby="cmp-inside-h">
+        <h2 id="cmp-inside-h">Fields with rules and data</h2>
+        <p>{COMPONENTS.length} fields for bigger forms: options and rows from an API, rules in FEEL, and many settings in the Properties Panel. Each page has variants to try, the data it writes and its source, explained.</p>
+        <ul className="cmp-grid" data-testid="components-grid">
+          {COMPONENTS.map((c) => (
+            <li key={c.slug}>
+              <Link to={`/components/${c.slug}`} className="cmp-card" data-testid={`component-card-${c.slug}`}>
+                <span className="cmp-card-top"><Icon letter={c.letter} /><span className={'kind ' + (c.kind === 'New type' ? 'new' : 'override')}>{c.kind}</span></span>
+                <b>{c.title}</b>
+                <code>{c.type}</code>
+                <span className="sum">{c.summary}</span>
+                <span className="meta">{c.variants.length} variants to try</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="cmp-how" aria-labelledby="cmp-how-h">
-        <h2 id="cmp-how-h">How a component is built</h2>
+        <h2 id="cmp-how-h">How such a field is built</h2>
         <ol>
           <li><b>Renderer.</b> A Preact component with a static <code>config</code> (type, label, group, keyed, emptyValue).</li>
           <li><b>Registration.</b> <code>formFields.register(type, Component)</code> in a module, in the viewer and in the editor.</li>

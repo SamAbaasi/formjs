@@ -97,7 +97,8 @@ for (const path of ['/', '/docs', '/agents', '/logic', '/feel?example=E05', '/le
     await useLessonFixtures(page);
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    if (path === '/components/your-own') await page.locator('.car-damage').waitFor();
+    if (path === '/components') await page.locator('.car-damage').waitFor();
+    else if (path === '/components/your-own') await page.getByTestId('own-page').getByRole('button').first().waitFor();
     else if (path.startsWith('/components/')) await page.getByTestId('preview').locator('.fjs-form-field').first().waitFor();
     // The Properties Panel is form-js's own markup (checked in the Studio test below); our fields are checked.
     const result = await new AxeBuilder({ page }).exclude('[data-testid="panel"]').analyze();

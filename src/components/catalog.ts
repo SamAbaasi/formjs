@@ -576,6 +576,3 @@ export const COMPONENTS: ComponentEntry[] = [
 ];
 
 export const componentBySlug = (slug: string) => COMPONENTS.find((c) => c.slug === slug) || null;
-
-/** Coming in the next part. */
-export const TIER2: { title: string; summary: string }[] = [];

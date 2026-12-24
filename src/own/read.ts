@@ -14,7 +14,7 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
   const program: Node = parse(text, { sourceType: 'module', plugins: ['jsx', 'typescript', 'decorators-legacy'], errorRecovery: true }).program;
   const src = (n: Node) => text.slice(n.start, n.end).replace(/\s+/g, ' ');
   const from: Record<string, { mod: string; name: string }> = {}, mods: string[] = [], exported: string[] = [], types: Record<string, Node> = {};
-  const fns: Record<string, { fn: Node; type?: Node }> = {};
+  const fns: Record<string, { fn: Node; type?: Node }> = {}, looks: Record<string, Node> = {};
   let main = '';
 
   /** `forwardRef<Ref, Props>((props, ref) => …)`, `memo(…)`: the function inside, and the type written beside it */
@@ -34,6 +34,7 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
     return d.declarations.filter((v: Node) => v.id.type === 'Identifier').map((v: Node) => {
       const note = v.id.typeAnnotation?.typeAnnotation, f = unwrap(v.init, (note?.typeParameters || note?.typeArguments)?.params?.[0]);
       if (f) fns[v.id.name] = f;
+      if (v.init?.callee?.name === 'cva') looks[v.id.name] = v.init.arguments[1];
       return v.id.name;
     });
   };
@@ -85,6 +86,18 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
     walk(fn.body);
   }
 
+  // `update(3)`, `props.update(3)`, `onClick={update}`: a property that is a function
+  const calls = (n: Node, handler = false): void => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) return n.forEach((x) => calls(x));
+    const f = /^(Optional)?CallExpression$/.test(n.type) ? n.callee : handler ? n : null;
+    const called = f?.type === 'Identifier' ? f.name : /^(Optional)?MemberExpression$/.test(f?.type) && f.object.name === first?.name && !f.computed ? f.property.name : '';
+    if (called && Object.hasOwn(props, called)) props[called].called = true;
+    if (n.type === 'JSXAttribute') return calls(n.value?.expression, /^on[A-Z]/.test(n.name.name));
+    for (const k in n) if (k !== 'loc' && typeof n[k] === 'object') calls(n[k]);
+  };
+  calls(fn.body);
+
   /** a list of { value, label }: what a select takes as its options */
   const isOptions = (t: Node): boolean => {
     if (t?.type !== 'TSArrayType') return false;
@@ -107,6 +120,18 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
     const named = src(t.typeName), args = (t.typeParameters || t.typeArguments)?.params || [];
     if (types[named]) return readType(types[named], depth + 1);
     if (/^(Omit|Partial|Required|Readonly|Pick|(React\.)?PropsWithChildren)$/.test(named)) return readType(args[0], depth + 1);
+    // class-variance-authority: `variants: { size: { sm, lg } }, defaultVariants: { size: 'sm' }`
+    if (named === 'VariantProps' && args[0]?.type === 'TSTypeQuery') {
+      const at = (o: Node, n: string) => o?.properties?.find((x: Node) => (x.key?.name ?? x.key?.value) === n)?.value, look = looks[src(args[0].exprName)], first = at(look, 'defaultVariants');
+      for (const x of at(look, 'variants')?.properties || []) {
+        const key = x.key?.name ?? x.key?.value, names = (x.value?.properties || []).map((o: Node) => o.key?.name ?? String(o.key?.value));
+        if (key && names.length) props[key] = { default: props[key]?.default ?? literal(at(first, key)), type: names.every((n: string) => /^(true|false)$/.test(n)) ? 'boolean' : names.map((n: string) => `'${n}'`).join(' | ') };
+      }
+      return;
+    }
+    // Base UI: `SwitchPrimitive.Root.Props`
+    const [head] = named.split('.'), ui = from[head];
+    if (/\.Props$/.test(named) && ui && /^@base-ui(-components)?\/react/.test(ui.mod)) { file.base = `base:${/^(\*|default)$/.test(ui.name) ? pascal(ui.mod.split('/').pop()!) : ui.name}`; return; }
     const html = /(Input|Textarea|Select)HTMLAttributes$/.exec(named);
     if (html) { file.base = `native:${html[1].toLowerCase()}`; return; }
     if (!/ComponentProps(WithoutRef|WithRef)?$/.test(named) || !args[0]) return;

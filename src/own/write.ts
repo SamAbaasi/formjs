@@ -58,18 +58,29 @@ const RENDER: Record<string, (c: string) => string> = {
 };
 export const hasOptions = (plan: Plan) => !!plan.choices || (!!plan.parts && ['select', 'toggle-group', 'radio-group'].includes(plan.parts));
 
+/** a component that only shows something, with its title and its text in their places */
+function showIt(c: string, inside: NonNullable<Plan['inside']>): string {
+  const { wrap, title, text } = inside, head = title && `<${title}>{title}</${title}>`;
+  if (!title && !text) return `({ text, ...props }) => <${c} {...props}>{text}</${c}>`;
+  return `({ ${title ? 'title, ' : ''}text, ...props }) => (
+    <${c} {...props}>
+${[head && `      {title && ${wrap ? `<${wrap}>${head}</${wrap}>` : head}}`, `      ${text ? `{text && <${text}>{text}</${text}>}` : '{text}'}`].filter(Boolean).join('\n')}
+    </${c}>
+  )`;
+}
+
 function fieldFile(file: ReadFile, plan: Plan, choice: Choice, from: string): string {
-  const c = file.main, parts = plan.parts ? PARTS[plan.parts] : [];
+  const c = file.main, show = plan.kind === 'show', inside = plan.inside, parts = plan.parts ? PARTS[plan.parts] : [inside?.wrap, inside?.title, inside?.text].filter((n): n is string => !!n);
   const names = [...(file.isDefault ? [] : [c]), ...parts];
   const give = plan.array ? `(value, { min }) => [value ?? min]` : '', take = plan.array ? '(next) => (Array.isArray(next) ? next[0] : next)' : plan.event ? '(event) => event.target.value' : '';
   const settings = Object.entries(settingsOf(plan, choice)).map(([n, s]) => `    ${key(n)}: ${setting(s)}`);
   const lines = [
     `type: ${q(choice.type)}, // the name in the form's JSON`,
     `label: ${q(choice.label)}, // the name in the palette`,
-    plan.parts ? '' : `component: ${c},`,
-    `value: ${q(plan.value)}, // the property that holds the value`,
-    `change: ${q(plan.change)}, // the property that reports a change`,
-    `kind: ${q(plan.kind)}, // text, number, boolean, date, list or other`,
+    plan.parts || inside ? '' : `component: ${c},`,
+    !show && `value: ${q(plan.value)}, // the property that holds the value`,
+    !show && `change: ${q(plan.change)}, // the property that reports a change`,
+    `kind: ${q(plan.kind)}, // ${show ? 'it shows something and writes nothing into the data' : 'text, number, boolean, date, list or other'}`,
     plan.disabled && `disabled: ${q(plan.disabled)},`,
     plan.aria && 'aria: true, // it takes an id and aria attributes',
     give && `give: ${plan.settings.min && choice.settings.includes('min') ? give : '(value) => [value ?? 0]'},`,
@@ -77,6 +88,7 @@ function fieldFile(file: ReadFile, plan: Plan, choice: Choice, from: string): st
     plan.choices && `choices: ${q(plan.choices)}, // the property that takes the options`,
     hasOptions(plan) && `options: [${(choice.options || ['One', 'Two', 'Three']).map(q).join(', ')}], // the first options, changed in the panel`,
     plan.parts && `render: ${RENDER[plan.parts](c)},`,
+    inside && `render: ${showIt(c, inside)},`,
     settings.length ? `settings: { // shown in the Properties Panel\n${settings.join(',\n')}\n  },` : '',
     `icon: ${q(drawing(choice.icon))}`
   ].filter(Boolean);
@@ -97,7 +109,7 @@ export function makeFiles(file: ReadFile, plan: Plan, choice: Choice, source: So
   // a field file with small functions in it is for the kit, not for the type checker
   const field = fieldFile(file, plan, choice, from), own = /=> /.test(field) ? kit(field) : field;
   return [
-    { path: `${dir}/${choice.type}-field.${plan.parts ? (typed ? 'tsx' : 'jsx') : typed ? 'ts' : 'js'}`, text: own },
+    { path: `${dir}/${choice.type}-field.${plan.parts || plan.inside ? (typed ? 'tsx' : 'jsx') : typed ? 'ts' : 'js'}`, text: own },
     ...('shadcn' in source ? [] : source.files.map((f) => ({ path: `${dir}/${f.name}`, text: f.text, own: true }))),
     { path: `src/formjs/react-field.${typed ? 'ts' : 'js'}`, text: kit(fieldKit) },
     { path: `src/formjs/react-panel.${typed ? 'ts' : 'js'}`, text: kit(panelKit) }

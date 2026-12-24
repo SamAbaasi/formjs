@@ -89,7 +89,7 @@ test('says what is wrong with a file, and with a name that is taken', async ({ p
   await choose(page, [file('sum.ts', 'export const sum = 1;')]);
   await expect(page.getByTestId('own-why')).toContainText('No component found in sum.ts');
   await page.getByTestId('own-close').click();
-  await choose(page, [file('Logo.jsx', 'export const Logo = () => <b>Hi</b>;')]);
+  await choose(page, [file('Any.jsx', 'export const Any = (props) => <Other {...props} />;')]);
   await expect(page.getByTestId('own-why')).toContainText('takes no properties');
   await page.getByTestId('own-close').click();
   await choose(page, [fixture('StarRating.tsx'), css]);
@@ -114,7 +114,7 @@ test('icons: another one from the list, or an own .svg file', async ({ page }) =
 test('a whole form: running, its rules, what it sends, and its command @mobile', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/components/your-own');
+  await page.goto('/components');
   const whole = page.getByTestId('own-whole'), send = page.getByTestId('whole-send');
   await page.getByRole('button', { name: 'Report a claim' }).click();
   await send.waitFor();
@@ -147,7 +147,7 @@ test('all whole forms run, ask for what is missing, and can be read by a screen 
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/components/your-own');
+  await page.goto('/components');
   const row = page.getByRole('group', { name: 'A whole form' }).getByRole('button');
   await expect(row).toHaveCount(10);
   for (const name of await row.allTextContents()) {
@@ -162,7 +162,7 @@ test('all whole forms run, ask for what is missing, and can be read by a screen 
 });
 
 test('a ready one: from the gallery, tried in a form, changed, and back @mobile', async ({ page }) => {
-  await page.goto('/components/your-own');
+  await page.goto('/components');
   await expect(page.locator('.ow-ready > ul > li')).toHaveCount(12);
   await page.getByRole('button', { name: 'Telecom', exact: true }).click();
   await expect(page.locator('.ow-ready > ul > li').first()).toHaveAttribute('data-testid', 'ready-plan-builder');
@@ -186,7 +186,32 @@ test('a ready one: from the gallery, tried in a form, changed, and back @mobile'
   await form.getByLabel('Lock the form').check();
   await expect(form.locator('.star-rating button').first()).toBeDisabled();
   await layoutInvariants(page);
+  // back, or "All components": the same group is there
+  const four = async () => { await expect(page).toHaveURL(/\/components\?show=Rate$/); await expect(page.locator('.ow-ready > ul > li')).toHaveCount(4); };
   await page.goBack();
+  await four();
+  await page.getByTestId('take-star-rating').click();
+  await page.getByTestId('own-close').click();
+  await four();
+});
+
+test('Components opens with the ready ones; old addresses and the search lead to the right place @mobile', async ({ page }) => {
+  await page.goto('/components');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('111 components for your forms');
+  await expect(page.locator('.car-damage')).toBeInViewport();
+  // a form asked for on the same page, as the search does it
+  await page.goto('/components/your-own?form=ask-for-leave');
+  await expect(page).toHaveURL(/\/components\?form=ask-for-leave$/);
+  await expect(page.getByTestId('own-whole').getByRole('heading', { name: 'Ask for leave' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').or(page.getByRole('searchbox')).first().fill('Report a claim');
+  await page.getByRole('option', { name: /Report a claim/ }).or(page.getByRole('link', { name: /Report a claim/ })).first().click();
+  await expect(page).toHaveURL(/form=report-a-claim$/);
+  await expect(page.getByTestId('own-whole').getByRole('heading', { name: 'Report a claim' })).toBeVisible();
+  // the own component is one step away, and leads back
+  await page.goto('/components');
+  await page.getByTestId('own-link').click();
+  await page.getByTestId('own-all').click();
   await expect(page.getByTestId('own-gallery')).toBeVisible();
 });
 
@@ -339,4 +364,27 @@ for (const part of [0, 1, 2, 3, 4, 5]) test(`every ready one can be filled in, l
     await form.getByLabel('Lock the form').check();
     await expect(form.locator('.fjs-form-field :is(input:not([aria-label^="Pull between"]), select, textarea):enabled')).toHaveCount(0);
   });
+});
+
+test('a card, a notice and a badge show something: a folder without questions, and the choice between several files', async ({ page }) => {
+  await page.goto('/components/your-own');
+  await choose(page, [fixture('card.tsx')]);
+  await expect(page.getByTestId('own-found')).toHaveText('Card shows something and takes no answer, so nothing from it goes into the form’s data.');
+  await expect(page.getByTestId('own-settings').getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByTestId('own-folder').getByRole('tab')).toHaveText(['card-field.tsx', 'card.tsx', 'react-field.ts', 'react-panel.ts']);
+  await expect(code(page)).toContainText('<CardContent>{text}</CardContent>');
+  await layoutInvariants(page);
+  // it was meant as an input after all: then the page asks for the rest
+  await page.getByText('Not right?').click();
+  await page.getByTestId('own-kind').selectOption('text');
+  await expect(page.getByTestId('own-value')).toBeVisible();
+  await expect(page.getByTestId('own-folder')).toHaveCount(0);
+
+  // three files at once: one folder at a time, only with the files of that component
+  await page.getByTestId('own-close').click();
+  await choose(page, [fixture('alert.tsx'), fixture('badge.tsx'), fixture('StarRating.tsx'), css]);
+  await page.getByTestId('own-main').selectOption('Badge');
+  await expect(page.getByTestId('own-folder').getByRole('tab')).toHaveText(['badge-field.tsx', 'badge.tsx', 'react-field.ts', 'react-panel.ts']);
+  await page.getByTestId('own-main').selectOption('StarRating');
+  await expect(page.getByTestId('own-folder').getByRole('tab')).toHaveText(['star-rating-field.ts', 'StarRating.tsx', 'star-rating.css', 'react-field.ts', 'react-panel.ts']);
 });

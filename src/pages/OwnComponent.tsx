@@ -1,25 +1,24 @@
 /** /components/your-own: a React component goes in, the folder that makes it a Form.js field comes out. */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { BASE, Link } from '../router';
+import { BASE, Link, useRouter } from '../router';
 import { renderMarkdown } from '../markdown';
-import { COMPONENTS_FILM, WithFilm } from '../components/Film';
 import { saveFile } from '../assistant/formFile';
 import { downloadZip } from '../book/build/zip';
 import { useCopy } from '../feel/CopyFeel';
-import { planFor, type Kind, type Plan, type ReadFile, type Setting } from '../own/plan';
+import { planFor, reports, type Kind, type Plan, type ReadFile, type Setting } from '../own/plan';
 import { SITE, BUILT_IN, hasOptions, makeFiles, packagesOf, registryItem, useIt, type Choice } from '../own/write';
 import { ICONS, drawing, ownIcon } from '../own/icons';
 import { SHADCN, firstChoice, shadcnFile } from '../own/shadcn';
+import { place } from '../own/place';
 import { READY, readyChoice, readyComponent, readyFiles, type Ready } from '../own/ready';
 import '../assistant/ask.css';
 import '../own/own.css';
 
-const Gallery = lazy(() => import('../own/Gallery'));
 const TryIt = lazy(() => import('../own/TryIt'));
 
 interface Chosen { name: string; text: string }
 type Start = { files: Chosen[]; ready?: Ready; component?: unknown } | { shadcn: string };
-const KINDS: [Kind, string][] = [['text', 'Text'], ['number', 'A number'], ['boolean', 'Yes or no'], ['date', 'A date'], ['list', 'A list'], ['other', 'Something else']];
+const KINDS: [Kind, string][] = [['text', 'Text'], ['number', 'A number'], ['boolean', 'Yes or no'], ['date', 'A date'], ['list', 'A list'], ['other', 'Something else'], ['show', 'None: it only shows something']];
 const base = (path: string) => path.split('/').pop()!;
 const isCode = (n: string) => /\.[jt]sx?$/.test(n);
 /** the address keeps what was taken, so it can be shared and "Back" leads to the list */
@@ -30,6 +29,7 @@ export default function OwnComponent() {
   const [why, setWhy] = useState('');
   const [take, setTake] = useState(asked);
   useEffect(() => { const back = () => { setTake(asked()); setStart(null); }; addEventListener('popstate', back); return () => removeEventListener('popstate', back); }, []);
+  const { go: open } = useRouter();
   const go = (name: string) => { history.pushState({}, '', `${BASE}/components/your-own${name && `?take=${name}`}`); setStart(null); setTake(name); scrollTo(0, 0); };
   useEffect(() => {
     let on = true;
@@ -42,26 +42,24 @@ export default function OwnComponent() {
 
   return (
     <div className="ow" data-testid="own-page">
-      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/components">Components</Link> <span aria-hidden="true">/</span> <span>Your own</span></nav>
-      {start ? <Made key={'shadcn' in start ? start.shadcn : start.files[0].name} start={start} onClose={() => go('')}
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/components">Components</Link> <span aria-hidden="true">/</span> <span>{READY.find((r) => r.name === take)?.label || 'Your own'}</span></nav>
+      {start ? <Made key={'shadcn' in start ? start.shadcn : start.files[0].name} start={start} onClose={() => ('ready' in start && start.ready ? open(`/components${place.gallery}`) : go(''))}
         onAdd={(more) => setStart({ files: [...('files' in start ? start.files : []).filter((f) => !more.some((m) => m.name === f.name)), ...more] })} />
         : known && !why ? <p className="lead" role="status">Loading…</p> : (
           <>
-            <WithFilm file={COMPONENTS_FILM}>
-              <h1>Use your own React component in a form</h1>
-              <p className="lead">Choose its file. You get a folder for your project: your component as it is, and a short field file with its name, its icon and its settings for the Properties Panel.</p>
-              <div className="ow-start">
-                <Drop onFiles={(files) => { setWhy(''); setStart({ files }); }} onWhy={setWhy} />
-                {why && <p className="ask-note" role="alert">{why}</p>}
-                <p className="small">The file is read in this tab. It is not run, not stored and not sent anywhere.</p>
-              </div>
-            </WithFilm>
-            <Suspense fallback={<div className="ow-ready" style={{ minHeight: 900 }} />}><Gallery onTake={go} /></Suspense>
+            <h1>Use your own React component in a form</h1>
+            <p className="lead">Choose its file: an input, or something to show, like a card. You get a folder for your project: your component as it is, and a short field file with its name, its icon and its settings for the Properties Panel.</p>
+            <div className="ow-start">
+              <Drop onFiles={(files) => { setWhy(''); setStart({ files }); }} onWhy={setWhy} />
+              {why && <p className="ask-note" role="alert">{why}</p>}
+              <p className="small">The file is read in this tab. It is not run, not stored and not sent anywhere.</p>
+            </div>
             <section className="ow-shadcn" aria-labelledby="ow-s">
               <h2 id="ow-s">Your project has shadcn/ui?</h2>
               <p>One command brings the component from shadcn and its field file from here.</p>
               <div className="ow-picks">{SHADCN.map((n) => { const c = firstChoice(shadcnFile(n)); return <button key={n} type="button" onClick={() => go(`shadcn-${n}`)} data-testid={`own-${n}`}><Drawing name={c.icon} />{c.label}</button>; })}</div>
             </section>
+            <p className="ow-all">No component yet? <Link to="/components" data-testid="own-all">Take one of the {READY.length} that are ready</Link></p>
           </>
         )}
     </div>
@@ -94,17 +92,22 @@ function Drop({ onFiles, onWhy, small }: { onFiles: (f: Chosen[]) => void; onWhy
 }
 
 type Reader = typeof import('../own/read');
-interface Read { file: ReadFile; main: Chosen; npm: string[]; alias: string[]; missing: string[]; away: string[] }
+interface Read { file: ReadFile; files: Chosen[]; components: string[]; main: Chosen; npm: string[]; alias: string[]; missing: string[]; away: string[] }
 
 /** The component file, and what the files need together: packages, files that are not here yet, places in the project. */
 function readAll(files: Chosen[], want: string, { readComponent }: Reader): Read {
   const near = (path: string) => files.find((f) => f.name === base(path) || f.name.replace(/\.\w+$/, '') === base(path));
-  const read = files.filter((f) => isCode(f.name)).map((f) => ({ f, r: readComponent(f.name, f.text, want) }));
-  const used = new Set(read.flatMap(({ r }) => r.near.map(near)).filter(Boolean));
-  const first = read.find(({ f, r }) => r.main && !used.has(f)) || read.find(({ r }) => r.main) || read[0];
+  const every = files.filter((f) => isCode(f.name)).map((f) => ({ f, r: readComponent(f.name, f.text, want) }));
+  const used = new Set(every.flatMap(({ r }) => r.near.map(near)).filter(Boolean));
+  const own = every.filter(({ f, r }) => r.main && !used.has(f));
+  const first = own.find(({ r }) => r.main === want) || own[0] || every.find(({ r }) => r.main) || every[0];
+  // several components were chosen: one folder is for one of them, with the files that it uses
+  const mine = new Set([first.f]);
+  for (const f of mine) for (const p of every.find((x) => x.f === f)?.r.near || []) { const n = near(p); if (n) mine.add(n); }
+  const kept = files.filter((f) => mine.has(f) || (!isCode(f.name) && !used.has(f))), read = every.filter(({ f }) => mine.has(f));
   const all = (k: 'npm' | 'alias' | 'near') => [...new Set(read.flatMap(({ r }) => r[k]))];
   const beside = (p: string) => /^\.\/[^/]+$/.test(p);
-  return { file: first.r, main: first.f, npm: all('npm'), alias: all('alias'), missing: all('near').filter((p) => beside(p) && !near(p)), away: all('near').filter((p) => !beside(p)) };
+  return { file: first.r, main: first.f, files: kept, components: [...new Set([first, ...own].flatMap(({ r }) => r.components))], npm: all('npm'), alias: all('alias'), missing: all('near').filter((p) => beside(p) && !near(p)), away: all('near').filter((p) => !beside(p)) };
 }
 
 function Made({ start, onAdd, onClose }: { start: Start; onAdd: (f: Chosen[]) => void; onClose: () => void }) {
@@ -115,12 +118,12 @@ function Made({ start, onAdd, onClose }: { start: Start; onAdd: (f: Chosen[]) =>
   const [why, setWhy] = useState(''), [note, setNote] = useState('');
   useEffect(() => { let on = true; import('../own/read').then((m) => on && setReader(m)).catch(() => on && setWhy('A part of this page did not load. Load it again.')); return () => { on = false; }; }, []);
   const read = useMemo<Read | string | null>(() => {
-    if ('shadcn' in start) { const file = shadcnFile(start.shadcn); return { file, main: { name: file.name, text: '' }, npm: [], alias: [], missing: [], away: [] }; }
+    if ('shadcn' in start) { const file = shadcnFile(start.shadcn); return { file, files: [], components: [file.main], main: { name: file.name, text: '' }, npm: [], alias: [], missing: [], away: [] }; }
     if (!reader) return null;
     try { return readAll(start.files, want, reader); } catch (e: any) { return `This file could not be read as JavaScript: ${String(e?.message || e)}`; }
   }, [start, reader, want]);
 
-  const page = (title: string, inside: ReactNode) => <><button type="button" className="linkish ow-close" onClick={onClose} data-testid="own-close">← All components</button><h1 className="ow-title">{title}</h1>{inside}</>;
+  const page = (title: string, inside: ReactNode) => <><button type="button" className="linkish ow-close" onClick={onClose} data-testid="own-close">{'ready' in start && start.ready ? '← All components' : '← Back'}</button><h1 className="ow-title">{title}</h1>{inside}</>;
   const stop = (text: ReactNode) => page('Your component', <p className="ask-note" role="alert" data-testid="own-why">{text}</p>);
   if (why || typeof read === 'string') return stop(why || (read as string));
   if (!read) return <p className="lead" role="status">Reading the file…</p>;
@@ -133,7 +136,7 @@ function Made({ start, onAdd, onClose }: { start: Start; onAdd: (f: Chosen[]) =>
   const label = (mine.label ?? first.label).trim() || first.label;
   const type = (mine.type ?? first.type).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^[^a-z]+|-+$/g, '') || first.type;
   const choice: Choice = { ...first, ...mine, settings: mine.settings || own, options: mine.options?.length ? mine.options : first.options, label, type };
-  const taken = BUILT_IN.includes(type), complete = !!(plan.value && plan.change && plan.kind) && !read.missing.length && !plan.missing.length && !taken;
+  const taken = BUILT_IN.includes(type), show = plan.kind === 'show', complete = (show || !!(plan.value && plan.change && plan.kind)) && !read.missing.length && !plan.missing.length && !taken;
   const ask = (k: 'value' | 'change' | 'kind', text: string, list: [string, string][]) => (
     <label className="ow-row">{text}
       <select value={plan[k]} onChange={(e) => setSaid({ ...said, [k]: e.target.value || undefined })} data-testid={`own-${k}`}>
@@ -141,9 +144,12 @@ function Made({ start, onAdd, onClose }: { start: Start; onAdd: (f: Chosen[]) =>
       </select>
     </label>
   );
-  const events = names.filter((n) => /^on[A-Z]|^set[A-Z]/.test(n)), values = names.filter((n) => !events.includes(n));
+  const events = names.filter((n) => /^on[A-Z]|^set[A-Z]/.test(n) || reports(n, file.props[n])), values = names.filter((n) => !events.includes(n));
   const withKnown = (l: string[], v: string) => (v && !l.includes(v) ? [v, ...l] : l).map((n) => [n, n] as [string, string]);
   const questions = { value: ask('value', 'Which property holds the value?', withKnown(values, plan.value)), change: ask('change', 'Which property reports a change?', withKnown(events, plan.change)), kind: ask('kind', 'What kind of value is it?', KINDS) };
+  // more than one file with a component of its own: the choice is seen at once
+  const several = read.components.length > file.components.length;
+  const which = <label className="ow-row">Which component?<select value={file.main} onChange={(e) => { setWant(e.target.value); setSaid({}); setMine({}); }} data-testid="own-main">{read.components.map((n) => <option key={n}>{n}</option>)}</select></label>;
   const open = plan.open, kindText = KINDS.find(([k]) => k === plan.kind)?.[1].toLowerCase();
 
   return page(ready ? ready.label : 'shadcn' in start ? first.label : file.main, (
@@ -151,11 +157,13 @@ function Made({ start, onAdd, onClose }: { start: Start; onAdd: (f: Chosen[]) =>
       <section className="ow-card" aria-label="Your field" data-testid="own-field">
         {ready ? <p className="ow-found">{ready.say}</p>
           : open.length > 0 ? <><p className="small">The file does not say everything. {open.length === 1 ? 'One question:' : 'Please help:'}</p>{open.map((k) => <div key={k}>{questions[k]}</div>)}</>
+            : show ? <p className="ow-found" data-testid="own-found">{file.main} shows something and takes no answer, so nothing from it goes into the form’s data.</p>
             : <p className="ow-found" data-testid="own-found"><code>{plan.value}</code> holds {plan.kind === 'text' ? 'text' : kindText}, <code>{plan.change}</code> reports a change.</p>}
+        {several && which}
         {open.length < 3 && 'files' in start && !ready && (
           <details className="ow-more"><summary>{open.length ? 'What was found' : 'Not right?'}</summary>
-            {file.components.length > 1 && <label className="ow-row">Which component?<select value={file.main} onChange={(e) => { setWant(e.target.value); setSaid({}); setMine({}); }} data-testid="own-main">{file.components.map((n) => <option key={n}>{n}</option>)}</select></label>}
-            {(['value', 'change', 'kind'] as const).filter((k) => !open.includes(k)).map((k) => <div key={k}>{questions[k]}</div>)}
+            {!several && read.components.length > 1 && which}
+            {(show ? ['kind'] as const : ['value', 'change', 'kind'] as const).filter((k) => !open.includes(k)).map((k) => <div key={k}>{questions[k]}</div>)}
           </details>
         )}
         <h2>In the palette</h2>
@@ -222,7 +230,7 @@ function Icons({ icon, onPick }: { icon: string; onPick: (icon: string) => void 
 function Folder({ read, start, plan, choice, plain }: { read: Read; start: Start; plan: Plan; choice: Choice; plain: boolean }) {
   const { label, copy } = useCopy();
   const shadcn = 'shadcn' in start ? start.shadcn : undefined, ready = 'files' in start ? start.ready : undefined;
-  const files = makeFiles(read.file, plan, choice, 'files' in start ? { files: start.files } : start);
+  const files = makeFiles(read.file, plan, choice, 'files' in start ? { files: read.files } : start);
   const [at, setAt] = useState(0);
   const shown = files[at] || files[0], lang = shown.path.split('.').pop()!;
   const html = useMemo(() => renderMarkdown('```' + lang + '\n' + shown.text.trimEnd() + '\n```'), [shown.text, lang]);

@@ -180,8 +180,8 @@ export function OwnScene() {
           <li key={r.name}><Link to={`/components/your-own?take=${r.name}`}><svg viewBox="8 8 38 38" aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawing(r.icon) }} />{r.label}</Link></li>
         ))}
       </ul>
-      <p className="ho-all"><Link to="/components/your-own" data-testid="home-ready">See all {READY.length}, running</Link></p>
-      <p className="ho-all">Or a whole form: {['Apply for a job', 'Report a claim', 'Open an account'].map((n) => <Link key={n} to={`/components/your-own?form=${n.toLowerCase().replace(/ /g, '-')}`}>{n}</Link>)}</p>
+      <p className="ho-all"><Link to="/components?show=All" data-testid="home-ready">See all {READY.length}, running</Link></p>
+      <p className="ho-all">Or a whole form: {['Apply for a job', 'Report a claim', 'Open an account'].map((n) => <Link key={n} to={`/components?form=${n.toLowerCase().replace(/ /g, '-')}`}>{n}</Link>)}</p>
     </>
   );
 }

@@ -1,9 +1,10 @@
 /* Components: the catalogue and one page per component. */
 .cmp-home,.cmp-page{padding-top:28px;padding-bottom:56px}
-.cmp-hero{max-width:760px;margin-bottom:24px}
-.cmp-hero h1,.cmp-head h1{font-size:clamp(26px,3.2vw,36px);line-height:1.15;margin:4px 0 10px}
-.cmp-hero .dek,.cmp-head .dek{font-size:17px;color:var(--muted);margin:0;max-width:720px}
-.cmp-page .eyebrow,.cmp-hero .eyebrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmp-ways{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0}
+.cmp-inside{scroll-margin-top:80px}.cmp-inside > p{max-width:760px;margin:0 0 18px;color:var(--muted)}.cmp-home :is(.cmp-inside,.cmp-how) h2{font-size:26px}
+.cmp-head h1{font-size:clamp(26px,3.2vw,36px);line-height:1.15;margin:4px 0 10px}
+.cmp-head .dek{font-size:17px;color:var(--muted);margin:0;max-width:720px}
+.cmp-page .eyebrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .eyebrow code{text-transform:none;letter-spacing:0;font:500 12px var(--mono);color:var(--muted)}
 .kind{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;letter-spacing:.02em}
 .kind.new{background:#E6F4EA;color:#1E6B34}
@@ -19,10 +20,8 @@
 .cmp-card code{font-size:12.5px;color:var(--muted)}
 .cmp-card .sum{font-size:14.5px;line-height:1.5;color:#33312C;flex:1}
 .cmp-card .meta{font-size:12.5px;color:var(--muted)}
-.cmp-next,.cmp-how{max-width:880px;margin-bottom:32px}
-.cmp-next h2,.cmp-how h2,.cmp-notes h2{font-size:19px;margin:0 0 10px}
-.cmp-next ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.cmp-next li{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#4A4840}
+.cmp-how{max-width:880px;margin-bottom:32px}
+.cmp-how h2,.cmp-notes h2{font-size:19px;margin:0 0 10px}
 .cmp-how ol{padding-left:20px;line-height:1.65;font-size:15px}
 
 .crumbs{font-size:13.5px;color:var(--muted);margin-bottom:14px}
@@ -100,8 +99,10 @@
   .cmp-log{font-size:12px}
   .cmp-log th:nth-child(5),.cmp-log td:nth-child(5){display:none}
 }
-.cmp-own{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:center;margin:0 0 26px;padding:20px 24px;border-radius:18px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(60,40,20,.05),0 14px 40px rgba(60,40,20,.09)}
+.cmp-own{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:center;margin:44px 0;padding:20px 24px;border-radius:18px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(60,40,20,.05),0 14px 40px rgba(60,40,20,.09)}
 .cmp-own:hover .btn{filter:brightness(1.08)}.cmp-own:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .cmp-own b{display:block;font:600 21px/1.3 var(--serif)}.cmp-own > span > span{color:var(--muted);font-size:15px}
 .cmp-own-art{display:grid;grid-template-columns:44px 44px;gap:6px;color:var(--ink)}.cmp-own-art svg{display:block;width:44px;height:44px;border-radius:10px;background:var(--bg)}
 @media (max-width:700px){.cmp-own{grid-template-columns:auto minmax(0,1fr)}.cmp-own .btn{grid-column:1/-1;justify-self:start}}
+/* on a phone the film is small, beside the two ways, so that the first component is in the first screen */
+@media (max-width:560px){.cmp-home .with-film:not(.playing){grid-template-columns:minmax(0,1fr) 146px;gap:0 12px;align-items:center;margin-bottom:16px}.cmp-home .with-film:not(.playing) > div{display:contents}.cmp-home .with-film:not(.playing) > div > :not(.cmp-ways){grid-column:1/-1}.cmp-home .with-film:not(.playing) .cmp-ways{gap:10px}.cmp-home .with-film:not(.playing) figcaption{display:none}.cmp-home .with-film:not(.playing) .film-play{padding:8px}.cmp-home .with-film:not(.playing) .film-disc{width:34px;height:34px}.cmp-home .with-film:not(.playing) .film-disc svg{width:17px;height:17px}.cmp-home .with-film:not(.playing) .film-time{right:7px;bottom:7px;font-size:11px;padding:2px 6px}}

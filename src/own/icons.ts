@@ -119,7 +119,8 @@ export const ICONS: Record<string, string> = {
 const BY_NAME: [RegExp, string][] = [[/date|calendar|day/i, 'calendar'], [/colou?r|swatch/i, 'color'], [/star|rat(e|ing)|score/i, 'star'], [/slid|range/i, 'slider'], [/switch|toggle(?!-?group)/i, 'switch'], [/check|consent|agree/i, 'check'],
   [/phone|tel\b/i, 'phone'], [/mail/i, 'mail'], [/money|price|currency|amount/i, 'money'], [/time|clock|hour|duration/i, 'clock'], [/sign/i, 'sign'], [/tag/i, 'tag'], [/file|upload|attach/i, 'file'], [/photo|camera|image/i, 'camera'],
   [/user|avatar|person|people/i, 'user'], [/map|place|location|address/i, 'pin'], [/search/i, 'search'], [/password|secret/i, 'lock'], [/url|link/i, 'link'], [/table|grid|matrix/i, 'table'], [/step|counter|quantity/i, 'stepper'],
-  [/select|combo|drop|list|picker$/i, 'list'], [/group|segment|tabs|radio|button/i, 'buttons'], [/otp|pin|code/i, 'code'], [/text|input|note|editor/i, 'text']];
+  [/select|combo|drop|list|picker$/i, 'list'], [/group|segment|tabs|radio|button/i, 'buttons'], [/otp|pin|code/i, 'code'], [/text|input|note|editor/i, 'text'],
+  [/alert|notice|toast|banner/i, 'bell'], [/badge|label/i, 'tag'], [/progress|meter/i, 'percent'], [/card|panel/i, 'notes']];
 /** the drawing that fits the name best */
 export const iconFor = (name: string) => BY_NAME.find(([re]) => re.test(name))?.[1] || 'box';
 

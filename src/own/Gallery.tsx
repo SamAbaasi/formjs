@@ -1,8 +1,9 @@
 /** The ready components, all of them running: press, type and drag here, then take one. */
-import { lazy, Suspense, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { EVERY, FIRST, READY, TRADES, readyComponent, type Ready } from './ready';
 import { WHOLE, typesOf, wholeOf } from './forms';
 import WholeForm from './WholeForm';
+import { place } from './place';
 
 const LIVE: Record<string, ComponentType<any>> = Object.fromEntries(READY.map((r) => [r.name, lazy(async () => ({ default: await readyComponent(r.name) }))]));
 const optionsOf = (r: Ready) => (r.options || []).map((o) => { const [, value, label] = /^([^:]+):\s*(.+)$/.exec(o) || [o, o, o]; return { value: value.toLowerCase(), label }; });
@@ -13,15 +14,21 @@ function Live({ r }: { r: Ready }) {
   return <Component value={value} onChange={setValue} aria-label={r.label} {...(r.options && { options: optionsOf(r) })} />;
 }
 
+/** what the address asks for */
+const asked = () => { const q = new URLSearchParams(location.search), form = WHOLE.find((w) => w.slug === q.get('form')), show = q.get('show'); return form?.name ?? [...EVERY, ...TRADES, `All ${READY.length}`].find((g) => g === show || (show === 'All' && g.startsWith('All '))) ?? 'A selection'; };
+
 export default function Gallery({ onTake }: { onTake: (name: string) => void }) {
-  const [pick, keep] = useState(() => { const q = new URLSearchParams(location.search), form = WHOLE.find((w) => w.slug === q.get('form')); return form?.name ?? [...EVERY, ...TRADES].find((g) => g === q.get('show')) ?? 'A selection'; });
+  const [pick, keep] = useState(asked);
+  useEffect(() => { place.gallery = location.search; const back = () => keep(asked()); addEventListener('popstate', back); return () => removeEventListener('popstate', back); }, []);
   // the address keeps the choice, so it can be shared and "Back" from a component leads to it
-  const setPick = (g: string) => { const form = wholeOf(g)?.slug, group = [...EVERY, ...TRADES].some((x) => x === g); keep(g); history.replaceState({}, '', location.pathname + (form ? `?form=${form}` : group ? `?show=${encodeURIComponent(g)}` : '')); };
+  const setPick = (g: string) => { const form = wholeOf(g)?.slug, group = g.startsWith('All ') ? 'All' : [...EVERY, ...TRADES].find((x) => x === g); keep(g); history.replaceState({}, '', location.pathname + (form ? `?form=${form}` : group ? `?show=${encodeURIComponent(group)}` : '')); place.gallery = location.search; };
+  // on a phone a row moves sideways: the choice that is on is in sight
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { const on = box.current?.querySelector<HTMLElement>('.ow-groups [aria-pressed=true]'), row = on?.parentElement; if (on && row && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 90; }, [pick]);
   const whole = wholeOf(pick), some = pick === 'A selection' ? FIRST : whole && typesOf(whole), list = some ? some.map((name) => READY.find((r) => r.name === name)!) : READY.filter((r) => pick.startsWith('All ') || r.group === pick);
   return (
-    <section className="ow-ready" aria-labelledby="ow-r" data-testid="own-gallery">
-      <h2 id="ow-r">Or take one that Form.js does not have</h2>
-      <p>All of them run here, so try them. Each is plain React and CSS, without a package of its own.</p>
+    <section ref={box} className="ow-ready" aria-labelledby="ow-r" data-testid="own-gallery">
+      <h2 id="ow-r" className="sr-only">Ready components</h2>
       {([['', ['A selection', `All ${READY.length}`]], ['Every form', EVERY], ['For one trade', TRADES], ['A whole form', WHOLE.map((w) => w.name)]] as [string, readonly string[]][]).map(([name, list]) => (
         <div key={name} className="ow-groups" role="group" aria-label={name || 'Which ones'}>
           {name && <span aria-hidden="true">{name}</span>}

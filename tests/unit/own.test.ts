@@ -27,14 +27,17 @@ describe('reads a component file', () => {
     ['select.tsx', 'Select', 'value', 'onValueChange', 'text'], ['toggle-group.tsx', 'ToggleGroup', 'value', 'onValueChange', 'text'],
     ['radio-group.tsx', 'RadioGroup', 'value', 'onValueChange', 'text'], ['input-otp.tsx', 'InputOTP', 'value', 'onChange', 'text'],
     ['calendar.tsx', 'Calendar', 'selected', 'onSelect', 'date'], ['textarea.tsx', 'Textarea', 'value', 'onChange', 'text'],
-    ['StarRating.tsx', 'StarRating', 'value', 'onChange', 'number']
+    ['StarRating.tsx', 'StarRating', 'value', 'onChange', 'number'], ['base-switch.tsx', 'Switch', 'checked', 'onCheckedChange', 'boolean'],
+    // these show something and take no answer
+    ['card.tsx', 'Card', '', '', 'show'], ['alert.tsx', 'Alert', '', '', 'show'], ['badge.tsx', 'Badge', '', '', 'show'],
+    ['button.tsx', 'Button', '', '', 'show'], ['progress.tsx', 'Progress', '', '', 'show']
   ])('%s', (name, main, value, change, kind) => {
     const file = read(name), plan = planFor(file);
     expect({ main: file.main, value: plan.value, change: plan.change, kind: plan.kind, open: plan.open, missing: plan.missing }).toEqual({ main, value, change, kind, open: [], missing: [] });
     for (const f of makeFiles(file, plan, { type: typeOf(file.main), label: labelOf(file.main), icon: iconFor(file.main), settings: Object.keys(plan.settings) }, { files: [{ name, text: text(name) }] })) parses(f.text);
   });
 
-  it('every file of the folder is tested', () => { expect(readdirSync(DIR).filter((f: string) => f.endsWith('.txt'))).toHaveLength(12); });
+  it('every file of the folder is tested', () => { expect(readdirSync(DIR).filter((f: string) => f.endsWith('.txt'))).toHaveLength(18); });
 
   it('asks for what the file does not say, and takes the answer', () => {
     const file = read('ColorSwatches.jsx');
@@ -44,6 +47,45 @@ describe('reads a component file', () => {
 
   it('settings come from the types and the first values', () => {
     expect(planFor(read('StarRating.tsx')).settings).toEqual({ max: { kind: 'number', default: 5 }, size: { kind: 'text', default: 'sm', options: ['sm', 'lg'] } });
+  });
+
+  it('a component that only shows something: its title, its text and its looks are settings', () => {
+    const made = (name: string, want?: string) => { const file = read(name, want), plan = planFor(file); return { plan, code: makeFiles(file, plan, { type: typeOf(file.main), label: labelOf(file.main), icon: 'box', settings: Object.keys(plan.settings) }, { files: [{ name, text: text(name) }] })[0] }; };
+    const card = made('card.tsx');
+    expect(card.plan).toMatchObject({ inside: { wrap: 'CardHeader', title: 'CardTitle', text: 'CardContent' }, open: [] });
+    expect(card.code.path).toBe('src/formjs/card/card-field.tsx');
+    expect(card.code.text).toContain("import { Card, CardHeader, CardTitle, CardContent } from './card';");
+    expect(card.code.text).toContain('{title && <CardHeader><CardTitle>{title}</CardTitle></CardHeader>}');
+    expect(card.code.text).not.toMatch(/value:|change:/);
+    expect(made('alert.tsx').plan.settings).toMatchObject({ title: { kind: 'text' }, text: { kind: 'text' }, variant: { default: 'default', options: ['default', 'destructive'] } });
+    expect(made('badge.tsx').code.text).toContain('render: ({ text, ...props }) => <Badge {...props}>{text}</Badge>');
+    expect(made('button.tsx').plan).toMatchObject({ disabled: 'disabled', settings: { type: { default: 'submit' }, size: { default: 'default' } } });
+    expect(made('progress.tsx').plan.settings).toEqual({ value: { kind: 'number', default: 40 } });
+    expect(made('card.tsx', 'CardTitle').code.text).toContain('<CardTitle {...props}>{text}</CardTitle>');
+  });
+
+  it('its own text, title and type stay its own', () => {
+    const plan = (code: string) => planFor(readComponent('x.tsx', code));
+    const notice = plan('export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | "bad" }) { return null }');
+    expect(notice.settings).toEqual({ text: { kind: 'text', default: 'Write your text here.' }, tone: { kind: 'text', default: 'info', options: ['info', 'bad'] } });
+    expect(notice.inside).toBeUndefined();
+    const banner = readComponent('Banner.jsx', 'export function Banner({ title, type = "info", children }) { return null }'), made = planFor(banner);
+    expect(made.settings).toEqual({ text: { kind: 'text', default: 'Write your text here.' }, title: { kind: 'text', default: 'A title' }, type: { kind: 'text', default: 'info' } });
+    expect(makeFiles(banner, made, { type: 'banner', label: 'Banner', icon: 'box', settings: Object.keys(made.settings) }, { files: [] })[0].text).toContain('({ text, ...props }) => <Banner {...props}>{text}</Banner>');
+  });
+
+  it('a component that may report a change is asked about, not taken as one that shows something', () => {
+    const plan = (code: string) => planFor(readComponent('x.tsx', code));
+    expect(plan('export function X({ rating, setRating }) { return null }').open).toContain('value');
+    expect(plan('export function X({ rating, update }: { rating: number; update: (n: number) => void }) { return null }').open).toContain('change');
+    expect(plan('export function X({ rating, onRate }) { return null }').open).toContain('value');
+    // plain JavaScript: only the body says that it is a function
+    expect(plan('export const X = ({ rating, update, max = 5 }) => <button onClick={() => update(rating + 1)}>{max}</button>').open).toContain('change');
+    expect(plan('export function X(props) { return <button onClick={props.handle}>{props.count}</button> }').open).toContain('change');
+    expect(plan('export const X = ({ label, onClick }) => <button onClick={onClick}>{label}</button>')).toMatchObject({ kind: 'show', settings: { label: { kind: 'text' } } });
+    expect(plan('export function Logo() { return null }')).toMatchObject({ kind: 'show', settings: {} });
+    expect(planFor(read('card.tsx'), { kind: 'text' }).open).toEqual(['value', 'change', 'kind']);
+    expect(planFor(readComponent('x.tsx', 'export function X({ rating, setRating }) { return null }'), { kind: 'show' })).toMatchObject({ kind: 'show', open: [] });
   });
 
   it('names packages, files next to it and places in the project', () => {
@@ -170,6 +212,23 @@ describe('the field in the real viewer', () => {
     expect([form.submit().data, on()]).toEqual([{ stars: 5 }, 5]);
     form.reset(); await tick();
     expect(on()).toBe(2);
+  });
+  it('a component that only shows something: nothing in the data, no label, and its settings reach it', async () => {
+    const Card = ({ tone, text, disabled }: any) => createElement('button', { className: tone, disabled }, text);
+    const shown = reactField({ type: 'my-card', label: 'Card', component: Card, kind: 'show', disabled: 'disabled', settings: { text: { kind: 'text', default: 'Hello' }, tone: { kind: 'text', default: 'calm' } }, icon: ICONS.box });
+    box = document.createElement('div'); document.body.append(box);
+    form = new Form({ container: box, additionalModules: [shown] });
+    const { config } = form.get('formFields').get('my-card');
+    expect([config.keyed, config.group]).toEqual([false, 'presentation']);
+    await form.importSchema({ type: 'default', components: [{ ...config.create({}), type: 'my-card', id: 'C', props: { tone: 'loud' } }] }, {});
+    let sent = 0; form.on('submit', () => sent++);
+    await tick();
+    const button = box.querySelector('.fjs-form-field-my-card button') as HTMLButtonElement;
+    expect([button.className, button.textContent, box.querySelector('label')]).toEqual(['loud', 'Hello', null]);
+    button.click();
+    expect([sent, form._getState().data]).toEqual([1, {}]);
+    form.setProperty('readOnly', true); await tick();
+    expect(button.disabled).toBe(true);
   });
   it('required, a wrong value from outside, and a locked field', async () => {
     await mount({}, { stars: 'many' });

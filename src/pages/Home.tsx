@@ -16,7 +16,7 @@ const FIRST = [
 ];
 const PLACES: { to?: string; href?: string; art: string; title: string; text: string }[] = [
   { to: '/learn', art: 'learn', title: 'Learn', text: 'Short lessons with a live lab beside the text.' },
-  { to: '/components', art: 'components', title: 'Components', text: 'Dropdown+, Table+, Grid, attachments and more, running.' },
+  { to: '/components', art: 'components', title: 'Components', text: 'Car damage, a signature, a pain map and over 100 more, running.' },
   { to: '/studio', art: 'studio', title: 'Studio', text: 'The real Form.js editor, with fx properties and a preview.' },
   { to: '/feel', art: 'feel', title: 'FEEL', text: 'The small language of rules, with tasks to practice.' },
   { to: '/articles', art: 'articles', title: 'Articles', text: 'The full story, from a first field to evaluators.' },

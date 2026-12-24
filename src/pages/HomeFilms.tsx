@@ -9,7 +9,7 @@ interface HomeFilm { file: FilmFile; name: string; text: string; title: string; 
 const SAY = 'Say it, and the form does it';
 const ASK: HomeFilm = { file: ASK_FILM, title: SAY, button: 'Try it with my form', name: 'What Ask does', text: 'Open a form, say a rule, see the field appear, download the form.' };
 const CHATGPT: HomeFilm = { file: CHATGPT_FILM, title: SAY, to: '/docs/chatgpt', button: 'Connect my ChatGPT', name: 'With your own ChatGPT', text: 'Start the guide on your computer, and your ChatGPT plan answers in Ask. Ask works without it too.' };
-const COMPONENTS: HomeFilm = { file: COMPONENTS_FILM, title: 'Not another text box', to: '/components/your-own', button: 'See the components', name: 'Components', text: 'Car damage, a signature, a pain map: take a ready component, or bring your own.' };
+const COMPONENTS: HomeFilm = { file: COMPONENTS_FILM, title: 'Not another text box', to: '/components', button: 'See the components', name: 'Components', text: 'Car damage, a signature, a pain map: take a ready component, or bring your own.' };
 const TOUR: HomeFilm = { file: TOUR_FILM, title: 'Everything for your Form.js forms', to: '/learn', button: 'Start a lesson', name: 'The whole guide', text: 'Lessons, components and tools. See what is here in less than a minute.' };
 const LOGIC: HomeFilm = { file: LOGIC_FILM, title: 'Why is this field locked?', to: '/logic', button: 'Open Logic', name: 'Logic', text: 'Three places can lock a field. See them in their order, with the reason for every lock.' };
 const FEEL: HomeFilm = { file: FEEL_FILM, title: 'Your first FEEL rule', to: '/feel', button: 'Open FEEL', name: 'FEEL', text: 'Read a rule like a sentence, change the answer, and watch the field come and go.' };

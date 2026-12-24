@@ -1,4 +1,4 @@
-/* /components/your-own: the field at the left, its folder at the right */
+/* /components: the ready components. /components/your-own: the field at the left, its folder at the right */
 .ow{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
 .ow h1{font-size:clamp(28px,3.4vw,40px);line-height:1.15;margin:6px 0 10px;text-wrap:balance}
 .ow h2{font-size:21px;margin:0 0 6px}.ow h3,.ow [data-testid=own-field] h2{font-size:16px;margin:24px 0 8px}
@@ -76,3 +76,6 @@
 @media (max-width:960px){.ow-cols,.ow-top,.ow-whole{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:660px){.ow-ready > ul{columns:1}.ow-know{grid-template-columns:1fr}.ow-groups>span{width:100%}}
 @media (max-width:560px){.ow-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.ow{padding:22px 16px 48px}.ow-card,.ow-start{padding:20px 18px}.ow-try > div{margin:0 -28px}.ow-try .fjs-container .fjs-powered-by{margin-right:28px}.ow-cmd{flex-direction:column;align-items:stretch;padding:12px 14px}.ow-cmd .btn{align-self:flex-start}}
+/* on a phone each row of choices is one line that moves sideways, so that the components come soon */
+@media (max-width:700px){.ow-groups{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.ow-groups::-webkit-scrollbar{display:none}.ow-groups>span{width:auto;margin-right:4px;white-space:nowrap}.ow-groups button{flex:none;padding:6px 11px}}
+.ow-all{margin:30px 0 0}

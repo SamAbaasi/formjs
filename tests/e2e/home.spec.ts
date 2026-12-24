@@ -152,7 +152,7 @@ test('home: the film about the whole guide is in front, and the row is a ring @m
   await dot(/^Components,/).click();
   await front('your-own-components');
   await expect(film.getByRole('heading', { name: 'Not another text box' })).toBeVisible();
-  await expect(film.getByRole('link', { name: 'See the components' })).toHaveAttribute('href', /\/components\/your-own$/);
+  await expect(film.getByRole('link', { name: 'See the components' })).toHaveAttribute('href', /\/components$/);
   // only the one in front can be reached
   await expect(film.getByRole('button', { name: /Play the video/ })).toHaveCount(1);
   // one can be seen on each side, and the page is not wider because of it
@@ -279,7 +279,7 @@ test('the drawing makes itself, and stands still for a reader who wants no motio
   await expect(page.locator('.ha-cover')).toHaveCSS('opacity', '0');
 });
 
-for (const [path, name] of [['/logic', 'why-locked'], ['/feel', 'first-feel-rule'], ['/check', 'find-mistakes'], ['/components/your-own', 'your-own-components']]) {
+for (const [path, name] of [['/logic', 'why-locked'], ['/feel', 'first-feel-rule'], ['/check', 'find-mistakes'], ['/components', 'your-own-components']]) {
   test(`${path}: its short video waits for a click, grows, and gives the title back @mobile`, async ({ page }) => {
     const asked: string[] = [];
     page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });

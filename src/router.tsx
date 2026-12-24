@@ -9,6 +9,11 @@ function currentPath(): string {
   // GitHub Pages serves /page/index.html at /page/ (a redirect adds the slash): drop it.
   // Check once linked to /issues/52-name, the name of the file: the page is /issues/name.
   const clean = rel.replace(/(.)\/+$/, '$1').replace(/^\/issues\/\d+-/, '/issues/');
+  // the gallery was on the page of the own component once: ?form=, ?show=
+  if (clean === '/components/your-own' && /[?&](form|show)=/.test(window.location.search)) {
+    window.history.replaceState(window.history.state, '', BASE + '/components' + window.location.search);
+    return '/components';
+  }
   if (clean !== rel) {
     window.history.replaceState(window.history.state, '', BASE + clean + window.location.search + window.location.hash);
     return clean;
@@ -28,6 +33,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const go = (to: string) => {
     if (to === path) return;
     window.history.pushState({}, '', BASE + to);
+    // the same page with another question: the page reads it as after "Back"
+    if (to.split(/[?#]/)[0] === path) window.dispatchEvent(new PopStateEvent('popstate'));
     setPath(to.split('?')[0].split('#')[0]);
     window.scrollTo(0, 0);
     const hash = to.split('#')[1];
