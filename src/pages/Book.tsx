@@ -121,7 +121,7 @@ function Lesson({ entry, lessons }: { entry: LessonEntry; lessons: LessonEntry[]
                       : <button type="button" className="step-title" aria-expanded={open.has(i)} onClick={() => toggle(i)}>{s.title}</button>}
                     {isDone && <span className="sr-only"> (done)</span>}
                     {s.text && (i === current || open.has(i)) && <div className="step-text" dangerouslySetInnerHTML={{ __html: renderInline(s.text) }} />}
-                    {!s.check && !isDone && <button type="button" className="linkish" onClick={() => markRead(i)} data-testid={`step-${i}-read`}>Got it</button>}
+                    {' '}{!s.check && !isDone && <button type="button" className="linkish" onClick={() => markRead(i)} data-testid={`step-${i}-read`}>Got it</button>}
                     {s.hint && i === current && <details className="step-hint"><summary>Hint</summary><span dangerouslySetInnerHTML={{ __html: renderInline(s.hint) }} /></details>}
                   </div>
                 </li>

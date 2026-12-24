@@ -124,6 +124,10 @@ test('home: the video waits for a click, plays, and gives its picture back @mobi
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
     const length = await video.evaluate((v: HTMLVideoElement) => v.duration);
     await expect(film, 'the length on the picture is the real one').toHaveAttribute('data-length', clock(length));
+    await film.getByRole('button', { name: /^What Ask does,/ }).click();
+    await expect(video).toHaveAttribute('src', /say-the-rule/);
+    await film.getByRole('button', { name: /Play the video/ }).click();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
     await page.getByTestId('home-film-try').click();
     await expect(page.getByTestId('ask-tab-form')).toHaveAttribute('aria-selected', 'true');
     expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
@@ -133,7 +137,7 @@ test('home: the video waits for a click, plays, and gives its picture back @mobi
   }
 });
 
-test('home: the video about the components is in front, the next one behind it @mobile', async ({ page }) => {
+test('home: the film about the whole guide is in front, and the row is a ring @mobile', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => { if (r.url().endsWith('.mp4')) asked.push(r.url()); });
   await page.goto('/');
@@ -142,14 +146,23 @@ test('home: the video about the components is in front, the next one behind it @
   const dot = (name: RegExp) => film.getByRole('group', { name: 'Pick a video' }).getByRole('button', { name });
   const front = (name: string) => expect(film.locator('.front video')).toHaveAttribute('src', new RegExp(`${name}\\.mp4$`));
   await stage.scrollIntoViewIfNeeded();
+  await front('whole-guide');
+  await expect(film.getByRole('heading', { name: 'Everything for your Form.js forms' })).toBeVisible();
+  await expect(film.getByRole('link', { name: 'Start a lesson' })).toHaveAttribute('href', /\/learn$/);
+  await dot(/^Components,/).click();
   await front('your-own-components');
   await expect(film.getByRole('heading', { name: 'Not another text box' })).toBeVisible();
   await expect(film.getByRole('link', { name: 'See the components' })).toHaveAttribute('href', /\/components\/your-own$/);
   // only the one in front can be reached
   await expect(film.getByRole('button', { name: /Play the video/ })).toHaveCount(1);
-  // the other one can be seen, and the page is not wider because of it
-  const [back, box] = [await film.locator('.hv-slide:not(.front):not(.far)').boundingBox(), await film.locator('.front').boundingBox()];
-  expect(back!.x + back!.width).toBeGreaterThan(box!.x + box!.width + 15);
+  // one can be seen on each side, and the page is not wider because of it
+  const behind = film.locator('.hv-slide:not(.front):not(.far)');
+  await expect(behind).toHaveCount(2);
+  const sides = async () => {
+    const box = (await film.locator('.front').boundingBox())!, two = [(await behind.nth(0).boundingBox())!, (await behind.nth(1).boundingBox())!].sort((a, c) => a.x - c.x);
+    return two[0].x < box.x - 15 && two[1].x + two[1].width > box.x + box.width + 15;
+  };
+  await expect.poll(sides).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
   // the dots
@@ -178,17 +191,16 @@ test('home: the video about the components is in front, the next one behind it @
   await page.mouse.move(b.x + b.width / 2 - .3 * b.width, b.y + b.height / 2, { steps: 6 });
   await expect(stage).not.toHaveClass(/dragged/);
   await front('your-own-chatgpt');
-  // there is nothing before the first one
-  await drag(.3);
-  await front('your-own-components');
-  await page.waitForTimeout(450);
-  await drag(.3);
-  await front('your-own-components');
+  // before the first one comes the last one, and after the last one the first one again
+  for (const name of ['your-own-components', 'whole-guide', 'find-mistakes', 'first-feel-rule']) { await drag(.3); await front(name); await expect.poll(sides).toBe(true); await page.waitForTimeout(450); }
+  for (const name of ['find-mistakes', 'whole-guide']) { await drag(-.3); await front(name); await expect.poll(sides).toBe(true); await page.waitForTimeout(450); }
   await expect(film.locator('video[controls]')).toHaveCount(0);
 
-  // the one behind
-  await page.mouse.click(b.x + b.width - 6, b.y + b.height / 2);
-  await front('your-own-chatgpt');
+  // the ones behind, on both sides
+  await page.mouse.click(b.x + 6, b.y + b.height / 2);
+  await front('find-mistakes');
+  await page.waitForTimeout(450);
+  for (const name of ['whole-guide', 'your-own-components', 'your-own-chatgpt']) { await page.mouse.click(b.x + b.width - 6, b.y + b.height / 2); await front(name); await page.waitForTimeout(450); }
   expect(asked, 'nothing is fetched before play').toEqual([]);
 
   // one that plays is ended when the other one is picked
@@ -216,14 +228,14 @@ test('home: scrolling sideways picks a video, scrolling down moves the page', as
   await film.locator('.front').hover();
   // one push of the wheel comes in pieces, and still moves by one video
   await film.locator('.hv-stage').evaluate((e) => { for (const deltaX of [30, 60, 60]) e.dispatchEvent(new WheelEvent('wheel', { deltaX, cancelable: true, bubbles: true })); });
-  await expect(film.locator('.front video')).toHaveAttribute('src', /your-own-chatgpt/);
+  await expect(film.locator('.front video')).toHaveAttribute('src', /your-own-components/);
   await page.waitForTimeout(250);
   await page.mouse.wheel(-90, 0);
-  await expect(film.locator('.front video')).toHaveAttribute('src', /your-own-components/);
+  await expect(film.locator('.front video')).toHaveAttribute('src', /whole-guide/);
   const y = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 200);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
-  await expect(film.locator('.front video')).toHaveAttribute('src', /your-own-components/);
+  await expect(film.locator('.front video')).toHaveAttribute('src', /whole-guide/);
 });
 
 test('/docs/chatgpt: the long video waits for a click, and Home leads to it @mobile', async ({ page }) => {

@@ -80,6 +80,7 @@
 .hv-slide:not(.front){opacity:.5}
 .hv-slide.far{visibility:hidden}
 .hv-slide:not(.front) figcaption,.hv-slide:not(.front) .film-play{visibility:hidden}
+.hv-slide.cut{transition:opacity .3s}
 .dragged .hv-slide{transition:none}
 .dragged .hv-slide:not(.front){opacity:calc(1 - .5*var(--away))}
 .hv figcaption{text-align:center}

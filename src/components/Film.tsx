@@ -8,6 +8,8 @@ const file = (name: string, length: string, title: string): FilmFile => ({ src: 
 export const ASK_FILM = file('say-the-rule', '0:52', 'Say the rule. The form follows.');
 /** The program on the reader's computer comes without this one: who sees the page there has already started it. */
 export const CHATGPT_FILM = file('your-own-chatgpt', '1:53', 'Say the rule, then ask your own ChatGPT.');
+/** The first one on Home: what the guide has. */
+export const TOUR_FILM = file('whole-guide', '0:55', 'Everything for your Form.js forms.');
 // one short film for one page; these are not in that program either
 export const LOGIC_FILM = file('why-locked', '0:49', 'Why is this field locked?');
 export const FEEL_FILM = file('first-feel-rule', '0:47', 'Your first FEEL rule.');

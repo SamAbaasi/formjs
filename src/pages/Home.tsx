@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from '../router';
 import { BOOK_PDF } from '../book/pdf';
 import { openAsk } from '../assistant/openAsk';
-import { ASK_FILM, CHECK_FILM, COMPONENTS_FILM, LOGIC_FILM, type FilmFile } from '../components/Film';
+import { ASK_FILM, CHECK_FILM, COMPONENTS_FILM, LOGIC_FILM, TOUR_FILM, type FilmFile } from '../components/Film';
 import { HomeFilms, useHomeFilms } from './HomeFilms';
 import { Arrow, Art, HeroArt } from './homeArt';
 import { AskScene, CheckScene, IssuesScene, LogicScene, OwnScene, PauseButton } from './homeScenes';
@@ -56,7 +56,7 @@ export default function Home() {
             <Link to="/studio" className="btn primary" data-testid="open-studio">Open the Studio</Link>
             <Link to="/learn" className="btn">Start a lesson</Link>
             <a href="https://github.com/SamAbaasi/formjs" target="_blank" rel="noreferrer" className="btn" data-testid="home-star"><span aria-hidden="true">☆</span>&nbsp;Star on GitHub</a>
-            <button type="button" className="btn hv-watch" onClick={() => films.watch(ASK_FILM)} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
+            <button type="button" className="btn hv-watch" onClick={() => films.watch(films.has(TOUR_FILM) ? TOUR_FILM : ASK_FILM)} data-testid="home-watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>Watch how it works</button>
           </p>
         </div>
         <HeroArt />
