@@ -12,7 +12,7 @@ keywords: ["upgrade", "form-js 2", "2.1.0", "2.3.0", "feelin 7", "date()", "date
 sources:
   - type: upstream
     ref: "form-js changelog, 2.1.0: update to @bpmn-io/feelin@7"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/feelin changelog, 7.0.0: temporal handling moved from luxon to Temporal"
     url: "https://github.com/bpmn-io/feelin/blob/main/CHANGELOG.md"

@@ -11,6 +11,8 @@ type Props = Omit<ComponentProps<'div'>, 'value' | 'onChange'> & {
   disabled?: boolean;
 };
 
+/** a pattern that cannot be read asks for nothing */
+const shape = (pattern: string) => { try { return pattern ? new RegExp(`^(?:${pattern})$`) : null; } catch { return null; } };
 const cut = (text: string) => text.split(/[\n,;\t]+/).map((t) => t.trim()).filter(Boolean);
 
 /** Paste a list: from a table, a mail or a file. Doubles go out, and what does not fit the pattern is named. */
@@ -19,7 +21,7 @@ export function BulkValues({ value, onChange, pattern = '', most = 200, capitals
   // a value from outside; Form.js gives the component's own value back as a copy
   useEffect(() => { if (JSON.stringify(value) !== JSON.stringify(sent.current)) { sent.current = value; setText(value.join('\n')); } }, [value]);
   const sort = (typed: string) => {
-    const all = cut(capitals ? typed.toUpperCase() : typed), once = [...new Set(all)], fits = (t: string) => !pattern || new RegExp(`^(?:${pattern})$`).test(t);
+    const all = cut(capitals ? typed.toUpperCase() : typed), once = [...new Set(all)], rule = shape(pattern), fits = (t: string) => !rule || rule.test(t);
     return { good: once.filter(fits).slice(0, most), wrong: once.filter((t) => !fits(t)), doubles: all.length - once.length };
   };
   const { good, wrong, doubles } = sort(text);

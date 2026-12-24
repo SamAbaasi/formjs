@@ -30,6 +30,8 @@ const draw = (image: CanvasImageSource, width: number, height: number) => {
 export function PhotoRedact({ value, onChange, needed = false, maxSize = 1280, maxKb = 200, disabled, ...rest }: Props) {
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null), [bars, setBars] = useState<Bar[]>([]), [note, setNote] = useState('');
   const sent = useRef(''), area = useRef<HTMLDivElement>(null), from = useRef<{ x: number; y: number } | null>(null);
+  // a photo from a file has an address in the browser: given back when another one comes
+  useEffect(() => () => { if (photo?.src.startsWith('blob:')) URL.revokeObjectURL(photo.src); }, [photo]);
   // a value from outside: a photo that was saved before
   useEffect(() => {
     if (value === sent.current) return;
@@ -45,7 +47,11 @@ export function PhotoRedact({ value, onChange, needed = false, maxSize = 1280, m
     onChange(sent.current);
   };
   const set = (list: Bar[]) => { setBars(list); if (photo) keep(photo, list); };
-  const open = async (file?: File) => { if (file) try { const image = await load(URL.createObjectURL(file)); setPhoto(image); setBars([]); setNote(''); keep(image, []); } catch { setNote('This file is not a photo that the browser can open.'); } };
+  const open = async (file?: File) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try { const image = await load(url); setPhoto(image); setBars([]); setNote(''); keep(image, []); } catch { URL.revokeObjectURL(url); setNote('This file is not a photo that the browser can open.'); }
+  };
   const at = (e: { clientX: number; clientY: number }) => { const box = area.current!.getBoundingClientRect(); return { x: inside((e.clientX - box.left) / box.width), y: inside((e.clientY - box.top) / box.height) }; };
   const drag = (e: { clientX: number; clientY: number }) => { const a = from.current!, b = at(e); return [...bars.slice(0, -1), { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) }]; };
   const percent = (n: number) => `${n * 100}%`;

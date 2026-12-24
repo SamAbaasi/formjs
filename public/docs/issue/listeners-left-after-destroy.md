@@ -15,7 +15,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1403"
   - type: upstream
     ref: "form-js changelog, 1.20.0: ensure datepicker event listeners are cleaned up on datetime formField unmount"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
 related: [issue/form-renders-twice-in-react, issue/listener-never-runs, lesson/06-lifecycle-events]
 ---
 

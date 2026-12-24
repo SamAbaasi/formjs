@@ -20,14 +20,19 @@
 .tooth-chart button:hover:enabled { border-color: var(--accent); }
 .tooth-chart button[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .tooth-chart i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
-.tooth-chart svg { display: block; width: 100%; border-radius: 14px; background: #fbeeee; }
-.tooth-chart rect { fill: #fff; stroke: #c9a9a9; stroke-width: 1.2; transition: fill .15s; }
-.tooth-chart g { cursor: pointer; outline: none; }
-.tooth-chart g:hover rect, .tooth-chart g:focus-visible rect { stroke: var(--accent); stroke-width: 2.4; }
-.tooth-chart g[aria-disabled='true'] { pointer-events: none; }
+.tooth-chart svg { display: block; width: 100%; border-radius: 14px; background: #fdf3f2; }
+.tooth-chart .gum { fill: #f2a9a5; }
+.tooth-chart .tooth { cursor: pointer; outline: none; }
+.tooth-chart .tooth rect { fill: transparent; }
+.tooth-chart .crown, .tooth-chart .root { stroke: #a98f86; stroke-width: .9; transition: fill .15s; }
+.tooth-chart .crown { fill: #fff; }
+.tooth-chart .root { fill: #f3dfc6; }
+.tooth-chart [aria-pressed='true'] .root { fill-opacity: .55; }
+.tooth-chart .tooth:hover .crown, .tooth-chart .tooth:focus-visible .crown { stroke: var(--accent); stroke-width: 2.4; }
+.tooth-chart .tooth[aria-disabled='true'] { pointer-events: none; }
 .tooth-chart text { fill: #4a3535; font-size: 8.5px; font-weight: 600; text-anchor: middle; }
-.tooth-chart svg > text { fill: #855; font-size: 11px; font-weight: 400; }
-.tooth-chart .light { fill: #fff; }
+.tooth-chart .tooth:focus-visible text { fill: var(--accent); }
 .tooth-chart p { margin: 0; font-size: 13px; }
 .tooth-chart :disabled { opacity: .6; cursor: default; }
 .tooth-chart :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tooth-chart .tooth:focus-visible { outline: none; }

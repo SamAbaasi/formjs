@@ -11,6 +11,7 @@
 .ow-ready h2,.ow-shadcn h2{font-size:26px}
 .ow-ready > p,.ow-shadcn p{margin:0 0 16px;color:var(--muted)}
 .ow-groups{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:6px}.ow-groups:last-of-type{margin-bottom:22px}.ow-groups>span{width:112px;color:var(--muted);font-size:13px}
+@media (min-width:701px){.ow-groups:has(>span){position:relative;padding-left:116px}.ow-groups>span{position:absolute;left:0;top:7px}}
 .ow-groups button{padding:6px 14px;border:0;border-radius:18px;background:none;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
 .ow-groups button:hover{color:var(--ink)}.ow-groups button[aria-pressed=true]{background:var(--ink);color:#fff}
 .ow-ready > ul{columns:3;column-gap:18px;margin:0;padding:0;list-style:none}
@@ -79,3 +80,4 @@
 /* on a phone each row of choices is one line that moves sideways, so that the components come soon */
 @media (max-width:700px){.ow-groups{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.ow-groups::-webkit-scrollbar{display:none}.ow-groups>span{width:auto;margin-right:4px;white-space:nowrap}.ow-groups button{flex:none;padding:6px 11px}}
 .ow-all{margin:30px 0 0}
+.ow-groups .linkish{align-self:center;margin-left:10px;font-size:13.5px;white-space:nowrap}

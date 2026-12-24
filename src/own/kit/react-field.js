@@ -1,9 +1,9 @@
 // Shows a React component as a Form.js field. One file for all your components.
 // Form.js draws with Preact and your component with React, so each field gets a small React root.
 import { Component, h } from 'preact';
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Description, Errors, Label } from '@bpmn-io/form-js-viewer';
+import { Description, Errors, FormContext, Label } from '@bpmn-io/form-js-viewer';
 
 const day = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 const same = (value) => value;
@@ -27,9 +27,16 @@ export function reactField(config) {
   const defaults = Object.fromEntries(Object.entries(settings).map(([name, s]) => [name, s.default]));
 
   class Field extends Component {
-    componentDidMount() { this.root = createRoot(this.host); this.draw(); }
+    componentDidMount() {
+      this.root = createRoot(this.host);
+      this.draw();
+      // a reset of the form draws it anew, so that half-typed text goes too
+      this.events = this.context.getService('eventBus', false);
+      this.anew = () => { this.turn = (this.turn || 0) + 1; this.draw(); };
+      this.events?.on('reset', this.anew);
+    }
     componentDidUpdate() { this.draw(); }
-    componentWillUnmount() { const { root } = this; setTimeout(() => root.unmount()); }
+    componentWillUnmount() { const { root } = this; this.events?.off('reset', this.anew); setTimeout(() => root.unmount()); }
 
     draw() {
       const { field, value, disabled, readonly, errors = [], domId, onChange } = this.props;
@@ -43,7 +50,7 @@ export function reactField(config) {
         ...lock,
         ...(config.aria && { id: domId, 'aria-labelledby': domId + '-label', 'aria-invalid': errors.length > 0 })
       };
-      this.root.render(config.render ? config.render(props, field) : createElement(config.component, props));
+      this.root.render(createElement(Fragment, { key: this.turn }, config.render ? config.render(props, field) : createElement(config.component, props)));
     }
 
     render({ field, disabled, readonly, errors = [], domId }) {
@@ -58,6 +65,7 @@ export function reactField(config) {
     }
   }
 
+  Field.contextType = FormContext;
   Field.config = {
     type,
     keyed: !shows,

@@ -19,13 +19,14 @@ const say = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n 
 const keep = ({ name, size, type, ref }: Kept): Kept => ({ name, size, type, ref });
 const fits = (file: File, accept: string) => !accept.trim() || accept.split(',').map((a) => a.trim().toLowerCase()).some((a) => (a.startsWith('.') ? file.name.toLowerCase().endsWith(a) : a.endsWith('/*') ? file.type.startsWith(a.slice(0, -1)) : file.type === a));
 /** sends the file to your address, which answers {"id": "…"} or {"url": "…"} */
-const send = (file: File, to: string, step: (part: number) => void) => new Promise<string>((done, fail) => {
+const send = (file: File, to: string, step: (part: number) => void, stop: AbortSignal) => new Promise<string>((done, fail) => {
   const call = new XMLHttpRequest(), body = new FormData();
   body.append('file', file);
   call.open('POST', to);
   call.upload.onprogress = (e) => step(e.loaded / e.total);
   call.onload = () => { try { const a = JSON.parse(call.responseText); if (call.status < 300 && (a.id || a.url)) done(String(a.id ?? a.url)); else fail(); } catch { fail(); } };
   call.onerror = () => fail();
+  stop.addEventListener('abort', () => call.abort());
   call.send(body);
 });
 const text = (file: File) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => fail(); r.readAsDataURL(file); });
@@ -33,9 +34,12 @@ const text = (file: File) => new Promise<string>((done, fail) => { const r = new
 /** Drop files or choose them. With `uploadTo` they go to your address and the form keeps only the reference; without it the files themselves are kept, so raise `maxKb` only together with an address. */
 export function FileUpload({ value, onChange, uploadTo = '', accept = '', most = 5, maxKb = 200, disabled, ...rest }: Props) {
   const [items, setItems] = useState<Item[]>(() => value.map((k, i) => ({ ...k, id: i, done: 1 }))), [over, setOver] = useState(false), [error, setError] = useState('');
-  const all = useRef(items), sent = useRef(value), next = useRef(value.length);
+  const all = useRef(items), sent = useRef(value), next = useRef(value.length), stop = useRef(new AbortController());
+  // the field is gone, hidden by a rule for example: what is still on its way does not count any more
+  useEffect(() => { if (stop.current.signal.aborted) stop.current = new AbortController(); return () => stop.current.abort(); }, []);
   useEffect(() => { if (JSON.stringify(value) !== JSON.stringify(sent.current)) { sent.current = value; all.current = value.map((k) => ({ ...k, id: next.current++, done: 1 })); setItems(all.current); } }, [value]);
   const put = (list: Item[]) => {
+    if (stop.current.signal.aborted) return;
     all.current = list;
     setItems(list);
     const ready = list.filter((i) => i.ref).map(keep);
@@ -50,7 +54,7 @@ export function FileUpload({ value, onChange, uploadTo = '', accept = '', most =
       if (file.size > maxKb * 1024) { wrong.push(`${file.name} is larger than ${say(maxKb * 1024)}.`); continue; }
       const id = next.current++;
       put([...all.current, { id, name: file.name, size: file.size, type: file.type, ref: '', done: 0 }]);
-      (uploadTo ? send(file, uploadTo, (done) => change(id, { done })) : text(file)).then((ref) => change(id, { ref, done: 1 }), () => change(id, { error: 'did not arrive' }));
+      (uploadTo ? send(file, uploadTo, (done) => change(id, { done }), stop.current.signal) : text(file)).then((ref) => change(id, { ref, done: 1 }), () => change(id, { error: 'did not arrive' }));
     }
     setError(wrong.join(' '));
   };

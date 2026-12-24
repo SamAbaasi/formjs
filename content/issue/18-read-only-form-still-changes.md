@@ -12,7 +12,7 @@ keywords: [readOnly, read-only form, properties.readOnly, completed step, histor
 sources:
   - type: community
     ref: "form-js CHANGELOG 1.0.0, Breaking Changes: with the readOnly property, fields render as read-only, no longer as disabled (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: history
     ref: "Project history: 4 commits, 2025-10 to 2026-11"
     note: "a latest-value binding recomputed on a completed step and showed a later step's value; read-only dropdowns rendered empty; rules now return early when the form is read-only and avoid DOM changes there; one of the four commits only reverted read-only styling"

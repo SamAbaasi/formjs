@@ -15,7 +15,8 @@ type Props = Omit<ComponentProps<'div'>, 'value' | 'onChange'> & {
 const nice = (n: number) => n.toLocaleString();
 
 /** A reading, held against the last one. `most` is the largest use you expect; above it the field asks again. */
-export function MeterReading({ value, onChange, digits = 6, last = 0, most = 0, unit = 'kWh', disabled, ...rest }: Props) {
+export function MeterReading({ value, onChange, digits: places = 6, last = 0, most = 0, unit = 'kWh', disabled, ...rest }: Props) {
+  const digits = Math.min(12, Math.max(1, Math.round(places)));
   const [now, setNow] = useState(value), sent = useRef(value);
   // a value from outside; Form.js gives the component's own value back as a copy
   useEffect(() => { if (JSON.stringify(value) !== JSON.stringify(sent.current)) { sent.current = value; setNow(value); } }, [value]);

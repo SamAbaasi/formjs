@@ -16,6 +16,8 @@ export interface ReadFile {
   props: Record<string, Prop>;
   /** takes every other property too (`...props`), so an id and aria attributes reach the control */
   rest: boolean;
+  /** what it writes beside `{...props}`: before it a first value, after it null, because nothing from outside gets there */
+  written: Record<string, string | number | boolean | null | undefined>;
   /** what it is built on: "radix:Slider", "base:Switch", "native:input" */
   base: string;
 }
@@ -129,7 +131,8 @@ export function planFor(file: ReadFile, said: Partial<Pick<Plan, 'value' | 'chan
   if (!kind) { if (bare(p[value]?.type)) kind = 'other'; else open.push('kind'); }
   kind = said.kind || kind;
 
-  const settings: Plan['settings'] = { ...(asKnown ? known.settings : {}) };
+  const settings: Plan['settings'] = {};
+  if (asKnown) for (const [n, s] of Object.entries(known.settings || {})) if (file.written[n] !== null) settings[n] = file.written[n] === undefined ? s : { ...s, default: file.written[n] };
   Object.assign(settings, simple(p, [value, change]));
   const parts = asKnown ? known.parts : undefined;
   return {

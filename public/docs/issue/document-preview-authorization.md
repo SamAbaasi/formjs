@@ -15,7 +15,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1428"
   - type: upstream
     ref: "form-js changelog, 1.21.0: support custom RequestInit in document preview via documentEndpointBuilder.buildRequestInit"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6590-L6593 (getDocumentRequestInit)"
   - type: upstream

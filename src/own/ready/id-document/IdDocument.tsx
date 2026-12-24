@@ -4,6 +4,8 @@ import './id-document.css';
 
 type Option = { value: string; label: string };
 type Document = { kind: string; number: string; country: string; expires: string };
+/** "de", "pt-BR"; English when it is not a language */
+const known = (language: string) => { try { return Intl.getCanonicalLocales(language)[0] || 'en'; } catch { return 'en'; } };
 type Props = Omit<ComponentProps<'div'>, 'value' | 'onChange'> & {
   value: Document | null;
   onChange: (value: Document | null) => void;
@@ -22,7 +24,7 @@ export function IdDocument({ value, onChange, options, monthsLeft = 0, language 
   const [now, setNow] = useState(value), sent = useRef(value);
   // a value from outside; Form.js gives the component's own value back as a copy
   useEffect(() => { if (JSON.stringify(value) !== JSON.stringify(sent.current)) { sent.current = value; setNow(value); } }, [value]);
-  const names = new Intl.DisplayNames([language || 'en'], { type: 'region' }), countries = CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, language));
+  const names = new Intl.DisplayNames([known(language)], { type: 'region' }), countries = CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, known(language)));
   const d = now ?? { kind: options[0]?.value ?? '', number: '', country: '', expires: '' };
   const [today] = useState(() => new Date()), needed = day(new Date(today.getFullYear(), today.getMonth() + monthsLeft, today.getDate()));
   const set = (part: Partial<Document>) => {

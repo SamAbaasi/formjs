@@ -46,14 +46,13 @@ function ComponentsIndex() {
       <WithFilm file={COMPONENTS_FILM}>
         <h1>{READY.length} components for your forms</h1>
         <p className="lead">They all run here: press them, type, draw. Take the one you need, or a whole form. Each is plain React and CSS.</p>
-        <p className="cmp-ways"><Link to="/components/your-own" className="btn" data-testid="own-link">Use my own component</Link> <a href="#inside" className="linkish" onClick={(e) => { e.preventDefault(); document.getElementById('inside')!.scrollIntoView({ behavior: 'smooth' }); }}>Fields with rules and data</a></p>
+        <Link to="/components/your-own" className="cmp-own" data-testid="own-link">
+          <span className="cmp-own-art" aria-hidden="true">{['star', 'slider', 'switch', 'calendar'].map((n) => <svg key={n} viewBox="8 8 38 38" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[n] }} />)}</span>
+          <span><b>Use your own React component</b><span>Choose its file, or take one from shadcn/ui.</span></span>
+          <span className="btn primary">Try it</span>
+        </Link>
       </WithFilm>
-      <Suspense fallback={<div className="ow-ready" style={{ minHeight: 900 }} />}><Gallery onTake={(name) => go(`/components/your-own?take=${name}`)} /></Suspense>
-      <Link to="/components/your-own" className="cmp-own">
-        <span className="cmp-own-art" aria-hidden="true">{['star', 'slider', 'switch', 'calendar'].map((n) => <svg key={n} viewBox="8 8 38 38" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[n] }} />)}</span>
-        <span><b>Use your own React component</b><span>Choose its file, or take one from shadcn/ui. You get the field file and its settings for the Properties Panel.</span></span>
-        <span className="btn primary">Try it</span>
-      </Link>
+      <Suspense fallback={<div className="ow-ready" style={{ minHeight: 900 }} />}><Gallery onTake={(name) => go(`/components/your-own?take=${name}`)} more={<a href="#inside" className="linkish" onClick={(e) => { e.preventDefault(); document.getElementById('inside')!.scrollIntoView({ behavior: 'smooth' }); }}>Fields with rules and data</a>} /></Suspense>
       <section id="inside" className="cmp-inside" aria-labelledby="cmp-inside-h">
         <h2 id="cmp-inside-h">Fields with rules and data</h2>
         <p>{COMPONENTS.length} fields for bigger forms: options and rows from an API, rules in FEEL, and many settings in the Properties Panel. Each page has variants to try, the data it writes and its source, explained.</p>

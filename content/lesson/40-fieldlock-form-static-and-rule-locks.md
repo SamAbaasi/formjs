@@ -26,7 +26,7 @@ sources:
     ref: "src/formjs/runtime/lock.ts#L7-L31 (Field Guide)"
     note: "resolveFieldLock and isLockable"
   - type: source
-    ref: "src/formjs/runtime/formAccess.ts#L69-L78 (Field Guide)"
+    ref: "src/formjs/runtime/formAccess.ts#L76-L85 (Field Guide)"
     note: "listFieldTypes reads the private registry in one place"
   - type: source
     ref: "src/formjs/index.ts#L12-L14 (Field Guide)"
@@ -94,7 +94,7 @@ for (const type of listFieldTypes(formFields, builtInFormFields)) {
 }
 ```
 
-It wraps the types that exist when it starts, so it must be the **last** viewer module (Field Guide `src/formjs/index.ts#L12-L14`; the source did the same in its own `src/formjs/index.ts#L56-L74`). If you see [disabled or read-only rules that change nothing](/issues/disabled-readonly-no-effect), check this first. A field type registered after it is never locked. Form.js has no public list of types, so `listFieldTypes` reads the private registry, in one place (`src/formjs/runtime/formAccess.ts#L69-L78`).
+It wraps the types that exist when it starts, so it must be the **last** viewer module (Field Guide `src/formjs/index.ts#L12-L14`; the source did the same in its own `src/formjs/index.ts#L56-L74`). If you see [disabled or read-only rules that change nothing](/issues/disabled-readonly-no-effect), check this first. A field type registered after it is never locked. Form.js has no public list of types, so `listFieldTypes` reads the private registry, in one place (`src/formjs/runtime/formAccess.ts#L76-L85`).
 
 ## Four reasons, one answer
 

@@ -21,7 +21,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1463"
   - type: community
     ref: "form-js CHANGELOG 1.18.0 (field id as identifier for custom properties) and 1.20.0 (fix via @bpmn-io/properties-panel 3.40.3) (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: history
     ref: "Project history: 2 fix commits, 2025-11 to 2025-12"
     note: "custom logic and dropdown entries used fixed ids; editing one field seemed to change another field of the same type; every custom entry id now ends with the field id. How the state moved is inferred; the commits show only the id change."

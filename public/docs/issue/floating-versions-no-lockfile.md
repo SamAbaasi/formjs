@@ -24,7 +24,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1057"
   - type: community
     ref: "form-js CHANGELOG: breaking changes per release (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
     note: "read up to 2.3.0: 1.20.1 put the Preact limit into the editor package; 1.24.0 fixed drag and drop for newer Preact and moved to Preact 10.29.3; 1.25.0 changed how the properties panel renders; 2.0.0 lists breaking style changes"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@2.3.0 package.json (dependencies: \"@bpmn-io/properties-panel\": \"^3.55.0\", \"preact\": \"^10.29.5\"); 1.21.2 had \"^3.40.3\" and \">=10.5.14 <=10.15.1\""

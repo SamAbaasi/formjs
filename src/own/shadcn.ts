@@ -20,7 +20,7 @@ export const SHADCN = Object.keys(TAKES);
 
 export function shadcnFile(name: string): ReadFile {
   const { main, base } = TAKES[name];
-  const file: ReadFile = { name: `${name}.tsx`, components: [main], main, isDefault: false, exports: [main], npm: [], near: [], alias: [], props: {}, rest: true, base };
+  const file: ReadFile = { name: `${name}.tsx`, components: [main], main, isDefault: false, exports: [main], npm: [], near: [], alias: [], props: {}, rest: true, base, written: {} };
   file.exports.push(...(PARTS[planFor(file).parts!] || []));
   return file;
 }

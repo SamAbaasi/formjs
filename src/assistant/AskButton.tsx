@@ -23,10 +23,11 @@ export function AskButton() {
   const from = useRef<HTMLElement | null>(null);
   const float = useRef<HTMLButtonElement>(null);
   const h = hintFor(path);
+  const quiet = path === '/components' && window.matchMedia?.('(max-width: 700px)').matches; // it would lie on the running components
 
   useEffect(() => {
     setHint(false);
-    if (!h || open || hintSeen(h.section)) return;
+    if (!h || open || quiet || hintSeen(h.section)) return;
     let t = 0;
     const show = () => {
       // one note at a time: the Studio has its own
@@ -35,7 +36,7 @@ export function AskButton() {
     };
     t = window.setTimeout(show, HINT_AFTER);
     return () => window.clearTimeout(t);
-  }, [h?.section, !!open]);
+  }, [h?.section, !!open, quiet]);
 
   const start = (tab: 'ask' | 'form' | 'last', e?: { currentTarget: HTMLElement }) => { from.current = e?.currentTarget || null; markHint('*'); setHint(false); setOpen(tab); };
   const close = () => { setOpen(false); requestAnimationFrame(() => (from.current?.isConnected ? from.current : float.current)?.focus()); };

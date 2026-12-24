@@ -1,5 +1,5 @@
 /** The ready components, all of them running: press, type and drag here, then take one. */
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { EVERY, FIRST, READY, TRADES, readyComponent, type Ready } from './ready';
 import { WHOLE, typesOf, wholeOf } from './forms';
 import WholeForm from './WholeForm';
@@ -17,7 +17,7 @@ function Live({ r }: { r: Ready }) {
 /** what the address asks for */
 const asked = () => { const q = new URLSearchParams(location.search), form = WHOLE.find((w) => w.slug === q.get('form')), show = q.get('show'); return form?.name ?? [...EVERY, ...TRADES, `All ${READY.length}`].find((g) => g === show || (show === 'All' && g.startsWith('All '))) ?? 'A selection'; };
 
-export default function Gallery({ onTake }: { onTake: (name: string) => void }) {
+export default function Gallery({ onTake, more }: { onTake: (name: string) => void; more?: ReactNode }) {
   const [pick, keep] = useState(asked);
   useEffect(() => { place.gallery = location.search; const back = () => keep(asked()); addEventListener('popstate', back); return () => removeEventListener('popstate', back); }, []);
   // the address keeps the choice, so it can be shared and "Back" from a component leads to it
@@ -33,6 +33,7 @@ export default function Gallery({ onTake }: { onTake: (name: string) => void }) 
         <div key={name} className="ow-groups" role="group" aria-label={name || 'Which ones'}>
           {name && <span aria-hidden="true">{name}</span>}
           {list.map((g) => <button key={g} type="button" aria-pressed={g === pick} onClick={() => setPick(g)}>{g}</button>)}
+          {!name && more}
         </div>
       ))}
       {whole && <><WholeForm key={whole.slug} whole={whole} /><h3>Made of these {list.length}</h3></>}

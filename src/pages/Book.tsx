@@ -2,7 +2,7 @@
  * /book/<slug>: a lesson with its lab beside it (blueprint §6 S2). The steps are checked
  * against the running lab (src/book/checks.ts); progress stays in this browser.
  */
-import { PageLoading } from '../components/Loading';
+import { DocLoading, PageLoading } from '../components/Loading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASE, Link, useRouter } from '../router';
 import { lessonSlug, lessonsOf, loadDocsIndex, type Entry, type LessonEntry } from '../docsIndex';
@@ -85,7 +85,7 @@ function Lesson({ entry, lessons }: { entry: LessonEntry; lessons: LessonEntry[]
           {track ? <Link to={`/learn/${track.id}`}>{track.title}</Link> : <Link to="/learn">Learn</Link>}
           {' · '}Lesson {entry.order}{entry.minutes ? ` · ${entry.minutes} min` : ''}
         </p>
-        <div dangerouslySetInnerHTML={{ __html: html }} data-testid="lesson-body" />
+        {html ? <div dangerouslySetInnerHTML={{ __html: html }} data-testid="lesson-body" /> : <div aria-busy="true"><h1>{entry.title}</h1><DocLoading /></div>}
         <aside className="sources" data-testid="doc-sources">
           <h4>Sources</h4>
           <ul style={{ margin: 0, paddingLeft: 18 }}>

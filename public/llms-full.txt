@@ -5176,7 +5176,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1057"
   - type: community
     ref: "form-js CHANGELOG: breaking changes per release (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
     note: "read up to 2.3.0: 1.20.1 put the Preact limit into the editor package; 1.24.0 fixed drag and drop for newer Preact and moved to Preact 10.29.3; 1.25.0 changed how the properties panel renders; 2.0.0 lists breaking style changes"
   - type: upstream
     ref: "@bpmn-io/form-js-editor@2.3.0 package.json (dependencies: \"@bpmn-io/properties-panel\": \"^3.55.0\", \"preact\": \"^10.29.5\"); 1.21.2 had \"^3.40.3\" and \">=10.5.14 <=10.15.1\""
@@ -5520,6 +5520,10 @@ sources:
     ref: "src/formjs/runtime/FormLogicsRuntime.ts#L36-L68 (Field Guide)"
   - type: source
     ref: "src/formjs/runtime/bindingEvaluators.ts#L72-L98 (only changed keys are written) (Field Guide)"
+  - type: upstream
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1853 (useCleanupSingleSelectValue: a value that is not an option becomes null)"
+  - type: source
+    ref: "src/formjs/runtime/refusedValues.ts#L1-L52 (Field Guide)"
 related: [reference/events, article/08-five-evaluators-one-pattern, article/22-scoped-re-evaluation, issue/listener-never-runs, issue/custom-validation-errors-not-shown]
 ---
 
@@ -5547,6 +5551,7 @@ form-js has the same problem inside. Its `ExpressionLoopPreventer` makes sure ea
 2. **Guard re-entry.** If your own write fires `changed` while you run, ask for one more round instead of recursing.
 3. **Cap the rounds.**
 4. **Never write a failure.** A FEEL `null` is an answer. `undefined` from a failed evaluation is not.
+5. **Do not argue with a list.** A select, radio, checklist or tag list takes out a value that is not one of its options. A rule that writes `"high"` into a list with only *Low* and *Medium* starts a loop that points 1 to 3 do not stop: the value differs each time. Stop after a few tries, until something else in the form changes.
 
 ```js
 class Rules {
@@ -5581,7 +5586,7 @@ Count the runs: put a counter in the listener and type one character. It should 
 
 ## In this site
 
-`FormLogicsRuntime` runs every rule from one `changed` listener with this guard and fires `formLogics.evaluated` when a run is done. The binding evaluators return only the keys that differ. Try a binding in the [Logic lab](/logic).
+`FormLogicsRuntime` runs every rule from one `changed` listener with this guard and fires `formLogics.evaluated` when a run is done. The binding evaluators return only the keys that differ, and `RefusedValues` stops a rule after a list has taken the same value out three times. Try a binding in the [Logic lab](/logic).
 
 ## Asked in the community
 
@@ -6898,7 +6903,7 @@ keywords: [readOnly, read-only form, properties.readOnly, completed step, histor
 sources:
   - type: community
     ref: "form-js CHANGELOG 1.0.0, Breaking Changes: with the readOnly property, fields render as read-only, no longer as disabled (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: history
     ref: "Project history: 4 commits, 2025-10 to 2026-11"
     note: "a latest-value binding recomputed on a completed step and showed a later step's value; read-only dropdowns rendered empty; rules now return early when the form is read-only and avoid DOM changes there; one of the four commits only reverted read-only styling"
@@ -6993,7 +6998,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1463"
   - type: community
     ref: "form-js CHANGELOG 1.18.0 (field id as identifier for custom properties) and 1.20.0 (fix via @bpmn-io/properties-panel 3.40.3) (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: history
     ref: "Project history: 2 fix commits, 2025-11 to 2025-12"
     note: "custom logic and dropdown entries used fixed ids; editing one field seemed to change another field of the same type; every custom entry id now ends with the field id. How the state moved is inferred; the commits show only the id change."
@@ -7158,7 +7163,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1489"
   - type: community
     ref: "form-js CHANGELOG: FEEL context fixes in 1.7.3 (this in dynamic lists), 1.8.5 (local context in validation) and 1.8.8 (parent context chain) (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
     note: "the changelog does not say when the hooks were first exported; in the repository, the viewer's render index exports them from tag v1.5.0 on"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767 (EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: the properties form-js evaluates)"
@@ -9227,7 +9232,7 @@ keywords: ["upgrade", "form-js 2", "2.1.0", "2.3.0", "feelin 7", "date()", "date
 sources:
   - type: upstream
     ref: "form-js changelog, 2.1.0: update to @bpmn-io/feelin@7"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/feelin changelog, 7.0.0: temporal handling moved from luxon to Temporal"
     url: "https://github.com/bpmn-io/feelin/blob/main/CHANGELOG.md"
@@ -9393,7 +9398,7 @@ sources:
     url: "https://github.com/camunda/camunda-modeler/issues/6219"
   - type: upstream
     ref: "form-js changelog, 2.0.2: keep nested data available to other components while a sibling group is hidden"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415 (useFilteredFormData merges the visible data over the initial data)"
 related: [issue/rules-skip-nested-fields, issue/values-missing-at-submit, lesson/47-groups-dynamic-lists-and-scope]
@@ -9582,7 +9587,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1403"
   - type: upstream
     ref: "form-js changelog, 1.20.0: ensure datepicker event listeners are cleaned up on datetime formField unmount"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
 related: [issue/form-renders-twice-in-react, issue/listener-never-runs, lesson/06-lifecycle-events]
 ---
 
@@ -9907,7 +9912,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1428"
   - type: upstream
     ref: "form-js changelog, 1.21.0: support custom RequestInit in document preview via documentEndpointBuilder.buildRequestInit"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6590-L6593 (getDocumentRequestInit)"
   - type: upstream
@@ -16028,6 +16033,7 @@ The Field Guide keeps the source rules (`src/formjs/extention/FeelRuntimeEvaluat
 - **The result is the value.** It is written whenever it differs from the field's value. What the user types is replaced on the next run. Make a bound field read-only, or users will think the form is broken.
 - **`null` clears the field.** `if … then … else null` empties it on purpose.
 - **A failure writes nothing.** An error leaves the field as it was, so a broken rule does not loop or wipe data.
+- **A list keeps only its options.** A select or radio takes out a value that is not one of its options. After three tries the rule leaves it empty until something else changes (`src/formjs/runtime/refusedValues.ts`).
 - **Latest Binding owns the field.** When a field has both, Binding skips it (`#L77`).
 - **Every field name exists.** The context starts with each schema key as `null` (`includeSchemaFields`, `#L59-L61`), then fills in the real values (lesson 27).
 - **Dates go back in Form.js formats.** A FEEL date-time result is written as `"2026-01-05T18:00"` or the field's format, not as an object (`toFormValue`, `#L27-L32`; lesson 28).
@@ -16522,7 +16528,7 @@ sources:
     ref: "src/formjs/runtime/lock.ts#L7-L31 (Field Guide)"
     note: "resolveFieldLock and isLockable"
   - type: source
-    ref: "src/formjs/runtime/formAccess.ts#L69-L78 (Field Guide)"
+    ref: "src/formjs/runtime/formAccess.ts#L76-L85 (Field Guide)"
     note: "listFieldTypes reads the private registry in one place"
   - type: source
     ref: "src/formjs/index.ts#L12-L14 (Field Guide)"
@@ -16590,7 +16596,7 @@ for (const type of listFieldTypes(formFields, builtInFormFields)) {
 }
 ```
 
-It wraps the types that exist when it starts, so it must be the **last** viewer module (Field Guide `src/formjs/index.ts#L12-L14`; the source did the same in its own `src/formjs/index.ts#L56-L74`). If you see [disabled or read-only rules that change nothing](/issues/disabled-readonly-no-effect), check this first. A field type registered after it is never locked. Form.js has no public list of types, so `listFieldTypes` reads the private registry, in one place (`src/formjs/runtime/formAccess.ts#L69-L78`).
+It wraps the types that exist when it starts, so it must be the **last** viewer module (Field Guide `src/formjs/index.ts#L12-L14`; the source did the same in its own `src/formjs/index.ts#L56-L74`). If you see [disabled or read-only rules that change nothing](/issues/disabled-readonly-no-effect), check this first. A field type registered after it is never locked. Form.js has no public list of types, so `listFieldTypes` reads the private registry, in one place (`src/formjs/runtime/formAccess.ts#L76-L85`).
 
 ## Four reasons, one answer
 
@@ -17680,7 +17686,7 @@ sources:
     ref: "src/formjs/runtime/bindingEvaluators.ts#L72-L98 (Field Guide)"
     note: "Binding, the same idea in the real runtime: a failed evaluation writes nothing, only changed keys are written"
   - type: source
-    ref: "src/formjs/runtime/formAccess.ts#L51-L55 (Field Guide)"
+    ref: "src/formjs/runtime/formAccess.ts#L56-L62 (Field Guide)"
     note: "there is no public way to set data in form-js (checked in 2.3.0), so writes go through _setState"
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L136-L178"
@@ -17763,7 +17769,7 @@ export class AmountEvaluator {
 }
 ```
 
-`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 2.3.0 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L51-L55`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
+`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 2.3.0 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L56-L62`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
 
 `index.js` is the module, the thing you pass to Form.js:
 

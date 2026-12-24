@@ -12,6 +12,8 @@
  * Writes cannot: form-js (1.21.2 and 2.3.0) has no public "set data" call (`importSchema` would re-import
  * and reset validation), so `setData` and `rerender` use `_setState`.
  */
+import { RefusedValues } from './refusedValues';
+
 export interface FormState {
   data: Record<string, any>;
   initialData?: Record<string, any> | null;
@@ -25,11 +27,14 @@ const EMPTY: FormState = { data: {}, schema: null, properties: {}, errors: {} };
 export class FormAccess {
   static $inject = ['form', 'eventBus'];
   private last: FormState | null = null;
+  private refused = new RefusedValues();
+  private writing = false;
 
   constructor(private form: any, eventBus?: any) {
     // Highest priority, so every other `changed` listener already sees the new state here.
     eventBus?.on?.('changed', 10000, (e: any) => {
       if (e && 'schema' in e && 'data' in e) {
+        this.refused.see(e.data || {}, e.schema, this.writing);
         this.last = { data: e.data, initialData: e.initialData, schema: e.schema, properties: e.properties || {}, errors: e.errors || {} };
       }
     });
@@ -50,8 +55,10 @@ export class FormAccess {
 
   /** Merge values into the form data (private `_setState`, see the file header). */
   setData(patch: Record<string, unknown>) {
-    const data = { ...this.getData(), ...patch };
-    this.form._setState({ data });
+    const values = this.refused.leaveOut(patch);
+    if (!Object.keys(values).length) return;
+    this.writing = true;
+    try { this.form._setState({ data: { ...this.getData(), ...values } }); } finally { this.writing = false; }
   }
 
   /** Replace the error map (private `_setState`; form-js has no public way to show an error). */

@@ -3,6 +3,7 @@
 // @ts-ignore node types are not installed
 import { readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { parse } from '@babel/parser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Form } from '@bpmn-io/form-js-viewer';
@@ -64,6 +65,14 @@ describe('reads a component file', () => {
     expect(made('card.tsx', 'CardTitle').code.text).toContain('<CardTitle {...props}>{text}</CardTitle>');
   });
 
+  it('a placeholder that nothing from outside can change is not a setting', () => {
+    const plan = (inside: string) => planFor(readComponent('X.tsx', `export function X({ value, onChange, ...rest }: ComponentProps<'input'>) { return <input ${inside} value={value} onChange={onChange} /> }`)).settings;
+    expect(plan('{...rest}')).toEqual({ placeholder: { kind: 'text', default: '' } });
+    expect(plan('{...rest} placeholder="DE89"')).toEqual({});
+    expect(plan('placeholder="Search" {...rest}')).toEqual({ placeholder: { kind: 'text', default: 'Search' } });
+    expect(plan('{...rest} type="range"')).toEqual({});
+  });
+
   it('its own text, title and type stay its own', () => {
     const plan = (code: string) => planFor(readComponent('x.tsx', code));
     const notice = plan('export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | "bad" }) { return null }');
@@ -82,6 +91,7 @@ describe('reads a component file', () => {
     // plain JavaScript: only the body says that it is a function
     expect(plan('export const X = ({ rating, update, max = 5 }) => <button onClick={() => update(rating + 1)}>{max}</button>').open).toContain('change');
     expect(plan('export function X(props) { return <button onClick={props.handle}>{props.count}</button> }').open).toContain('change');
+    expect(plan('export function X({ level, emit }) { const fire = emit; return <button onClick={() => fire(level + 1)}>+</button> }').open).toContain('change');
     expect(plan('export const X = ({ label, onClick }) => <button onClick={onClick}>{label}</button>')).toMatchObject({ kind: 'show', settings: { label: { kind: 'text' } } });
     expect(plan('export function Logo() { return null }')).toMatchObject({ kind: 'show', settings: {} });
     expect(planFor(read('card.tsx'), { kind: 'text' }).open).toEqual(['value', 'change', 'kind']);
@@ -212,6 +222,35 @@ describe('the field in the real viewer', () => {
     expect([form.submit().data, on()]).toEqual([{ stars: 5 }, 5]);
     form.reset(); await tick();
     expect(on()).toBe(2);
+  });
+  it('a reset also takes what is typed and not yet a value', async () => {
+    const r = READY.find((x) => x.name === 'iban-input')!, files = readyFiles('iban-input'), iban = planFor(readComponent((await files)[0].name, (await files)[0].text));
+    const f = reactField({ type: 'iban', label: r.label, component: await readyComponent('iban-input'), value: iban.value, change: iban.change, kind: iban.kind, disabled: iban.disabled, aria: iban.aria, icon: ICONS.box });
+    box = document.createElement('div'); document.body.append(box);
+    form = new Form({ container: box, additionalModules: [f] });
+    await form.importSchema({ type: 'default', components: [{ type: 'iban', id: 'I', key: 'iban', label: 'IBAN' }] }, {});
+    await tick();
+    const input = () => box.querySelector('input') as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input(), 'DE89 37');
+    input().dispatchEvent(new Event('input', { bubbles: true })); await tick();
+    expect([input().value, form._getState().data.iban || '']).toEqual(['DE89 37', '']);
+    form.reset(); await tick();
+    expect(input().value).toBe('');
+  });
+  it('a file that is still on its way does not count when the field is gone', async () => {
+    const Upload: any = await readyComponent('file-upload'), got = vi.fn();
+    box = document.createElement('div'); document.body.append(box);
+    const root = createRoot(box);
+    const choose = async () => {
+      const input = box.querySelector('input[type=file]') as HTMLInputElement;
+      Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.txt', { type: 'text/plain' })], configurable: true });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    root.render(createElement(Upload, { value: [], onChange: got })); await tick();
+    await choose(); await tick(); await tick();
+    expect(got.mock.calls.map(([v]) => v.map((x: any) => x.name))).toEqual([['a.txt']]);
+    await choose(); root.unmount(); await tick(); await tick();
+    expect(got).toHaveBeenCalledTimes(1);
   });
   it('a component that only shows something: nothing in the data, no label, and its settings reach it', async () => {
     const Card = ({ tone, text, disabled }: any) => createElement('button', { className: tone, disabled }, text);

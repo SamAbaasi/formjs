@@ -97,6 +97,7 @@ The Field Guide keeps the source rules (`src/formjs/extention/FeelRuntimeEvaluat
 - **The result is the value.** It is written whenever it differs from the field's value. What the user types is replaced on the next run. Make a bound field read-only, or users will think the form is broken.
 - **`null` clears the field.** `if … then … else null` empties it on purpose.
 - **A failure writes nothing.** An error leaves the field as it was, so a broken rule does not loop or wipe data.
+- **A list keeps only its options.** A select or radio takes out a value that is not one of its options. After three tries the rule leaves it empty until something else changes (`src/formjs/runtime/refusedValues.ts`).
 - **Latest Binding owns the field.** When a field has both, Binding skips it (`#L77`).
 - **Every field name exists.** The context starts with each schema key as `null` (`includeSchemaFields`, `#L59-L61`), then fills in the real values (lesson 27).
 - **Dates go back in Form.js formats.** A FEEL date-time result is written as `"2026-01-05T18:00"` or the field's format, not as an object (`toFormValue`, `#L27-L32`; lesson 28).

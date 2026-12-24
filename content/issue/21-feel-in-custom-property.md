@@ -18,7 +18,7 @@ sources:
     url: "https://github.com/bpmn-io/form-js/issues/1489"
   - type: community
     ref: "form-js CHANGELOG: FEEL context fixes in 1.7.3 (this in dynamic lists), 1.8.5 (local context in validation) and 1.8.8 (parent context chain) (bpmn-io/form-js)"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
     note: "the changelog does not say when the hooks were first exported; in the repository, the viewer's render index exports them from tag v1.5.0 on"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L6766-L6767 (EXPRESSION_PROPERTIES and TEMPLATE_PROPERTIES: the properties form-js evaluates)"

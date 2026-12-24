@@ -15,7 +15,7 @@ sources:
     url: "https://github.com/camunda/camunda-modeler/issues/6219"
   - type: upstream
     ref: "form-js changelog, 2.0.2: keep nested data available to other components while a sibling group is hidden"
-    url: "https://github.com/bpmn-io/form-js/blob/develop/packages/form-js/CHANGELOG.md"
+    url: "https://github.com/bpmn-io/form-js/blob/main/packages/form-js/CHANGELOG.md"
   - type: upstream
     ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1401-L1415 (useFilteredFormData merges the visible data over the initial data)"
 related: [issue/rules-skip-nested-fields, issue/values-missing-at-submit, lesson/47-groups-dynamic-lists-and-scope]

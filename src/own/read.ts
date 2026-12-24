@@ -59,7 +59,7 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
     name, components, main: pick, isDefault: !!pick && pick === main, exports: exported,
     npm: [...new Set(mods.filter((m) => !/^[.@~#]?\//.test(m) && !m.startsWith('.')).map((m) => m.split('/').slice(0, m[0] === '@' ? 2 : 1).join('/')))],
     near: [...new Set(mods.filter((m) => m.startsWith('.')))], alias: [...new Set(mods.filter((m) => /^[@~#]\//.test(m)))],
-    props: {}, rest: false, base: ''
+    props: {}, rest: false, base: '', written: {}
   };
   if (!pick) return file;
 
@@ -86,13 +86,23 @@ export function readComponent(name: string, text: string, want = ''): ReadFile {
     walk(fn.body);
   }
 
+  const others = first?.type === 'Identifier' ? first.name : first?.properties?.find((x: Node) => x.type === 'RestElement')?.argument.name;
   // `update(3)`, `props.update(3)`, `onClick={update}`: a property that is a function
+  const known: Record<string, string> = {}; // `const fire = emit;`, `const fire = props.emit;`
+  const nameOf = (n: Node): string => (n?.type === 'Identifier' ? known[n.name] || n.name : /^(Optional)?MemberExpression$/.test(n?.type) && n.object.name === first?.name && !n.computed ? n.property.name : '');
   const calls = (n: Node, handler = false): void => {
     if (!n || typeof n !== 'object') return;
     if (Array.isArray(n)) return n.forEach((x) => calls(x));
     const f = /^(Optional)?CallExpression$/.test(n.type) ? n.callee : handler ? n : null;
-    const called = f?.type === 'Identifier' ? f.name : /^(Optional)?MemberExpression$/.test(f?.type) && f.object.name === first?.name && !f.computed ? f.property.name : '';
-    if (called && Object.hasOwn(props, called)) props[called].called = true;
+    const called = nameOf(f);
+    if (Object.hasOwn(props, called)) props[called].called = true;
+    if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && Object.hasOwn(props, nameOf(n.init))) known[n.id.name] = nameOf(n.init);
+    if (n.type === 'JSXOpeningElement') {
+      const at = n.attributes.findIndex((a: Node) => a.type === 'JSXSpreadAttribute' && a.argument.name === others);
+      if (at >= 0) n.attributes.forEach((a: Node, i: number) => { if (a.type === 'JSXAttribute' && a.name.name !== 'className') file.written[a.name.name] = i > at ? null : literal(a.value?.expression || a.value); });
+      // a slider or a checkbox has no placeholder
+      if (at >= 0 && n.attributes.some((a: Node) => a.name?.name === 'type' && /^(range|checkbox|radio|date|time|month|week|color|file)$/.test(a.value?.value))) file.written.placeholder = null;
+    }
     if (n.type === 'JSXAttribute') return calls(n.value?.expression, /^on[A-Z]/.test(n.name.name));
     for (const k in n) if (k !== 'loc' && typeof n[k] === 'object') calls(n[k]);
   };

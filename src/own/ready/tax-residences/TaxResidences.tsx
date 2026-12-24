@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react';
 import './tax-residences.css';
 
 type Residence = { country: string; number: string; reason: string };
+/** "de", "pt-BR"; English when it is not a language */
+const known = (language: string) => { try { return Intl.getCanonicalLocales(language)[0] || 'en'; } catch { return 'en'; } };
 type Props = Omit<ComponentProps<'div'>, 'value' | 'onChange'> & {
   value: Residence[];
   onChange: (value: Residence[]) => void;
@@ -19,7 +21,7 @@ export function TaxResidences({ value, onChange, most = 5, language = 'en', disa
   const [now, setNow] = useState(value), sent = useRef(value);
   // a value from outside; Form.js gives the component's own value back as a copy
   useEffect(() => { if (JSON.stringify(value) !== JSON.stringify(sent.current)) { sent.current = value; setNow(value); } }, [value]);
-  const names = new Intl.DisplayNames([language || 'en'], { type: 'region' }), countries = CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, language));
+  const names = new Intl.DisplayNames([known(language)], { type: 'region' }), countries = CODES.map((code) => ({ code, name: names.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, known(language)));
   const rows = now.length ? now : [{ country: '', number: '', reason: '' }];
   const send = (next: Residence[]) => { setNow(next); sent.current = next.filter((r) => r.country && (r.number.trim() || r.reason.trim())); onChange(sent.current); };
   const set = (i: number, part: Partial<Residence>) => send(rows.map((r, k) => (k === i ? { ...r, ...part } : r)));

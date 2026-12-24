@@ -31,6 +31,8 @@ const draw = (image: CanvasImageSource, width: number, height: number) => {
 export function PhotoCrop({ value, onChange, shape = 'free', maxSize = 1280, maxKb = 200, disabled, ...rest }: Props) {
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null), [frame, setFrame] = useState(FULL), [note, setNote] = useState('');
   const sent = useRef(''), area = useRef<HTMLDivElement>(null), held = useRef<(typeof CORNERS)[number] | null>(null);
+  // a photo from a file has an address in the browser: given back when another one comes
+  useEffect(() => () => { if (photo?.src.startsWith('blob:')) URL.revokeObjectURL(photo.src); }, [photo]);
   // a value from outside: a photo that was saved before
   useEffect(() => {
     if (value === sent.current) return;
@@ -50,7 +52,11 @@ export function PhotoCrop({ value, onChange, shape = 'free', maxSize = 1280, max
     const f = { left: (1 - wide) / 2, right: (1 + wide) / 2, top: (1 - high) / 2, bottom: (1 + high) / 2 };
     setPhoto(image); setFrame(f); cut(image, f);
   };
-  const open = async (file?: File) => { if (file) try { start(await load(URL.createObjectURL(file))); setNote(''); } catch { setNote('This file is not a photo that the browser can open.'); } };
+  const open = async (file?: File) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try { start(await load(url)); setNote(''); } catch { URL.revokeObjectURL(url); setNote('This file is not a photo that the browser can open.'); }
+  };
   /** moves one corner; the one across from it stays */
   const pull = ([x, y]: (typeof CORNERS)[number], toX: number, toY: number) => {
     const ratio = SHAPES[shape], keepX = x === 'left' ? frame.right : frame.left, keepY = y === 'top' ? frame.bottom : frame.top, roomX = x === 'left' ? keepX : 1 - keepX, roomY = y === 'top' ? keepY : 1 - keepY;

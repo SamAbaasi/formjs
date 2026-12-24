@@ -32,6 +32,10 @@ sources:
     ref: "src/formjs/runtime/FormLogicsRuntime.ts#L36-L68 (Field Guide)"
   - type: source
     ref: "src/formjs/runtime/bindingEvaluators.ts#L72-L98 (only changed keys are written) (Field Guide)"
+  - type: upstream
+    ref: "@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L1830-L1853 (useCleanupSingleSelectValue: a value that is not an option becomes null)"
+  - type: source
+    ref: "src/formjs/runtime/refusedValues.ts#L1-L52 (Field Guide)"
 related: [reference/events, article/08-five-evaluators-one-pattern, article/22-scoped-re-evaluation, issue/listener-never-runs, issue/custom-validation-errors-not-shown]
 ---
 
@@ -59,6 +63,7 @@ form-js has the same problem inside. Its `ExpressionLoopPreventer` makes sure ea
 2. **Guard re-entry.** If your own write fires `changed` while you run, ask for one more round instead of recursing.
 3. **Cap the rounds.**
 4. **Never write a failure.** A FEEL `null` is an answer. `undefined` from a failed evaluation is not.
+5. **Do not argue with a list.** A select, radio, checklist or tag list takes out a value that is not one of its options. A rule that writes `"high"` into a list with only *Low* and *Medium* starts a loop that points 1 to 3 do not stop: the value differs each time. Stop after a few tries, until something else in the form changes.
 
 ```js
 class Rules {
@@ -93,7 +98,7 @@ Count the runs: put a counter in the listener and type one character. It should 
 
 ## In this site
 
-`FormLogicsRuntime` runs every rule from one `changed` listener with this guard and fires `formLogics.evaluated` when a run is done. The binding evaluators return only the keys that differ. Try a binding in the [Logic lab](/logic).
+`FormLogicsRuntime` runs every rule from one `changed` listener with this guard and fires `formLogics.evaluated` when a run is done. The binding evaluators return only the keys that differ, and `RefusedValues` stops a rule after a list has taken the same value out three times. Try a binding in the [Logic lab](/logic).
 
 ## Asked in the community
 

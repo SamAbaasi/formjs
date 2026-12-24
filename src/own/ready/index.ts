@@ -133,7 +133,7 @@ export const READY: Ready[] = [
     ['imei-input', 'Device number', 'mobile', 'The IMEI of a phone, with its check digit.', '490154203237518']
   ]),
   ...as('Health', [
-    ['tooth-chart', 'Teeth', 'tooth', 'All 32, with FDI numbers.', { 16: 'filling', 24: 'crown', 36: 'pain', 48: 'missing' }, ['Filling', 'Crown', 'Pain', 'Missing']],
+    ['tooth-chart', 'Teeth', 'tooth', 'Choose what it is, then press the teeth. All 32, with FDI numbers.', { 16: 'filling', 24: 'crown', 36: 'pain', 48: 'missing' }, ['Filling', 'Crown', 'Pain', 'Missing']],
     ['outline-marks', 'Place on the body', 'body', 'Where it hurts. The same with a room, for damage at home.', [{ x: 0.285, y: 0.33, kind: 'pain', note: 'Since Monday' }, { x: 0.76, y: 0.72, kind: 'wound', note: '' }], ['Pain', 'Wound', 'Swelling', 'Rash']],
     ['dose-plan', 'Medicine plan', 'pill', 'How much, and at which time of the day.', [{ medicine: 'Example 20 mg', morning: 1, noon: 0, evening: 0.5, night: 0, meal: 'after' }]],
     ['body-measures', 'Height and weight', 'body', 'Kept in cm and kg, also from feet and pounds.', { heightCm: 178, weightKg: 74, bmi: 23.4 }]

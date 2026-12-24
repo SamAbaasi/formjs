@@ -29,7 +29,7 @@ sources:
     ref: "src/formjs/runtime/bindingEvaluators.ts#L72-L98 (Field Guide)"
     note: "Binding, the same idea in the real runtime: a failed evaluation writes nothing, only changed keys are written"
   - type: source
-    ref: "src/formjs/runtime/formAccess.ts#L51-L55 (Field Guide)"
+    ref: "src/formjs/runtime/formAccess.ts#L56-L62 (Field Guide)"
     note: "there is no public way to set data in form-js (checked in 2.3.0), so writes go through _setState"
   - type: source
     ref: "src/formjs/extention/FeelRuntimeEvaluator/BindingEvaluator.js#L136-L178"
@@ -112,7 +112,7 @@ export class AmountEvaluator {
 }
 ```
 
-`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 2.3.0 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L51-L55`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
+`computePass` evaluates each field's `amount_expression` with `feelin` against the data and puts the result into a copy. The write uses `_setState`, which is internal: Form.js 2.3.0 has no public way to set data from code (`src/formjs/runtime/formAccess.ts#L56-L62`), and `_setState` always emits `changed` (upstream `@bpmn-io/form-js-viewer@2.3.0 dist/index.es.js#L10151-L10157`). Without the guard this is [the loop issue](/issues/changed-setstate-loop). Pin your Form.js version and test after every upgrade.
 
 `index.js` is the module, the thing you pass to Form.js:
 
