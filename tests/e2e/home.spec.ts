@@ -214,8 +214,8 @@ test('home: scrolling sideways picks a video, scrolling down moves the page', as
   const film = page.getByTestId('home-film');
   await film.locator('.hv-stage').scrollIntoViewIfNeeded();
   await film.locator('.front').hover();
-  await page.mouse.wheel(60, 0);
-  await page.mouse.wheel(60, 0);
+  // one push of the wheel comes in pieces, and still moves by one video
+  await film.locator('.hv-stage').evaluate((e) => { for (const deltaX of [30, 60, 60]) e.dispatchEvent(new WheelEvent('wheel', { deltaX, cancelable: true, bubbles: true })); });
   await expect(film.locator('.front video')).toHaveAttribute('src', /your-own-chatgpt/);
   await page.waitForTimeout(250);
   await page.mouse.wheel(-90, 0);
